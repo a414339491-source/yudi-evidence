@@ -3,11 +3,12 @@
 > ⛔ DO NOT BOOT。可刷 0/1 · 板级集成 0/4 · 11 门 0/11 · 正式 0/2 · 四前置 0/4。
 
 - 组仓日期：2026-12-11（Asia/Shanghai）
-- 文件总数：1161（全部纯文本 UTF-8；二进制 0）
-- 总字节：8458558 B（含本文件）
+- 文件总数：1166（全部纯文本 UTF-8；二进制 0）
+- 总字节：8482117 B（含本文件）
 - 证据包原 7 件：保留于根与 01/02-03/04/05-06 目录，scrub 后更新
 - archive/：1149 件
-- 根文档：README.md、INDEX.md、STATUS-public.md、EXCLUDED.md、SCAN-REPORT.md
+- 根文档：README.md、INDEX.md、STATUS-public.md、EXCLUDED.md、SCAN-REPORT.md、UPSTREAM.md
+- office/：4 件（专机低敏小文本，2026-12-11 补缺，路径脱敏）
 - 排除：20332 件（第一道闸门口径），类别计数见 EXCLUDED.md
 
 ## 排除类别计数
@@ -145,7 +146,7 @@
 | 02-03-os-root/report.txt | 12489 | 3c62a4ea712e561c9c10c0553b877e5f6972587710c1939883a01e6c03542989 |
 | 04-kernel-recipe/report.txt | 14597 | 824d32955a739928cc0524534a91e35d6700d6a82cf94b7c588b3df16e1c96c6 |
 | 05-06-board-pack/report.txt | 17227 | 21d9aa87968c4d2f227181462d8401e9af99ddd2feeb36596701546f42191fd8 |
-| EXCLUDED.md | 3543 | 1427b7c961054a405334ea190757f899e4c835bbe5f8c19b38fba2119d4dc476 |
+| EXCLUDED.md | 3627 | ddd118b73e20e75cf8688f9bb87b05e2ce4e27791f5c2aa4695e3ddc9132721d |
 | INDEX.txt | 2807 | b903de3b1136c22a96f13bb8a54737f8ffdb19bf6317a396043bb9306768a07e |
 | README.md | 7721 | 7e7f4a060371158327bb000e1e4e17122a5d5d834a50c23d4ddd74be62e50fcd |
 | SCAN-REPORT.md | 1218 | cec1dcf3680d48e2c72c69861be16c67c9558ef58fe26df8a9b9b4ddc80014f7 |
@@ -1300,3 +1301,8 @@
 | archive/专机执行记录.md | 8967 | 7a8a3f6a81b75b94ddb4b9a1303d568fb5955fcd100f57cde32b9ac77965d79b |
 | archive/本地预备记录-20261204.md | 2556 | 8cf34c04e63d3bb55cfbcc5ba3aacd24effeec2660f9bcb4b3174ad6e3b1d974 |
 | yudi-evidence-pack-20261211.txt | 8737 | 749500f2e41a105d94c93b55f530e2632ac3b0377f27ecd89a245b0e08fa62a4 |
+| UPSTREAM.md | 4222 | 815d5b964893dd365b6e0c22eb61649f4b8a5e3f1b2cc52a2190410d50213afb |
+| office/fetch-os-status.json | 346 | aa5862a39dc95baa3a41917cb8b24d81990af68e648bb68a4189e48d53be476d |
+| office/keyboard-tgz-members.txt | 11864 | 410967a3332e1cdf104a80227bc0e26c38cd686460b3ac0fb45841b249b198a2 |
+| office/platform-tools-check.txt | 398 | a085bce05916af0afaff7d791683ebe00a4fc0b9c6588e5f3bce8f202f43943e |
+| office/stock-tgz-list.txt | 6032 | 2852653b8bfb7e40a9c899b0a054e904632e3620af357bbdc2e81a587bc1860a |

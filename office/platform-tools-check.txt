@@ -1,0 +1,8 @@
+platform-tools self-check (offline, no device)
+date: 2026-12-07 15:48:19
+prep tools: [local-path] (official platform-tools-latest-windows.zip, 8188601 bytes)
+prep adb: Android Debug Bridge version 1.0.41
+prep fastboot: fastboot version 37.0.3-16887417
+existing adb: Android Debug Bridge version 1.0.41
+existing fastboot: fastboot version 37.0.3-16887417
+global PATH unchanged; no drivers installed

@@ -1,0 +1,1 @@
+{"stage": "done", "entry": "141-22233-021.dmg.aea", "out": "[local-path]", "file_size": 11408506880, "expected_usize": 11408506880, "expected_csize": 11408506880, "sha256": "b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434", "crc32_computed": "52d83cc7", "crc32_central": "52d83cc7", "magic": "AEA1", "ts": "2026-12-09 00:15:41"}
