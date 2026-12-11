@@ -1,0 +1,198 @@
+[    0.716430]: do_cacheid() - 131072 bytes WB cache (I:65536 D:65536 (separate)), 8-way assoc, 64 bytes/line
+[    0.716508]: [processor_init] processor 0 belongs to processor set 0 of type 0
+[    0.718702]: pmap_bootstrap: CTR_EL0=0x49444c004 L1Ip=3 IminLine=64 icache_pipt_state=1
+[    0.720100]: kprintf initialized
+[    0.720153]: initialize_screen: b=13C7A0000, w=00000320, h=00000258, r=00000C80, d=00000000
+[    0.720299]: pe_arm_init_interrupts: args: 0xfffffff00c8c6fa0
+[    0.720343]: pe_arm_map_interrupt_controller: soc_phys:  0x8000000
+[    0.720380]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[    0.720439]: pe_arm_init_debug: failed to find cpu-debug-interface
+[    0.720541]: Darwin Kernel Version 25.5.0: Tue Dec  8 14:06:28 UTC 2026; runner:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[    1.288221]: pmap_startup() init/release time: 543859 microsec
+[    1.288276]: pmap_startup() 734266 page entries, 0 of them excluded memory, 1 unused
+[    1.288397]: vm_page_bootstrap: 734266 free pages, 52166 wired pages
+[    1.295565]: VM bootstrap: 67 maps, 128 entries and 16 nodes available
+[    1.295622]: Enable all vm_debug options with boot-arg vm_debug=1
+[    1.296107]: Maximum number of VM swap files: 5
+[    1.296567]: bsd_pageable            : 0xfffffff0d71f3000 - 0xfffffff0db375000 (65M)
+[    1.296637]: compressor              : 0xfffffff0db375000 - 0xfffffff2db467000 (8G)
+[    1.296693]: gIOKitPageableFixed     : 0xfffffff2db467000 - 0xfffffff33b467000 (1536M)
+[    1.296749]: bufferhdr               : 0xfffffff33b467000 - 0xfffffff33bb7d000 (7M)
+[    1.296804]: kmem_ptr_range_0        : 0xfffffff33bb7d000 - 0xfffffff4b966f000 (5G)
+[    1.296859]: zone_meta               : 0xfffffff4b966f000 - 0xfffffff4bdf1a000 (72M)
+[    1.296921]: kmem_io                 : 0xfffffff4bdf1a000 - 0xfffffff4fdf1a000 (1024M)
+[    1.296979]: zones                   : 0xfffffff4fdf1a000 - 0xfffffff8fdf1a000 (16G)
+[    1.297035]: kmem_data_private_range : 0xfffffff8fdf1a000 - 0xfffffffa7ba0b000 (5G)
+[    1.297090]: ipc_kernel_map          : 0xfffffffa7ba0b000 - 0xfffffffa7da0b000 (32M)
+[    1.297148]: ipc_kernel_copy_map     : 0xfffffffa7da0b000 - 0xfffffffa7e20b000 (8M)
+[    1.297203]: kmem_data_shared_range  : 0xfffffffa7e20b000 - 0xfffffffbfbcfc000 (5G)
+[    1.297257]: mb                      : 0xfffffffbfbcfc000 - 0xfffffffbffcfc000 (64M)
+[    1.297396]: vm: "vm_compressor_mode" is 4
+[    1.297463]: Unable to find vm tag  for btlog
+[    1.297936]: zone_init: map VM    0xfffffff4fdf1a000:0xfffffff5978b2000 (2457M, 2457M usable)
+[    1.298046]: zone_init: map RO    0xfffffff5978b2000:0xfffffff5cabef000 (819M, 819M usable)
+[    1.298150]: zone_init: map GEN0  0xfffffff5cabef000:0xfffffff664588000 (2457M, 2457M usable)
+[    1.298254]: zone_init: map GEN1  0xfffffff664588000:0xfffffff6fdf21000 (2457M, 2457M usable)
+[    1.298351]: zone_init: map GEN2  0xfffffff6fdf21000:0xfffffff7978ba000 (2457M, 2457M usable)
+[    1.298450]: zone_init: map GEN3  0xfffffff7978ba000:0xfffffff831253000 (2457M, 2457M usable)
+[    1.298692]: zone_init: map DATA  0xfffffff831253000:0xfffffff8fdf1a000 (3276M, 3276M usable)
+[    1.298793]: zone_init: metadata  0xfffffff4b967f000:0xfffffff4bd67f000 (64M)
+[    1.298847]: zone_init: metabits  0xfffffff4bd67f000:0xfffffff4bdf0a000 (8M)
+[    1.298906]: zone_init: extra     0:0 (0B)
+[    1.303695]: VM bootstrap done: 65 maps, 104 entries and 12 nodes left
+[    1.349590]: IOKit IOMD setownership ENABLED
+[    1.349637]: ATM subsystem is initialized
+[    1.356755]: standard timeslicing quantum is 10000 us
+[    1.356813]: standard background quantum is 2500 us
+[    1.356957]: Scheduler: Default of clutch
+[    1.356989]: Setting scheduler priority decay band limit 18
+[    1.357210]: [processor_init] processor 1 belongs to processor set 0 of type 0
+[    1.357404]: [processor_init] processor 2 belongs to processor set 0 of type 0
+[    1.357579]: [processor_init] processor 3 belongs to processor set 0 of type 0
+[    1.357755]: [processor_init] processor 4 belongs to processor set 0 of type 0
+[    1.357924]: [processor_init] processor 5 belongs to processor set 0 of type 0
+[    1.358092]: [processor_init] processor 6 belongs to processor set 0 of type 0
+[    1.358262]: [processor_init] processor 7 belongs to processor set 0 of type 0
+[    1.358509]: Long logs support configured: size: 16384
+[    1.359066]: Firehose configured: 16 chunks, 8 io pages
+[    1.359129]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[    1.359181]: OSLog stream verification: 0
+[    1.368284]: Log queues configured: slot count: 72, per-slot size: 32768, total size: 2359296
+[    1.368398]: [trap_telemetry] trap_telemetry_init
+[    1.368798]: mig_table_max_displ = 90 mach_kobj_count = 381
+[    1.369275]: BANK subsystem is initialized
+[    1.370824]: debug_log_init: Error!! gPanicBase is still not initialized
+[    1.377980]: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+[    1.378105]: debug_log_init: Error!! gPanicBase is still not initialized
+[    1.378208]: kdp_core zlib memory 0x7000
+[    1.378762]: Registered coredump handler for kernel
+[    1.378806]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[    1.378911]: Initializing serial KDP
+[    1.380369]: corecrypto_kext_start (tracing disabled)
+[    1.380431]: FIPSPOST_KEXT [26427917] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+[    1.380815]: FIPSPOST_KEXT [26435376] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_hmac
+[    1.381302]: FIPSPOST_KEXT [26444745] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_integrity
+[    1.382249]: FIPSPOST_KEXT [26462737] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_indicator
+[    1.382370]: FIPSPOST_KEXT [26465039] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_ecb
+[    1.382468]: FIPSPOST_KEXT [26466904] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_cbc
+[    1.385898]: FIPSPOST_KEXT [26532059] fipspost_run_post:107: PASSED: (3 ms) - fipspost_post_rsa_sig
+[    1.414755]: FIPSPOST_KEXT [27080330] fipspost_run_post:107: PASSED: (28 ms) - fipspost_post_ecdsa
+[    1.416605]: FIPSPOST_KEXT [27115482] fipspost_run_post:107: PASSED: (1 ms) - fipspost_post_ecdh
+[    1.416852]: FIPSPOST_KEXT [27120190] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_ccm
+[    1.417051]: FIPSPOST_KEXT [27123959] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_gcm
+[    1.417211]: FIPSPOST_KEXT [27127018] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_cmac
+[    1.417329]: FIPSPOST_KEXT [27129252] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_hkdf
+[    1.441875]: FIPSPOST_KEXT [27595615] fipspost_run_post:107: PASSED: (24 ms) - fipspost_post_pbkdf
+[    1.442212]: FIPSPOST_KEXT [27602023] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_drbg_hmac
+[    1.442303]: FIPSPOST_KEXT [27603763] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_kdf_ctr
+[    1.442415]: FIPSPOST_KEXT [27605878] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+[    1.442697]: FIPSPOST_KEXT [27611241] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_xts
+[    1.442939]: FIPSPOST_KEXT [27615845] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_drbg_ctr
+[    1.442984]: FIPSPOST_KEXT [27616648] fipspost_post:229: all tests PASSED (61 ms)
+[    1.443303]: corecrypto_kext_start completed successfully
+[    1.443381]: iBoot version: 
+[    1.443425]: iBoot Stage 2 version: 
+[    1.801683]: IONVRAM.cpp:start:1447 - ...
+[    1.802906]: IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+[    1.803196]: IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[    1.803389]: IONVRAMCHRPHandler.cpp:unserializeImage:487 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x800, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[    1.803590]: IONVRAMCHRPHandler.cpp:unserializeVariables:584 - _commonSize 0x800, _systemSize 0
+[    1.803737]: IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+[    1.807935]: ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+[    1.811126]: memory outside the span: 0 pages adopted, 0 refused
+[    1.811331]: vm: creating swapout thread
+[    1.812405]: vm: creating swapfile creation thread
+[    1.812608]: vm: creating swapfile GC thread
+[    1.813182]: lockdown_mode: lockdown mode in nvram is off
+[    1.821699]: Darwin Image4 Extension Version 7.0.0: Fri Oct 30 01:13:25 PDT 2026; root:AppleImage4-374~17088/AppleImage4/RELEASE_ARM64E
+[    1.821825]: calling mpo_policy_init for AppleImage4
+[    1.822685]: Security policy loaded: AppleImage4 hooks (AppleImage4)
+[    1.823594]: AppleImage4: no legacy blob present
+[    1.823788]: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+[    1.824028]: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+[    1.824254]: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+[    1.824445]: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+[    1.824638]: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+[    1.824850]: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+[    1.825038]: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+[    1.825228]: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+[    1.825418]: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+[    1.825616]: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+[    1.825813]: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+[    1.826077]: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+[    1.828506]: AppleImage4: root power domain not yet available: 19
+[    1.842585]: AMFI: UDID support enabled: 2
+[    1.842674]: AMFI: queried model name from device tree: Mac17,11
+[    1.842778]: calling mpo_policy_init for AMFI
+[    1.842828]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+[    1.854990]: calling mpo_policy_init for Sandbox
+[    1.855831]: Applied builtin kext configuration.Security policy loaded: Seatbelt sandbox policy (Sandbox)
+[    1.860975]: calling mpo_policy_init for Quarantine
+[    1.861103]: Security policy loaded: Quarantine policy (Quarantine)
+[    1.864886]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    1.878893]: calling mpo_policy_init for EndpointSecurity
+[    1.878950]: Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+[    1.880783]: calling mpo_policy_init for vnguard
+[    1.880855]: Security policy loaded: Guarded vnode policy (vnguard)
+[    1.880949]: no external trust caches found (segment length is zero)
+[    1.881518]: keepsyms boot arg specified; keeping linkedit segment for symbols.
+[    1.886106]: No POST boot-arg set.
+[    1.898574]: PMRD: PMTraceWorker 0xe76532c32eafaea3
+[    1.900817]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[    2.014198]: IOG flags 0x3 (0x51)
+[    2.067103]: ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+[    2.067202]: ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+[    2.067273]: ACMTRM: isFastSimTarget: isFastSim = NO.
+[    2.067316]: AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=YES) -> true.
+[    2.067443]: AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+[    2.070850]: IOTimeSyncRootService::probe TimeSyncTime not ready yet
+[    2.072701]: PMRD: power event 7 args 0xe76532c161eca993 0x0
+[    2.072810]: PMRD: power event 7 args 0xe76532c161eca213 0x0
+[    2.094254]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[    2.094422]: MAC Framework successfully initialized
+[    2.125554]: using 14924 buffer headers and 9510 cluster IO buffer headers
+[    2.146254]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[    2.146504]: IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+[    2.146590]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[    2.146633]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[    2.146817]: IOServicePH::systemPowerChange to 0x30
+[    2.148391]: AMFI: developer mode is force enabled on this platform
+[    2.148790]: IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+[    2.148842]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[    2.148881]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[    2.148959]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[    2.149093]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[    2.149127]: PMRD: Force re-evaluating aggressiveness
+[    2.149165]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[    2.149295]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[    2.149338]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.149388]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[    2.149509]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.149552]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[    2.149645]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.149717]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0, _aotNow 0
+[    2.149763]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 60008)
+[    2.149876]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[    2.149917]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.149996]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x60008
+[    2.150037]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.151517]: IOCPUInterruptController: not registry member at registerService()
+[    2.151662]: cpu_start() cpu: 0
+[    2.152882]: cpu_start() cpu: 1
+[    2.153092]: arm_cpu_init(): cpu 1 online
+[    2.153879]: cpu_start() cpu: 2
+[    2.154049]: arm_cpu_init(): cpu 2 online
+[    2.154757]: cpu_start() cpu: 3
+[    2.154904]: arm_cpu_init(): cpu 3 online
+[    2.155712]: cpu_start() cpu: 4
+[    2.155878]:  vm_cache_geometry_colors: 16
+[    2.155910]: do_cacheid() - 131072 bytes WB cache (I:65536 D:65536 (separate)), 8-way assoc, 64 bytes/line
+[    2.155956]: arm_cpu_init(): cpu 4 online
+[    2.160421]: cpu_start() cpu: 5
+[    2.160554]: arm_cpu_init(): cpu 5 online
+[    2.166153]: cpu_start() cpu: 6
+[    2.166272]: arm_cpu_init(): cpu 6 online
+[    2.170890]: cpu_start() cpu: 7
+[    2.171159]: arm_cpu_init(): cpu 7 online

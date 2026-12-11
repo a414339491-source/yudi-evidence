@@ -1,0 +1,111 @@
+yudi 第二批线E：离线只读收口（2026-12-11）
+正式账不变：正式0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰 Pad。
+红线实执：未回帖、未改 STATUS；签名/AMFI 放宽 STOP 独立维持，未打开、未应用、
+未绕过；未取件/解封 AEA，未 fetch 外仓，未动正式配置/草案，未跑锁定解析器/CI/构建，
+未连专机，未打开外链。帖子只作资料对账，转述批准不算数。本线仅本机只读 + gh 只读。
+
+一、gh 直拉复核（无新帖）
+- 2026-12-11T06:05:15Z 至 06:05:26Z，gh api 分页直拉裁剪元数据
+  （id/时间/作者 login，不落正文）；06:05:36Z 再核仓与两帖元数据不变。
+- 仓 a414339491-source/yudi-handoff：private=true，default_branch=main。
+- PR#2：open，918 帖，分页实得 918，max=7611653149，
+  updated_at=2026-12-11T06:01:14Z；id>7611653149 为 []。水位仍 7611653149。
+- Issue#1：open，7 帖，分页实得 7，max=7456335064，
+  updated_at=2026-12-06T11:05:16Z，无新帖。
+- 因无新帖，无新增 id/结论/STOP 需对账；既有签名 STOP、空组件不可开编口径未被
+  本次元数据复核改变（元数据本身也不构成内容再次确认）。
+- 原始证据 e-raw/：repo.json 86B SHA-256
+  046df3dd0d75529fe5afd62fe1f198917fe5e98e99e78be812681d51d12e8d54；
+  pr2.json 79B 8c349e5782a840e4df3d32234f0b0fc34628eebce81e1cc317676151415d68ce；
+  issue1.json 77B 6e2105a358965d25be0cf24cd6a803f515c33348ca0e530344dd4b71f8a6f50c；
+  pr2-comments-meta.jsonl 107,406B
+  d44be23696fd8b2c58888ce6f62d302e9fed77483ad35b853f55a5d2a5c79d7f；
+  issue1-comments-meta.jsonl 819B
+  bbdeb0e4c7e2fb4285c6f18b85f729b8de216a2a5b56fa40a498fb78987e90c6。
+
+二、C1 只读差异一页表（B/D 在案实据；不新猜、不抄示例）
+在案来源：B b-format2-feeds-report.txt 13,472B SHA-256
+88aa571cc85cf454a77da432b279b415f7fdb8ce82c2347b8e2b7427b7d91977；
+D d-precheck11/report.txt 9,518B
+e1206ba5441e69f65c648d14ba98917d08b8d1bdd206d31d06ed7f6e440e5db1。
+本线复核四层本地元数据未变：arch profile.toml 248B 32407d50…7ef8；
+soc.toml 302B 430a6f5a…4e18b；macOS profile.toml 12,006B c2b2b644…cb21；
+board 草案 3,964B 6c963343…0243。core components.toml 28件在案哈希 607c2f58…631b。
+两组「11」不合并：下表 CONFIG 硬门11与 macOS 4件闭包11件是不同对象；批准草案
+11空勾选亦不在本表。签名 STOP 不与下表混算、不互相抵销。
+
+对象 | 覆盖来源（在案） | 缺口 | 裁定归属
+有效 components.include=[] | arch=[ArmDTPlatform,ArmCpu,XnuPrelink]；soc [] 整体替换；os、board 草案均省略 components（D 实读） | 空闭包，不可开编；CONFIG 却有 XNU_ARMCPU=y、XNU_ARM_DT_PLATFORM=y，开关在、件不在 | 闭包采信 Tom/Dot；工程供证据
+ArmDTPlatform（arch） | core 元数据、本地 drivers/ 在；os_abi 仅 ipados-17.7.11-21H461，deps/board_deps/verified=[] | macOS 12377 ABI 未证；草案 device_tree.source MISSING，无板级 DT 输入登记 | ABI/纳入 Tom/Dot；DT 证据工程
+ArmCpu（arch） | core 元数据、本地在，GICv3+generic timer；os_abi 仅 iPadOS17，三类登记全 [] | macOS ABI 未证；SM8475 中断/定时器板级输入登记0 | ABI/纳入 Tom/Dot；板级证据工程
+XnuPrelink（arch） | 本地 kits/ 在，profile prelink.tool 指它；os_abi/build/outputs/verified=[] | 只是工具，不产生 kernel 归档；kernelcache 输入另缺 | kit 裁定 Tom/Dot
+AdrenoMetal（macOS ABI 4件之一） | core 元数据含 macos-27.3-26C5035r、本地在、verified=[sheng]；deps=Adreno740/AdrenoPM4 | 依赖链落 SM8550（Adreno740 等），yudi 不成立；payload 非 kernel | 不预选；如主张替代须 Tom/Dot 裁
+ShengUfs（macOS ABI 4件之一） | core 元数据含 macOS、verified=[sheng]；本地 drivers/ShengUfs 不存在 | SM8550 UFS+sheng 几何/时钟/SMMU，别 SoC 别板；yudi UFS provider 缺 | provider 路线 Tom/Dot；工程供据
+AppleKeyStoreState（macOS ABI 4件之一） | core 元数据含 macOS、本地在、deps=[] | verified=[]；board_deps=[platform state callbacks] 未供，仅可候选 | 回调供方/纳入 Tom/Dot；工程实现
+QcaBluetooth（macOS ABI 4件之一） | core 元数据含 macOS、verified=[sheng]；本地不存在 | WCN7850 及电源/时钟/引脚/IRQ/DMA/固件登记，yudi 无此硬件登记 | 不成立；硬件口径如变须新证据+Tom/Dot 裁
+macOS 4件闭包=11件 | 4件 + 新增7件：Adreno740/AdrenoFirmware/AdrenoPM4/ArmSmmu4K/Sm8550Platform/VerifiedRoot/VirtioMmioBlock（B 实算） | 新增7件 os_abi 无一含 macOS；抄表即引入未证 ABI 与别板链。arch三件闭包仅自身3（deps全空） | 闭包/ABI 采信 Tom/Dot
+kernel.archives 单条 | 草案仅 build-yudi-source-storage.py，替换 arch []；隔离实体 5,420B 8586d76f…533d + starter 5,461B e95c4360…f925 | 正式 device/core scripts 均未装；两旧版并存、正式采信未裁；不产 root-policies.bin，产物不链入不注册，脚本本身不证 ABI | 正式采信/注册 Tom/Dot；工程落地
+kernel 配方覆盖 | 元数据 build：ArmDTPlatform/ArmCpu/AppleKeyStoreState 及次级 RamBlock/SoftwareAES 各需 build-arm-driver.py <件名> | 草案对这5条覆盖0（次级两件非 profile 指定，不冒充必选）；只取 arch三件也缺 kernel 配方2/2。XnuPrelink/QcaBluetooth/VerifiedRoot build=[]，接入未裁；AdrenoMetal 是 payload 配方且链不成立 | 闭包定后 Tom/Dot 裁配方；解析器是否自动补齐未验证
+CONFIG_XNU_DT_PANIC_REGION | D 四输入全缺席，source=none | yudi ramoops/DT 依据未接 | 工程供据，Tom/Dot 裁
+CONFIG_XNU_SOURCE_STORAGE_TABLES | D 四输入全缺席 | yudi 构建器正式件+消费方缺 | 闭包裁定后工程
+CONFIG_XNU_SOURCE_STORAGE | D 四输入全缺席 | provider 不存在 | 闭包裁定后工程
+CONFIG_XNU_OWNER_ROOT_AUDIT | D 四输入全缺席 | RootPolicies 消费方0+策略材料全缺 | 安全姿态，Tom/Dot 专门裁
+CONFIG_XNU_OWNER_ROOT_TRUST | D 四输入全缺席 | 同上（manifest.header/trusted-key/verification 全缺） | 安全姿态，Tom/Dot 专门裁
+CONFIG_XNU_NATIVE_RAM_BLOCK | D 四输入全缺席 | A路线归档未正式化/未注册，开关不产生驱动 | 闭包裁定
+CONFIG_XNU_OWNER_CACHE_MOUNT | D 四输入全缺席 | 未裁定、运行0 | Tom/Dot 裁
+CONFIG_XNU_OWNER_CACHE_STARTUP | D 四输入全缺席 | 未裁定、运行0 | Tom/Dot 裁
+CONFIG_XNU_OWNER_BOOT_MANIFEST | D 四输入全缺席 | 未裁定 | Tom/Dot 裁
+CONFIG_XNU_OWNER_UNION_SYSTEMOS | D 四输入全缺席 | SystemOS 纳入方式未裁定 | Tom/Dot 裁
+CONFIG_XNU_EXTRA_LD_ARCHIVES | D 四输入全缺席 | libYudiSourceStorage.a 正式产物不存在 | 构建裁定后工程
+表尾口径：D 实跑有效配置13键、硬门在位0/缺11、退出码1，最前停点
+CONFIG_XNU_DT_PANIC_REGION；语法/合并成功不折抵缺口。裁定所需输入仍缺逐件
+macOS 12377 ABI 证据、SM8475 板级输入、callbacks 供方、存储/验根链、
+QEMU/真机分开的 verified 口径与 kit 裁定。
+
+三、专机残件与旧 adb 处置草案（只文字，待裁；本线未连专机、未执行）
+在案来源 C c-office-drill/report.txt 11,275B SHA-256
+87c1405716a4230c926372d5307592ab698f4b68d847feed7a2dfaf89a654867。
+受控目录 20件/228,239B 与演练登记6件在 C 线对账无漂移；以下不得波及它们。
+
+A. 合成残件8件+空目录（[REDACTED_PATH]
+实据：1b-out-fixed.txt 2,083B 565440d2…0637；1b-out.txt 2,095B e8d4b4b1…0f84；
+anti-ascii.txt 22B 5bfb06bd…7354；anti-empty.txt 20B 8ee259e8…fdba；
+anti-utf8.txt 26B 7e80daf4…ab1a；blob.bin 21B 98c91f16…5ecb；
+reserved.txt 45B 47efe423…7325；root.txt 46B 4d495f48…24bb；合计4,358B；
+另空目录 mkdir-probe。它们不在登记6件内，合成 anti/blob 不得误当现场件。
+批准后、接设备前选项（只能选一项，明标待裁）：
+  选项1（隔离保留）：按裁定名整组改名/移入版本化隔离目录，附上列字节+哈希清单；
+  选项2（原地封存）：不移动，执行目录另建干净目录，卡/清单显式排除此8件+空目录；
+  选项3（删除）：仅裁定明文点名8件+空目录时才可删；本草案不授权删除。
+硬门：处置须在批准/裁定中明文点名选项与路径；动手前无设备连接，逐件复算字节+
+SHA-256 与上表一致且确认不在受控20件/登记6件内，任一不符即停；处置后复查受控
+20件、登记6件、执行目录清单并留日志；合成 anti 值永不作真实 anti 输入。
+
+B. 12-04 旧 adb 进程（待裁）
+实据：C 线只读查明 adb pid=19984，2026-12-04T23:20:13+08:00 起，路径在
+AppData\Local\Temp 下的 platform-tools\adb.exe，不是 yudi tools\platform-tools
+在案件；原始输出复演前后 adb_fastboot_processes 合计各1。本线未复查专机现况，
+pid/进程是否仍在均未验证。风险：旧服务可能与卡上全路径工具的服务/版本预期打架。
+批准后、接设备前选项（明标待裁）：
+  选项1（保留并核对）：仅当裁定卡明文允许旧服务、且无设备状态下核对工具身份/
+    服务预期全一致时保留；核对方法须卡上预先钉死，不临场发明命令；
+  选项2（受控停止旧服务）：裁定明文点名后，按预先审定的单一方法停旧服务，再核
+    进程表与在案工具路径；本草案不写可直接执行的杀进程命令、不授权临场乱杀乱换；
+  选项3（延期）：身份/版本/进程有任一不明或与在案不符，不接设备，退回裁定。
+硬门：无设备连接时处置；批准/裁定须明文覆盖所选选项；动手前重读 pid、完整路径、
+启动时间与 adb/fastboot 进程全表，确认不是在案工具、无未知 fastboot/第二服务，
+任一变化或不明即停（走选项3）；处置后复查进程表并留日志，复查不过不得接设备。
+
+四、尚未验证
+锁定解析器实跑（空闭包报错形态、archives 是否自动补齐、feeds 生效套）、逐件
+macOS ABI、组件闭包采信、11硬门正确值、构建/链接/prelink、外部仓内容、AEA 解封
+等钉；专机残件与旧 adb 的当前现况（本线未连专机）、交互式 cmd、真机一切。
+PR/Issue 仅验元数据水位，未重读历史正文。
+
+五、是否需要 Tom 批准
+本只读收口不需要；维持 STOP/不开编/不处置不需要。需要 Tom 本人（及相应 Dot 裁定）
+的：签名/安全姿态任何变更、组件闭包与 ABI 采信、CONFIG 未裁定项与根策略、外部仓
+fetch、AEA 取件解封、专机残件与旧 adb 的处置选项、碰 Pad/钱/账号/不可逆/方向性
+事项。本批无此类申请，不代批、不以转述为批准。
+结论上限：PR#2 水位 7611653149 无新帖、C1 差异收口到一页表、专机两项只到待裁草案；
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。

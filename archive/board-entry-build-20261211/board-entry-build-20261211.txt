@@ -1,0 +1,44 @@
+yudi 线1 板级固件：入口三层隔离差异 + 配置硬门（2026-12-11，PR #2 帖 7607302182）
+口径：Tom 2026-12-11 定继续其他线路、验根绕过线不做；例行直接做、实体证据、不碰 Pad（未解锁/未临时启动/未刷写/未接 Pad 新读取）。正式账可刷0/1、DO NOT BOOT、板级集成0/4。已完整读 entry-handoff-review-20261211.txt（12,133 B）、STATUS.md 对应段（:584/:586/:605 等）、board-first-gap 与 dt-hw-fields 报告。原件只读、不改上游冻结脚本、不猜地址/槽位/MPIDR。
+
+结论
+按评审顺序（配置→无槽保存→HobConstructor→MemoryPeim扣留→发HOB→DXE）隔离差异已施工：board-entry-20261211.diff 17,683 B SHA-256 03074ff132b706d0d38368a27c4a9c6a86e1d810c6b2124480bdf40d2259c9e4，6 件（orig/ 与 new/ 两树同目录留档）。配置层无地址、做成缺运行时证据包即拒编的硬门；因此集成试编未做且本就不应做（评审 R2a：证据包未到差异自身应被拒），不造假头绕门。宿主合成 8/8 + 静态 11/11，宿主验证不等于 EDK 同次编译/集成。集成0/4、可刷0/1、DO NOT BOOT。
+
+差异内容
+(2) 配置硬门（Pi.c + yudi.dsc 注释）：#include "YudiRuntimeEvidence.h"（故意缺席）+ 未定义 YUDI_RUNTIME_EVIDENCE_PACK_VERIFIED 即 #error；注释明列证据包须与定版 PcdUefiMemPoolBase/Size、栈、PlatformMemoryMapLib 表同批评审落地，继承 sm8475 值不是已审 yudi 值，硬门使构建在包落地前必然失败、旧值无法静默出货。R2c 不热换池写明。yudi.dsc（原 1,069 B）只加注释、零新值。
+(1) 无槽保存：ModuleEntryPoint.S 删 FixedPcdGet64(PcdDeviceTreeStore) 无条件写（旧槽落 cdsp_secure_heap no-map，在案），adr 存 Sec 自有 gYudiEntryArg0（.quad，入口原值、不命名正式 FDT）；FdtParserLib.h FDT_DIRECT 同批改读该变量。本轮专机全树 grep 实证：FDT_DIRECT 仅 FdtParserLib.h:27 + MemoryInitPeiLib.c:9；PcdDeviceTreeStore 消费仅入口 + FdtParserLib.h:46（余为各 dsc 与 PrePi.inf/PeiMemoryAllocationLib.inf 声明，声明残留未动）。同次 map 仍须证 R1b，源码 grep 不顶替 map。
+(3) MemoryPeim 扣留：新增 YudiPayloadRanges.h（界检解析：非零/8对齐/魔数/total>=40/版本>=17/结构与字符串区间不越 total/节点名与属性名 NUL 界/chosen 须根直接子节点/initrd 长度恰4或8/不重复/end>start/溢出拒）；MemoryInitPeiLib.c 在 GetFdt() 之前先校验入口原值（不让既有解析器先解引用未验值），GetFdt NULL 改显式返回；容量档选定后、静态表发布前 YudiValidatePayloadRanges：两区间 4KiB 扩页（明示规则，覆盖 512B 取整尾部在案问题；扩页出含行即拒不钳制），各须全含于一行已发布 Conventional（跨行/no-map/无证据落点全拒），不交 UEFI pool（HOB list/堆/尾栈）、FD（Pi.c 以 PCD 填 gYudiFdBase/Size 传入，不猜）、彼此不交；发布时 YudiAddHobCarved 把区间从 Conventional 切出为 EfiReservedMemoryType，MMU 表保留原行。失败显式返回。
+发布方：Pi.c MemoryPeim 失败全构建类型停机（while(TRUE)，不靠可能被编掉的 ASSERT），PlatformPeim 后才 BuildGuidDataHob([REDACTED], 首 UINT64=入口原值)。任一门失败不降级、不兜底旧槽/旧 pool。
+
+试编判定（未试编，理由双条）
+1. 设计拒编：硬门头缺席，隔离验证 `fatal error: YudiRuntimeEvidence.h: No such file or directory` rc=1——这正是 R2a 要的行为；造空头/假 VERIFIED 试编等于绕门，不做。
+2. 通道：专机 10:04 实查空闲（WSL load 0.00/0.00/0.00、available 7,073 MB；Windows CPU 7%，python/claude/clang/pytest 无在跑重活迹象，仅 node 26408），原件与 grep 已取；其后 office-ssh proxy closed during CONNECT 三次（rc=255），未再撞。KernelFdtDxe 的 FDT 来源因此未复核（只证它不读固定槽）。
+
+验证（validation.log 902 B SHA-256 81a1eee7793b9da77263c0116e15d85bfb529f53da223a4998e28584a8fee0de）
+- 宿主 gcc -std=c11 -Wall -Wextra -Werror 编解析器+合成 FDT 8/8 rc=0：valid8/valid4 过（initrd 区间逐字回读），坏魔数/无 chosen/end<=start/长度5/重复属性/截断拒，零/未对齐拒。合成件测后已删，生成器 host-test.py/host-test.c 留档。
+- 静态 11/11 rc=0：无槽写读、无槽保存先于清 x0、硬门头缺席、include+#error、HobConstructor<MemoryPeim<HOB<DXE 顺序、显式停、解析先于 GetFdt、校验先于发布循环、切分发布在用、新增行无新地址（GUID/魔数外无 8 位以上 hex）、GUID 逐字。首跑 10/11 系检查脚本把注释里的旧槽名误判，修正为只查指令后 11/11，如实记。
+- 未验：EDK 同次编译（类型/INF 闭包/adr 范围）、链接 map、汇编工具链语义（本机无 aarch64/clang）、运行。
+
+首缺证据包（逐项：缺什么 / 从哪来 / 真机还是离线）
+E1 ABL 内存图 + 真实 DRAM 上限（原厂 /memory 全零）/ ABL 日志或真机探针读运行时 DTB / 真机（另批准）。
+E2 16 动态池 + trust_ui_vm 实际落点 / 运行时 DTB reserved-memory / 真机。
+E3 x0 语义与 DTB/initrd 实际起止、ABL 装载址、帧缓冲实址/stride / 真机探针 / 真机。代码运行时会校验，但 pool 定版须先知载荷落点保证。
+E4 UEFI 阶段复用权 + ABL/XPU 保护（no-map 区可否复用）/ 真机探针为主，厂商文档只能旁证 / 真机。
+E5 次核是否进 _ModuleEntryPoint（R1c 覆盖裁定）/ ABL/BootShim 行为 / 真机或可信上游证据，离线源码证不了 ABL。
+E6 全 pool（HOB list+堆+尾栈）不交证明 + 8 行 Conventional 逐行所有权 + 定版 PCD/栈/内存表 / E1-E5 到齐后离线求交计算（dt-hw-fields 脚本可复用）/ 离线，但前置全真机。
+E7 同次链接 map：FDT_DIRECT 消费方集合、adr 范围、Sec 变量映射/可写 / 证据包落地后隔离试编产物 / 离线（试编须另批准）。
+顺序：E1-E5（一次真机探针应合并取齐）→ E6 定版+证据头同批评审 → E7 试编验 map。任一缺，硬门保持拒编。
+
+尚未验证：同上 E1-E7、KernelFdtDxe FDT 来源、INF 中旧槽 PCD 声明残留处置、EDK 编译/运行 0。
+是否需要启帆批准：本隔离差异不需要；真机探针、应用差异、试编集成 FD 须另行批准。
+
+实际命令与退出码
+[A] 读评审/board-first-gap/dt-hw-fields/STATUS 对应段 rc=0
+[B] office-ssh WSL uptime/free/ps + Windows CPU（rc=1 因 WSL 提示尾，数据完整）；只读 tar 取原件 8 件 rc=0，哈希与在案一致（b8aa5b0e/cddcea96/f1435186/a191b3fc/949898d7/d2b889c9 等）；grep FDT_DIRECT/PcdDeviceTreeStore rc=0；其后三连 proxy closed rc=255
+[C] 本地施工 new/ + diff -ruN（rc=1=有差异）17,683 B；host-test+static-check+硬门隔离验证见 validation.log
+[D] gh api private=true 实查后 PR #2 评论 7607302182 rc=0
+未改 STATUS.md（协调者统一同步），可粘贴段如下。
+
+--- STATUS 可粘贴段 ---
+## 2026-12-11 线1板级固件入口三层隔离差异+配置硬门（帖 7607302182）
+- 按 entry-handoff-review 顺序施工隔离差异（未应用专机树/未改冻结脚本）：(1) 入口删固定槽写、x0 存 Sec 自有变量，FDT_DIRECT 同批迁移（全树 grep 消费仅 MemoryInitPeiLib，map 仍未证）；(2) 配置硬门 YudiRuntimeEvidence.h 故意缺席+#error，yudi.dsc 零新值，证据包未到必然拒编；(3) MemoryPeim 界检解析 FDT+/chosen initrd、4KiB 扩页全含一行 Conventional 才切出 Reserved，失败显式停，PlatformPeim 后才发入口 HOB。差异 17,683 B SHA-256 03074ff132b706d0d38368a27c4a9c6a86e1d810c6b2124480bdf40d2259c9e4；宿主合成8/8+静态11/11 rc=0，硬门隔离 rc=1 如设计。专机 10:04 空闲（load0/Win7%）后通道 proxy closed 三次；试编未做（R2a 拒编，不造假头）。首缺证据包 E1-E7：ABL图/DRAM、动态池、x0/载荷实址、复用保护、次核（真机）→全pool不交+8行所有权（离线）→同次map。报告 board-entry-build-20261211/board-entry-build-20261211.txt。集成0/4、可刷0/1、DO NOT BOOT，未碰 Pad。

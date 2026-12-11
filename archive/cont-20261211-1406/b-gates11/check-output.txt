@@ -1,0 +1,52 @@
+PASS fields 97 rows
+PASS XNU_DT_PANIC_REGION fields MISSING x1
+PASS XNU_SOURCE_STORAGE_TABLES fields MISSING x1
+PASS XNU_SOURCE_STORAGE fields MISSING x1
+PASS XNU_OWNER_ROOT_AUDIT fields MISSING x1
+PASS XNU_OWNER_ROOT_TRUST fields MISSING x1
+PASS XNU_NATIVE_RAM_BLOCK fields MISSING x1
+PASS XNU_OWNER_CACHE_MOUNT fields MISSING x1
+PASS XNU_OWNER_CACHE_STARTUP fields MISSING x1
+PASS XNU_OWNER_BOOT_MANIFEST fields MISSING x1
+PASS XNU_OWNER_UNION_SYSTEMOS fields MISSING x1
+PASS XNU_EXTRA_LD_ARCHIVES fields MISSING x1
+PASS XNU_DT_PANIC_REGION absent effective inputs
+PASS XNU_SOURCE_STORAGE_TABLES absent effective inputs
+PASS XNU_SOURCE_STORAGE absent effective inputs
+PASS XNU_OWNER_ROOT_AUDIT absent effective inputs
+PASS XNU_OWNER_ROOT_TRUST absent effective inputs
+PASS XNU_NATIVE_RAM_BLOCK absent effective inputs
+PASS XNU_OWNER_CACHE_MOUNT absent effective inputs
+PASS XNU_OWNER_CACHE_STARTUP absent effective inputs
+PASS XNU_OWNER_BOOT_MANIFEST absent effective inputs
+PASS XNU_OWNER_UNION_SYSTEMOS absent effective inputs
+PASS XNU_EXTRA_LD_ARCHIVES absent effective inputs
+PASS defconfig hash in-case
+PASS board draft hash in-case
+PASS baseline DT_PANIC 0/1
+PASS baseline RAM requires AES if no source storage
+PASS baseline AUDIT requires crypto
+PASS baseline TRUST requires audit+block
+PASS baseline CACHE_MOUNT requires trust
+PASS baseline CACHE_STARTUP requires mount
+PASS baseline MANIFEST requires startup
+PASS baseline DATA_MOUNT requires manifest
+PASS baseline UNION requires startup+no cryptex fallback
+PASS baseline EXTRA_LD appended L793
+PASS baseline has no SOURCE_STORAGE_TABLES
+PASS series contains native-dt-panic-region
+PASS series contains offline-owner-boot-manifest
+PASS series contains offline-owner-root-binding-audit
+PASS series contains offline-owner-systemos-mount
+PASS series contains macos-owner-root-authenticated-open
+PASS yudi storage script hash
+PASS yudi storage builds libYudiSourceStorage.a
+PASS yudi storage no TABLES/root-policies
+PASS yudi storage includes NativeRamBlock.cpp
+PASS sheng builder TABLES=userdata shape
+PASS RamBlock component registered
+PASS macOS policy dir absent
+PASS libYudiSourceStorage.a absent locally (ship+draft+storage-install)
+PASS ramoops official report in-case
+PASS approval 11 separate
+summary ran=51 pass=51 fail=0

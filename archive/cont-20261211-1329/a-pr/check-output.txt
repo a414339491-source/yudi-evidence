@@ -1,0 +1,21 @@
+REPORT continue-20261211-1309/a-office-delivery/report.txt size=8855 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1309/b-pr-report.txt size=11753 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1309/c-usb-u2/report.txt size=8228 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1309/d-rollback-align/report.txt size=5121 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1309/e-usb-consumer/report.txt size=9809 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1309/f-dt-candidates/report.txt size=9924 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1325/a-report.txt size=8128 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1325/b-pr-report.txt size=6955 size_ok=True sha_prefix_ok=True
+REPORT continue-20261211-1325/c-rollback-report.txt size=9039 size_ok=True sha_prefix_ok=True
+POLICY_DIR exists=True
+META App/manifest.header.bin size=544
+META App/trusted-key.bin size=395
+META App/verification.json size=508
+META OS/manifest.header.bin size=544
+META OS/trusted-key.bin size=395
+META OS/verification.json size=513
+META SystemOS/manifest.header.bin size=544
+META SystemOS/trusted-key.bin size=395
+META SystemOS/verification.json size=511
+SHENG_GIT head=1dea4c6533b7 clean=True
+SCAN files=20959 image_exact_size_hits={[REDACTED]: 0, 2917138432: 0, 54525952: 0} vroot=0 root_policies_bin=0

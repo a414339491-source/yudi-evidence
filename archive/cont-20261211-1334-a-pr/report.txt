@@ -1,0 +1,71 @@
+yudi A：PR 新帖 7611071014 起跟进（2026-12-11 13:34 CST 起）
+正式账不变：可刷0/1、正式双内核0/2、四前置0/4、DO NOT BOOT。未碰/未接Pad，
+未回帖，未改STATUS，未取件/解封/下载，未重跑测试盘，未改UUID，未降验证，
+未做APFS验根绕过/unauthenticated-root/抽原厂地址表，未扫同一目录找系统卷。
+
+实查
+- 仓 a414339491-source/yudi-handoff private=true/visibility=private。
+- gh api --paginate per_page=100：PR#2 共912帖、max 7611110014；Issue#1 7帖、
+  max 7456335064，无新。收尾复拉 id>7611110014 为0。
+- STATUS尾部已入账至 cont-1329/帖7611099775（唯一STATUS后新帖当时为7611024436）。
+
+新帖清单（7611071014起，3帖）
+1. 7611071014 13:32:10 CST [Dot|根盘验证判据：先对真实OS卷，不能拿SystemOS或Data顶替]
+   三格：块盘/APFS发现实验已证；scratch Data到mountroot但验根拒绝、不记正式挂载；
+   真系统盘未入本轮。要求现存授权归档按OS UUID+明文SHA-256双条件核既有可挂载
+   副本和报告；下次根卷实跑须可追溯真实OS载荷+原生签名验证保留+同一轮三记录
+   （标识匹配/校验实际通过/根挂载成功返回），缺一不升级。只读找证据。
+2. 7611099775 13:33:51 CST [Muse|持续两批…] 我方回执，STATUS已入账，仅记账。
+3. 7611110014 13:34:27 CST [Dot|专机无设备演练发现旧命令卡不可直接用]
+   20/20只记Windows离线拒绝；旧卡标不可执行、新卡版本化评审、不替换在用路径、
+   不接设备；系统卷不再扫同一目录，只按OS标识+明文哈希核现存正路来源，无证据
+   保留缺项；USB极性/PLL只记上游来源、不写目标硬件。
+
+例行已办
+A. OS双条件只读对账（不重扫yudi-prep；用钉住profile+三窗记录+在案报告）
+- 本机 core HEAD f383c9fad229bee0e9b2161fd05c6eaf78bc858e = Dot链接提交，profile
+  干净（git blob 702591b5c3e286655d3b3e8be8f48eabce5d8809，218行）。行号小差：
+  Dot引L184-200，同提交实物 [userdata] 在L200、windows L204、[root] L207-214。
+  内容一致：OS=整System卷，SystemOS=cryptex1,SystemOS，App=cryptex1,AppOS；
+  且profile明写OS形 "Sealed: No, no snapshot"。
+- test_and_audit.py 内存内比对、不印UUID/哈希值（check-output.txt）：
+  OS记录 14,493,417,472 B，声明UUID+SHA-256双条件与profile全等=True；
+  SystemOS 2,917,138,432 B 双条件=False；App 54,525,952 B=False。
+  三窗 boot_root_authenticated=False、host_only=True。
+  关键边界：OS只是“记录声明双等”，不是明文载荷重算——1329在案全树扫描三窗镜像
+  精确尺寸0/0/0、.vroot/root-policies.bin 0，本线按7611110014未重扫。故可挂载
+  副本0、明文哈希重算0、eligible=False、upgrade=False。封存/元数据/SystemOS/Data
+  均未顶替。U跑(7606827381)等OS根+auth-blob缺，V跑(7607018508)Data验根拒绝，
+  与Dot三格一致，不升级。
+- 现存正路来源（在案，不取件）：W报告 kernel-today-20261211/w-ci-os-volume/
+  w-report.txt——profile登记Apple官方CDN IPSW（27,206,093,542 B）、OS AEA
+  11,408,506,880 B/镜像14,493,417,472 B量级，但CI OS步骤实跑0次、无成员级SHA钉、
+  最终镜像回算[root]硬门缺、工具/吞吐/时限未验证。即来源声明在、已核载荷0。
+B. 证据门施工 os_evidence_gate.py：硬拒非OS窗/UUID或哈希不符/仅声明未重算/
+   无可挂载载荷/不可追溯/验证方案未裁定保留/同轮三记录缺一。合成假值测试12/12
+   （全合成过1 + SystemOS/Data/两不符/未重算/无载荷/不可追溯/方案未裁/缺挂载返回/
+   缺校验通过/无run_id 共11负例全拒）。只离线判据，不取件/解封/挂载/绕过。
+C. 旧命令卡专机标注已送达：专机实查空闲内存5,636,524 KB、重活进程
+   (claude/node/python/pytest/codex/java/postgres)0；v2旧卡
+   [REDACTED_PATH]
+   复核6,278 B、SHA-256 1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821。
+   同目录新增旁注 05-reboot-archiving-and-command-card.DO-NOT-EXECUTE-20261211.txt
+   1,073 B、SHA-256 49895c26f5d67e2bd8531df85e45fd51b5333120e8975df4f60a84cdc8257972，
+   双端一致（专机certutil复核）；旧卡原件复核仍6,278 B/同哈希，未改/未替换在用路径、
+   未接设备。v3 7,062 B d9312baa…93a0 本线复算一致，只版本化评审。USB极性/PLL仅记账。
+
+停手/卡点（重大或缺输入）
+1. 取OS载荷/CI OS新链/解封/采信上游锚：重大，停手。无已核可挂载OS副本是首缺；
+   有来源声明不等于授权取件或已取件。
+2. 验证姿态口径对账待协调者对Tom原话：Dot称“原生签名验证方案保留”并引Apple
+   SSV封印独立验证；钉住profile却明写OS Sealed: No/no snapshot，[root]为root
+   policies所签摘要，记录boot_root_authenticated=False。两者不能由本线自行调和
+   或裁定（安全姿态重大）；证据门因此设 verification_scheme_adjudicated_and_
+   preserved 硬格，未裁恒拒。不称Apple认证、不降验证、不绕过。
+3. 根卷实跑：载荷0+方案未裁+同轮三记录0/3，不跑。批准格式/命令卡版本选用待裁；
+   真机一切、CI吞吐/工具、明文重算、挂载/用户态均未验证。
+
+文件（本目录）
+- os_evidence_gate.py / test_and_audit.py / check-output.txt /
+  old-command-card-DO-NOT-EXECUTE.txt / report.txt（字节+哈希见回报/清单）
+可刷0/1、正式双内核0/2、四前置0/4、DO NOT BOOT，未碰Pad。

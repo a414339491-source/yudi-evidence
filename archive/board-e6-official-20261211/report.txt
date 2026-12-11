@@ -1,0 +1,36 @@
+yudi B2 板级禁止/动态表并入 E6 复算（2026-12-11，未碰 Pad、未回 PR、未改 STATUS）
+
+结论：官方表并入后三冲突一字不变，E6 仍 2/10。官方源的作用是把第(1)项「固定区全矩阵」从单源（V14 包）升为双源一致（小米官方 cape 36/36 reg+no-map 差异 0、ramoops 官方 common 文件逐字一致），不关闭任何新项——运行时占用证据仍 0，故不抬计数。集成 0/4、可刷 0/1、DO NOT BOOT。
+
+方法与来源
+- 自写 e6_official_check.py（此前任何脚本未运行，包括 pr-follow 的 check.py 与旧 e6_check.py，只读其报告）。直解析 forbidden-dynamic-table.txt（3,160 B，SHA-256 fdf51d17d1a884638bffe7a3fdae95884c0bdbfa52fa1e99668efcd53f556f6d，本轮 sha256sum 复核）、继承 sm8475.dsc PCD、HOB 证据内 PlatformMemoryMapLib 行。交集字节用区间并集，splash/rdump 重叠不双计。rc=0，测试 15/15（3 区间逻辑合成+12 数据断言），全量输出 e6-official-output.txt。
+- 表结构复核：固定 36 全 no-map、内部重叠 0、并集 0x22C1D000；+ramoops 0x2301D000（正好 +0x400000=4MiB，与 pr-follow「Dot 静态账少 4MiB」定案吻合，ramoops 与 36 区无重叠）；entry40 3（ramoops 官方实证，cont_splash 0xB8000000+0x2B00000 / disp_rdump 0xB8000000+0x1400000 仍只包证据、互相重叠 0x1400000）；动态无静态 reg 16。mpss 0x8BC00000+0x13200000 保留禁止（overlay disabled 不释放）。
+- 一处保守口径：动态栏有 ramoops_region、固定栏有 entry40/ramoops，两者是否运行时合并为同一节点，静态源不能定案——动态未知仍按 16 计，不自行减 1，留解锁日运行时 FDT 裁。
+
+复跑结果（继承值，非 yudi 定版；0 交≠可用）
+1. pool [0xA0000000,0xAEB00000) 交 5 区并集 0x35C0000（22.9%）：adsp 0x2E00000、xbl_ramdump 0x280000、xbl_sc 0x40000、global_sync 0x100000、ramoops 0x400000。HOB 自由跨度同 5 区同量。ramoops 现为官方+包双源，冲突证据更硬、数值不变。
+2. 双栈：实际 SP 栈 [0x9F590000,0x9F5D0000) 100% camera no-map（汇编先清零设 SP）；声明尾栈 [0xAEAC0000,0xAEB00000) 固定区 0 交——动态池/载荷/DRAM/保护全未知，不是可用证明。双栈同审口径不变。
+3. cdsp 旧槽 PcdDeviceTreeStore=0x83300000 落 cdsp_secure_heap [0x80C00000,0x85200000) no-map 内（偏移 0x2700000）；槽大小所读源无，不猜，按点判已冲突。
+4. FD [0xCE000000,0xD0000000) 固定区 0 交——只是筛除一项。8 行 Conventional 不变：L19/L23/L27/L33 100%、L20 25%、L39=pool 22.9%、L54 20.0%、L57 1.7%；L12/L46/L48/L49/L51/L60/L61 固定 0 交但缺 DRAM/动态/载荷证据，不清白。
+5. mpss 敏感性（纯算术、非释放）：三冲突与 FD 均不涉及 mpss，删该行 hits 不变（pool5/SP1/尾0/FD0/槽1）；只有 L27 依赖它（mpss 0x10A00000+cvp 0x200000=100%），L27 仍按 mpss 禁止判。disabled 对当前三冲突零影响，不构成任何解套。
+
+E6 闭合口径（2/10，不夸大）
+✓(1) 固定区全矩阵+8 行交量——本轮升双源一致（官方 36 差异 0+ramoops 官方），仍只计 1 项 ✓(2) 双栈识别与写顺序
+✗(3) DRAM 界内 E1 ✗(4) 动态池不交 E2（16 落点全未知）✗(5) 载荷不交 E3 ✗(6) 真实 FB E3 ✗(7) 复用/保护裁定 E4（mpss disabled 实际占用、camera/cdsp/adsp 所有权均未证）+E5 次核栈 ✗(8) 8 行所有权定版 0/8 ✗(9) PCD/双栈/内存表定版 0 ✗(10) 真机数据复算（脚本已备、数据未到）
+官方表没有带来运行时、DRAM、动态落点或保护证据，故 3–10 无一可动。
+
+解锁日探针仍需字段（全部只读、须另批准；首选原厂运行时 FDT/ABL 日志，未改自制 FD 启动先写 cdsp/camera/adsp 且内存图自证循环，不可作 E1/E2）
+F1 /memory 全部 reg 段+ddr 属性原文（E1 DRAM 界）。
+F2 /reserved-memory 全部子节点名/reg 全 cells/no-map/status：复核 36 固定运行时是否被 ABL 搬移，取 16 动态实际落点（含 trust_ui_vm 实址、ramoops_region 与 entry40/ramoops 是否同节点及其最终 reg），mpss_mem/modem_pas 运行时 status 与 reg 是否仍在（status 不等于可用，仍需 E4 裁定）。
+F3 splash/rdump 运行时最终值（官方文件无此二区，包证据待运行时定案）。
+F4 /chosen initrd-start/end 原始 cells+bootargs 内存/装载项（脱敏）。
+F5 FDT 本体基址+totalsize+魔数，与入口 x0 原值对账。
+F6 ABL 装载/镜像基址与大小（取不到明标缺）。
+F7 GOP 宽/高/stride/格式/FB 基+字节数/BltOnly（须可信执行环境）。
+F8 MPIDR_EL1/MIDR_EL1/CNTFRQ_EL0/CurrentEL 原值（E5 旁证）。
+F9 采集环境自述（原厂/ABL/自制 FD、镜像哈希、时间），无此项不入账。
+取不到/不可这样取：E4 保护与复用权不可向 no-map 试写证明，须 ABL 日志/厂商文档+评审裁定；E5 次核进入口单核打印证不了。F2 量大，屏显须分页或改文件/串口，否则不算取齐。
+
+未验证：运行时一切、DRAM、16 动态落点、ABL 搬移/保护/装载、mpss 实际占用、splash/rdump 运行时、真实 FB、次核入口、DXE 是否切换尾栈。不猜地址/替代槽/候选子区间。
+
+实际命令：sha256sum 两来源 rc=0；python3 e6_official_check.py > e6-official-output.txt rc=0，15/15。

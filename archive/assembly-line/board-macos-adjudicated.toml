@@ -1,0 +1,52 @@
+# ============================================================================
+# yudi macOS 板级配置（裁定版，board-macos-adjudicated.toml）
+# 状态：ADJUDICATED CANDIDATE —— 供 make-adt.py 与 OS profile 合并生成 ADT。
+# 裁定人：Muse；授权：所有者 2026-12-10 00:56 命令（方案我方裁定、权限最大）；
+# 裁定记录：PR #2 帖 7559237099；逐项依据见 adt-adjudication-20261210.md。
+# 全包口径：CANDIDATE / DO NOT BOOT。种子值不写本文件（unique_chip_id 只写
+# "required"，种子带外传入）。
+# ============================================================================
+
+schema_version = 2
+
+[board]
+name = "yudi"
+soc = "SM8475"
+soc_source = "sm8475"
+os_profile = "macos-27.3-26C5035r"
+description = "Xiaomi Pad 6 Max 14 (yudi): UniXNU macOS-line board config. ADJUDICATED CANDIDATE / DO NOT BOOT."
+
+[device_tree]
+source = "device:dts/yudi.dts"
+include_dirs = ["soc:dts"]
+
+[kernel]
+defconfig = "yudi_macos_probe_defconfig"
+
+[payload]
+dram_size = "0xC0000000"
+
+[payload.adt]
+# chip_id：十六进制串，生成器解析为 u32 写入 /chosen/chip-id。
+# 取值 "6050"（0x6050 = 24656 = T6050 / Mac17,11 的 ApChipID）。
+# 依据：本板 os_profile（macos-27.3-26C5035r）[ipsw] ApChipID = 24656 且
+# profile 注释明示 chip-id 由板级 [payload.adt] 供；sheng 对同一 profile
+# 的 macOS override 同填 "6050" 并注「T6050, the chip of Mac17,11」。
+# 适用范围：仅本 profile 的 macOS payload ADT；非 SM8475 的 SoC 身份声明。
+# 状态：CANDIDATE，无真机实证。
+chip_id = "[REDACTED]"
+# 种子带外提供（--unique-chip-id 或 UNIXNU_UNIQUE_CHIP_ID），永不入文件/仓库。
+unique_chip_id = "required"
+# owned_memory_size：yudi DTS 唯一暴露 DRAM 区间为 0x840000000 起 3 GiB，
+# 窗口取全区间；满足生成器 256 MiB–16 GiB、2 MiB 步进校验。CANDIDATE。
+owned_memory_size = "0xC0000000"
+# loader_inputs：sheng macOS 先例为 true；本线有 ramdisk/initrd 载荷。
+loader_inputs = true
+# packed_data_ramdisk：Data 种子由锁定种子工具链产出，其格式生效模块为
+# packed_ramdisk；sheng 先例同为 true。CANDIDATE。
+packed_data_ramdisk = true
+# persistent_data 不设：本包无持久 Data 分区，种子为初始内容，生成器默认
+# 写 ephemeral-storage = 1。
+# owned_memory_excluded_ranges / owned_memory_outside_ranges 不设：yudi 单
+# 区间无窗内空洞；窗外 bank 在 DTS 中 no-map 且不在 ADT memory 节点内，
+# 无 yudi 依据不造表。

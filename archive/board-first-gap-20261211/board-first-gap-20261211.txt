@@ -1,0 +1,97 @@
+yudi 板级固件首缺：UniXNU 四件与入口交接的第一个实际缺项（2026-12-11）
+口径：Dot PR #2 帖 7604540915 第①项。静态只读：现有基础 .fd＋锁定源码＋专机 WSL 同次固件树。
+边界：未试编集成 FD、未搭新环境、未改正式固件树/冻结脚本、未碰 Pad、未上传二进制本体、未 zip、未新租；不借 sheng/mondrian/liuqin/旧 FirstBoot 顶替（Mu-Silicium 仅标参考）；不猜地址/几何。集成 0/4、可刷 0/1、DO NOT BOOT。
+
+结论（第一个实际缺项）
+按运行依赖顺序，链上第一处断点不是 DXE 四件本身，而是它们上游的 Sec/PrePi 入口参数 HOB 发布方缺失：
+GUID [REDACTED]、数据首 UINT64＝入口 x0（FDT 物理地址），在 edk2-msm 已实编验证基线中发布方 0/1。
+即使把已在案的声明层草案（四件双侧声明＋UniXNULib）和 FdtLib 私有包草案全部应用，UniXNURamDiskDxe 入口仍会因 GetFirstGuidHob 返回 NULL 而不发布 initrd BlockIo（且返回 EFI_SUCCESS，启动成功不等于交接成功），core DarwinBoot 的入口树读取同样返回 0。
+本文给出该缺项的可审隔离差异草案（第 3 节，未应用、未试编），并明列它不闭合的前置：ABL 后 x0 语义、FDT/initrd 保留、内存图 8 行 Conventional 重叠与 HOB list 落点。前置未闭合前不得试编集成 FD、不得把草案当集成。
+
+1. 四件与入口链顺序（不重复既有全表，只列顺序与现状）
+运行顺序：
+  ABL（x0 语义未证）→ BootShim（普通版 x0 透传，在案静态成立；镜像尺寸/变体未验）→ Sec/PrePi 入口存 x0 → HOB 构造/MemoryPeim/PlatformPeim →【断点：入口 HOB 发布 0/1】→ DxeCore → 存储四件（DiskIo/Partition/Fat/English，基础 FD 4/4 在案）＋ UniXNU 四件（FD 0/4）→ FAT/unixnu.toml → DarwinBoot 交接。
+UniXNU 四件（锁定 core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；DarwinBoot 59fcf5d493a579d1a8a81b758a06686ff23f3910，本轮复核）：
+  A UniXNU            [REDACTED]  UEFI_APPLICATION，读 unixnu.toml
+  B UniXNUDxe         [REDACTED]  DXE_DRIVER，注册 Boot####
+  C UniXNURamDiskDxe  [REDACTED]  DXE_DRIVER，入口 HOB 必需消费方
+  D core DarwinBoot   [REDACTED]  UEFI_DRIVER，同一 HOB 消费方
+构建侧现状分账（避免与运行首缺混账）：
+  - 声明层 0/4，但已有可审草案在案：three-lines-20261210/board-minimal-diff.txt（PACKAGES_PATH 两根＋yudi.dsc UniXNULib 与四件 Components＋yudi.fdf.inc 四条 INF），未应用。
+  - FdtLib 已有私有包＋GUID 单一来源草案在案，库线已收口待 HOB 与内存前置闭合后同次复核，未应用。
+  - 唯入口 HOB 发布此前只有设计层 (a)(b)(c)（board-minimal-diff 第 3 节，代码落点/API 未决 U05），无可审差异。本轮把 U05 落到同次树具体文件/行/API。
+基础构建不折抵集成：SM8475_UEFI.fd 33,554,432 B、SHA-256 dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31（本轮本机现算一致）；fv-enumeration.txt 对四 GUID/UniXNU/DarwinBoot grep 退出 1（0/4）；顶层 Sec [REDACTED]、43,768 B 在位，即断点所在模块确实在 FD 内、只是缺发布代码。
+
+2. 首缺证据（文件/符号/GUID 级，本轮直读）
+消费端契约（锁定源码）：
+  - C UniXNURamDiskDxe.c:19-22 注释明示 Mu-Silicium SEC 把入口 x0 以 UINT64 存入该 HOB，mEntryArgHobGuid=DAEE82E6…；入口 GetFirstGuidHob(&mEntryArgHobGuid)，NULL 时 DEBUG "no entry argument HOB" 后 return EFI_SUCCESS；数据 <8B 返回 EFI_COMPROMISED_DATA；之后才校验 Dtb 非零/4 对齐/FdtCheckHeader 并 PublishInitrd。
+  - D DarwinBoot.c:715-717 mEntryArgumentHobGuid 同 GUID；:787 起 DarwinHobValue 取值失败/Tree 为 0/不对齐即 return 0，继而校验 0xD00DFEED 与 total size。
+发布端现状（专机 WSL /root/fwbuild/edk2-msm，只读）：
+  - grep -RIn -i DAEE82E6 Platform Silicon Common/edk2/ArmPkg Common/edk2/ArmPlatformPkg Common/edk2/EmbeddedPkg → 零命中，rc=1（本轮）。生效五文件（yudi.dsc/yudi.fdf.inc/sm8475.dsc/sm8475.fdf/QcomCommonDsc.inc）对 UniXNUPkg|DarwinBootPkg grep rc=1（本轮；完整 include 链零命中在案）。
+  - Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S（SHA-256 b8aa5b0e1a3995ce50b32705e5bbbd4104499900cd8ee41b9fb931aa21612c63）:29-34：_ModuleEntryPoint 把 x0 存入 FixedPcdGet64(PcdDeviceTreeStore) 固定槽（sm8475.dsc:51＝0x83300000，在案落 cdsp_secure_heap no-map），随即 mov x0,#0 / mov x1,#0。原 x0 此后只剩该 no-map 槽一份，C 层入口 CEntryPoint（Pi.c:118）只收 StackBase/StackSize。
+  - Pi.c（cddcea96ef652728861de94c92c52c9af8cf24c956fddd6442b043d46674890c）:72 HobConstructor、:76 PrePeiSetHobList、:83 MemoryPeim、:87 BuildStackHob、:90 BuildCpuHob、:97 PlatformPeim、:108 DecompressFirstFv、:113 LoadDxeCoreFromFv。全程无入口 GUID HOB。
+  - PlatformPeiLib.c（531806ec58cd5ffe359d35d9fd0f113de7abc6a7a7eb65ba68818ad8472a1387）InstallPlatformHob 只发 ShimLibrary/InfoBlk/FvDecompress 三个 GUID HOB，均非入口参数。
+  - 发布所需 API 与库在同次树内现成，不缺件：MdePkg/Include/Library/HobLib.h:287 声明 BuildGuidDataHob；EmbeddedPkg/Library/PrePiHobLib/Hob.c:478 有实现；PrePi.inf（a191b3fc59f819fe8873f56c35163305ec45693ed5c21805b427296426936153）LibraryClasses 已含 HobLib，Pi.h（f1435186c3ed9e1a4ce9a8706519dc7580e2177bea0502ac691b53c4c7af5114）已 include <Library/HobLib.h>。故缺的只是发布代码本身，不是库/头/INF 声明。
+参考（不顶替）：Mu 草稿 SiliciumPkg SEC（dec:11 GUID、ModuleEntryPoint.S:16-18 存 x0 到 gSecEntryArg0、Sec.c:136 BuildGuidDataHob，在案），yudi 编译/运行均 0；下节草案借其形态、落 edk2-msm 同次文件。
+
+3. 可审集成差异草案（隔离评审件，未应用、未试编、不宣称可编译）
+范围刻意最小：只补发布方，不动既有固定槽写（KernelFdt 等既有消费方仍读槽，删槽是另一裁定）、不改内存表、不填任何新地址、GUID 本地静态定义不改 DEC。x0 并行存入 Sec 自有镜像内变量（汇编 .quad 定义，避免 BSS 清零语义未证问题），HOB 在 PlatformPeim 后、DecompressFirstFv 前发布（HOB list 已构造、内存已初始化、DXE 之前）。
+
+--- a/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S
++++ b/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S
+@@ _ModuleEntryPoint:
+   mov x10, FixedPcdGet64 (PcdDeviceTreeStore)
+   str x0, [x10] // oh my fdt
++  // UniXNU entry-argument HOB: keep the incoming x0 in Sec-owned storage
++  // as well; the fixed store above stays for existing consumers.
++  adr x10, ASM_PFX (gYudiEntryArg0)
++  str x0, [x10]
+ 
+   mov x0, #0
+   mov x1, #0
+@@ (file tail, after existing code)
++  .align 3
++  .global ASM_PFX (gYudiEntryArg0)
++ASM_PFX (gYudiEntryArg0):
++  .quad 0
+
+--- a/Silicon/Qualcomm/QcomPkg/PrePi/Pi.c
++++ b/Silicon/Qualcomm/QcomPkg/PrePi/Pi.c
+@@ (after includes / mSystemMemoryEnd)
++// Incoming x0 saved by ModuleEntryPoint.S before x0 is cleared.
++extern UINT64  gYudiEntryArg0;
++
++// UniXNU entry-argument HOB: first UINT64 is the incoming x0
++// (first-stage loader device tree). Consumers validate the FDT.
++STATIC CONST EFI_GUID  mUniXNUEntryArgHobGuid = {
++  0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
++};
+@@ PrePiMain, after PlatformPeim() / ASSERT_EFI_ERROR (Status);
++  // Hand the entry argument to DXE (UniXNURamDiskDxe / DarwinBoot).
++  BuildGuidDataHob (&mUniXNUEntryArgHobGuid, &gYudiEntryArg0, sizeof (gYudiEntryArg0));
++
+   // SEC phase needs to run library constructors by hand.
+
+评审点（草案自带，未证项不藏）：
+  R1 adr 范围 ±1MiB：Sec FFS 43,768 B，量级内，但同次链接布局/工具链（RELEASE_CLANG38）汇编语义未实测；Mu 参考用同一 adr 形态不等于本树可编。
+  R2 镜像内变量可写性：入口在 MMU/缓存关闭后不久、FD 由 BootShim 复制到 RAM（在案），但 Sec 段属性/XIP 判定（Pi.c:16-17 IS_XIP）与 MemoryPeim 后 FD 区映射未逐项证；变量只在入口写、Pi.c 读，读时映射须审。
+  R3 次核覆盖：既有固定槽写与本草案都在次核分流（ModuleEntryPoint.S:56-59 mpidr 检查）之前，次核若也进 _ModuleEntryPoint 会覆盖 x0——既有代码同此暴露，BootShim/ABL 是否只放主核未证；草案不擅自改顺序，列裁定。
+  R4 原样发布不校验：与契约一致（消费端各自校验 FDT 魔数/对齐/大小），但 x0 非 FDT 时 HOB 仍存在，验收不得以 HOB 存在计交接通过。
+  R5 只发 HOB 不保留区间不合格（在案口径不变）：MemoryPeim 静态表未扣 FDT/initrd，8 行 Conventional 与原厂保留区重叠、HOB list 0xA0000000 落 adsp 交集、固定槽 0x83300000 落 no-map 均未裁定；本草案不触碰内存图，故即使审过也只能与保留设计同批应用。
+
+4. 缺件单（首缺之后、按依赖，不展开全表）
+  G1（本文首缺）入口 HOB 发布代码：草案已给；谁补＝固件线经盲审后；前置＝G2/G3 裁定同批。
+  G2 x0 语义证据：ABL/BootShim 后 x0 是否仍为正式 FDT 地址、FDT 实际地址/大小。离线源码证不了，须真机探针或同等运行时证据（另门、另批准）；不猜。
+  G3 FDT/initrd 保留＋内存图裁定：initrd 实际起止、512B 取整尾部、8 行 Conventional 逐行所有权、HOB list/pool 落点、no-map 槽去留。地址只接受原厂/ABL/真机证据。
+  G4 声明层＋FdtLib 草案应用与同次 AutoGen/map/FV 实读：草案均在案，待 G1-G3 闭合后同次复核（Dot 在案口径），本轮不试编。
+  G5 载体裁定（原始 FAT vs UNXNFAT1/Decompress）、FV 余量/调度、GOP/TextIn/SFS/变量服务组合、运行验收（有效 FDT＋initrd BlockIo＋FAT 读 unixnu.toml 同次实测）。
+
+是否需要启帆批准：本静态报告与未应用草案不需要；应用草案、试编集成 FD、真机探针均须另行按项目门槛批准。
+集成 0/4、可刷 0/1、DO NOT BOOT 保留。
+
+原始证据（本轮实际命令与退出码）
+[A] gh api repos/a414339491-source/yudi-handoff/issues/comments/7604540915 --jq .body  rc=0
+[B] sha256sum+stat 本机 SM8475_UEFI.fd → dfae6259…a31 / 33554432；grep 四 GUID/UniXNU/DarwinBoot fv-enumeration.txt  rc=1
+[C] git -C core / core/drivers/DarwinBoot rev-parse HEAD → f383c9fa… / 59fcf5d4…；sed RamDiskDxe.c:15-25,319-350、DarwinBoot.c:710-720,780-800；grep 四 INF BASE_NAME/FILE_GUID  rc=0
+[D] 专机 [REDACTED] → WSL /root/fwbuild/edk2-msm 只读三批合并命令：ls/sha256sum/sed ModuleEntryPoint.S、Pi.c、Pi.h、PrePi.inf、PlatformPeiLib.c/.inf；grep DAEE82E6 全树 rc=1；grep UniXNUPkg|DarwinBootPkg 生效五文件 rc=1；grep BuildGuidDataHob HobLib.h:287/PrePiHobLib Hob.c:478  rc=0
+[E] 在案报告直读：board-minimal-diff.txt、board-integration-sources-20261210.txt、STATUS.md 板级/HOB/FdtLib 段、unixnu-hob-memory-review work/evidence-remote.txt  rc=0

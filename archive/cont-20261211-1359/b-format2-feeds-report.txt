@@ -1,0 +1,163 @@
+yudi 线B 格式2其余三坑离线评审深化 + 外部 feeds/AEA 在案元数据清点（2026-12-11）
+全部离线静态、只读本地留存树与在案记录：未 fetch、未打开外部链接、未应用/装入仓、
+未跑锁定解析器/CI/构建、未动正式配置与草案原件、未回帖/改 STATUS、未碰 Pad、
+未取件/解封 AEA、未连专机读 AEA 本体。正式账不变：0/2、四前置0/4、可刷0/1、DO NOT BOOT。
+没实测者明标未验证。
+
+分账（据 A 线报告 a-pr-report.txt 6,196B 63f774cd…，PR#2 帖7611629608，
+Dot，2026-12-11T05:59:56Z，A 线已直拉核对；本线未再拉帖）
+- 账一·空组件表评审（本报告主体）：有效 components.include=[]、不可开编，逐件缺口见下。
+- 账二·签名风险 STOP（独立维持，不与空组件表混算、不互相抵销）：签名放宽仍 STOP——
+  不打开、不应用、不移植、不删改替代、不绕过，配方保持不启动；本线未触其内容、
+  不给处置动作。patch_series 仅引上轮计数一句：继承 arch 75 + os 67、soc/yudi 两层缺席。
+- 两组「11」不合并：帖中「11项前置」未定义；本报告的 CONFIG 硬门缺11/11 与批准草案
+  11空勾选是两组，映射未验证，本线不断定帖中11指哪组。
+
+结论
+- 三坑无一可凭「补回/抄表」闭合：arch 三件 ABI 元数据全不含 macOS，core 中标 macOS
+  ABI 的仅4件且3件是别板/SM8550/WCN7850 链、1件 verified 空；archives 单条脚本有隔离
+  实体但未装正式树、且不覆盖任何组件 kernel 配方；config 复跑与留存逐字一致
+  （13键/跨文件重复5/硬门11/11），且 CONFIG 已开 ARMCPU/DT_PLATFORM=y 而组件闭包为空，
+  两层自相矛盾正是静默坑本体。feeds 在案 core8+device6+profile6 条全为固定提交登记，
+  本地实体仅 soc 一件可核；AEA 在案2件（专机原件登记）、可挂载副本0。
+
+1. components.include（core components.toml 28件，SHA-256 607c2f58184a0442
+9d684bbb9281da043559a3fc9de37616b6d174e2489f631b；草案无 components 键，
+soc [] 替换 arch 三件 => 有效 []）
+「补回也成立不了」逐件表（元数据原文口径，不猜 ABI 适用性）：
+- ArmDTPlatform（kernel，本地 drivers/ 在）：os_abi 仅 ipados-17.7.11-21H461，
+  dependencies=[]、board_dependencies=[]、verified_devices=[]。补回只得一个 ABI
+  未证、无板级 DT 输入登记（草案 device_tree.source MISSING）的驱动名。
+- ArmCpu（kernel，本地在；GICv3+generic timer）：os_abi 同上仅 iPadOS17，
+  deps/board_deps/verified 全 []。SM8475 中断/定时器板级输入在元数据层为0登记，
+  macOS 12377 适用性未证。
+- XnuPrelink（prelink kit，本地 kits/ 在，profile prelink.tool 正指它）：
+  os_abi=[]、build=[]、outputs=[]、verified=[]。它是工具不是闭包证据；补回不产生
+  kernel 归档，prelink 输入（kernelcache 实体）另缺（见第5节附记）。
+macOS profile 可能涉及件（profile 本身无 components 键，实查；core 全表 os_abi
+含 macos-27.3-26C5035r 的仅4件）：
+- AdrenoMetal（payload，本地在）：verified=[sheng]，deps=[Adreno740,AdrenoPM4]，
+  而 Adreno740 硬件=Adreno740/SM8550、os_abi 仅 iPadOS17、deps 再拉
+  Sm8550Platform/AdrenoFirmware/ArmSmmu4K——整链 SM8550，yudi 不成立。
+- ShengUfs（kernel，本地 drivers/ShengUfs 不存在）：硬件 SM8550 UFS、
+  board_deps=[sheng userdata layout, SM8550 clocks and SMMU]、verified=[sheng]，
+  deps=[VirtioMmioBlock,VerifiedRoot]。别 SoC+别板几何，且本地无实体。
+- AppleKeyStoreState（kernel，本地在）：os_abi 含 macOS、deps=[]，但
+  verified=[]、board_deps=[platform state callbacks] 未供。4件中唯一非别板件，
+  仍只是「可候选」，回调输入与 yudi 验证均为0。
+- QcaBluetooth（embedded，本地不存在）：硬件 WCN7850、verified=[sheng]，
+  board_deps 含 WCN 电源/时钟/引脚/IRQ+DMA+固件。yudi 无此硬件登记，不成立。
+- 闭包实算：arch三件闭包=其自身3（deps 全空，空转）；macOS4件闭包=11件，
+  其中新增7件（Adreno740/Firmware/PM4、ArmSmmu4K、Sm8550Platform、
+  VerifiedRoot、VirtioMmioBlock）os_abi 无一含 macOS——抄表即引入未证 ABI 链。
+- 草案连带件（次级，明标非 profile 指定）：RamBlock/SoftwareAES os_abi 仅
+  iPadOS17、verified=[]；VerifiedRoot os_abi=[]、board_deps=[signed volume
+  policy]；DarwinBoot os_abi=[]、firmware 阶段、build=[]。均不能替闭包背书。
+裁定所需输入清单（缺一即不可定版 include）：①逐件 macOS 12377 ABI 适用性证据
+（同版编译/链接/虚表，非元数据标签）；②SM8475 板级输入（DT source、GIC/timer、
+UFS provider 而非 ShengUfs、显示/输入件有无）；③AppleKeyStoreState 的 platform
+state callbacks 供方；④存储/验根链件（provider、RootPolicies 消费方、策略材料）；
+⑤每件 verified 口径（QEMU/真机分开）与 kit 裁定。归谁：闭包与 ABI 采信须
+Tom/Dot 裁定，证据由工程线供；本线不抄示例五件套、不预选。
+
+2. kernel.archives（草案单条 build-yudi-source-storage.py，整体替换 arch []）
+- 在案实体：正式 device/scripts 与 core/scripts 均无此件（实查，未装入）；
+  隔离件 storage-install-20261211/device/scripts/ 5,420B SHA-256
+  8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d
+  （与 kernel-today T 线件逐字同哈希），同装 starter YudiStorageStart.cpp
+  5,461B e95c4360043d4ccdf0324447b1faf48357dd904f8a1e716e2c7876100349f925；
+  另有两旧版（2,766B 0fd6fbd7…/4,796B ecb9643c…，2026-12-10）并存，版本以
+  隔离装入报告钉的 8586d76f 为在案口径，正式采信未裁。只读脚本头：自述为
+  IOBlockStorageDevice+RamBlock+自有 starter 的最小存储归档、ABI 靠运行时
+  类大小门、不假定——即它本身不证 ABI。
+- 自洽性：components=[] 时单条 storage 与空闭包「不冲突」但也不接通——在案
+  装入报告已证（宿主复刻）装入后首停转为根策略材料缺失，且脚本不产
+  root-policies.bin、草案缺4个 storage CONFIG、产物不链入不注册。本线未重跑
+  该复刻，引用在案结论。
+- kernel 阶段配方覆盖缺口逐项（元数据 build 字段对照，archives 仅1条）：
+  ArmDTPlatform/ArmCpu/AppleKeyStoreState/RamBlock/SoftwareAES 各需
+  build-arm-driver.py <件名>（5条配方，草案0覆盖）；ShengUfs 同配方但件本身
+  不成立（上）；XnuPrelink/QcaBluetooth/VerifiedRoot build=[]（embedded/prelink，
+  无归档配方可抄，接入方式未裁）；AdrenoMetal 为 payload 阶段
+  build-adreno-metal-plugin.py（非 kernel，且链不成立）。即便只取 arch 三件，
+  kernel 配方缺2/2。配方是否由解析器按组件自动补齐：本线未跑锁定解析器、
+  未读其代码，明标未验证——但上轮静态评审与装入报告口径均为「闭包须同落此数组」。
+
+3. config_fragments（草案三条 arch/soc/os + defconfig 最后，正确写全）
+- 复跑自备 check_merge.py（324827cf73dcbc0d…，离线、不改原件，输出本线目录
+  check-merge-rerun.txt）rc=0，与留存 check-output.txt 逐字一致
+  （同 SHA-256 9abd30423571bd4743aefef0baff4e8e672c55001c212531c6b6ad7cdf37a229）：
+  输入 7+3+2+6 键、文件内双行0、跨文件重复5（4同值 + CRYPTO_BOOTSTRAP
+  prelinked->source 后写胜）、有效13键、硬门缺11/11、97行 37/60 不变。
+- 矛盾点明标：有效配置 XNU_ARMCPU=y、XNU_ARM_DT_PLATFORM=y（arch+soc 双写），
+  而组件闭包为空——开关在、件不在，开编必停或静默缺驱动，解析器实跑未验证。
+- 11硬门逐项（缺什么输入 / 归谁裁定；据 fields-v1 行31,33-40,42,45 在案）：
+  DT_PANIC_REGION：yudi ramoops/DT 依据未接 / 工程供据，Tom/Dot 裁；
+  SOURCE_STORAGE_TABLES：yudi 构建器正式件+消费方 / 闭包裁定后工程；
+  SOURCE_STORAGE：provider 不存在 / 同上；
+  OWNER_ROOT_AUDIT、OWNER_ROOT_TRUST：RootPolicies 消费方0+策略材料
+  （manifest.header/trusted-key/verification 全缺）/ 安全姿态，Tom/Dot 专门裁；
+  NATIVE_RAM_BLOCK：A路线归档正式化+注册（开关不产生驱动）/ 闭包裁定；
+  OWNER_CACHE_MOUNT、OWNER_CACHE_STARTUP：未裁定、运行0 / Tom/Dot 裁；
+  OWNER_BOOT_MANIFEST：未裁定 / Tom/Dot 裁；
+  OWNER_UNION_SYSTEMOS：未裁定（SystemOS 纳入方式）/ Tom/Dot 裁；
+  EXTRA_LD_ARCHIVES：libYudiSourceStorage.a 正式产物不存在 / 构建裁定后工程。
+- arm64e vs arm64 静默坑（元数据对照，未改配置）：arm64e common 7键
+  （88f3586b…）无 NATIVE_AES；arm64 common 8键（6d65acf7…）多
+  CONFIG_XNU_NATIVE_AES=y，其余7键同。profile 定 arch=arm64e，误取 arm64
+  片段会静默开 AES 且无重复键报警（本检查器外，锁定解析器后写胜无查重，
+  上轮在案）。SoftwareAES 组件是否需要：fields 行47 明标未覆盖，未验证。
+
+4. 外部 feeds 元数据清点（只登记层；未 fetch、未打开外链）
+- 本地三仓：device 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17、core
+  f383c9fad229bee0e9b2161fd05c6eaf78bc858e、soc e0030d06d78da5b3a92be23
+  a97081535627d1286，实查 dirty 全0。
+- core feeds.toml（d0a55d82…）8条 refer 全40位固定提交：xnu-10063.141.1
+  d8b80295…、libplatform a00a4cc3…、libdispatch 30fe6a7d…、
+  AvailabilityVersions 933f9360…、edk2 cfb93724…（5子模块）、libpthread
+  c0e60fb5…、corecrypto-2023 11fba65b…、IOStorageFamily e45fbe30…（ref=main）。
+  这是旧 Darwin23 口径，与 macOS 草案不同代。
+- device feeds.toml（8b719aeb…）6条：xnu-11417.140.69 43a90889… 等5条
+  Darwin24 refer + sm8475 soc e0030d06…（path=migration/format2/soc-seed，
+  与本地 soc HEAD 逐字一致——全部 feeds 中唯一本地实体可核者）。
+- macOS profile（c2b2b644…）自带6条 refer source（IOStorageFamily 7edb88fb…、
+  IOHIDFamily e31e90a2…、libplatform b7ed7cf5…、libdispatch 701f4d1a…、
+  AvailabilityVersions 149b1777…、libpthread 1f4f5265…）+ xnu_revision
+  ac9718fb…（12377.121.6）。与 core feeds 同名5条提交全不同（实算）——正式
+  feeds 配套件缺席时哪套生效靠解析器语义，未实跑、未验证，是又一静默面。
+- 本地实体：ship/core 与 device 均无 refer/ 树；IOStorageFamily 仅
+  three-lines 隔离目录174文件（头文件口径在案，非 feed 检出、提交未核）。
+  STATUS 在案：9个 refer 库曾打包 feeds.tgz 送到期租机（历史，不计在位）。
+- 外部 SM8475/mondrian：仅登记、无本地实体。core devices.toml（b34a0442…，
+  410台、SM8475 共23台、yudi 0台）中 mondrian 6条：Emilelu/UniXNU-mondrian
+  rev 5d8a09a58c86585f008ecb0c12611c2145c03f3f（available）+ 5个 fork
+  （mzyxsl 76552b88…、rsarigul15-commits 89a6d0a2… invalid、wohusaixing
+  092a61d8…、XTOM0706 9d1a14f8…、ZxbMsl160918 c39ff292…），6条 os_profile
+  全 ipados-16.6.1-20G81、组件为 arch三件（+PongUfs 5条）——旧 ABI 别板登记，
+  固定提交只是 devices.toml 里的 rev 字段，本线未核外仓、未证其 feeds/内容，
+  不作 yudi 证据。examples/device/feeds.toml 仅 REQUIRED_SOC_COMMIT 占位。
+
+5. AEA 在案元数据清点（只读记录：l-official-inputs 3,766B 44d98ec9… +
+kernel-short-receipt 7,412B a883b08d… + STATUS；未取件/解封/重扫/连专机）
+件 | AEA 原件（专机 [REDACTED_PATH] 登记） | 解封件登记 | 可挂载副本
+OS 141-22233-021.dmg.aea | 11,408,506,880B，SHA-256 b7dbb5c6c3ee18ba43fccc
+  b2e865aee008e4388f634bcfbd611b93bf9907d434（2026-12-11 在案实算一致） |
+  14,493,417,472B 40d8282e…e70（profile 钉同） | 0（曾在到期租机）
+SystemOS 141-22145-021.dmg.aea | 2,483,027,968B，入账 00f80636bede8b709d0
+  f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d（在案只核大小、未重算） |
+  2,917,138,432B 14330ed9…1f3 | 0
+App | 无 AEA 实体登记（未纳入，profile 仅有卷钉） | — | 0
+- 合计实算：AEA 2件 13,891,534,848B；解封登记 17,410,555,904B。附记在案缺口：
+  fetch-os-status.json 385B 同目录；原厂 kernelcache（d1003b51…，字节无登记）
+  三处报缺；策略材料 manifest.header/trusted-key/verification/hashes/.vroot
+  检索0。AEA 不冒充可挂根副本；解封后是否等钉须将来实办时验，未验证。
+
+测试/复算：自备 check_b.py（53780530…）22/22 PASS，输出 check-b-output.txt
+（7b603688…）；check_merge 复跑 rc=0 逐字一致（上）。草案原件哈希复核未变：
+board 6c96334343581360420fd097c961fb0c6e00b5a6d0ead48b84c065228a700243、
+defconfig a430207a1c0d7074…、fields 9ad6a2f370f943e7…、soc.toml 430a6f5a…。
+尚未验证：锁定解析器实跑（feeds 生效套、archives 自动补齐与否、空闭包报错形态）、
+逐件 ABI、构建/链接/prelink、外部仓固定提交内容、AEA 解封等钉、真机一切。
+是否需要 Tom 批准：本评审与清点不需要；组件闭包/ABI 采信、11硬门中未裁定项、
+外部仓 fetch 核对、AEA 取件解封，须 Tom/Dot 裁定或另行授权。签名 STOP 维持本身
+不需要批准，任何安全姿态变更须 Tom 裁定。

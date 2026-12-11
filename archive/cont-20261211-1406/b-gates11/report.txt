@@ -1,0 +1,49 @@
+yudi 第一批B:11硬门逐项公开/在案实据来源表(2026-12-11,含Dot新帖7611766448对齐)
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。未碰Pad、未回帖PR、未重跑锁定解析器/CI、
+不填猜值、不动正式配置/草案/冻结脚本、不fetch载荷;签名放宽STOP未打开未应用,验根绕过/取件解封停。
+公开源只读查证:gh api核UniXNU/UniXNU private=false、锁提交f383c9fad229bee0e9b2161fd05c6eaf78bc858e
+(2026-12-04)在位;MiCode/kernel_devicetree private=false、150762e24d861fd07d5489f7be0bc35d5c24d455在位。
+本机在案优先,地址/UUID/策略值不复述。
+
+口径(已收口)
+- 上一批a/b/d:帖内11未定义、CONFIG硬门11与批准草案11空勾选(cont-20261211-1341/b-approval)不合并。
+- A线本批报告cont-20261211-1406/a-pr-report.txt(7,962B ab42fab8…)对账Dot帖7611766448:
+  固定11=CONFIG 11门非批准勾选,0/11,首缺CONFIG_XNU_DT_PANIC_REGION,不重跑。
+  本表主表即组甲CONFIG 11;批准11另账不入表。Dot帖为资料,不当Tom命令/批准。
+- A三类:已锁源码可定0/11;同次构建/组件8/11(02,03,06,07,08,09,10,11,07-10兼待裁定);
+  真实板级/验根3/11(01,04,05)。本表逐项沿用该分类,出入在表末列与下节明标,未为对齐改实据。
+
+来源表:gates11-sources.tsv(11行,列=硬门/A分类/要求/在案实据/公开源/真机裁定构建/状态/解除/与A出入)
+关键在案锚:fields-v1-20261211.tsv 9ad6a2f370f943e732281944ab96d28af6d1adf442ca24d18b6ab71fd115b0d0;
+baseline ship/core/scripts/build-xnu-4k-baseline.sh 490e362dd26283584d98bdded562b4b7060b1f941afe1cf23e833176816e6ac5;
+arch series fa9bf06f…/os series c25fd73b…;草案board 6c963343…/defconfig a430207a…(未动)。
+
+能补 vs 缺证据(核心分清)
+- 公开/锁源码能补的只有消费方与形状:01 panic补丁+ramoops reg形状、02 sheng tables形状、
+  03/06 RamBlock源码、04/05/07-10消费补丁在series、11链接机制。故A「已锁源码可定0/11」成立:
+  有消费方不等于本板值/材料/实物可定,开关写上不解除硬门。
+- 缺证据分三层:板级/材料(01 ADT接线+运行占用、04/05策略整组0);同次实物(02 tables功能0、
+  03 UFS provider0/6、06正式归档0、11 .a 0);裁定+运行(07-10运行0,SystemOS可挂副本0)。
+
+与A出入/补充(依据在表)
+1. 01:A「ramoops依据未接」准确,但须防误读为无依据——pr-follow-20261211-1202 L24-28官方MiCode
+   ramoops固定reg与entry40逐字一致;缺的是裁定复用、ADT reg/chosen落点、E6冲突与运行证。
+2. 02/03/06/11:A「构建器缺/provider不存在/归档未建」指正式账成立;隔离层有yudi脚本8586d76f…
+   +starter(storage-install),但脚本无TABLES/root-policies、未装device、不链不注册、.a未产,不顶正式。
+3. 04/05:审计/认证打开补丁已在arch/os series;fields「RootPolicies消费方0」是策略消费/材料0,
+   两层不混。macOS policies目录本轮实查缺席。
+4. 07-10依赖链(baseline实读,本轮新钉):草案已开OWNER_DATA_MOUNT=y,而L432-435 DATA_MOUNT=1要求
+   BOOT_MANIFEST=1 -> L416要求CACHE_STARTUP=1 -> L407要求CACHE_MOUNT=1 -> L398要求ROOT_TRUST=1
+   -> L307要求AUDIT=1+已验块存储。即保留DATA_MOUNT则07/08/09(及04/05/03)被链强制,不是四个
+   独立自由开关;真取舍是「整链开」vs「裁定撤DATA_MOUNT」。10 UNION(L499)链外,可独立不开。
+   此为静态门槛推导,锁定解析器/baseline实跑0次,明标未验证;草案现状若实跑预计先停此链或更早
+   策略门,不作已证。
+
+测试:自写只读check_gates11.py实跑51项通过51项 rc=0(check-output.txt;首跑50/51为检查器
+前缀匹配bug,SOURCE_STORAGE误配TABLES行,修检查器后51/51,实据未改)。覆盖97行/11键MISSING/
+4输入缺席/哈希/baseline九门/series五补丁/隔离脚本/策略目录缺/.a缺/ramoops在案/批准11另账。
+未重跑上一批预检与锁定解析器(按新帖不重跑口径)。
+
+尚未验证:11键正式值、ADT落点、策略材料、UFS provider、同次构建/链接、运行/真机一切。
+是否需要Tom批准:本表不需要;整链取舍(开链vs撤DATA_MOUNT)、01复用ramoops、04/05安全路线、
+签名姿态任何变更须Tom/Dot裁定,本批无申请、STOP维持。

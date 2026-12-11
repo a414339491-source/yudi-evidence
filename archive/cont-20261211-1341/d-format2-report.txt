@@ -1,0 +1,109 @@
+yudi 线D 格式2隔离评审（2026-12-11，离线静态）
+承 PR#2 帖7611461005（gh直拉核对：a414339491-source/yudi-handoff PR#2，
+2026-12-11T05:51:10Z，标题与任务一致）。帖内外部链接一律未打开/未fetch；
+指南用本地留存树同名文件。正式账不变：四前置0/4、可刷0/1、DO NOT BOOT。
+未碰Pad、未动正式配置、未应用/推送/跑CI/fetch、未运行锁定源码代码、
+未回帖、未改STATUS。没实测者明标未验证。
+
+
+- 锁定 macOS OS 补丁序列（67条）中有一条文件名明示涉及代码签名强制
+放宽的补丁（本轮未打开其内容、未应用）。这与草案「不含任何签名/平台
+安全放宽项」不在同一层：草案自身0命中，但继承的 os series 一旦进入
+正式构建即改变安全姿态。正式定版前必须 Tom/Dot 专门裁定该条去留，
+本线停在此处、不给处置建议之外的动作。验根同理未触碰。
+- 帖内另两项不在本轮授权内、未做：外部 Emilelu SM8475/mondrian feeds
+固定提交核对（需fetch外仓）、AEA/ipsw.py 与已授权 Mac 工具/空间清点
+（碰另一台机器）。要做请协调者另行派单授权；本报告不转述其结论为已证。
+
+结论
+- 指南第1/2/4/6步静态评审完成：旧基线已固化（下哈希），但旧基线不是
+「格式1待迁移」——它已是 schema_version=2 的 iPadOS18 候选，且与锁定
+core 不匹配（其 OS profile 不在 core）；macOS 草案是换 OS/ABI 的新配置，
+不能按迁移指南「保留硬件值/补丁/组件」直接继承。数组整体替换的四个
+坑全部实证在案，草案处理正确但闭包为空、不可构建，97行已证37/缺60不变。
+- before/after 只能交静态差异：锁定解析器要跑就得把草案装进 device 仓
+并 resolve feeds（本轮明禁应用/fetch），旧基线在锁定 core 下 OS profile
+不可达，故无「匹配的锁定解析器」可离线回 before/after。未验证：解析器
+实跑、status JSON、defconfig 实物、tree 组装。
+
+第1步 旧基线固化（只读实查）
+- device 仓 darwinboot-src/src/device HEAD 647ec86c19b8c82bfbb9a0ee31a40
+dbd4e9ccb17（2026-12-07，干净0改动）；core ship/core f383c9fad229bee0
+e9b2161fd05c6eaf78bc858e（干净）；soc ship/soc e0030d06d78da5b3a92be23
+a97081535627d1286（干净）。指南本地件 docs/zh/porting/migration.md
+SHA-256 873ccfe31248ad78fb74c6cf9cde3ed57141fb79e813ab4ac77404df8327781a。
+- 旧 board.toml 92361040aaef1b1f4736fa531be14c3f28d44725c8c0c01e860fa1eed
+8a659cf：schema2、yudi/SM8475/sm8475、os_profile=ipados-18.7.10-22H374、
+kit=yudi、components=[PongPlatform24]、archives=[]、patch_series 四条
+（device arch-darwin24.series 实为0条目 / soc 0条目 / os / device
+xnu-ipados18 14条）、device_tree.source=device:dts/yudi.dts。
+- 旧 feeds.toml 8b719aeb7101384d…：xnu 11417.140.69 等5条 refer 固定提交
++ sm8475 soc e0030d06（与本地 soc HEAD 一致，path=migration/format2/
+soc-seed）；PongPlatform24 非 feed、在仓 kits/。旧 defconfig
+yudi_ipados18_defconfig db75c99be0a4dc21… 55键（含 Pong/探针/旧 ABI 键，
+值不复述）。device components.toml 4fdefeac1710562c…：PongPlatform24
+os_abi 仅 ipados-18.7.10-22H374、verified_devices=[]、board_dependencies
+为 Pong DT/固件/22H374 kernelcache——别板+旧ABI，不可继承到 macOS。
+- 不匹配实证：锁定 core profiles/os 只有 ipados-17.7.11/26.5.2/27.0.1 与
+macos-27.3-26C5035r 四个；旧 profile 在 device/os-profiles/ 下，而
+profiles.py:49 只从 ctx.root/profiles/os 取——旧基线在锁定 core 下静态
+不可解析（未实跑，明标推断）。
+
+第2步 分账 arch/SoC/OS/yudi
+- arch=arm64e（OS profile [os].arch 定，非草案自选）；SoC=本地 soc-seed
+（soc.toml 430a6f5a17eb9c4e…，schema2、components.include=[]、补丁
+series 0条目、注释称共享补丁在旧 Darwin24 Pong 聚合里——即 macOS 线
+SoC 补丁层实际为空）；OS=macos-27.3-26C5035r（profile c2b2b644f6b02219…，
+xnu 12377.121.6、无 components、kernel 仅 prelink）；yudi=草案12键+
+defconfig 6键（board-config-draft-20261211，哈希见下）。
+- 归属核对：草案未重复 profile 提供的 os/ipsw/root/prelink 键，未抄
+SM8550/iPadOS 示例值，未带 Pong DTS/身份/运行结果；kit/DTS source/ADT/
+分区/镜像参数全 MISSING 明标，未用旧基线值填。SoC 源码版本本地已固定
+e0030d06，但草案无 feeds.toml 配套件（正式仓形态未裁，缺口在案行账内）。
+
+第4步 board/内核输入与数组整体替换（profiles.py merge 纯文本：dict 深合并、
+其余后写整体替换；序 arch->soc->os->device，再 os_overrides）
+- components.include：arch [ArmDTPlatform,ArmCpu,XnuPrelink] 被 soc []
+整体替换，os 无、草案省略 => 有效 [] 空闭包（最大静默坑，草案注释已钉）。
+注意即便补回 arch 三件也不等于闭包成立：core components.toml
+（607c2f58184a0442…，28件）中 ArmCpu/ArmDTPlatform os_abi 仅
+ipados-17.7.11-21H461、XnuPrelink os_abi=[]，三件 dependencies 均[]；
+macOS 12377 适用性未证，须逐件裁定，不能照指南示例五件套抄。
+PongPlatform24 不在 core 目录。
+- kernel.archives：arch []，草案 [build-yudi-source-storage.py] 单条整体
+替换=全部计划；脚本未装入、闭包未裁（行19），所选组件的 kernel 阶段
+配方一个都没覆盖——与空 components 自洽，但离可构建差整层。
+- kernel.patch_series：草案省略 => 继承 arch 写的 [arch series, os series]
+两条（soc/device 两层缺席，不是四层）。实数 arch 75条（fa9bf06fee9ba6fa…，
+无重复、文件0缺）、os 67条（c25fd73b4b33ffaf…，无重复；4条 arch: 前缀
+按 profile 根解析文件在位）、两序列文件名交集0。顺序 arch 先 os 后与
+指南一致；soc 0条、yudi 板级补丁0条（行18 MISSING），旧 device 14条
+Darwin24/Pong 补丁未带入（正确）。安全姿态 STOP 见顶。补丁能否干净
+应用于 12377 未验证（未跑）。
+- config_fragments：草案写全三条 arch/soc/os（替换 arch 单条，正确）；
+设备 defconfig 最后。有效配置复跑自备 check_merge.py rc=0，输出与留存
+check-output.txt 逐字一致（9abd30423571bd47…）：13键、文件内双行0、
+跨文件重复5（4同值+CRYPTO_BOOTSTRAP prelinked->source 有意后写胜）、
+CONFIG 硬门缺11/11、NATIVE_AES 未设置（arm64e 7键；误取 arm64 8键会
+静默开 AES）。旧 defconfig 55键与新6键无继承关系，重复旧设置0带入。
+
+第6步 静态 before/after（解析器实跑0次，理由见结论）
+项 旧基线(ipados18) macOS草案(评审件)
+schema/OS 2 / 22H374(不在core) 2 / macos-27.3-26C5035r, arm64e
+components [PongPlatform24]旧ABI 有效[] 空闭包, 未裁
+archives [] 单条未装脚本, 闭包未裁
+patch_series 4条(0+0+os+14) 继承2条(75+67), soc/yudi缺
+defconfig 55键 6键, 有效13键, 硬门缺11/11
+kit/DTS/ADT yudi/yudi.dts/有旧值 全MISSING, 未猜未抄
+feeds 6条固定 无配套件(soc本地e0030d06)
+- 指南第6步五项对照：四层序静态成立；源码版本本地三仓干净固定、草案
+feeds 缺；组件范围/依赖不成立（空+ABI未证）；补丁各出现一次成立、
+前置关系未验证；output 路径无解析器实跑未验证。
+
+文件哈希（草案未改动，复核一致）
+- board-draft-v1-20261211.toml 6c96334343581360420fd097c961fb0c6e00b5a6d
+0ead48b84c065228a700243；yudi_macos_defconfig.draft-v1 a430207a1c0d7074
+dd447155b370ef282b732fc0c784dff6a3e3cd22afc5790f；fields 9ad6a2f370f943e7
+324827cf…为 check_merge.py；report 93ded1b5aca5d798…
+是否需要启帆批准：本评审不需要；顶部安全姿态条、组件闭包/ABI、SoC 补丁层
+为空、外部仓核对与 Mac 清点，须 Tom/Dot 裁定或另行授权。

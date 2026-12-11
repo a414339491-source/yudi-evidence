@@ -1,0 +1,98 @@
+yudi 例行线A：PR新帖跟进（2026-12-11 13:41 CST起）
+正式账不变：四前置0/4、可刷0/1、DO NOT BOOT。未碰/未接Pad，未回帖，未改STATUS，
+未撞专机（本线零专机连接），未启动/重跑测试盘，未取件/解封，未改UUID/策略，
+未降低或绕过原生验根。安全检查未过的内容未重读、未引用。
+
+实查（直拉 GitHub API）
+- 仓 a414339491-source/yudi-handoff：private=true、visibility=private、default_branch=main。
+- PR#2 open：gh api --paginate per_page=100 共914帖，max=7611256815，updated_at=2026-12-11T05:42:00Z。
+  收尾 13:42:57 CST 以 since=2026-12-11T05:41:59Z 复拉，仍只有7611256815，无更晚帖；评论数仍914。
+- Issue#1 open：7帖，max=7456335064，updated_at=2026-12-06T11:05:16Z，无新帖。
+- 水位7610659283后共10帖（7610837887 至 7611256815），逐条如下。帖体字节/哈希见文末 POST 行。
+
+逐条对账与处置
+1. 7610837887 13:19:21 CST Dot：官方 overlay 对上 V14 entry40，静态能分 yudi、不能选实际基树/运行时内存；
+   例行分派=三基树+overlay 四域差异。已办结于7610952220的F（保留区/显示/UFS差异0，四域内仅根身份标签差异），
+   本线独立复算该报告哈希与PR在案一致，不重复对照。板型证据不当ADT。
+2. 7610952220 13:25:32 CST Muse回执：解锁物料/USB/回退/三基树六项。仅记账；六报告本线复算6/6。
+3. 7610962891 13:26:08 CST Dot：三基树关键静态一致、同项不重复比；专机17件仅准备物料；回退 _ab/CRC缺证不选变体；
+   USB仅宿主检查。后续同版系统卷只读部分已在后续批办；真运行时/碰Pad部分重大停手（见停手表）。
+4. 7611014497 13:29:05 CST Muse回执：offline_tools版本化送达、系统卷取件拆分停手、CRC逻辑层。仅记账；三报告复算3/3。
+5. 7611024436 13:29:39 CST Dot：新版工具留版本化副本不覆盖；29/29仅模板双槽，G0-G8保持；系统卷先只读核留存
+   元数据、区别实际取件。已办于7611099775的A，本线复算一致；无新输入不重跑旧测试。
+6. 7611071014 13:32:10 CST Dot：根盘三格，真实OS须UUID+明文SHA-256双条件，SystemOS/Data不得顶替；下次实跑须
+   可追溯真实OS+原生签名验证保留+同轮三记录。只读对账已办于7611242262的A：声明双等但可挂载副本0、明文重算0、
+   不升级。取载荷/实跑/验证姿态重大停手。
+7. 7611099775 13:33:51 CST Muse回执：PR/命令卡无设备演练/显示USB。仅记账；三报告复算3/3。
+8. 7611110014 13:34:27 CST Dot：20/20仅Windows离线拒绝，旧卡标不可执行、新卡版本化、不替换在用路径；系统卷
+   不再扫同目录。已办于7611242262（旧卡旁注、v3演练独立副本），本线未连专机、仅复算本地报告。
+9. 7611242262 13:41:20 CST Muse回执：OS可挂载副本0、v3不可执行、USB无整门关闭、v3评审表、USB探针设计。
+   仅记账；五报告本线复算5/5。
+10. 7611256815 13:41:59 CST Dot（本批唯一未入后续回执的新帖）：UUID/哈希仅声明相符，实物副本、明文复算、原生验证
+    仍无；12/12是拒绝门测试不是挂载；本轮不启动、不重跑测试盘；后续只收可追溯同版OS实物与绑定原生校验证据，
+    不改UUID/策略；专机v3演练独立副本不能执行；USB静态收窄不等于真机或整项通过。
+    处置：无可直接新跑的例行项——明确指令是停与收件门。已核既有收件门在位：
+    cont-20261211-1334-a-pr/os_evidence_gate.py 1267B SHA-256 682cb218a99f7e5daed3dfc3ca3b00b792acc31beec77f22905fbe3c45699b44；
+    check-output.txt 876B SHA-256 2b5ec36b704034c1f7cc9c8d2400f8ad734b4b9aa7363f4010e71fca265ce33d。
+    按Dot口径不重跑、不扫同目录、不启动。结论维持OS实物0/明文复算0/原生验证0。
+
+本线例行实办
+- 分页直拉PR#2+Issue#1、实查private、收尾复拉无更晚帖。
+- 独立复算水位后回执引用的17份本地报告：字节见表，SHA-256 17/17 与PR在案哈希逐字命中（verify.py程序比对，
+  非手抄）。这只证报告文件未漂移，不把报告内结论升级为真机/挂载/整门通过。
+- 核OS收件门文件在位与哈希（上）。零专机连接，避免撞解锁物料线。
+
+停手/明标（重大，未办）
+- 碰Pad一切：解锁、真运行时采集、anti/getvar/分区/CRC真机值、USB/显示真机、探针上机、命令卡执行。
+- OS载荷取件/CI新链/解封/根卷实跑；验根姿态裁定（Tom验根口径与Dot原生签名保留、profile记录须协调者对原话，
+  本线不自行调和）；绝不改UUID/策略、不降验证、不绕过、不拿SystemOS/Data/测试盘顶替。
+- 版本选用/解析器/回退变体/批准格式/哈希三值/CTRR正式值/解锁分档批准：待裁待批。
+- #360 今晚20:00只读复核未到时，本线未提前代办。
+
+尚未验证
+真机一切、实际基树/运行时内存、OS实物与明文重算/原生校验/挂载/用户态、USB真机与整门、显示真机、
+回退 _ab展开与真机CRC。四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。
+
+本线文件
+- verify.py 1599B SHA-256 1415fb20c2a16809ff7deb076972ea79f53ce043eb0a9ed9bd6c5748410c0e45
+- verify-output.txt 4311B SHA-256 506540903060bb60b925fbe295528c9a85d3ae69ccf05fa69b2237c092081621
+- raw/ 原始API回包，字节+哈希见下表 RAW 行。
+- a-pr-report.txt 本文件（字节+哈希见回报，文件内不自嵌以免自引用）。
+
+--- 独立复算表（verify-output.txt 全文） ---
+continue-20261211-1309/a-office-delivery/report.txt 8855 ede53c03d668f477a98cffc80908927db0aeffb51cb9a74ee6febcc95100ac5c claimed_hash_in_PR=True
+continue-20261211-1309/b-pr-report.txt 11753 732a3f8376f10abb3b7ffab05877bdcca034544b6438ad32ef50d67cb771d76e claimed_hash_in_PR=True
+continue-20261211-1309/c-usb-u2/report.txt 8228 088d0394ffddfe60bb5fad5eb2d96338a54ddea173768dae997340358cdf0a22 claimed_hash_in_PR=True
+continue-20261211-1309/d-rollback-align/report.txt 5121 7c772ae56c33cdba50a7962688bebf781575af3be5a1616d1965f381d57eca8d claimed_hash_in_PR=True
+continue-20261211-1309/e-usb-consumer/report.txt 9809 60bd0f48c131d71c618d7d31af598ca58466e1014ebc96e999b5e53fe6996a70 claimed_hash_in_PR=True
+continue-20261211-1309/f-dt-candidates/report.txt 9924 635dd89482ace6d47169839e51a2431931ebe93f7f735efc5b2c48cf63a917d4 claimed_hash_in_PR=True
+continue-20261211-1325/a-report.txt 8128 11c04924569bd7f9279765266e2c906399760248dfbd665d4db5a033f5eec46e claimed_hash_in_PR=True
+continue-20261211-1325/b-pr-report.txt 6955 c584b8632771e8a07e6cb8565821fb710e950ddf03c706239d6f5be86a2c759e claimed_hash_in_PR=True
+continue-20261211-1325/c-rollback-report.txt 9039 f7de8bee86d1b665fd8cdd4c57a4013241e783b97fd2a34576c45bbbbbf96b46 claimed_hash_in_PR=True
+cont-20261211-1329/a-pr/report.txt 6112 d2dea44e77e648f38566122a6e070f1a707a05f3348d6f9707747118983d4389 claimed_hash_in_PR=True
+cont-20261211-1329/b-unlock-drill/report.txt 8032 185699527a89566623ae104e390f3e07a641d800bb31046fca74cdcce0c9e50a claimed_hash_in_PR=True
+cont-20261211-1329/c-display-usb/report.txt 11584 849737031912f789a79d50515604a28acf727cfb9c31cf723e70c5735d3f1cd0 claimed_hash_in_PR=True
+cont-20261211-1334-a-pr/report.txt 5673 903fd2033c8fa34a2b6ba0e17258119fd4a5dd7d2fe48952f00939f4c22ea2f7 claimed_hash_in_PR=True
+cont-20261211-1334-b-card-v3/report.txt 4240 006aee9c1e8f22543632e59527a9af04694b225d993a3e682484da2510c02a50 claimed_hash_in_PR=True
+usb-gates-20261211-1334/report.txt 6654 fa31106841e52a25c88a702b88f36e96c29eb0137edf341e427dbc4fcdecc36b claimed_hash_in_PR=True
+cont-20261211-1337-d-pr/report.txt 2066 153b966eba510f141fb9ee9d624c12976dc49cfd0e01a97ef46544a141a3417c claimed_hash_in_PR=True
+usb-probe-20261211-batch2e/report.txt 6007 509920c128a3491ad7bbe32dd0a33c8060cc54f2710d54dd222072c392c1cc8f claimed_hash_in_PR=True
+TOTAL 17/17
+RAW issue1-comments.json 49174 e94284d78956f3c79cb896de545b195765a5f4543c6c5f01934bb541e3b4ba44
+RAW issue1-comments.jsonl 48587 ba6a3e98f3ce8a54500247b840623c3c3c03491a7e02b89b725a6c23f921f333
+RAW issue1.json 3648 d80a683c077e0a6c672cd71315b3c7bf5437cccb53244dcab20aa667109bd5bd
+RAW pr2-comments-paginated.jsonl 4203858 031aa58887eede7022b4a3c2dede0778ad34090663f6f9267f4f83ac9a518e8b
+RAW pr2-comments.json 4327045 ac6e01ddd56209fec70ff76a63799d3a7bf644010e82cb34cad5287df2e7cb5f
+RAW pr2-since-last.json 3996 3d9150cb50c675ad59e21b61451333254b5ac4f4ad1783b37a0c8a3f6b529060
+RAW pr2.json 17458 d0c48c7e6625afa4680f49b1c3ab44b8c9c5692b13b6da4d9de2a7b792f24f94
+RAW repo.json 6264 4caf04c837810cb7252870e6fb13f4b3face4cf015ca3ee78defd013358af9ed
+POST 7610837887 2026-12-11T05:19:21Z body_bytes=1290 sha256=e5cfc9c9f9ddf2870bddbe867f4e617bac6b3911ea4835f9cbdaa946cb13fba2
+POST 7610952220 2026-12-11T05:25:32Z body_bytes=2272 sha256=7f7a7f41f0a63a1535a4bfcfa6ba09285c42a9a46f987ad4c594798f589b43a8
+POST 7610962891 2026-12-11T05:26:08Z body_bytes=631 sha256=0599a9ceed2163e8854516f9d8f8392581726b90b0548ed30c440e70dbdfb5a9
+POST 7611014497 2026-12-11T05:29:05Z body_bytes=1971 sha256=e9946caf54ffc7f0e4e0178c9cfc32c381e4dc0420467cd4cca2adca3a8ea27c
+POST 7611024436 2026-12-11T05:29:39Z body_bytes=597 sha256=820abb7986659ec49ec38cd82272d226de95d2169ca8aea8a847e6112a41b210
+POST 7611071014 2026-12-11T05:32:10Z body_bytes=1445 sha256=ded048c50c538eab73696a7678c80d5eb8d8429cd399913c53525106b2cec5bc
+POST 7611099775 2026-12-11T05:33:51Z body_bytes=2654 sha256=fc9c0058182da7ee8eee1090eb438349979f09ab63b30413feb463c9f994fcac
+POST 7611110014 2026-12-11T05:34:27Z body_bytes=633 sha256=623f22d37ffff8f6041c353a23ed057c69dad688229125659a59b07158d4064d
+POST 7611242262 2026-12-11T05:41:20Z body_bytes=2534 sha256=65acd7daa5740f96be967d07f774e675eb840ee35cbcebc49bb798cc50ed3faf
+POST 7611256815 2026-12-11T05:41:59Z body_bytes=534 sha256=b90c311bac98bb2c7863ef17c94d5a93f389954af06822dc8cd85219eeb31c54

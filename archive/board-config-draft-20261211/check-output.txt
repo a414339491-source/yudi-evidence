@@ -1,0 +1,38 @@
+selftest synthetic double-line conflict detected: OK
+input arch:arm64e: 7 keys  [REDACTED_PATH]
+input soc:sm8475: 3 keys  [REDACTED_PATH]
+input os:macos: 2 keys  [REDACTED_PATH]
+input device:defconfig: 6 keys  [REDACTED_PATH]
+within-file duplicate lines: 0 []
+cross-file duplicate keys: 5
+  XNU_ARMCPU: arch:arm64e=y -> soc:sm8475=y same value
+  XNU_ARM_DT_PLATFORM: arch:arm64e=y -> soc:sm8475=y same value
+  XNU_NATIVE_ARCH_TIMER: arch:arm64e=y -> soc:sm8475=y same value
+  XNU_BUILD_ARCHIVES: arch:arm64e=y -> device:defconfig=y same value
+  XNU_CRYPTO_BOOTSTRAP: os:macos="prelinked" -> device:defconfig="source" CONFLICT (later wins)
+value conflicts: 1
+effective merged keys: 13
+  CONFIG_XNU_ARMCPU=y   <- soc:sm8475
+  CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y   <- device:defconfig
+  CONFIG_XNU_ARM_DT_PLATFORM=y   <- soc:sm8475
+  CONFIG_XNU_BUILD_ARCHIVES=y   <- device:defconfig
+  CONFIG_XNU_CRYPTO_BOOTSTRAP="source"   <- device:defconfig
+  CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y   <- device:defconfig
+  CONFIG_XNU_NATIVE_ARCH_TIMER=y   <- soc:sm8475
+  CONFIG_XNU_NATIVE_CS_HASH_CACHE=y   <- os:macos
+  CONFIG_XNU_NATIVE_PAN=y   <- arch:arm64e
+  CONFIG_XNU_OWNER_DATA_MOUNT=y   <- device:defconfig
+  CONFIG_XNU_OWNER_DATA_VOLUME_UUID="<frozen, not restated>"   <- device:defconfig
+  CONFIG_XNU_SOURCE_CORECRYPTO14=y   <- arch:arm64e
+  CONFIG_XNU_SOURCE_PTHREAD=y   <- arch:arm64e
+missing CONFIG hard gates: 11/11 ['XNU_DT_PANIC_REGION', 'XNU_SOURCE_STORAGE_TABLES', 'XNU_SOURCE_STORAGE', 'XNU_OWNER_ROOT_AUDIT', 'XNU_OWNER_ROOT_TRUST', 'XNU_NATIVE_RAM_BLOCK', 'XNU_OWNER_CACHE_MOUNT', 'XNU_OWNER_CACHE_STARTUP', 'XNU_OWNER_BOOT_MANIFEST', 'XNU_OWNER_UNION_SYSTEMOS', 'XNU_EXTRA_LD_ARCHIVES']
+CONFIG_XNU_NATIVE_AES unset: True
+arm64 fragment keys=8 incl NATIVE_AES=True (arch is arm64e, not used)
+os profile: components present=False, kernel keys=['prelink']
+effective components.include: [] (soc [] replaced arch 3)
+effective kernel.patch_series: ['arch:patches/xnu/series', 'os:patches/xnu/series']
+effective kernel.archives: ['build-yudi-source-storage.py']
+board.kit present: False; device_tree.source present: False; adt table present: False
+fields: 97 rows; packaging-only/MISSING=29; packaging-only/PROVEN=4; pre-compile/MISSING=31; pre-compile/PROVEN=33
+forbidden relaxation markers in draft/diff: 0
+RESULT: OK (draft consistent, hard gates explicit; NOT buildable)

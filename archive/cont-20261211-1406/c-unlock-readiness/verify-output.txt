@@ -1,0 +1,23 @@
+FILE|unlock-prereq-20261211/unlock-prereq-20261211.txt|16833|fda6452379e62e78b6704f55418fd249ac4072c81e608172e704ae11e8085ae6
+FILE|unlock-prereq-20261211/owner-approval-draft-20261211.txt|1605|511b00df3d1a4e32dd39778613b62c825f90711ba48cd03536fd8f5f5fda95a7
+FILE|unlock-day-20261211/unlock-day-run-sheet-draft-20261211.md|24104|94756f409627972440f61b46a98f99d2a1054142a2762d31ec07db7352323694
+FILE|unlock-rehearsal-20261211/unlock-rehearsal-20261211.txt|9579|5d43abf2ed282e004f133caa0e08af16031ea9b83eea55aa5a76630a44aa290e
+FILE|unlock-rehearsal-20261211/batch2/report.txt|3361|c945178c5819e915ef7d10b4ee7bb422f12507eab926b55a0a3b416c2377a474
+FILE|unlock-rehearsal-20261211/batch2/01-approval-comparison-and-candidate.txt|7928|f37ba1e63fd74da52ad49b7b4c124de6f0a2c2857cd037e5a6d1de5758161f21
+FILE|unlock-rehearsal-20261211/batch2/hash_gate.py|1912|9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97
+FILE|unlock-rehearsal-20261211/offline-gates.py|1362|9d7732e9ca0dd2a5e5883889a490e889a050505a756231e5ffdbfe56a8dfd18d
+FILE|cont-20261211-1341/b-approval/owner-approval-unique-format-draft-20261211.txt|10423|edc680aeb1cd57814a0d2c23a3253eddcf0229d4e70dbca0103399198bb1a0df
+FILE|cont-20261211-1359/c-office-drill/report.txt|11275|87c1405716a4230c926372d5307592ab698f4b68d847feed7a2dfaf89a654867
+FILE|cont-20261211-1359/c-office-drill/approval_format_gate.py|4759|7e2884d2152c98056e1eac33cd36279a95a39bb3b35035136c03617aa5cff553
+FILE|cont-20261211-1329/b-unlock-drill/command-card-v3-drill.txt|7062|d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0
+FILE|unlock-rehearsal-20261211/batch2/05-reboot-archiving-and-command-card.txt|6278|1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821
+FILE|pr-follow-20261211-batch2/unique-review-and-bat-audit-20261211.txt|8349|47a8d6989bbd229c20b3b4ef41ded51d422ced799953019bb65d13d3db092411
+FILE|cont-20261211-1329/b-unlock-drill/make_1b_commands_fixed.py|3921|7a002366301cf96b1b957f09d239f5c78f211b5bd19ec7d0ac21bafdd88e4717
+FILE|unlock-rehearsal-20261211/log-transcript-template-v2.txt|1338|4ebe30b0401e1b96b1826973c928a2cb7e8740e7d4177240718641fbf11f7cba
+EMPTY_CHECKBOXES 11 TICKED 0
+APPROVAL_ID= ''
+BATTERY_MIN_PERCENT= ''
+CARD_SHA256= ''
+VALID_FROM= ''
+MAX_SESSIONS= ''
+V3_DRILL True UNAPPROVED True

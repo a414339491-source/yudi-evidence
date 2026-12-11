@@ -1,0 +1,23 @@
+clean rc= 0 expected 0
+source: SYNTHETIC toy
+declared tail stack [0x17FC0000,0x18000000) size=0x40000 (inside pool by construction: True)
+PASS: all supplied ranges disjoint and in DRAM (evidence quality is the caller's gate)
+pool-x-reserved rc= 1 expected 1
+source: SYNTHETIC toy
+declared tail stack [0x147C0000,0x14800000) size=0x40000 (inside pool by construction: True)
+FAIL:
+ - pool x sp_stack
+ - pool x reserved toy_res
+missing-reserved rc= 1 expected 1
+FAIL missing/empty reserved
+row-x-initrd rc= 1 expected 1
+source: SYNTHETIC toy
+declared tail stack [0x17FC0000,0x18000000) size=0x40000 (inside pool by construction: True)
+FAIL:
+ - row ram x initrd (split/carve before re-check)
+sp-outside-dram rc= 1 expected 1
+source: SYNTHETIC toy
+declared tail stack [0x17FC0000,0x18000000) size=0x40000 (inside pool by construction: True)
+FAIL:
+ - sp_stack not wholly in one DRAM range
+synthetic 5/5

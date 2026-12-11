@@ -1,0 +1,36 @@
+PASS baseline hash
+PASS draft L17 DATA_MOUNT=y
+PASS config L101-102 y->True
+PASS kernel L25 True->1
+PASS L432 DATA->MANIFEST
+PASS L416 MANIFEST->STARTUP
+PASS L407 STARTUP->MOUNT
+PASS L398 MOUNT->TRUST
+PASS L307 TRUST->AUDIT
+PASS L308 storage is OR virtio/source
+PASS L298 AUDIT->probe OR source
+PASS L499 UNION->STARTUP+CRYPTEX0
+PASS L463-464 MANIFEST needs root UUID
+PASS L513 AIR would force DATA if on
+PASS L485 CRYPTEX would force STARTUP if on
+PASS L535 CARRIER would force STARTUP if on
+PASS effective inputs absent OWNER_BOOT_MANIFEST
+PASS effective inputs absent OWNER_CACHE_STARTUP
+PASS effective inputs absent OWNER_CACHE_MOUNT
+PASS effective inputs absent OWNER_ROOT_TRUST
+PASS effective inputs absent OWNER_ROOT_AUDIT
+PASS effective inputs absent OWNER_UNION_SYSTEMOS
+PASS effective inputs absent OWNER_CRYPTEX_FILES
+PASS effective inputs absent OWNER_CACHE_CARRIER
+PASS effective inputs absent NATIVE_AIR_INIT
+PASS effective inputs absent NATIVE_VIRTIO_BLOCK
+PASS effective inputs absent VERIFIED_ROOT_PROBE
+PASS effective inputs absent SOURCE_STORAGE=
+PASS effective inputs absent NATIVE_RAM_BLOCK
+PASS UNION !=1 only L495 value-validation
+PASS DATA !=1 only L428 validation+L513 AIR
+PASS draft L15 CRYPTO_BOOTSTRAP=source
+PASS L201 AES requires prelinked
+PASS L210 VIRTIO requires AES
+PASS L288 PROBE requires prelinked
+summary ran=35 pass=35 fail=0

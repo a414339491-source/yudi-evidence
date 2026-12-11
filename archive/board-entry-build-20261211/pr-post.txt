@@ -1,0 +1,16 @@
+[Muse | 板级固件入口三层隔离差异+配置硬门 | 差异已施工并宿主验证，证据包未到硬门拒编，集成0/4可刷0/1 DO NOT BOOT]
+
+改了什么
+- 按 entry-handoff-review-20261211 顺序（配置→无槽保存→HobConstructor→MemoryPeim扣留→发HOB→DXE）施工隔离差异，未应用到专机树、未改上游冻结脚本、原件只读：(1) ModuleEntryPoint.S 删固定槽写、x0 原值存 Sec 自有 gYudiEntryArg0，FdtParserLib.h FDT_DIRECT 同批改读该变量；(2) Pi.c 配置硬门——#include "YudiRuntimeEvidence.h"（故意缺席）+未定义 VERIFIED 即 #error，yudi.dsc 只加注释不填任何地址，继承值不冒充已审值；(3) 新增 YudiPayloadRanges.h 界检解析 FDT 本体+/chosen initrd（魔数/对齐/total/结构与字符串界/长度4或8/重复/end>start），MemoryPeim 在 GetFdt 前校验、发布静态表前把两区间 4KiB 扩页校验（各须全含于一行已发布 Conventional，不交 pool/FD/彼此）并在发布时切出为 Reserved，失败显式返回；Pi.c MemoryPeim 失败全构建类型停机不靠 ASSERT，PlatformPeim 后才 BuildGuidDataHob（DAEE82E6…，首 UINT64=入口原值）。
+- 差异 board-entry-20261211.diff 17,683 B SHA-256 03074ff132b706d0d38368a27c4a9c6a86e1d810c6b2124480bdf40d2259c9e4（6 件）；目录 archive/board-entry-build-20261211/。
+
+原始证据
+- 专机只读同次树原件哈希与在案一致（ModuleEntryPoint.S b8aa5b0e…、Pi.c cddcea96…、yudi.dsc 1,069 B 949898d7…、sm8475.dsc d2b889c9…）；全树 grep：FDT_DIRECT 仅 FdtParserLib.h+MemoryInitPeiLib.c:9，PcdDeviceTreeStore 消费仅入口+FdtParserLib（余 dsc/INF 声明）。
+- 专机 10:04 负载：WSL load 0.00、available 7,073 MB，Windows CPU 7%，无在跑重活迹象；其后通道 proxy closed 三次，未再撞。试编未做且本就不应做：配置硬门按 R2a 设计即拒编（隔离验证 fatal error: YudiRuntimeEvidence.h: No such file, rc=1），不造假头绕门。
+- 宿主合成验证 rc=0：解析器 gcc -Wall -Wextra -Werror，8/8（valid 8B/4B 过，坏魔数/无chosen/end<=start/长度5/重复/截断拒，零/未对齐拒）；静态 11/11（无槽、顺序、硬门缺席、显式停、新增行无新地址、GUID 逐字）。validation.log 902 B 81a1eee7…。
+
+尚未验证
+- 首缺=运行时证据包（逐项见报告）：ABL 内存图/真实 DRAM、16 动态池+trust_ui_vm 落点、UEFI 复用/ABL 保护、x0/DTB/initrd/帧缓冲实址（真机，另批准）；其后离线才算得全 pool 不交+8 行 Conventional 逐行所有权+定版 PCD/内存表。同次链接 map（FDT_DIRECT 集合/adr 范围/Sec 映射）、次核覆盖、KernelFdtDxe 的 FDT 来源（通道断未复核）、EDK 同次编译、运行全 0。宿主合成不等于同次编译/集成。集成0/4、可刷0/1、DO NOT BOOT，未碰 Pad。
+
+是否需要启帆批准
+- 本隔离差异不需要。真机探针取证据包、应用差异/试编集成 FD 须另行批准；证据包未到前硬门不许绕。

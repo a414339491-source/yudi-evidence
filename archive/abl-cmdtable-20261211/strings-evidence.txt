@@ -1,0 +1,144 @@
+offsets are into abl-fv-decompressed.bin (958664 B)
+
+== command-table region 0xb7c00-0xb8000
+0xb7c14 erase
+0xb7c1a fastboot: battery voltage: %d
+0xb7c39 Warning: battery's capacity is very low
+0xb7c62 getvar:partition-type
+0xb7c79 Fastboot Send Fail
+0xb7c8d unknown command
+0xb7c9d flash:
+0xb7ca4 erase:
+0xb7cab set_active
+0xb7cb6 flashing get_unlock_ability
+0xb7cd2 flashing unlock
+0xb7ce2 flashing lock
+0xb7cf0 oem unlock
+0xb7cfb oem lock
+0xb7d04 oem enable-charger-screen
+0xb7d1e oem disable-charger-screen
+0xb7d39 oem off-mode-charge
+0xb7d4d oem select-display-panel
+0xb7d66 oem device-info
+0xb7d76 oem ramdump
+0xb7d82 oem fbreason
+0xb7d8f oem uart-enable
+0xb7d9f oem getguid
+0xb7dab oem hwid
+0xb7db4 oem poweroff
+0xb7dc1 oem edl
+0xb7dc9 oem lkmsg
+0xb7dd3 oem lpmsg
+0xb7ddd oem uefilog
+0xb7de9 continue
+0xb7df2 reboot-recovery
+0xb7e02 reboot-fastboot
+0xb7e12 snapshot-update
+0xb7e22 reboot-bootloader
+0xb7e34 getvar:
+0xb7e3c download:
+0xb7e46 kernel
+0xb7e4d uefi
+0xb7e52 %ld
+0xb7e56 max-download-size
+0xb7e68 is-userspace
+0xb7e75 snapshot-update-status
+0xb7e8c product
+0xb7e94 serialno
+0xb7e9d secure
+0xb7ea4 socid
+0xb7eaa dpstatus
+0xb7eb3 Failed to publish part info for all partitions
+0xb7ee3 %a %a
+0xb7ee9 variant
+0xb7ef1 logical-block-size
+0xb7f04 erase-block-size
+0xb7f15 version-bootloader
+0xb7f28 version-baseband
+0xb7f39 battery-voltage
+0xb7f49 battery-soc-ok
+0xb7f58 charger-screen-enabled
+0xb7f6f hw-revision
+0xb7f7b parallel-download-flash
+0xb7f93 anti
+0xb7f98 cpuid
+0xb7f9e IsAllowUnlock is %d
+0xb7fb3 Error Reading FRP partition: %r
+0xb7fd4 Error Locate MiToken Protocol: %r
+0xb7ff7 Error Get Token Length: %r
+
+== log-handler neighbourhood 0xb8f00-0xb9450
+0xb8f12 Reason:Reboot Bootloader
+0xb8f2b Reason:LoadImageAndAuth Fail
+0xb8f48 Reason:BootLinux Fail
+0xb8f5e Reason:Unknown
+0xb8f6d Powerup Reason: %x
+0xb8f80 Enable UART, Rebooting
+0xb8f98 Disable UART, Rebooting
+0xb8fb1  11
+0xb8fb5 Enable UART, Enhanced log, Rebooting
+0xb8fdb  01
+0xb8fdf Disable UART, Enhanced log, Rebooting
+0xb9006 Invalid option: param only 1 , 0 , 11 and 01 is valid
+0xb903c guid:
+0xb9042 HwLevel: %a
+0xb904e HwCountry: %a
+0xb905c Hwid: 0x%x
+0xb9067 Will power off after USB is plugged out
+0xb9090 Rebooting the device into EDL mode
+0xb90b4 EDL
+0xb90b8 Error Invalid Parameter
+0xb90d0 Error Locate Token Protocol
+0xb90ec Error Get Token Length
+0xb9103 Error Allocate Pool Failed
+0xb911e Error Get Token
+0xb912e Edl Token Verify Failed
+0xb9146 md_kmsg
+0xb914e minidump
+0xb9157 PartitionGetInfo failed
+0xb916f Alloca buffer failed
+0xb9184 Read blocks failed
+0xb9197 Raw_Dmp!
+0xb91a0 minidump partition is invalid
+0xb91be Read blocks failed
+0xb91d2 No such section
+0xb91e2 DATA%08x
+0xb91eb Unable Send Fastboot Header %r
+0xb920b Unable to Send Fastboot Header
+0xb922a Not enough memory to Allocate Fastboot Buffer
+0xb9258 Unable Send Fastboot Data %r
+0xb9276 Unable to Send Logs
+0xb928a md_pmsg
+0xb9292 gLogFsProtocol get failed:%d
+0xb92b1 Failed to get gLogFsProtocol
+0xb92ce save
+0xb92d3 gLogFsProtocol save logfs files failed:%d
+0xb92ff Failed to save logfs files
+0xb931a Failed to Allocate FileBuffer
+0xb9338 gLogFsProtocol get logfs files failed:%d
+0xb9363 Failed to get logfs files
+0xb937d Failed to load image from partition: %r
+0xb93a5 rebooting the device
+0xb93bb rebooting the device to recovery
+0xb93dd Failed to reboot to fastboot mode
+0xb93ff rebooting the device to fastbootd
+0xb9422 merge
+0xb9428 Snapshot Cancel is not allowed in Lock State
+
+== memory/log format strings
+0xae38f Memory Base Address: 0x%x
+0xae757 Total DDR Size: 0x%016lx 
+0xae7ae Failed to get RAM partitions
+0xb0820 DDR regions Buffer: Out of resources
+0xb0846 Failed to update DDR regions info
+0xb0f87 Failed to update DDR regions info, Status=%r
+0xb12a3 RAM Partitions
+0xb73f6 Erasing apdp/apdp2 forbidden, flash apdp_minidump.mbn in factory build instead.
+0xb9146 md_kmsg
+0xb914e minidump
+0xb91a0 minidump partition is invalid
+0xb928a md_pmsg
+0xb9292 gLogFsProtocol get failed:%d
+0xb92b1 Failed to get gLogFsProtocol
+0xb92d3 gLogFsProtocol save logfs files failed:%d
+0xb9338 gLogFsProtocol get logfs files failed:%d

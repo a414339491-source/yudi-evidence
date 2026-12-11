@@ -1,0 +1,132 @@
+b'PacketSize=1000;qXfer:features:read+;vContSupported+;multiprocess+'
+? b'T05thread:p01.01;'
+_panic b'OK'
+_DebuggerTrapWithState b'OK'
+_IOFindBSDRoot b'OK'
+STOP 0 b'T05thread:p01.01;'
+stopped-thread
+  x0 0xfffffff00c95e070 _rootdevice+0x0[com.apple.kernel]
+  x1 0x20 +0x0[com.apple.kernel]
+  x2 0xfffffff00c95e058 _rootdev+0x0[com.apple.kernel]
+  x3 0xfffffff0f01ebe10 ?
+  x4 0x1d4c0 BRK_AUTDA_FAILURE+0x1104e[com.apple.kernel]
+  x5 0x0 ?
+  x6 0x0 ?
+  x7 0x9 +0x1[com.apple.kernel]
+  x8 0x6ff4 +0xef8[com.apple.kernel]
+  x9 0x2ee0 +0x1d0[com.apple.kernel]
+  x10 0xfffffff00c88c000 _lowGlo+0x0[com.apple.kernel]
+  x11 0xfffffff00c93c000 _pc_trace_buf+0x6f0[com.apple.kernel]
+  x12 0x0 ?
+  x13 0x44c666 ?
+  x14 0x0 ?
+  x15 0x1 ?
+  x16 0x0 ?
+  x17 0xfffffff00c8dc100 _zone_array+0x5640[com.apple.kernel]
+  x18 0x0 ?
+  x19 0xfffffff00c95e070 _rootdevice+0x0[com.apple.kernel]
+  x20 0xfffffff00c95e058 _rootdev+0x0[com.apple.kernel]
+  x21 0xfffffff00727b98f _sched_clutch_thread_unbound_lookup.__desc.61+0x7[com.apple.kernel]
+  x22 0xfffffff00727bb56 _sched_timeshare_timebase_init.__desc+0x6[com.apple.kernel]
+  x23 0xfffffff00727bba3 _thread_timer_expire.__desc_3U+0x3[com.apple.kernel]
+  x24 0xfffffff007e03000 _pthread_callbacks+0x1c8[com.apple.kernel]
+  x25 0xfffffff00c95e000 _domainname_lock+0x8[com.apple.kernel]
+  x26 0x6000000 ?
+  x27 0x0 ?
+  x28 0xfffffff00c945a28 _mountroot+0x0[com.apple.kernel]
+  x29 0xfffffff0f01ebed0 ?
+  x30 0xfffffff00beae090 _bsd_init+0x730[com.apple.kernel]
+  sp 0xfffffff0f01ebe00 ?
+  pc 0xfffffff00c1bcf44 _IOFindBSDRoot+0x0[com.apple.kernel]
+  x0str b''
+  arg 0 0x20 +0x0[com.apple.kernel] str 
+  arg 1 0xfffffff00c95e058 _rootdev+0x0[com.apple.kernel] str b''
+  arg 2 0xfffffff0f01ebe10 ? str b''
+  arg 3 0x1d4c0 BRK_AUTDA_FAILURE+0x1104e[com.apple.kernel] str 
+  arg 4 0x0 ? str 
+  arg 5 0x0 ? str 
+  arg 6 0x9 +0x1[com.apple.kernel] str 
+  arg 7 0x40 +0x0[com.apple.kernel] str 
+  arg 8 0xfffffff0f01ebe80 ? str b''
+  arg 9 0xfffffff700000000 ? str None
+  arg 10 0x0 ? str 
+  arg 11 0x0 ? str 
+  arg 12 0x0 ? str 
+  arg 13 0x0 ? str 
+  arg 14 0x0 ? str 
+  arg 15 0x100000000 ? str 
+  arg 16 0xfffffff70c889820 _iso_font+0xc08[com.apple.kernel] str b'`\xa1!\xa6\xf7\xff\xff\xff'
+  arg 17 0x0 ? str 
+  arg 18 0x0 ? str 
+  arg 19 0x0 ? str 
+  arg 20 0xfffffff00c8ce128 _machine_info+0x0[com.apple.kernel] str b'\x19'
+  arg 21 0x0 ? str 
+  arg 22 0x7ecea5300bb50874 _kperf_init_early+0x44[com.apple.kernel] str 
+  frame 0 fp 0xfffffff0f01ebed0 lr 0x4cdd14300c2629b0 _kernel_bootstrap_thread+0x3ec[com.apple.kernel]
+  frame 1 fp 0xfffffff0f01ebf20 lr 0x6fcae2f00bb975d0 _Call_continuation+0x70[com.apple.kernel]
+_armcpu_smp_step 0xfffffff00c98fef8 (0, 3, 3, 3, 3, 3, 3, 7)
+_armcpu_smp_fail 0xfffffff00c98ff58 (0, 0, 0, 0, 0, 0, 0, 0)
+_armcpu_smp_psci_rc 0xfffffff00c990030 (0, 0, 0, 0, 0, 0, 0, 0)
+_armcpu_smp_running 0xfffffff00c98fef0 (7,)
+_armcpu_smp_conduit 0xfffffff00c98fef4 (2,)
+_armcpu_ipi_sent 0xfffffff00c98fe60 (0,)
+_armcpu_timer_interrupts 0xfffffff00c98fe50 (8,)
+_armcpu_core_timer 0xfffffff00c98fe90 (6, 1, 0, 1, 0, 0, 0, 0)
+_armcpu_core_sgi 0xfffffff00c98feb0 (0, 0, 0, 0, 0, 0, 0, 0)
+_armcpu_irq_phase 0xfffffff00c98fed0 (0,)
+threads b'mp01.01' b'mp01.02'
+select 1 b'OK'
+ vcpu0 pc 0xfffffff00c1bcf44 _IOFindBSDRoot+0x0[com.apple.kernel] lr 0xfffffff00beae090 _bsd_init+0x730[com.apple.kernel] fp 0xfffffff0f01ebed0 sp 0xfffffff0f01ebe00 x0 0xfffffff00c95e070 x1 0x20
+   frame 0 0x4cdd14300c2629b0 _kernel_bootstrap_thread+0x3ec[com.apple.kernel]
+   frame 1 0x6fcae2f00bb975d0 _Call_continuation+0x70[com.apple.kernel]
+select 2 b'OK'
+ vcpu1 pc 0xfffffff00bb9c6a8 _ml_get_speculative_timebase+0x24[com.apple.kernel] lr 0xfffffff00b9eca34 _kern_timeout_start+0x58[com.apple.kernel] fp 0xfffffff0f02e3e60 sp 0xfffffff0f02e3e50 x0 0x0 x1 0x8
+   frame 0 0xbecdd1700bb98d78 _ml_set_interrupts_enabled_with_debug+0x88[com.apple.kernel]
+   frame 1 0x59e513b00b9b83cc _processor_idle+0x120[com.apple.kernel]
+   frame 2 0xb2f782700b9b85ac _idle_thread+0x40[com.apple.kernel]
+   frame 3 0x788a93700bb975d0 _Call_continuation+0x70[com.apple.kernel]
+select 3 b'OK'
+ vcpu2 pc 0xfffffff00bb9c6a8 _ml_get_speculative_timebase+0x24[com.apple.kernel] lr 0xfffffff00b9eca34 _kern_timeout_start+0x58[com.apple.kernel] fp 0xfffffff267863e60 sp 0xfffffff267863e50 x0 0x0 x1 0x8
+   frame 0 0x42c755b00bb98d78 _ml_set_interrupts_enabled_with_debug+0x88[com.apple.kernel]
+   frame 1 0xff9c5ab00b9b83cc _processor_idle+0x120[com.apple.kernel]
+   frame 2 0xeccfa6f00b9b85ac _idle_thread+0x40[com.apple.kernel]
+   frame 3 0xdfa96bf00bb975d0 _Call_continuation+0x70[com.apple.kernel]
+select 4 b'OK'
+ vcpu3 pc 0xfffffff00bb9c6a8 _ml_get_speculative_timebase+0x24[com.apple.kernel] lr 0xfffffff00b9eca34 _kern_timeout_start+0x58[com.apple.kernel] fp 0xfffffff0f02ebe60 sp 0xfffffff0f02ebe50 x0 0x0 x1 0x8
+   frame 0 0x95d165f00bb98d78 _ml_set_interrupts_enabled_with_debug+0x88[com.apple.kernel]
+   frame 1 0xcb9929700b9b83cc _processor_idle+0x120[com.apple.kernel]
+   frame 2 0x5b9e1ff00b9b85ac _idle_thread+0x40[com.apple.kernel]
+   frame 3 0xbaea66f00bb975d0 _Call_continuation+0x70[com.apple.kernel]
+select 5 b'OK'
+ vcpu4 pc 0xfffffff00bb9c5e0 _ml_get_timebase+0x28[com.apple.kernel] lr 0xfffffff00b9b83d4 _processor_idle+0x128[com.apple.kernel] fp 0xfffffff0f02cbf00 sp 0xfffffff0f02cbea0 x0 0x1 x1 0x8
+   frame 0 0xbd8c31300b9b85ac _idle_thread+0x40[com.apple.kernel]
+   frame 1 0x53fbfa700bb975d0 _Call_continuation+0x70[com.apple.kernel]
+select 6 b'OK'
+ vcpu5 pc 0xfffffff00bb9c6a8 _ml_get_speculative_timebase+0x24[com.apple.kernel] lr 0xfffffff00b9eca34 _kern_timeout_start+0x58[com.apple.kernel] fp 0xfffffff26788be60 sp 0xfffffff26788be50 x0 0x0 x1 0x8
+   frame 0 0xe9daafb00bb98d78 _ml_set_interrupts_enabled_with_debug+0x88[com.apple.kernel]
+   frame 1 0xb9ae77700b9b83cc _processor_idle+0x120[com.apple.kernel]
+   frame 2 0xd3fd31700b9b85ac _idle_thread+0x40[com.apple.kernel]
+   frame 3 0x56905a700bb975d0 _Call_continuation+0x70[com.apple.kernel]
+select 7 b'OK'
+ vcpu6 pc 0xfffffff00bb9c6a8 _ml_get_speculative_timebase+0x24[com.apple.kernel] lr 0xfffffff00b9eca34 _kern_timeout_start+0x58[com.apple.kernel] fp 0xfffffff267823940 sp 0xfffffff267823930 x0 0x0 x1 0xfffffff0e6bec4e0
+   frame 0 0x93ccd1300bb9e364 __prepare_preemption_disable_measurement+0x98[com.apple.kernel]
+   frame 1 0xdfff52f00b9bff94 _smr_enter+0x1c[com.apple.kernel]
+   frame 2 0x3af48db00c0ad150 __ZNK12OSSymbolPool10findSymbolE10smrh_key_t+0x104[com.apple.kernel]
+   frame 3 0x4dc465f00c082328 __ZNK12OSDictionary9getObjectEPKc+0x1c[com.apple.kernel]
+   frame 4 0x7ff599300c08e494 __ZN6OSKext22getPropertyForHostArchEPKc+0x164[com.apple.kernel]
+   frame 5 0xeeab38700c08cc98 __ZN6OSKext18declaresExecutableEv+0xc4[com.apple.kernel]
+   frame 6 0xbda51c300c090afc __ZN6OSKext25updateLoadedKextSummariesEv+0x4b8[com.apple.kernel]
+   frame 7 0x4b97abf00c0901f0 __ZN6OSKext4loadEhhP7OSArray+0x7f4[com.apple.kernel]
+   frame 8 0x4ff340700c08e960 __ZN6OSKext22loadKextWithIdentifierEP8OSStringPP8OSObjectbbhhP7OSArray+0xe0[com.apple.kernel]
+   frame 9 0x76d53ab00c12cd74 __ZNK11IOCatalogue14isModuleLoadedEP12OSDictionaryPP8OSObject+0xe4[com.apple.kernel]
+   frame 10 0x229067300c1043b8 __ZN9IOService15probeCandidatesEP12OSOrderedSet+0x66c[com.apple.kernel]
+   frame 11 0xec298300c0fb834 __ZN9IOService14doServiceMatchEj+0x4b8[com.apple.kernel]
+select 8 b'OK'
+ vcpu7 pc 0xfffffff00bb9c6a8 _ml_get_speculative_timebase+0x24[com.apple.kernel] lr 0xfffffff00b9eca34 _kern_timeout_start+0x58[com.apple.kernel] fp 0xfffffff267853e60 sp 0xfffffff267853e50 x0 0x0 x1 0x8
+   frame 0 0x9be9a7700bb98d78 _ml_set_interrupts_enabled_with_debug+0x88[com.apple.kernel]
+   frame 1 0x60dbb6700b9b83cc _processor_idle+0x120[com.apple.kernel]
+   frame 2 0xafb831f00b9b85ac _idle_thread+0x40[com.apple.kernel]
+   frame 3 0xe2f178b00bb975d0 _Call_continuation+0x70[com.apple.kernel]
+remove b'OK'
+detach-continue
+b'E22'

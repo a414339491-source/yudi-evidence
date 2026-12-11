@@ -1,0 +1,50 @@
+== same-package cross-check vs stock-v14/stock-manifest.json
+vendor_boot (100663296, 'df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7') local 100663296 df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7 MATCH
+uefi (2760704, '2aaff2ad231748039f8bed29d9ff78f85835eb49d287ee1b394cd152bc16e150') local 2760704 2aaff2ad231748039f8bed29d9ff78f85835eb49d287ee1b394cd152bc16e150 MATCH
+dtbo (25165824, 'd2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5') local 25165824 d2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5 MATCH
+abl (204800, '44944fd606083fed7758c426614b9b5b1f89ef731df10218b01ca133f2a6f5f8')
+
+abl.img 204800 sha256 44944fd606083fed7758c426614b9b5b1f89ef731df10218b01ca133f2a6f5f8
+magic b'\x7fELF' MZ at ['0x23e6', '0x20694'] PE at []
+ascii strings 2208  utf16 strings 0
+
+== command-like strings (ascii): contains ':' verb or oem/getvar etc
+0x001d4e wxny
+0x004f92 c3mn
+0x005662 j8lvy
+0x006dea wkkb
+0x007575 otup
+0x008ccb r261
+0x00b0c2 fqsh
+0x00b1c9 tym0
+0x00e287 igzm
+0x00ef83 wyb.
+0x011fa5 ryup
+0x01366d d0f4
+0x0137f0 fmud
+0x013f0c z01s
+0x01449b qkcz
+0x01685c waiq
+0x016ca5 yzn7
+0x018a4f gab0
+0x0195db lsjxp
+0x01a516 v_1:
+0x01a54b qe45
+0x01c1e2 aj.-p
+0x01c6a7 bxdiyt
+0x01ce42 uy0i
+0x01d821 h22j
+0x01e001 ow31
+0x01e041 ulfk-
+0x01e2c3 p9h_
+0x01e5de iyzr
+0x02097f jbka
+0x0214a7 sl7o
+0x021a04 tqhk9
+0x02536c hm8:
+0x02612d vk8-
+0x0264c4 i.zt
+0x02921c w_zp
+0x0295bc xba-
+0x02c801 fg5n
+-- lowercase token strings: 38

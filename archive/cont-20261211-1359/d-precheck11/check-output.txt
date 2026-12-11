@@ -1,0 +1,28 @@
+scope: offline read-only; locked parser NOT run; no install/resolve/fetch/patch/build
+definition: in-case CONFIG hard gates (post itself lists no item names)
+input config arch:arm64e: bytes=193 sha256=88f3586b3f8de07bcc4d237470d688e36f0eaacb746afe5d929a5bd9839a00dc keys=7 path=[REDACTED_PATH]
+input config soc:sm8475: bytes=80 sha256=b1c23350b74823c71ae30a4bd384325363ca241b10807686865f3b92c8aab54e keys=3 path=[REDACTED_PATH]
+input config os:macos: bytes=74 sha256=e0a5a9d6a89a29156637423d570dbe4a311f7c10a4f5d5cc8f00ca16e2305012 keys=2 path=[REDACTED_PATH]
+input config device:defconfig-draft: bytes=1108 sha256=a430207a1c0d7074dd447155b370ef282b732fc0c784dff6a3e3cd22afc5790f keys=6 path=[REDACTED_PATH]
+effective config keys: 13
+01 CONFIG_XNU_DT_PANIC_REGION: FAIL/MISSING source=none (absent from all 4 inputs)
+02 CONFIG_XNU_SOURCE_STORAGE_TABLES: FAIL/MISSING source=none (absent from all 4 inputs)
+03 CONFIG_XNU_SOURCE_STORAGE: FAIL/MISSING source=none (absent from all 4 inputs)
+04 CONFIG_XNU_OWNER_ROOT_AUDIT: FAIL/MISSING source=none (absent from all 4 inputs)
+05 CONFIG_XNU_OWNER_ROOT_TRUST: FAIL/MISSING source=none (absent from all 4 inputs)
+06 CONFIG_XNU_NATIVE_RAM_BLOCK: FAIL/MISSING source=none (absent from all 4 inputs)
+07 CONFIG_XNU_OWNER_CACHE_MOUNT: FAIL/MISSING source=none (absent from all 4 inputs)
+08 CONFIG_XNU_OWNER_CACHE_STARTUP: FAIL/MISSING source=none (absent from all 4 inputs)
+09 CONFIG_XNU_OWNER_BOOT_MANIFEST: FAIL/MISSING source=none (absent from all 4 inputs)
+10 CONFIG_XNU_OWNER_UNION_SYSTEMOS: FAIL/MISSING source=none (absent from all 4 inputs)
+11 CONFIG_XNU_EXTRA_LD_ARCHIVES: FAIL/MISSING source=none (absent from all 4 inputs)
+empty-components ledger (separate; not counted in 11):
+  arch: bytes=248 sha256=32407d50a9d202e80783ac6bb78cb33a37379688fce916fe07e4d063691e7ef8 components.include=['ArmDTPlatform', 'ArmCpu', 'XnuPrelink'] path=[REDACTED_PATH]
+  soc: bytes=302 sha256=430a6f5a17eb9c4e1ca4a90e43024f0cdbe1b11180fadfde4a022409e0b4e18b components.include=[] path=[REDACTED_PATH]
+  os: bytes=12006 sha256=c2b2b644f6b022190ceba6708e8810d4e11088632ececf8f17a21cd705d0cb21 components.include=None path=[REDACTED_PATH]
+  board-draft: bytes=3964 sha256=6c96334343581360420fd097c961fb0c6e00b5a6d0ead48b84c065228a700243 components.include=None path=[REDACTED_PATH]
+  merge note: soc [] replaces arch list; os and board-draft omit components => effective []
+summary: ran=11 present/pass=0 missing/fail=11
+first_error: CONFIG_XNU_DT_PANIC_REGION FAIL/MISSING
+result: FAIL (hard gates missing; syntax/merge does not offset them)
+exit_code=1

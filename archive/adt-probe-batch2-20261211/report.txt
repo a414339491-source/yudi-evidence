@@ -1,0 +1,68 @@
+yudi 第二批例行线：ADT低址导出路+探针缺字段（2026-12-11）
+DO NOT BOOT，可刷0/1，正式双件0/2，正式ADT拒出不变。未碰Pad；不填猜值；
+探针严格只读（新项全只读，含写的一律未加）；未构建真机镜像。
+
+一、低址窗代码侧值路线（M12 离线施工，裁定未过）
+上游先例实读（钉住树）：LiuqinTouch/liuqin_nvt.c:51-84,1068-1070 低址
+SE 0x990000+GCC 0x100000 走绝对 u64 元数据（spi-base/gcc-base、无 reg）、
+精确匹配板级门、ml_io_map 逐窗映射；但那份元数据是分叉脚本
+make-pong-adt-ipados18.py:258-292 写的（明文 Absolute metadata avoids an
+incomplete arm-io interrupt/reg mapping，UFS SPI 也只作元数据、因无 GIC
+provider 的标准 interrupts 会在 IODeviceTreeAlloc 打转）。pong.dts:53-63
+pong-touch 无 adt-name 无 reg——当前生成器根本不导出它。上游没有生成器内
+低址路可抄；四选一：代码侧常量（本件）/改生成器/分叉脚本/[adt.chosen]
+子节点 typed u64（未见上游用户）。映射 API 三种在树：ml_io_map（永久，
+BootReset.c:62-65 警告 KMA_PERMANENT、ml_io_unmap 会 panic）、
+ml_io_map_unmappable(flags=7)、IOMemoryDescriptor::withPhysicalAddress+
+kIOMapInhibitCache（NativeUfs.cpp:160-171/ArmCpu）。
+隔离件 yudi_low_io.{h,c}：7 窗页粒度互不重叠（绝不给全 GCC
+0x100000/0x1f4200）——se13 0xa94000/0x4000 F、se4-spi 0x990000/0x4000 F
+（触控已裁、无活消费者、映射拒）、gcc-qup1 0x128000（SE13 AHB/branch/RCG
+同页）R、gcc-qup0 0x127000 R 无消费者、gcc-vote 0x162000 共享页
+（0x62008 SE13 与触控都 RMW，单主认领）、gcc-ufs 0x187000、clkref
+0x19c000（与 yudi_ufs_board_values.c 一致，C 粒度）。门序：表自检（对齐/
+<16MiB/在原厂父窗内/不重叠）→板级身份确认→确切活消费者→共享认领→才调
+后端（后端由未来裁定过的内核适配器供，本件零 MMIO、零内核符号）。
+宿主测试 22/22；另用钉住生成器本体（非镜像复刻）实跑：intc+se13/gcc-ufs/
+clkref/se4 四组全 Error「arm-io needs a non-zero base」，intc 单独
+(0x17000000,0x1000000)，无 reg 节点被 arm_io_window 忽略、白名单把
+spi-base 丢成 []。
+裁定项明标：A1 路线四选一；A2 逐消费者映射 API（永久映射绝不 unmap）；
+A3 vote 共享单主/仲裁；A4 无 ADT 值可精确匹配时板级身份门来源
+（model/compatible 未假定）；A5 触控 R 级+已裁；A6 UFS 两页 C 粒度；
+A7 常量不解中断投递（SPI provider M11/M15 照旧）；A8 TLMM 0xf000000
+非低址但脚位被白名单丢，另账。M12 状态：离线路备齐、未裁定未接线，
+正式 ADT 硬缺计数不变。
+
+二、探针 v2.1 只读补字段+解析器同步
+yudi-probe-v21.c（基 v2 62a5af4f…，原件未动）新增全只读：FDT 配置表
+基址、boot_cpuid_phys、memreserve 块、/reserved-memory 全节点
+（reg/no-map/reusable/size/alignment/alloc-ranges/label/status/compatible）、
+/chosen linux,initrd-start/end、cpu@ reg、memory ddr_* 白名单三项、mem-reg
+上限 8→32+截断标记、LoadedImage 本探针镜像基址/尺寸。bootargs 仍只报
+长度；零 MMIO/变量/块内容/MSR。段标签保持 [probe-v2/...]，横幅标版本。
+实跑：zig cc aarch64-uefi rc=0 零警告，EFI 15,872 B PE32+ Aarch64（模拟件，
+未入任何镜像）。QEMU AAVMF 实跑到 end：66 行段、FNV 0x70c04b2b 复算一致、
+IMAGE base=0x7c73a000 size=155648、EL1/CNTFRQ 62500000/GOP BltOnly、空白
+数据盘哈希=全零 256MiB 未改；AAVMF FDT absent（同 v2），-dtb 外来 DTB
+一跑 0 字节输出（如实记，不当通过）。宿主同源码对参考 yudi.dtb（参考级、
+非真机实物）：242 行、FNV 0xf1db49f8 一致、reserved 54 节点/38 固定 reg/
+16 动态（size/alignment/alloc，alloc 为原厂哨兵值照表）、memrsv 0、
+cpu_regs 8、initrd 0xb6938000..0xb7fff404、cont_splash 0xb8000000+0x2b00000、
+ddr 0xff/8/0xc。行数大涨（240 内容行）意味着真机屏显分页约 11 页起，
+转录成本须在批准轮预算内明说。
+probe_parser_v21.py：17 新行型、v2/v2.1 双读、ext 计数/initrd 序/节点序号/
+v2.1 IMAGE 必备交叉校验；证据块 F2 全节点+F3 splash/ramoops 筛选+F4 initrd+
+F5 基址+e6 reserved 38 固定区间直喂。run_tests 26/26（低址 22/22 内含、
+生成器 7、宿主/QEMU/v2 回归 2、坏样本 4：ext 计数谎/initrd 倒置/丢节点/
+缺 IMAGE 全显式报错）。
+如实收窄（仍 missing）：F5 入口 x0（配置表基址不是 x0）、F6 ABL 装载区
+（IMAGE 只是探针自己）、E2 动态池实际分配址（FDT 里没有，只有请求）、
+E4 复用保护、chip_id/unique/owned、disp_rdump 参考件无此节点
+（F3 只到 splash+ramoops）、逐核 MPIDR（只有 cpu@ reg+启动核）。
+
+三、尚未验证 / 批准
+真机一切未采；FDT present 的 UEFI 路未动态见过（AAVMF absent，宿主同源码
+覆盖解析逻辑、基址行只在 UEFI 分支）；低址件未接任何驱动/构建、映射后端
+未写；M12 未裁定。离线不需要启帆批准；探针上机、A1-A4 裁定、正式 ADT
+仍须另批。

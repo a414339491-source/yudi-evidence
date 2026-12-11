@@ -1,0 +1,73 @@
+yudi 磁吸键盘线 C：L13C 电压公开源再查（2026-12-11）
+
+结论先行（否定/未定案）
+- 本轮没有拿到可纳入证据的公开源原文来定 yudi L13C 的实际工作电压；
+  工作电压仍缺实据，键盘线硬门维持：L13C 工作电压缺失 = 0 写。
+- 不把任何他板、参考板或同 PMIC 其他机型的值借作 yudi 设定；本轮也没有
+  形成可引用的他板值表。
+- 未回帖、未改 STATUS、未碰 Pad。键盘可用结果不变，DO NOT BOOT 不变。
+
+一、既有原厂 DTB 审计已经证明的（背景材料，非本轮公开源新证）
+出处：archive/keyboard-main-20261211/b-report.txt 与
+se13-base-raw.txt（原厂 DTB 自写解析器直读记录）。
+- 目标不是泛称的 PM8350/PM8475 某路：L13C = pm8350c_l13，RPMh 资源
+  ldoc13，qcom,rpmh-vrm-regulator / pmic5-ldo，qcom,set = 3。
+- 原厂基树给出的约束与初值：regulator-min-microvolt = 2,700,000，
+  regulator-max-microvolt = 3,544,000（即 2.700-3.544V），
+  qcom,init-voltage = 2,700,000（init 2.7V），init-mode = 4；
+  yudi overlay fragment@38 只重写同值 min/max。
+- 对照路 L12C = pm8350c_l12：1.800-1.980V，init 1.8V。
+- 消费者关系：fragment@39 nanosic@4c（compatible "nanosic,803"，
+  I2C 0x4c）vdd-supply = L13C、dvdd-supply = L12C；同时 L13C 还供
+  fragment@89 qcom,dsi-display-primary/secondary 的 vci-supply，
+  L12C 还供 DSI vddio-supply。即 L13C 是键盘 MCU 与 DSI vci 共用轨，
+  键盘侧不许单独关轨或改压。
+- 803 = WN8030 仍未证（既有结论，本轮无新证）。
+
+二、为什么上面的 2.7V / 2.700-3.544V 不能直接当“工作电压”
+- min/max 是该轨在原厂 DT 里的允许约束，init-voltage 是初始请求值；
+  两者都不等于消费者运行期实际投票后的轨电压。
+- L13C 有至少两个消费者域（nanosic vdd 与 DSI vci）。任一消费者若在
+  驱动里请求不同电压，或 RPMh 对多处理器请求做聚合，实际轨电压都可能
+  不同于 init 2.7V。本轮没有消费者驱动/面板供电条目的可引用原文，
+  因此不能排除改压，也不能反推实际值。
+- 概念上必须分三层，缺一不可混称：
+  (a) regulator 硬件能力范围/步进（PMIC 表）；
+  (b) yudi 板级 DT 约束与 init（原厂 DTB 已有，见上）；
+  (c) yudi 消费者实际设定/运行期轨电压（仍缺）。
+  本轮只有 (b) 是实据；(a) 与 (c) 都没有本轮可引用的公开源原文。
+
+三、本轮公开源查了什么、没拿到什么（如实限定）
+- browser.search 多轮：Linux mainline pm8350c_l13 / SM8450 dtsi、
+  qcom-rpmh-regulator PM8350C 表、PM8475 regulator、MiCode yudi /
+  Xiaomi Pad 6 Max kernel 与 kernel_devicetree、CodeLinaro cape/waipio
+  devicetree 与 display-devicetree、nanosic,803 regulator_set_voltage、
+  qcom,init-voltage / send-defaults 语义。搜索结果以索引页、邮件列表
+  片段和噪声为主，没有形成可直接引用的电压原文证据。
+- 公开 git 只做了远端引用级核查（ls-remote 类）：MiCode 的
+  Xiaomi_Kernel_OpenSource 与 kernel_devicetree、CodeLinaro 的
+  qcom-opensource/devicetree、opensource/display-devicetree、
+  kernel/msm-5.10、kernel/msm-extra 等仓的可达性/引用；CodeLinaro
+  初次连接多次超时，后续引用级核查可达。仓/分支存在不等于读到了
+  电压内容。
+- 明确限定：本轮没有读到并纳入任何带电压数值的 mainline、MiCode 或
+  CodeLinaro 内容作为证据；手头没有公开源证据支持 regulator 能力表
+  条目、板级 DTS 覆盖、init/send-defaults 语义、或面板/nanosic 消费者
+  实际设定。因此本报告不列这些来源的具体表项、范围、步进、板级值、
+  文件行号、提交或引文，也不把搜索片段包装成原文核实。
+
+四、对硬门的影响
+- se13_clock / A1 接线件的口径不变：l13c_working_uv 必须是有实据的
+  yudi 工作电压，0 = 缺失 = 硬拒、0 写；原厂 2.700-3.544V 只可作
+  输入合法性边界，init 2.7V 不许填入冒充工作值。
+- A1 定案接线 31/31 不受本轮影响；本轮没有放行任何 MMIO/RPMh 写路径。
+
+五、还缺什么（下一步候选，均需另行安排）
+1. 以纯文本查看方式（不运行任何下载内容）取得并核对：mainline
+   PM8350C regulator 表、MiCode yudi 板级 DTS 与消费者驱动、CodeLinaro
+   Cape 时代 devicetree/display 原文，逐项区分能力范围、板级约束与
+   消费者设定。
+2. 原厂 DTB 里 DSI 面板供电条目（fragment@89 一带）的专门只读审计，
+   看 vci 是否带显式电压请求——这是共用轨实际值的关键一侧。
+3. 真机只读实据（另批批准）：运行期 regulator 状态/轨电压回读。
+   在此之前，L13C 工作电压保持“缺”，不猜、不借他板。

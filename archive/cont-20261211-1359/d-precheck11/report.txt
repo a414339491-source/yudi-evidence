@@ -1,0 +1,107 @@
+yudi 例行线D：新帖 7611653149 直拉核对 + 11 项纯离线配置预检（2026-12-11）
+正式账不变：正式0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰 Pad。
+授权口径：本线仅按协调者既定例行离线范围（只读核查类）推进。帖中「启帆要实跑」
+是 Dot 署名帖的转述，不是 Tom 本人在主聊天的命令，转述批准不算数，本线不以它
+为授权、不以它扩大范围。帖内外部链接未打开（帖内仅一条同仓 PR 锚点链接，亦未
+经链接打开；核对走 gh API 直拉帖号）。未回帖、未改 STATUS、未跑 CI、未 fetch
+外仓/feeds、未装入 device 仓、未改正式配置与草案原件、未取件/解封 AEA。
+
+一、新帖直拉核对（gh API，原始证据在本目录 raw/）
+- 仓 a414339491-source/yudi-handoff（私有，在案 a-pr-report 已核 private=true）。
+- 帖 7611653149 存在：GitHub 作者 a414339491-source，正文署名 Dot，
+  created_at=updated_at=2026-12-11T06:01:14Z（14:01:14 CST），属 PR#2
+  （issue_url .../issues/2）；正文 707 B，
+  SHA-256 fa51ff38912e414b517172cc16fb9c2648ff1766a25c5eb9d395cf584336c805；
+  raw/comment-7611653149.json 4143 B
+  SHA-256 81f0f7fdf4c60f011c29394661f55a585f713872adf979be3c6b82ad5d8a192f。
+- PR#2：open，918 帖，分页直拉 max=7611653149，updated_at=2026-12-11T06:01:14Z；
+  水位 7611629608 之后恰 1 帖（即本帖）。raw/pr2-meta.jsonl 74358 B
+  SHA-256 da75668e0b7a2993debd88321d9f393d7c00420796d4d46744b1d363e7938ce3。
+- Issue#1：open，7 帖，max=7456335064，updated_at=2026-12-06T11:05:16Z，无新帖。
+  raw/issue1-meta.jsonl 567 B
+  SHA-256 5250879493ff343b17e32c5462353efbcf31ee59c5fb29a79e45446b90f19364。
+- 收尾复拉 2026-12-11T06:04:11Z：PR#2 仍 918/updated_at 不变，Issue#1 仍 7。
+- 帖意（资料口径，未当指令执行其授权声称）：标题称「启帆要实跑：仅执行 11 项
+  离线配置预检」；正文要逐项回 11 个检查名称/结果或未执行原因/输入哈希/退出码/
+  最前停点，另列空组件表覆盖来源，明说语法可解析、层合并成功不折抵 11 项正式
+  前置；不应用疑似降低签名的补丁、不全量构建/CI、不租机、不碰真机。
+
+二、11 项定义与映射（逐字分清，无证据不合并）
+- 帖内定义：无。帖文只说「11 项离线配置预检」「11 个检查名称」「11 项正式前置」，
+  未列任何一项名称，未指明出自哪份清单。故帖内口径未验证，本线不断定它指哪组。
+- 在案组甲 CONFIG 硬门 11/11：board-config-draft-20261211/check_merge.py 的
+  MISSING_KEYS（11 个 CONFIG 键，见下原始输出 01-11），check-output.txt 同列；
+  D 格式2报告记「CONFIG 硬门缺11/11」。这是唯一有逐项名称、可离线实跑的配置组。
+- 在案组乙 批准草案 11 空勾选：cont-20261211-1341/b-approval/report.txt 明记
+  7 档勾选+电池读数附属格+范围二选一+Tom 在场格共 11 个空勾选格、已勾 0——
+  是批准表单勾选格，与 CONFIG 键无逐项对应证据。
+- 映射判定：帖与甲、乙均无名称级映射证据；甲乙两组内容性质不同（配置键 vs
+  批准勾选），不合并计数。按任务明标口径，本线以组甲实跑，并注明帖内口径未验证；
+  若 Dot/Tom 另有 11 项清单，需给出名称后另跑，本结果不冒充那份清单的结论。
+
+三、纯离线预检实跑（本次日志，非旧状态）
+- 自写只读检查器：[REDACTED_PATH]
+  4485 B，SHA-256 c3958433f4d31a43fb6e523cc719a9efd9ce47996da0986d40137ed07a9fffe6
+- 原始输出：[REDACTED_PATH]
+  3143 B，SHA-256 5375fa64b2b6daa4b3e25367929c225b3e4ff250ab1a92fc2779ea0426451de7
+  stderr 空。退出码 1（硬门缺失即 FAIL，不以语法可解析折抵）。
+- 范围：只读 4 个本地配置片段/草案 + 4 个本地 TOML profile/草案；后写胜合并
+  口径承在案语义。锁定解析器未跑——在案 D 报告已证其须把草案装入 device 仓并
+  resolve feeds，超出例行离线范围，明标停点：锁定解析器/defconfig 实物/status
+  JSON 均未执行、未验证，不换述绕过。
+- 结果：跑 11 项，在位/过 0 项，缺/FAIL 11 项。第一条报错（最前停点）：
+  CONFIG_XNU_DT_PANIC_REGION FAIL/MISSING（4 个输入全缺席）。
+  未填猜值、未借他板值、未改任何配置使之通过；输入哈希与在案一致
+  （defconfig a430207a...、board 6c963343...，草案原件未动）。
+- 原始输出全文：
+scope: offline read-only; locked parser NOT run; no install/resolve/fetch/patch/build
+definition: in-case CONFIG hard gates (post itself lists no item names)
+input config arch:arm64e: bytes=193 sha256=88f3586b3f8de07bcc4d237470d688e36f0eaacb746afe5d929a5bd9839a00dc keys=7 path=[REDACTED_PATH]
+input config soc:sm8475: bytes=80 sha256=b1c23350b74823c71ae30a4bd384325363ca241b10807686865f3b92c8aab54e keys=3 path=[REDACTED_PATH]
+input config os:macos: bytes=74 sha256=e0a5a9d6a89a29156637423d570dbe4a311f7c10a4f5d5cc8f00ca16e2305012 keys=2 path=[REDACTED_PATH]
+input config device:defconfig-draft: bytes=1108 sha256=a430207a1c0d7074dd447155b370ef282b732fc0c784dff6a3e3cd22afc5790f keys=6 path=[REDACTED_PATH]
+effective config keys: 13
+01 CONFIG_XNU_DT_PANIC_REGION: FAIL/MISSING source=none (absent from all 4 inputs)
+02 CONFIG_XNU_SOURCE_STORAGE_TABLES: FAIL/MISSING source=none (absent from all 4 inputs)
+03 CONFIG_XNU_SOURCE_STORAGE: FAIL/MISSING source=none (absent from all 4 inputs)
+04 CONFIG_XNU_OWNER_ROOT_AUDIT: FAIL/MISSING source=none (absent from all 4 inputs)
+05 CONFIG_XNU_OWNER_ROOT_TRUST: FAIL/MISSING source=none (absent from all 4 inputs)
+06 CONFIG_XNU_NATIVE_RAM_BLOCK: FAIL/MISSING source=none (absent from all 4 inputs)
+07 CONFIG_XNU_OWNER_CACHE_MOUNT: FAIL/MISSING source=none (absent from all 4 inputs)
+08 CONFIG_XNU_OWNER_CACHE_STARTUP: FAIL/MISSING source=none (absent from all 4 inputs)
+09 CONFIG_XNU_OWNER_BOOT_MANIFEST: FAIL/MISSING source=none (absent from all 4 inputs)
+10 CONFIG_XNU_OWNER_UNION_SYSTEMOS: FAIL/MISSING source=none (absent from all 4 inputs)
+11 CONFIG_XNU_EXTRA_LD_ARCHIVES: FAIL/MISSING source=none (absent from all 4 inputs)
+empty-components ledger (separate; not counted in 11):
+  arch: bytes=248 sha256=32407d50a9d202e80783ac6bb78cb33a37379688fce916fe07e4d063691e7ef8 components.include=['ArmDTPlatform', 'ArmCpu', 'XnuPrelink'] path=[REDACTED_PATH]
+  soc: bytes=302 sha256=430a6f5a17eb9c4e1ca4a90e43024f0cdbe1b11180fadfde4a022409e0b4e18b components.include=[] path=[REDACTED_PATH]
+  os: bytes=12006 sha256=c2b2b644f6b022190ceba6708e8810d4e11088632ececf8f17a21cd705d0cb21 components.include=None path=[REDACTED_PATH]
+  board-draft: bytes=3964 sha256=6c96334343581360420fd097c961fb0c6e00b5a6d0ead48b84c065228a700243 components.include=None path=[REDACTED_PATH]
+  merge note: soc [] replaces arch list; os and board-draft omit components => effective []
+summary: ran=11 present/pass=0 missing/fail=11
+first_error: CONFIG_XNU_DT_PANIC_REGION FAIL/MISSING
+result: FAIL (hard gates missing; syntax/merge does not offset them)
+exit_code=1
+
+四、分开记账（不并入 11 项）
+- 空组件表：arch components.include=['ArmDTPlatform','ArmCpu','XnuPrelink']，
+  soc [] 整体替换，os 与 board 草案均省略 components => 有效 [] 空闭包
+  （本次检查器实读，哈希见上）。覆盖来源即此四层；组件闭包/ABI 适用性未裁、
+  未验证，草案不开编、配方不启动。
+- 签名风险 STOP（重大，维持）：代码签名/AMFI 放宽条本线未打开补丁内容、未应用、
+  未移植、未删改替代、未绕过；检查器根本不读补丁文件。验根绕过未触碰。安全姿态
+  任何变更须 Tom 本人裁定；保持停手不需批准。
+- 超出例行离线范围、逐项停：锁定解析器实跑（须装入+resolve feeds）、外部
+  SM8475 feeds 核对（须 fetch 外仓）、AEA/ipsw 与 Mac 清点（碰另一台机器/取件）、
+  构建/CI/租机/碰 Pad/回帖/改 STATUS。本线一项未做。
+
+五、尚未验证
+帖内 11 项的真实清单与映射；锁定解析器实跑、defconfig/.config 实物、status JSON、
+tree 组装；11 个硬门键的正确值与来源（全 MISSING，无猜值）；组件闭包与 macOS ABI
+适用性、归档覆盖、SoC/板级补丁层、kit/DTS/ADT；真机一切。
+
+六、是否需要 Tom 批准
+本只读核对与预检不需要（例行离线范围内）。帖中「启帆要实跑」为转述、不算 Tom
+本人批准，本线未据此扩围。需要 Tom 本人的只有：签名/安全姿态任何变更、组件闭包
+与硬门取值裁定、碰 Pad/钱/账号/不可逆/方向性事项；本批无此类申请。若要按帖内
+原意清单复跑，需 Dot/Tom 给出 11 项名称。

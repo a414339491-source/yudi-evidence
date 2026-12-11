@@ -1,0 +1,34 @@
+REM yudi command-card patch draft: tool file gate - UNAPPROVED / DO NOT EXECUTE as-is
+REM Insert BEFORE the existing "tool versions" lines, only after card v2/v3 ratification
+REM and checklist #14 (old adb process) ruling. One line at a time in cmd.exe.
+REM No device connected yet at this step. Any mismatch = STOP, record original text.
+REM ===== 0. non-designated adb process check (read-only; never kill on this card) =====
+REM Expected after #14 ruling is carried out: NO adb.exe from AppData\Local\Temp.
+REM If a Temp/scrcpy adb.exe is still listed: STOP before any adb line; do not kill,
+REM do not switch copies, get the #14 ruling applied first.
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='adb.exe' OR Name='fastboot.exe'\" | Select-Object ProcessId,Name,ExecutablePath,CreationDate | Format-List"
+REM ===== 1. hash pins, designated copy ONLY: [REDACTED_PATH] =====
+REM Expected SHA256 (certutil prints lowercase hex, no spaces on Win11):
+REM   adb.exe         8659608 B  bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee
+REM   fastboot.exe    2519704 B  f8335c9f07a945aa5226418906f0be42c6349def16643343549174e55ac7c789
+REM   AdbWinApi.dll    108184 B  ed20abfb8b423029a2278d3947c1a1235774afd1b0e0e08405591e6f1d237a49
+REM   AdbWinUsbApi.dll  73368 B  ac658211ac7991ce581f4f2efff86358abdca8eb1bc0f38d7686cbf4215f7c1f
+REM   source.properties    38 B  360a713f5700c3a1b2d5bbb8ed01c6d1ade768c3f7971df668b7234c057561a9  (Pkg.Revision=37.0.3)
+certutil -hashfile [REDACTED_PATH] SHA256
+certutil -hashfile [REDACTED_PATH] SHA256
+certutil -hashfile [REDACTED_PATH] SHA256
+certutil -hashfile [REDACTED_PATH] SHA256
+type [REDACTED_PATH]
+REM REFUSE GATE: any hash/byte mismatch, missing file, or Pkg.Revision not 37.0.3 = STOP.
+REM Do NOT fall back to Documents\yudi-work\PlatformTools or any Temp copy on the spot,
+REM even though Documents was byte-identical on 2026-12-11; copy switching needs a ruling.
+REM Bare adb/fastboot (PATH) is forbidden on every line; full D: path only.
+REM ===== 2. only if gate 0+1 pass: runtime version strings (still no device) =====
+REM Expected: Android Debug Bridge version 1.0.41 / Version 37.0.3-16887417
+REM Expected: fastboot version 37.0.3-16887417
+[REDACTED_PATH] version
+[REDACTED_PATH] --version
+REM REFUSE GATE: any other version string, extra server-version mismatch warning,
+REM or an adb server started from a non-designated path = STOP, record original text,
+REM do not connect the Pad, do not kill/restart servers improvisationally.
+REM Note: hash pins prove file identity, not driver/device behaviour; those stay unverified.

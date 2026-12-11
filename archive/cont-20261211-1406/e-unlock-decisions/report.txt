@@ -1,0 +1,24 @@
+yudi 持续两批第二批E 解锁12-12裁定5件一页表（2026-12-11，离线文本，不代批）
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT，停点0不变。先读C三件原文（report 3440B 7bbd50aa…e362实算一致）。
+红线实执：未碰/未接Pad；adb/fastboot一条未运行；未代批未勾选未选回退变体；未连专机、未删残件/旧adb；签名STOP、验根绕过未触；未回帖PR、未改STATUS。
+
+产出（archive/cont-20261211-1406/e-unlock-decisions/）
+- decision-one-page.txt 5983B c600a41de106d2ea6390e2f2046f27b87977a477e7b4ddf5511a338b375da459
+- mechanical-prefill-UNAPPROVED.txt 1703B 2431a71a3590bf20c53756716c49667e8faad906ad61dbf2d72b219becd6a9f8
+- approval-draft-copy-UNAPPROVED.txt 10914B e9d8a8ef05cb8e3c30cf784f604e6489f84d31021ad0abb706e187840b772493（横幅+原件逐字，11空格/已勾0实算）
+- verify.py 1819B 64bcec977599ef1e71ddb68985e34c11d03bc518742346a9e2139da902e73a14；verify-output.txt 2268B cec85469b9c15edb06127718879ac86e2b303d8b32d493bee2fb8631b275215a
+
+一页表内容：#7卡选用/#8三值/#9 anti/#10词表字段/#14残件8+旧adb（+勾1B的#12），每件选项/实据/选后解锁项/风险，裁定栏留空。
+卡三值本机实算（专机1359在案同字节同哈希，本轮未连专机重算）：
+ v2 6278B 1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821（9项不能照卡执行）
+ v3 7062B d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0（DRILL/UNAPPROVED+2 GAP）
+ 本机/专机双路径全列，条件抄录4组在预填单；未替选，批准副本CARD_*故意留空。
+
+本轮新查实3处（机械实算）：
+1) 路径陷阱：草案钉~/本机路径、执行在专机；校验器无expanduser，~字面量isfile=False，照抄必rc30。#8须先裁钉专机副本/本机绝对/双钉。
+2) 校验器只查SCOPE/VALID非空（不在词表/日期/勾选一致校验内）、BATTERY_READ不在KEYS且草案无机读行——只采纳文本词表机器不拦。
+3) 1359原始输出adb_fastboot_processes=1（合计1），其报告"各1个"措辞不准；旧adb pid19984为在案值，执行日须重核pid+全路径。
+耦合明标：#9改口径或#12搬生成器都会改v3卡哈希；机械顺序 #9/#10→#7+#12→#8最后钉→#14，先钉后改必作废。
+
+结论上限：裁定5件(+1B)全清也只解锁"可签批准单"，仍差Tom整单（11格/电量/有效期/签名）、现场4件、真机门全未验。不能说12-12可直接走。
+未验证：专机件本轮未重算、真机一切、交互cmd、官方工具/登录态。

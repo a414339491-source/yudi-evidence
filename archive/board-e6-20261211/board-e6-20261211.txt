@@ -1,0 +1,62 @@
+yudi 线C 板级离线 E6：全 pool 不交矩阵 + 8 行 Conventional 所有权卡点（2026-12-11）
+口径：E6 定义见 board-entry-build-20261211.txt（全 pool 不交证明+8 行逐行所有权+定版 PCD/栈/内存表，前置 E1-E5 全真机）。已读该报告、entry-handoff-review、dt-hw-fields、board-first-gap、STATUS 相关段、unlock-prereq 探针段。绝不碰 Pad；不猜地址/槽位/MPIDR；原件只读；不造假证据头；不做验根绕过；不定版任何数值。可刷0/1、DO NOT BOOT、板级集成0/4。
+
+结论
+1. E6 当前闭合 2/10（分母见第 4 节）：静态固定区全矩阵、双栈识别已闭；不交证明本身为否定结果——继承 pool 与固定原厂区交 0x35C0000，实际 SP 栈 100% 落 camera no-map。所有权 0/8 定版、PCD/栈/内存表 0 定版。
+2. 新静态定案（补 dt-hw-fields「实际栈址未证」）：有两块栈。入口汇编清零并设 SP 的实际栈在 pool 外 [0x9F590000,0x9F5D0000)；Pi.c:63 把 StackBase 参数改写为 pool 尾 [0xAEAC0000,0xAEB00000)，仅供 HobConstructor 上界与 BuildStackHob 声明，所读 Pi.c 内无 SP 切换。E6 以后必须双栈同审，只审 pool 尾栈会漏掉最先发生的写。
+3. 8 行中 4 行（L19/L23/L27/L33）100% 被固定 no-map 覆盖：静态即可判「现样不得发布 Conventional」，但删行/改 Reserv/凭复用权保留仍须 E1+E4，离线不定版。
+4. 取证路线警告：未改继承 FD 一启动就先写 cdsp 槽、清零 camera 栈、在 adsp 建 HOB，且其 GetMemoryMap 只是自家静态表回读（自证循环）——探针 v1 内存图不能当 E1/E2。E1/E2 首选原厂系统运行时 FDT/ABL 日志只读取得；用自制 FD 探针须先明示并批准上述写。
+
+1. 数据与来源分账（脚本直解析，不转抄求交表）
+- 原厂固定 36 no-map + 16 无 reg 动态：stock-dtb-source-evidence-20261210.txt reserved-memory JSON（SHA-256 b8585ea3…498），yudi 原厂静态已证；运行时是否被 ABL 搬移/填充未证。entry40 三区同报告 L3494-3496（cont_splash/ramoops/disp_rdump，splash 与 rdump 互相重叠、非两块内存）。
+- 固件表 45 行：unixnu-hob-memory-review work/evidence-remote.txt（91a15508…5b9）内 PlatformMemoryMapLib.c 原行，继承 sm8475 未审。
+- PCD：board-entry-build orig sm8475.dsc（d2b889c9…0e3）pool 0xA0000000+0xEB00000、栈 0x9F590000+0x40000、系统内存 0x80000000+0xFDFA0000、槽 0x83300000、FB 0xB8000000，全部继承未审，不是 yudi 定版。yudi.dsc 板级仅分辨率在案。
+- 代码：Pi.c cddcea96…90c、ModuleEntryPoint.S b8aa5b0e…c63（orig 只读件）。FD 区间 [0xCE000000,0xD0000000)=BootShim -DUEFI_BASE/SIZE 在案且与表 L50 同；ABL 实际装载/源址未知。
+- 脚本 e6_check.py（同目录），静态 rc=0，原始输出 e6-static-output.txt 全量留档；下表为其摘要，数字以原始输出为准。
+
+2. 全 pool 求交矩阵（固定原厂 36 no-map+entry40 3）
+- POOL 全体 [0xA0000000,0xAEB00000) 0xEB00000：交 5 区共 0x35C0000（22.9%）——adsp 0x2E00000（HOB 起点在其内）、xbl_ramdump 0x280000、xbl_sc 0x40000、global_sync 0x100000、ramoops 0x400000。
+- HOB list+堆自由跨度 [0xA0000000,0xAEAC0000)：同 5 区同 0x35C0000（冲突全在自由跨度内，不靠尾栈解释）。
+- 声明尾栈 [0xAEAC0000,0xAEB00000)：固定区 0 交。0 交不等于可用：16 动态池/载荷/DRAM 上限/保护全未知。
+- 实际 SP 栈 [0x9F590000,0x9F5D0000)：camera no-map 交 0x40000=100%。汇编 _SetupPrimaryCoreStack 先整块清零再 add sp，早于 HobConstructor/MemoryPeim；SecondaryCpuEntry 在同一栈基址内按索引切 0x8000 段（调用方/次核是否进入未证，E5）。表 L32 UEFI Stack BsData 与此同区间——表描述的是实际栈，Pi.c 声明的却是尾栈，两处不一致在案定案。
+- FD [0xCE000000,0xD0000000)：固定区 0 交；与 pool/SP 栈/splash/ramoops 两两不交（pool×ramoops 除外）。pool 恰为表 L39 DXE Heap Conv 行。
+- 继承系统内存跨度 [0x80000000,0x17DFA0000) 与表 L60/L61（至 0x280000000）自相不一致，进一步证明继承值不可当 DRAM 证据（E1）。
+- 未入矩阵（无静态落点，缺一即无不交证明）：16 动态池（trust_ui_vm(no-map)/sp/linux,cma/va_md_mem/user_contig/qseecom/non_secure_display/demura_heap/qseecom_ta/cnss_wlan/audio_cma/adsp_heap/sdsp/cdsp_eva/ramoops_region/mem_dump）、DRAM 界、FDT/initrd、真实帧缓冲、ABL 装载区。
+
+3. 8 行 Conventional 逐行所有权表（交多少/静态能判/缺什么）
+通则：每行定版都缺 E1 运行时 reg 复核+E2 动态池全落点+E3 载荷/FB+E4 复用保护；下只列该行特有卡点。余量字节≠可用，不给候选子区间（R2）。
+L19 HLOS1 [0x808C0000,0x808F0000) 0x30000｜交 tme_crash_dump 0x20000+tme_log 0x4000+uefi_log 0xC000=100%｜现样 Conv 不成立｜E4：TME/UEFI 日志区 UEFI 阶段所有权。
+L20 RAM [0x808F0000,0x80900000) 0x10000｜uefi_log 0x4000=25%｜至少须切分或整行降级，二选一无证据｜E4 同上+E1 边界复核。
+L23 HLOS2 [0x80C00000,0x83B00000) 0x2F00000｜cdsp_secure_heap 100%（旧槽 0x83300000 在内）｜现样不成立；无槽差异已隔离施工未应用｜E4：CDSP 安全堆 XPU/NS 保护与启用时点（不可用写探针试）。
+L27 HLOS3 [0x8E400000,0x9F000000) 0x10C00000｜mpss 0x10A00000+cvp 0x200000=100%｜现样不成立｜E4：modem/CVP 在 UEFI 阶段是否已启动/受保护。
+L33 RAM [0x9F5D0000,0x9F5F7000) 0x27000｜camera 100%｜现样不成立；且相邻 SP 栈/SEC Heap/Vectors/PageTables/Log/Sched 全在 camera（在案），只改本行不干净｜E4 camera 所有权+栈/SEC 区整体裁定。
+L39 DXE Heap=pool 0xEB00000｜5 区 0x35C0000=22.9%｜pool 现值被否证，不缩小猜子区间｜E1-E4 全到后由评审供候选、脚本复算（第 5 节）。
+L54 RAM [0xDD900000,0xE1000000) 0x3700000｜qheebsp 0x600000+cpusys_vm 0x400000+hyp_reserved 0x100000=20.0%｜尾部三区连续 no-map；trust_ui_vm 节点名 @e0b00000 相邻但无 reg，名字不是落点证据｜E2 trust_ui_vm 实址为本行首缺+E4 hyp/VM 区。
+L57 RAM [0xE3401000,0x140000000) 0x5CBFF000｜6 区 0x190D000=1.7%（trust_ui 三区/tz_stat/tags/qtee）｜大行小交集最易误判干净：动态池与载荷落点全未知｜E2 动态池全表+E3 载荷为本行首缺。
+非 8 行不清白：L12/L46/L48(NoHob)/L49/L51/L60/L61 固定区 0 交，但 L60/L61 无 DRAM 上限证据（MemoryPeim 所读代码中 AddMem 行不经容量档门控）、其余同样缺 E2/E3；定版表须全行复算，脚本 runtime 模式即按全行查。
+
+4. E6 闭合度 2/10
+✓(1) 固定区全矩阵+8 行交量（脚本 rc=0）✓(2) 双栈识别与写顺序
+✗(3) DRAM 界内证明 E1 ✗(4) 动态池不交 E2 ✗(5) 载荷不交/扣留界 E3 ✗(6) 真实 FB 不交 E3 ✗(7) 复用/保护裁定 E4（+E5 次核栈）✗(8) 8 行所有权定版 ✗(9) PCD/双栈/内存表定版值 ✗(10) 真机数据复算通过（脚本已备、数据未到，不计闭合）
+
+5. 真机一次取齐字段清单（对接探针 v2；全部只读，须另批准）
+首选源=原厂运行时 FDT 全量（或 ABL 日志），字段：
+F1 /memory 全部 reg 段（基+大小）+ ddr 相关属性原文（E1）；F2 /reserved-memory 全部子节点：名/reg 全 cells/no-map 有无，含 16 动态+trust_ui_vm 实际 reg（E1/E2）；F3 entry40 等 overlay 区运行时最终值（splash/ramoops/rdump）；F4 /chosen：linux,initrd-start/end 原始 cells、bootargs 中内存/装载相关项（脱敏后）；F5 FDT 本体基址+totalsize+魔数（E3，x0 语义须入口原值与之对账）；F6 ABL 装载/镜像基址与大小（能取得则取，取不到明标缺）；F7 GOP：宽/高/stride(px 与字节)/格式/帧缓冲基+字节数/BltOnly 标记（探针 v1 已有此项，但须在可信执行环境取得）；F8 MPIDR_EL1/MIDR_EL1/CNTFRQ_EL0/CurrentEL 原值（v2 在案缺口，服务 E5 旁证与时基）；F9 采集环境自述：原厂系统/ABL/自制 FD 三者哪一个、镜像哈希、时间——无此项数据不入账。
+取不到/不可这样取：E4 保护与复用权不能靠向 no-map 试写证明（可能异常或覆写安全堆），须 ABL 日志/厂商文档旁证+评审裁定；E5 次核是否进入口，单核打印证不了，须 ABL 行为证据或另批的入口计数设计。v1 滚屏漏行风险在案，F2 全节点量大，屏显通道须分页停顿或改文件/串口通道，否则不算取齐。
+
+6. 一键复算入口
+e6_check.py --runtime evidence.json：输入契约 v1 写在脚本头（source/dram/reserved 全表/payload fdt+initrd/framebuffer/fd/proposed pool+双栈/conventional_rows 全行；候选值由评审供、脚本永不自选）。缺字段即 FAIL（未知≠干净）；查 DRAM 全含、pool/双栈/FD/载荷/FB 两两不交、pool/栈/FD 不碰 reserved、全行不碰 reserved/载荷等（DXE 行恰等于 pool 除外）。合成自测 synthetic-selftest.py 5/5 rc=0（干净过；pool 交 reserved/缺 reserved/行交 initrd/SP 出 DRAM 均拒）——合成玩具区间明标，不是 yudi、不是真机证据。原始输出 synthetic-output.txt。
+
+尚未验证：E1-E5 全部、DXE 核心是否切换到声明尾栈（所读 Pi.c/汇编外未查）、SecondaryCpuEntry 调用方、ABL 搬移/保护、运行 0。
+是否需要启帆批准：本离线报告不需要；真机取证（原厂 FDT 读取或探针 v2）、定版数值、应用差异/试编须另行批准。
+
+实际命令与退出码
+[A] 直读五份在案报告+STATUS/探针段+Pi.c/汇编/MemoryInitPeiLib 原件 rc=0
+[B] python3 e6_check.py > e6-static-output.txt rc=0（36+16+3、45 行、8 行重叠）
+[C] python3 synthetic-selftest.py rc=0，5/5
+[D] sha256sum 五件来源 rc=0（见第 1 节）
+未用专机（所需原文全在本机）、未改 STATUS.md。
+
+--- STATUS 可粘贴段 ---
+## 2026-12-11 线C板级离线E6全pool矩阵+8行所有权（帖号见PR）
+- E6 闭合2/10：静态固定区全矩阵+双栈识别已闭，不交为否定结果——继承pool交5区0x35C0000(22.9%，adsp/ramoops等)，实际SP栈[0x9F590000,0x9F5D0000)汇编清零设SP、100%落camera no-map，与Pi.c:63声明尾栈[0xAEAC0000,0xAEB00000)(固定区0交、所读Pi.c无SP切换)是两块栈，以后双栈同审。8行中L19/L23/L27/L33 100% no-map现样Conv不成立，L20 25%/L39 22.9%/L54 20%/L57 1.7%，所有权0/8定版、PCD/栈/表0定版，逐行卡点映射E1-E5。警告：未改FD启动先写cdsp槽/camera栈/adsp HOB且内存图自证循环，E1/E2首选原厂运行时FDT/ABL日志；E4不可试写证明。取齐字段F1-F9对接探针v2，一键复算e6_check.py --runtime（契约v1、缺字段即FAIL、合成自测5/5明标非真机）。报告 board-e6-20261211/board-e6-20261211.txt+脚本+原始输出。集成0/4、可刷0/1、DO NOT BOOT，未碰Pad。

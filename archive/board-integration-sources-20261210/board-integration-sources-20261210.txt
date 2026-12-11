@@ -1,0 +1,446 @@
+yudi 板级集成源码/补丁来源清单（2026-12-10）
+口径：Dot PR #2 帖 7584199604 第一项；前置 7584178792、7572663510。
+边界：只读；未重编基础 FD、未改源码/配置、未组包、未碰 Pad、未改认证、未上传二进制/身份/系统卷、未 zip；未连租机。ESP 合成验证不纳入 FV 验收；不从默认 PCD 推断运行时内存保护。
+
+结论（先说清最大的未裁定）
+- 现在没有单一已裁定的板级集成底座，只有两棵互不相同的树，必须分账：
+  甲、实际编出基础 FD 的 edk2-msm（专机 WSL /root/fwbuild/edk2-msm，父仓树钉 e1952621…、EDK2 e7aac7fc…，在案源清单）：生效 yudi.dsc+sm8475.fdf 中 UniXNU 四件与 PongBootMemoryDxe 声明 0（本轮复核 grep exit 1），匹配 HOB 发布方 0/1（grep exit 1），且其 EDK2 内根本没有 MdePkg/Library/BaseFdtLib 目录（本轮 ls 实证），只有 EmbeddedPkg FdtLib。
+  乙、board.toml 声明的 Mu-Silicium 草稿 uefi-yudi yudiPkg（a414339491-source/uefi-yudi，fork 自 document97/uefi-liuqin，唯一分支 liuqin @ 9ae0d2dbc4d5533b2c9871acab66cd3f8b83c2f7，2026-12-06 后未推送）：有 yudi DSC/FDF 声明与真实 SEC HOB 发布源码，但从未编出 FD（README-yudi-delta.md 自述 Stage-1 candidate does not build the FD yet、CANDIDATE / DO NOT BOOT、nothing has run on hardware），含悬空 Binaries/pong 闭源引用、liuqin 占位 GOP 几何、宏名不一致（见下）。它是唯一现存的 yudi 集成配置草稿，不是已集成证据。
+- 因此“实际拟用”只能按件列来源并标状态；底座二选一、RamDisk 驱动二选一、DarwinBoot 目标二选一均待裁定，本轮不替项目选。
+
+1. 实际拟用清单（14 项）
+[通用上游] 核心仓 UniXNU/UniXNU @ f383c9fad229bee0e9b2161fd05c6eaf78bc858e（本机 archive/darwinboot-src/src/core，工作树干净）：
+ 1) UniXNUPkg/Application/UniXNU — 启动菜单/配置读取；上游 docs/porting/uefi-firmware.md 要求进 DSC+FDF。现存。
+ 2) UniXNUPkg/Driver/UniXNUDxe — Boot#### 注册。现存。
+ 3) UniXNUPkg/Driver/UniXNURamDiskDxe — 读入口 HOB+FDT initrd 发布只读 BlockIo（原始 FAT 假设）。现存；但乙草稿未声明它，改用第 10 项，二选一待裁定。
+ 4) UniXNUPkg/Library/UniXNULib（FILE_GUID [REDACTED]）— UniXNU 应用必需库。现存。
+ 5) drivers/DarwinBoot（子模块 UniXNU/DarwinBoot @ 59fcf5d493a579d1a8a81b758a06686ff23f3910）— 总入口目标 XNU loader，消费入口 HOB。现存；与第 6 项二选一待裁定。
+[yudi 设备仓] a414339491-source/UniXNU-yudi @ 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17（src/device，干净）：
+ 6) drivers/DarwinBoot24/DarwinBootPkg — 实际已编/ESP 合成测过的 loader（ESP 不计 FV 验收）。现存。注意 board.toml [firmware] packages 含 {tree}/drivers/DarwinBoot24 且 preflight 拷入它，故乙草稿 DSC/FDF 里的 DarwinBootPkg/Driver/DarwinBoot.inf 按该 PACKAGES_PATH 解析为 DarwinBoot24（D6112048…），不是核心 DarwinBoot（1B64AF87…）；此解析为配置文本推导，无同次构建记录实证。
+ 7) board.toml [firmware]（:69-117）— config=yudi、dsc=Platforms/Xiaomi/yudiPkg/yudi.dsc、fd=Build/yudiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd、preflight 两脚本、packages 13 路径、defines（含 YUDI_INITRD_DISK_ENABLED=1）。现存；自述 FD window TBD_ON_DEVICE、Stage-1 FD NOT built。
+[乙草稿] uefi-yudi @ 9ae0d2db…：
+ 8) Platforms/Xiaomi/yudiPkg/yudi.dsc + yudi.fdf + Include/DXE.inc/APRIORI.inc/RAW.inc + Library/MemoryMapLib（yudi 保留区并集，README 自述）/ConfigurationMapLib + Resources/Configs/yudi.toml（FD 0xA7000000+0x2A0000，原厂 ELF 量测自述，CANDIDATE）。现存草稿；缺陷：BINARIES_DEVICE=pong 且 DXE.inc 47 条 Binaries/$(BINARIES_DEVICE) 闭源 INF 悬空（仓内无此树）；GOP 1800x2880 为 liuqin 占位；DSC 定义 YUDI_INITRD_DISK_ENABLED，FDF 条件却写 $(LIUQIN_INITRD_DISK_ENABLED)==1，宏名不一致，initrd 驱动 FDF 声明按文本不会被该 define 打开；SMBIOS model 仍 "Pad 6 Pro"。
+ 9) Silicon/Silicium/SiliciumPkg/Sec — SEC 与入口 HOB 发布者（通用 Silicium 件，乙 FDF FVMAIN_COMPACT 已声明 INF SiliciumPkg/Sec/Sec.inf）。现存，未在 yudi 编译/运行验证。
+ 10) Platforms/Nothing/pongPkg/Drivers/PongBootMemoryDxe（[REDACTED]，DXE_DRIVER，PongBootMemoryEntry）— 他机 pong 的 initrd 驱动，扫 PONGFAT1 信封（≤128MiB），乙草稿 DSC 已声明、FDF 在错误宏条件下声明。仅作草稿拟用/参考，不是 yudi 已集成；与第 3 项载荷格式不同（信封 vs 原始 FAT），二选一待裁定。
+ 11) Resources/MuPatches 五补丁（AsmMacroLib/Auth-Service/Boot-Manager/Timer/Usb-Bus .patch，仓内实存，board.toml patches 逐名对应）。现存；本轮未审内容、未验 git apply --check。
+ 12) Mu_Basecore 子模块 microsoft/mu_basecore @ cfb93724a06ff86ff5ba971413368a7809ee42a5（与本机 src/mu 同钉）— MdePkg/Library/BaseFdtLib 等。现存。
+[甲底座] edk2-msm 同次构建树：
+ 13) Platform/Xiaomi/sm8475/yudi.dsc（949898d7…）+ yudi.fdf.inc（全注释）+ sm8475.dsc/fdf + QcomCommonDsc.inc — 唯一编出基础 FD 的生效配置；四件声明 0、HOB 发布 0/1、BaseFdtLib 目录缺失。现存。
+ 14) 存储四件 DiskIo/Partition/Fat/English：甲双侧声明且 FD 4/4（在案）；乙 DXE.inc:39-42 亦四条 INF。现存。
+
+2. 每件 INF 与声明现状
+- UniXNU.inf：[REDACTED]，UEFI_APPLICATION，UniXNUApplicationEntry。甲 DSC/FDF 无；乙 yudi.dsc:105 + yudi.fdf:87 有（草稿，未构建）。
+- UniXNUDxe.inf：[REDACTED]，DXE_DRIVER，UniXNUDxeEntry。甲无；乙 dsc:106 + fdf:88 有。
+- UniXNURamDiskDxe.inf：[REDACTED]，DXE_DRIVER，UniXNURamDiskDxeEntry。甲、乙均无声明（乙用 PongBootMemoryDxe 替代位置）。
+- DarwinBoot（核心）[REDACTED]，UEFI_DRIVER，DarwinBootEntry：甲无；乙文本有 DarwinBootPkg/Driver/DarwinBoot.inf（dsc:107/fdf:89），但按 board.toml packages 解析为 DarwinBoot24，故核心件实际无声明。
+- DarwinBoot24 [REDACTED]，UEFI_DRIVER，DarwinBootEntry：甲无；乙经上条路径拟用（文本推导，无构建实证）。
+- PongBootMemoryDxe：乙 dsc 有；fdf 条件宏 LIUQIN_INITRD_DISK_ENABLED 与 DSC/board 的 YUDI_ 不一致，按文本不生效。
+计数：四件 INF 源码 4/4 现存（+24 分账）；甲声明 0/4；乙草稿声明 UniXNU/UniXNUDxe 2 件明确、loader 1 件解析待实证、RamDiskDxe 0。
+
+3. 库映射
+所需 LibraryClasses（INF 原文）：
+- UniXNU: BaseMemoryLib, UniXNULib, UefiApplicationEntryPoint, UefiBootServicesTableLib
+- UniXNUDxe: BaseLib, BaseMemoryLib, DebugLib, DevicePathLib, MemoryAllocationLib, PcdLib, PrintLib, UefiBootServicesTableLib, UefiDriverEntryPoint, UefiLib, UefiRuntimeServicesTableLib
+- UniXNURamDiskDxe: BaseLib, BaseMemoryLib, DebugLib, FdtLib, HobLib, MemoryAllocationLib, UefiBootServicesTableLib, UefiDriverEntryPoint
+- DarwinBoot/DarwinBoot24: BaseLib, BaseMemoryLib, DebugLib, MemoryAllocationLib, PrintLib, UefiBootServicesTableLib, UefiDriverEntryPoint, UefiLib
+- PongBootMemoryDxe: BaseLib, ArmMmuLib, ArmLib, BaseMemoryLib, DebugLib, FdtLib, HobLib, UefiLib, UefiBootServicesTableLib, UefiDriverEntryPoint
+甲生效 DSC（QcomCommonDsc.inc，本轮直读）：通用件大部已有映射（BaseLib:159、BaseMemoryLib:160、DevicePathLib:174、DebugLib:175 SerialPort、HobLib:183 DxeHobLib、PcdLib:191 DxePcdLib、PrintLib:200、UefiLib:205、Boot/RuntimeServicesTableLib:207/209、Driver/ApplicationEntryPoint:210/211、ArmLib:147、ArmMmuLib:148；MemoryAllocationLib 按模块类型 :291/304/321 UefiMemoryAllocationLib）。缺/冲突两项：UniXNULib 无映射；FdtLib:181=EmbeddedPkg/Library/FdtLib/FdtLib.inf，与上游要求 MdePkg BaseFdtLib 冲突且甲树无 BaseFdtLib 目录，ABI/等价未知（RamDiskDxe 只声明 MdePkg.dec，EmbeddedPkg FdtLib 头文件可见性亦未验）。
+乙草稿链（yudi.dsc→PalimaPkg.dsc.inc→QcomPkg.dsc.inc→SiliciumPkg.dsc.inc）：UniXNULib 在 yudi.dsc:92 已映射；SiliciumPkg.dsc.inc 有 BaseLib:148、PrintLib:154、DebugLib:163/166、ArmMmuLib:174、BaseMemoryLib:181、HobLib:184 DxeHobLib（SEC :345 PrePiHobLib）、UefiLib:202、Runtime/BootServicesTableLib:203/205、DevicePathLib:204、Driver/ApplicationEntryPoint:206/207、PcdLib:231 DxePcdLib、FdtLib:322=MdePkg/Library/BaseFdtLib/BaseFdtLib.inf（与上游要求一致，Mu_Basecore 钉 cfb93724… 内实存）、MemoryAllocationLib 按类型 :359/364/368、ArmLib:135。文本层面四件+Pong 所需库映射齐；无同次构建/链接记录，MdeLibs.dsc.inc 等传递依赖未实测闭合。
+
+4. HOB 发布证据
+关键 HOB：入口参数 GUID [REDACTED]，数据首 UINT64=FDT 地址。
+- 消费者 1 UniXNURamDiskDxe.c:20-21 GUID、:327 GetFirstGuidHob，校验 FDT 与 /chosen linux,initrd-start/end（7584178792 已锚）。
+- 消费者 2 核心 DarwinBoot.c:715-716 mEntryArgumentHobGuid、:787 DarwinHobValue（LoaderInputs.h:11 明示 SEC 应把 FDT 地址存入该 GUID HOB）。DarwinBoot24 INF 无 gEfiHobListGuid，本轮未在其源码锚到该 GUID（device 树 DAEE82E6 检索零命中）。
+- 消费者 3（他机参考）PongBootMemoryDxe.c:169 GetFirstGuidHob(&gSiliciumEntryArgHobGuid)、:80-87 读 initrd 起止。
+- 发布者（乙草稿树内真实源码，通用 Silicium SEC）：SiliciumPkg.dec:11 定义 gSiliciumEntryArgHobGuid=DAEE82E6…；Sec/AArch64/ModuleEntryPoint.S:16-18 入口即把 x0 存入 gSecEntryArg0；Sec.c:135-136 在 PlatformPeim 后、DecompressFirstFv 前 BuildGuidDataHob(&gSiliciumEntryArgHobGuid,&gSecEntryArg0,sizeof)。乙 yudi.fdf FVMAIN_COMPACT 声明 Sec.inf。证据等级：源码实存+草稿声明；yudi 同次编译 0、运行 0，x0 在 yudi 实际引导链（ABL/BootShim）是否仍为 FDT 地址未知。
+- 甲底座：发布方 0/1（本轮 Platform+Silicon+ArmPkg+ArmPlatformPkg+EmbeddedPkg 检索 DAEE82E6/78C13CD4E359/gSiliciumEntryArgHobGuid 零命中 exit 1）；现有 PrePi x0→PcdDeviceTreeStore 固定槽不是该 HOB（7584178792）。
+- 数据来源：DTB 正式原厂来源仍未证（参考级在案）；initrd 真实落点、区间保留、不被 DXE 覆写均未知；乙 MemoryMapLib 自述含保留区并集但未验与 initrd 区间关系。其他 HOB（Stack/CPU/资源/FV）甲乙源码路径在案，均非运行时实测。
+
+5. 补丁来源
+真实存在可定位：乙 Resources/MuPatches 五补丁（上第 11 项）；board.toml preflight 两脚本（build-pong-hardware-dtb.py、prepare-yudi-firmware-packages.py，设备仓内）；uefi-yudi 相对 uefi-liuqin @49483839 的 yudiPkg delta 本身（README-yudi-delta.md）。设备仓 patches/ 为 mesa/metal2vulkan 等 XNU 侧补丁，非固件集成补丁，不计。
+待新写、尚无来源（6 项，本轮不动手）：
+ a) 底座裁定后的集成配置：甲需 PACKAGES_PATH+四件 DSC/FDF 双侧声明+UniXNULib 映射；乙需修悬空 Binaries 引用与厂商模块方案。
+ b) FdtLib 方案（甲：引入 BaseFdtLib 或证 EmbeddedPkg 等价）。
+ c) 甲 SEC/PrePi 入口 HOB 发布补丁（或裁定走乙 SEC）；乙亦需证 x0 语义。
+ d) RamDisk 驱动二选一及载荷格式对齐（原始 FAT vs PONGFAT1），含乙 LIUQIN_/YUDI_ 宏名修正。
+ e) DarwinBoot vs DarwinBoot24 目标裁定与相应 PACKAGES_PATH/声明。
+ f) DTB/initrd 落点与保留区配置、GOP 真实几何替换占位。
+
+是否需要启帆批准：本只读清单不需要；底座/驱动/loader 三项裁定与任何集成改动、构建须另行按项目门槛。
+未重编，不计 UniXNU 集成通过，可刷镜像 0/1，DO NOT BOOT 保留。
+
+================================================================
+原始证据（实际只读命令、退出码、关键原始输出）
+================================================================
+=== 本机 / GitHub 只读 ===
+
+$ for d in core device mu; do echo ==$d; git -C archive/darwinboot-src/src/$d remote get-url origin; git -C archive/darwinboot-src/src/$d rev-parse HEAD; git -C archive/darwinboot-src/src/$d status --short; done; git -C [REDACTED_PATH] rev-parse HEAD
+==core
+https://github.com/UniXNU/UniXNU.git
+f383c9fad229bee0e9b2161fd05c6eaf78bc858e
+==device
+https://github.com/a414339491-source/UniXNU-yudi.git
+647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17
+==mu
+https://github.com/microsoft/mu_basecore.git
+cfb93724a06ff86ff5ba971413368a7809ee42a5
+59fcf5d493a579d1a8a81b758a06686ff23f3910
+[exit code] 0
+
+$ sha256sum [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH]
+8afae643b8f99a923e9c89ed371538f15895ab974a639e894da9a36f7fc5efad  [REDACTED_PATH]
+077045b9876cf528cf9f9b9e21fd5c5ed857798fd009ff265966c81d86e1249c  [REDACTED_PATH]
+844b6538f609a43a4f3ec5c8f927feb13f588854054eb6a4f13a855653dbb76f  [REDACTED_PATH]
+9f1c2b70cf20e2d002f53261b2ff699ab4c32c9676f76af88c9020eab584eabe  [REDACTED_PATH]
+3ae1feded485d67fc1c03b0da2ffb732cfbddbe0ad67944e5b352d5c922e411d  [REDACTED_PATH]
+011b6f6dafefaed2793b612e564fdc1895c0c619ba84c16bb5c0d02f687ba4bb  [REDACTED_PATH]
+92361040aaef1b1f4736fa531be14c3f28d44725c8c0c01e860fa1eed8a659cf  [REDACTED_PATH]
+[exit code] 0
+
+$ grep -n -E 'BASE_NAME|FILE_GUID|MODULE_TYPE|ENTRY_POINT' [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH] [REDACTED_PATH]; sed -n '1,40p' [REDACTED_PATH]
+[REDACTED_PATH]:11:  BASE_NAME      = UniXNU
+[REDACTED_PATH]:12:  FILE_GUID      = [REDACTED]
+[REDACTED_PATH]:13:  MODULE_TYPE    = UEFI_APPLICATION
+[REDACTED_PATH]:15:  ENTRY_POINT    = UniXNUApplicationEntry
+[REDACTED_PATH]:18:  BASE_NAME      = UniXNUDxe
+[REDACTED_PATH]:19:  FILE_GUID      = [REDACTED]
+[REDACTED_PATH]:20:  MODULE_TYPE    = DXE_DRIVER
+[REDACTED_PATH]:22:  ENTRY_POINT    = UniXNUDxeEntry
+[REDACTED_PATH]:3:  BASE_NAME                      = UniXNURamDiskDxe
+[REDACTED_PATH]:4:  FILE_GUID                      = [REDACTED]
+[REDACTED_PATH]:5:  MODULE_TYPE                    = DXE_DRIVER
+[REDACTED_PATH]:7:  ENTRY_POINT                    = UniXNURamDiskDxeEntry
+[REDACTED_PATH]:4:  BASE_NAME = DarwinBoot
+[REDACTED_PATH]:5:  FILE_GUID = [REDACTED]
+[REDACTED_PATH]:6:  MODULE_TYPE = UEFI_DRIVER
+[REDACTED_PATH]:8:  ENTRY_POINT = DarwinBootEntry
+[REDACTED_PATH]:4:  BASE_NAME = DarwinBoot24
+[REDACTED_PATH]:5:  FILE_GUID = [REDACTED]
+[REDACTED_PATH]:6:  MODULE_TYPE = UEFI_DRIVER
+[REDACTED_PATH]:8:  ENTRY_POINT = DarwinBootEntry
+## @file
+#  UniXNU boot manager core, shared by the application and the DXE driver.
+#
+#  Copyright (c) 2026, UniXNU contributors. All rights reserved.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION    = 0x00010019
+  BASE_NAME      = UniXNULib
+  FILE_GUID      = [REDACTED]
+  MODULE_TYPE    = UEFI_DRIVER
+  VERSION_STRING = 0.1
+  LIBRARY_CLASS  = UniXNULib|UEFI_APPLICATION UEFI_DRIVER DXE_DRIVER
+
+[Sources]
+  Internal.h
+  Boot.c
+  Config.c
+  Font.c
+  FontOcLike.c
+  Inject.c
+  Kext.c
+  Logo.c
+  Main.c
+  Menu.c
+  Slice.c
+  Toml.c
+  Ui.c
+  UiOcLike.c
+  Volume.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  UniXNUPkg/UniXNUPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+[exit code] 0
+
+$ sed -n '69,117p' [REDACTED_PATH]
+[firmware]
+# Stage-1 candidate: the FD is NOT built (compile-only scope: DTB + kernel +
+# prelink). The FD window in uefi-yudi Resources/Configs/yudi.toml is
+# TBD_ON_DEVICE (stock load window, unverified for this project).
+config = "yudi"
+dsc = "Platforms/Xiaomi/yudiPkg/yudi.dsc"
+fd = "Build/yudiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+# Runs in the build tree before the firmware build and writes the device tree the boot image
+# carries; [bootimg] dtb names the same path.
+preflight = [
+  "scripts/build-pong-hardware-dtb.py --source dts/yudi.dts --output build/yudi/yudi.dtb",
+  # Unpacking the firmware stops with "error 000E: One Path in PACKAGES_PATH
+  # doesn't exist": schema 2 links only the component catalog's modules into the
+  # tree, and this board's catalog carries the kit alone, so {tree}/drivers holds
+  # no DarwinBoot24 while [firmware] packages names it. The preflight copies the
+  # driver in from the device repository before EDK II checks the paths.
+  "scripts/prepare-yudi-firmware-packages.py",
+]
+patches = [
+  "Resources/MuPatches/AsmMacroLib.patch",
+  "Resources/MuPatches/Auth-Service.patch",
+  "Resources/MuPatches/Boot-Manager.patch",
+  "Resources/MuPatches/Timer.patch",
+  "Resources/MuPatches/Usb-Bus.patch",
+]
+packages = [
+  "{uefi}",
+  "{tree}/package",
+  "{tree}/drivers/DarwinBoot24",
+  "{edk2}",
+  "{uefi}/Platforms/Xiaomi",
+  "{uefi}/Platforms/Nothing",
+  "{uefi}/Common/Mu",
+  "{uefi}/Common/Mu_OEM_Sample",
+  "{uefi}/Silicon/Qualcomm",
+  "{uefi}/Silicon/Silicium",
+  "{uefi}/Silicium-ACPI",
+  "{uefi}/Silicium-ACPI/Platforms/Nothing",
+  "{uefi}/Silicium-ACPI/Silicon/Qualcomm",
+]
+
+[firmware.defines]
+DEVICE_MODEL = "0"
+ENABLE_SECUREBOOT = "0"
+MEMORY_PROTECTION = "TRUE"
+SHIP_MODE = "FALSE"
+BUILDID_STRING = "UniXNU-yudi"
+YUDI_INITRD_DISK_ENABLED = "1" # Set 0 to isolate SEC/HOB without the disk DXE.
+
+[exit code] 0
+
+$ gh api repos/a414339491-source/uefi-yudi --jq '{fork,parent:.parent.full_name,default_branch,pushed_at}'; gh api repos/a414339491-source/uefi-yudi/branches --jq '.[]|.name+" "+.commit.sha'; gh api repos/a414339491-source/uefi-yudi/contents/Mu_Basecore --jq '{type,sha,submodule_git_url}'
+{"default_branch":"liuqin","fork":true,"parent":"document97/uefi-liuqin","pushed_at":"2026-12-06T07:18:25Z"}
+liuqin 9ae0d2dbc4d5533b2c9871acab66cd3f8b83c2f7
+{"sha":"cfb93724a06ff86ff5ba971413368a7809ee42a5","submodule_git_url":"https://github.com/microsoft/mu_basecore.git","type":"submodule"}
+[exit code] 0
+
+$ sha256sum /tmp/yudipkg/*; grep -n -i 'unixnu|darwinboot|PongBootMemory|LIUQIN_INITRD|YUDI_INITRD|BINARIES_DEVICE|placeholder' /tmp/yudipkg/yudi.dsc /tmp/yudipkg/yudi.fdf
+482a31a535b5349e421b950a962988ad6c80629c24376fa79cdcb02dc6db8159  /tmp/yudipkg/APRIORI.inc
+19f81cfa744d4edef6f6e6f114541d611f63969e94afdab84d74fdee3071ad41  /tmp/yudipkg/DXE.inc
+e49b94a78ae47ea03826fce2b0c404e354d293d31d8e81fc94fb9deb0ad89765  /tmp/yudipkg/ModuleEntryPoint.S
+9b99a1986b7bc27bd71399fdd29018786eec534d8dd3a945eb09f8fff481f14d  /tmp/yudipkg/PalimaPkg.dsc.inc
+9ef6a1b99eae90b4cddbccfb72b3a1abc5e5edde5ed4852aa095f3be4b05accc  /tmp/yudipkg/PongBootMemoryDxe.c
+d71d0f6a9d7e8fd72a1e009f1c4abf640b54d2b4297d1b5f62078c44653eb819  /tmp/yudipkg/PongBootMemoryDxe.inf
+5f68deef53401b7b51b7a69d40f779a7bc514789e75f31a31abb9ad2fa110bb8  /tmp/yudipkg/QcomPkg.dsc.inc
+79ec518f7e8430172c792763a29222bae74f06c37b70db15294eaaccfbd58e39  /tmp/yudipkg/README-yudi-delta.md
+c0b6a81513dd851ae8fe488ed992400fae113340342daebbf6c8253bae7c87f0  /tmp/yudipkg/Sec.c
+614b0416843e46abd57e7c9ba72b8ea3a9ded4802e3e07d474c6ea2583a88784  /tmp/yudipkg/Sec.h
+fbeeb32779623857dbba39846f04ea918a1fbc8af73d97ad68bdc4fc74fc3dcd  /tmp/yudipkg/SiliciumPkg.dec
+82f76ccf6e6341caeda867ad42d2bd8a34bba00dbeb4282bdf5a5bbc2875c8b8  /tmp/yudipkg/SiliciumPkg.dsc.inc
+61c1aaa234ded2e95239223ea1a2c4b52356386646d6baceb28927d71def5901  /tmp/yudipkg/yudi.dsc
+b9d5be01f823b6005147bab989340f6825cdacd5b99cfeb870743555aa214096  /tmp/yudipkg/yudi.fdf
+736f0dbec07de9fbd1c96f93ac0f2479ad109a1801c8d05d8c489a928d4f92af  /tmp/yudipkg/yudi.toml
+[exit code] 1
+
+$ sed -n '126,135p;148,155p;163,167p;174,185p;202,208p;231p;322p;344,368p' /tmp/yudipkg/SiliciumPkg.dsc.inc
+[LibraryClasses]
+  #
+  # Compiler Libraries
+  #
+  CompilerIntrinsicsLib|MdePkg/Library/CompilerIntrinsicsLib/CompilerIntrinsicsLib.inf
+
+  #
+  # ARM Libraries
+  #
+  ArmLib|MdePkg/Library/ArmLib/ArmBaseLib.inf
+  BaseLib|MdePkg/Library/BaseLib/BaseLib.inf
+  CpuExceptionHandlerLib|UefiCpuPkg/Library/CpuExceptionHandlerLib/DxeCpuExceptionHandlerLib.inf
+  TimeBaseLib|EmbeddedPkg/Library/TimeBaseLib/TimeBaseLib.inf
+  TimerLib|ArmPkg/Library/ArmArchTimerLib/ArmArchTimerLib.inf
+  SynchronizationLib|MdePkg/Library/BaseSynchronizationLib/BaseSynchronizationLib.inf
+  PerformanceLib|MdePkg/Library/BasePerformanceLibNull/BasePerformanceLibNull.inf
+  PrintLib|MdePkg/Library/BasePrintLib/BasePrintLib.inf
+  IoLib|MdePkg/Library/BaseIoLibIntrinsic/BaseIoLibIntrinsic.inf
+  DebugLib|MdePkg/Library/BaseDebugLibSerialPort/BaseDebugLibSerialPort.inf
+!else
+  SerialPortLib|MdePkg/Library/BaseSerialPortLibNull/BaseSerialPortLibNull.inf
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+!endif
+  ArmMmuLib|UefiCpuPkg/Library/ArmMmuLib/ArmMmuBaseLib.inf
+  CacheMaintenanceLib|ArmPkg/Library/ArmCacheMaintenanceLib/ArmCacheMaintenanceLib.inf
+  MemoryInitPeiLib|SiliciumPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.inf
+  MemoryMapHelperLib|SiliciumPkg/Library/MemoryMapHelperLib/MemoryMapHelperLib.inf
+  MemoryTypeInfoSecVarCheckLib|MdeModulePkg/Library/MemoryTypeInfoSecVarCheckLib/MemoryTypeInfoSecVarCheckLib.inf
+  MemoryTypeInformationChangeLib|MsCorePkg/Library/MemoryTypeInformationChangeLib/MemoryTypeInformationChangeLib.inf
+  DxeMemoryProtectionHobLib|MdeModulePkg/Library/MemoryProtectionHobLib/DxeMemoryProtectionHobLib.inf
+  BaseMemoryLib|MdePkg/Library/BaseMemoryLib/BaseMemoryLib.inf
+  IoMmuLib|MdeModulePkg/Library/IoMmuLib/IoMmuLib.inf
+  DmaLib|EmbeddedPkg/Library/CoherentDmaLib/CoherentDmaLib.inf
+  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+  RamManagerLib|SiliciumNullPkg/Library/RamManagerLibNull/RamManagerLibNull.inf
+  UefiLib|MdePkg/Library/UefiLib/UefiLib.inf
+  UefiRuntimeServicesTableLib|MdePkg/Library/UefiRuntimeServicesTableLib/UefiRuntimeServicesTableLib.inf
+  DevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
+  UefiBootServicesTableLib|MdePkg/Library/UefiBootServicesTableLib/UefiBootServicesTableLib.inf
+  UefiDriverEntryPoint|MdePkg/Library/UefiDriverEntryPoint/UefiDriverEntryPoint.inf
+  UefiApplicationEntryPoint|MdePkg/Library/UefiApplicationEntryPoint/UefiApplicationEntryPoint.inf
+  SortLib|MdeModulePkg/Library/UefiSortLib/UefiSortLib.inf
+  PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+  FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+[LibraryClasses.common.SEC]
+  HobLib|EmbeddedPkg/Library/PrePiHobLib/PrePiHobLib.inf
+  MemoryAllocationLib|EmbeddedPkg/Library/PrePiMemoryAllocationLib/PrePiMemoryAllocationLib.inf
+  PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf
+  PrePiHobListPointerLib|ArmPlatformPkg/Library/PrePiHobListPointerLib/PrePiHobListPointerLib.inf
+  SortLib|MdeModulePkg/Library/BaseSortLib/BaseSortLib.inf
+
+[LibraryClasses.common.DXE_CORE]
+  DxeCoreEntryPoint|MdePkg/Library/DxeCoreEntryPoint/DxeCoreEntryPoint.inf
+  ExtractGuidedSectionLib|MdePkg/Library/DxeExtractGuidedSectionLib/DxeExtractGuidedSectionLib.inf
+  HobLib|MdePkg/Library/DxeCoreHobLib/DxeCoreHobLib.inf
+  MemoryAllocationLib|MdeModulePkg/Library/DxeCoreMemoryAllocationLib/DxeCoreMemoryAllocationLib.inf
+  ReportStatusCodeLib|MdeModulePkg/Library/DxeReportStatusCodeLib/DxeReportStatusCodeLib.inf
+
+[LibraryClasses.common.DXE_DRIVER]
+  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+  ReportStatusCodeLib|MdeModulePkg/Library/DxeReportStatusCodeLib/DxeReportStatusCodeLib.inf
+  SecurityManagementLib|MdeModulePkg/Library/DxeSecurityManagementLib/DxeSecurityManagementLib.inf
+
+[LibraryClasses.common.UEFI_APPLICATION]
+  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+  ReportStatusCodeLib|MdeModulePkg/Library/DxeReportStatusCodeLib/DxeReportStatusCodeLib.inf
+
+[LibraryClasses.common.UEFI_DRIVER]
+  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+[exit code] 0
+
+$ sed -n '10,20p' /tmp/yudipkg/ModuleEntryPoint.S; sed -n '68,74p' /tmp/yudipkg/ModuleEntryPoint.S; grep -n EntryArg /tmp/yudipkg/SiliciumPkg.dec; sed -n '128,140p' /tmp/yudipkg/Sec.c; grep -n 'INF SiliciumPkg/Sec' /tmp/yudipkg/yudi.fdf
+//
+// SCTRL_EL1 Bits
+//
+.set CTRL_SPAN_BIT, BIT23
+
+ASM_FUNC (_ModuleEntryPoint)
+  // Preserve the bootloader's FDT before platform initialization clobbers x0.
+  adr   x1, ASM_PFX (gSecEntryArg0)
+  str   x0, [x1]
+
+  // Do Platform Specific Initialization
+
+  .align 3
+  .global ASM_PFX (gSecEntryArg0)
+ASM_PFX (gSecEntryArg0):
+  .quad 0
+11:  gSiliciumEntryArgHobGuid            = { 0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 } }
+
+  // Initialize Platform HOBs
+  Status = PlatformPeim ();
+  if (EFI_ERROR (Status)) {
+    return;
+  }
+
+  // Pass the bootloader's runtime FDT to the initrd disk driver.
+  BuildGuidDataHob (&gSiliciumEntryArgHobGuid, &gSecEntryArg0, sizeof (gSecEntryArg0));
+
+  // Run Library Cconstructors
+  ProcessLibraryConstructorList ();
+
+129:  INF SiliciumPkg/Sec/Sec.inf
+[exit code] 0
+
+$ grep -n -E 'mEntryArgHobGuid|GetFirstGuidHob|linux,initrd' [REDACTED_PATH]; grep -n -E 'mEntryArgumentHobGuid|DarwinHobValue' [REDACTED_PATH]; grep -n -E 'GetFirstGuidHob|linux,initrd|PONG_FAT_MAX' /tmp/yudipkg/PongBootMemoryDxe.c
+20:STATIC CONST EFI_GUID mEntryArgHobGuid = {
+233:  StartProp = FdtGetProp (Fdt, Chosen, "linux,initrd-start", &StartLength);
+234:  EndProp   = FdtGetProp (Fdt, Chosen, "linux,initrd-end", &EndLength);
+327:  Hob = GetFirstGuidHob (&mEntryArgHobGuid);
+715:STATIC CONST EFI_GUID mEntryArgumentHobGuid = {
+787:  if ((HobSize == 0) || !DarwinHobValue (Hob, HobSize, (CONST UINT8 *)&mEntryArgumentHobGuid, &Tree) ||
+35:  if (Address < SIZE_1MB || Size == 0 || Size > PONG_FAT_MAX_INITRD ||
+82:  A = FdtGetProp (Fdt, Node, "linux,initrd-start", &ASize);
+83:  B = FdtGetProp (Fdt, Node, "linux,initrd-end", &BSize);
+87:  return *Start != 0 && *End > *Start && *End <= MAX_UINTN && *End - *Start <= PONG_FAT_MAX_INITRD;
+169:  Hob = GetFirstGuidHob (&gSiliciumEntryArgHobGuid);
+[exit code] 0
+
+$ grep -RIn -i DAEE82E6 archive/darwinboot-src/src/mu archive/darwinboot-src/src/device archive/darwinboot-src/src/soc --exclude-dir=.git
+[exit code] 1
+
+$ grep -E 'MuPatches/.*patch' /tmp/uefi-yudi-tree.txt; grep -c '^  INF Binaries' /tmp/yudipkg/DXE.inc; sed -n '39,43p' /tmp/yudipkg/DXE.inc
+Resources/MuPatches/AsmMacroLib.patch
+Resources/MuPatches/Auth-Service.patch
+Resources/MuPatches/Boot-Manager.patch
+Resources/MuPatches/Timer.patch
+Resources/MuPatches/Usb-Bus.patch
+47
+  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  INF FatPkg/EnhancedFatDxe/Fat.inf
+  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+
+[exit code] 0
+
+=== 专机 WSL /root/fwbuild/edk2-msm 只读 ===
+
+$ grep -n -E '^[[]LibraryClasses|FdtLib\||HobLib\||UniXNULib|BaseLib\||DebugLib\||PcdLib\||DevicePathLib\||PrintLib\||UefiLib\||MemoryAllocationLib\||BaseMemoryLib\||UefiDriverEntryPoint\||UefiApplicationEntryPoint\||UefiBootServicesTableLib\||UefiRuntimeServicesTableLib\||ArmMmuLib\||ArmLib\|' Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+146:[LibraryClasses.common]
+147:  ArmLib|ArmPkg/Library/ArmLib/ArmBaseLib.inf
+148:  ArmMmuLib|ArmPkg/Library/ArmMmuLib/ArmMmuBaseLib.inf
+159:  BaseLib|MdePkg/Library/BaseLib/BaseLib.inf
+160:  BaseMemoryLib|MdePkg/Library/BaseMemoryLib/BaseMemoryLib.inf
+174:  DevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
+175:  DebugLib|MdePkg/Library/BaseDebugLibSerialPort/BaseDebugLibSerialPort.inf
+181:  FdtLib|EmbeddedPkg/Library/FdtLib/FdtLib.inf
+183:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+191:  PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+199:  PrePiMemoryAllocationLib|EmbeddedPkg/Library/PrePiMemoryAllocationLib/PrePiMemoryAllocationLib.inf
+200:  PrintLib|MdePkg/Library/BasePrintLib/BasePrintLib.inf
+205:  UefiLib|MdePkg/Library/UefiLib/UefiLib.inf
+207:  UefiBootServicesTableLib|MdePkg/Library/UefiBootServicesTableLib/UefiBootServicesTableLib.inf
+209:  UefiRuntimeServicesTableLib|MdePkg/Library/UefiRuntimeServicesTableLib/UefiRuntimeServicesTableLib.inf
+210:  UefiDriverEntryPoint|MdePkg/Library/UefiDriverEntryPoint/UefiDriverEntryPoint.inf
+211:  UefiApplicationEntryPoint|MdePkg/Library/UefiApplicationEntryPoint/UefiApplicationEntryPoint.inf
+219:  TimeBaseLib|EmbeddedPkg/Library/TimeBaseLib/TimeBaseLib.inf
+255:  UefiDevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
+268:[LibraryClasses.common.SEC]
+270:  HobLib|EmbeddedPkg/Library/PrePiHobLib/PrePiHobLib.inf
+271:  MemoryAllocationLib|EmbeddedPkg/Library/PrePiMemoryAllocationLib/PrePiMemoryAllocationLib.inf
+272:  PrePiMemoryAllocationLib|EmbeddedPkg/Library/PrePiMemoryAllocationLib/PrePiMemoryAllocationLib.inf
+274:  PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf
+276:[LibraryClasses.common.DXE_CORE]
+278:  HobLib|MdePkg/Library/DxeCoreHobLib/DxeCoreHobLib.inf
+279:  MemoryAllocationLib|MdeModulePkg/Library/DxeCoreMemoryAllocationLib/DxeCoreMemoryAllocationLib.inf
+286:[LibraryClasses.common.DXE_DRIVER]
+291:  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+300:[LibraryClasses.common.UEFI_APPLICATION]
+304:  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+315:[LibraryClasses.common.UEFI_DRIVER]
+321:  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+329:[LibraryClasses.common.DXE_RUNTIME_DRIVER]
+331:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+332:  MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
+362:    PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf
+371:    PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf
+430:      PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+442:      PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+458:      PrintLib|MdePkg/Library/BasePrintLib/BasePrintLib.inf
+471:      DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+[exit code] 0
+
+$ ls Common/edk2/MdePkg/Library/BaseFdtLib 2>&1; ls Common/edk2/EmbeddedPkg/Library/FdtLib
+ls: cannot access 'Common/edk2/MdePkg/Library/BaseFdtLib': No such file or directory
+FdtLib.inf
+Makefile.libfdt
+TODO
+fdt.c
+fdt_addresses.c
+fdt_empty_tree.c
+fdt_overlay.c
+fdt_ro.c
+fdt_rw.c
+fdt_strerror.c
+fdt_strtoul.c
+fdt_sw.c
+fdt_wip.c
+libfdt_internal.h
+version.lds
+[exit code] 0
+
+$ grep -RIn -i -E 'DAEE82E6|78C13CD4E359|gSiliciumEntryArgHobGuid' Platform Silicon Common/edk2/ArmPkg Common/edk2/ArmPlatformPkg Common/edk2/EmbeddedPkg
+[exit code] 1
+
+$ grep -n -i -E 'UniXNUPkg|DarwinBootPkg|PongBootMemoryDxe' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+[exit code] 1

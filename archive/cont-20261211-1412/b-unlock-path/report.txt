@@ -1,0 +1,38 @@
+yudi 批次1 B线 解锁路径陷阱修正版草案 UNAPPROVED（2026-12-11，纯本机离线）
+正式账：四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。解锁批准仍待Tom本人。
+红线实执：未碰/未接Pad；adb/fastboot一条未运行；未连专机（专机副本只引用1359/1406在案报告）；
+未代批、勾选11空0已勾实算、电量阈值/签名/有效期全留空；未放宽签名；anti空绝不默认0；
+回退脚本不可执行不变；未改STATUS、未发PR、未替换任何在用草案/校验器路径。
+
+先重读核实：1406/e-unlock-decisions五件（report/decision-one-page/mechanical-prefill/
+approval-draft-copy/verify.py+output）、1406/c-unlock-readiness三件、在案校验器
+approval_format_gate.py原文、STATUS近段（只读）。陷阱成立：草案钉~/本机路径、执行在专机、
+校验器无expanduser、~字面量isfile=False、照抄必rc30。
+本线补一层：展开~也不够——本机绝对路径在专机仍rc30，本机验过≠专机执行副本未漂移；
+真问题是钉哪台机器哪份副本+校验器在哪跑未裁。
+
+产出（archive/cont-20261211-1412/b-unlock-path/）
+- unlock-path-corrected-draft-UNAPPROVED.txt 8254B 97aa9c990dc9098e9ebbfc4f3b530f916cc13aaca007e59117b85653181ab187
+- path_gate_draft_UNAPPROVED.py 5701B 6b9b3e1fea750c46c50bd5a5b2ea0341ebc65047dd6e8d0e6cb2703419e35dae
+- test_path_gate.py 3348B 936e4f9f60537f7d565b907a09542127c42dd244a98996e80bebdf63001af5b5
+- test-output.txt 3211B 2469c94e94def5641cf6609a582c53ce920e2483b78806944588a5df2cf16c35
+草案机械查：空勾选11/已勾0、UNAPPROVED×4/DO-NOT-EXECUTE×3、无真实本机/专机路径（路径一律<UNRESOLVED-…>占位符）。
+
+修正口径：裁定前不可照抄（占位符/~/环境变量/相对/UNC/空即拒rc40；PIN_MODE未裁拒；
+别案路径字段混入拒；跑错机器只报WRONG-HOST/PARTIAL非零，永不假PASS），裁定后唯一钉法
+（顺序#9/#10→#7+#12→#8最后钉→#14；占位符一次性换目标机实算值；校验器新版同批裁定重测）。
+三案：A专机执行副本（验对执行件，批准件送专机另定）/B本机绝对（最弱，须人工专机复算兜底）/
+C双钉两阶段回执（审计最全最重，内容身份本已由全哈希钉死）。推荐A，明标待Tom/Dot裁，裁定栏留空。
+anti与路径门分阶段：批准时anti未知不要求；真机时人工门恰一条明确无符号数字≤1，
+空/非数字/重复/带符号/>1即停，空绝不默认0。隔离校验器只收SYNTHETIC首行合成样本，真实件拒rc20。
+
+测试（合成样本，本机）：首跑31跑17过，第一条报错#1 rc43——抓到真bug：键名正则[A-Z_]+漏数字、
+CARD_SHA256读不到；修为[A-Z0-9_]+后重跑 ran=31 passed=31 failed=0 first_error=none。
+覆盖：绝对存在过、~拒、占位符拒、相对/环境变量/空拒、缺文件/目录拒、字节/哈希不符拒、短哈希拒、
+模式未裁/未知/混字段拒、专机路径本机跑WRONG-HOST、双钉单机PARTIAL不PASS、anti 0/1过而空/2/非数字/
+重复/带符号/双值/前导零（提案）/缺席全拒、非合成拒。
+
+未验证：专机Windows侧实跑（本线不连专机，OFFICE/DUAL专机半边只验语法+WRONG-HOST）、
+批准件送专机通道、回执格式（选C才需）、真机一切、交互cmd。合成31/31不构成批准或在用校验器。
+是否需Tom批准：是——PIN_MODE三案须Tom/Dot裁（与#7卡选用等裁定同批）；解锁整单（勾选/电量/签名）
+仍待Tom本人，本线不代批。例行离线草案本身不另需批准。

@@ -1,0 +1,74 @@
+yudi 唯一正式 board/defconfig 配置差异草案 board-draft-v1-20261211（评审件，2026-12-11）
+承 PR Dot帖7609598577（父任务转述，本轮未直拉/未回PR）。正式双件0/2、可刷0/1、DO NOT BOOT。
+不碰Pad、不应用/不推送/不跑CI/不试编、不改冻结脚本、不猜身份/真机参数；
+草案与差异不含验根绕过或任何签名/平台安全放宽项（检查器扫描0命中）；
+锁定源码仅纯文本读取，未运行其中代码。没实测者明标未验证。
+
+结论
+- 带版本评审差异已落隔离目录：board 本地12键+defconfig 6键，全部取在案候选
+  （board-candidate-20261210）有依据者；97行冻结分母不扩表、不重算完成率：
+  编译前64=已证33/缺31，仅组包33=已证4/缺29，合计已证37/缺60。2026-12-11
+  新证据（UFS五窗、CTRR待裁、ramoops官方一致）不翻转任何一行，理由见下。
+- 合并检查实跑 rc=0：文件内双行0、跨文件重复键5（4同值+1有意冲突）、
+  有效合并13键、CONFIG硬门缺11/11、NATIVE_AES未设置、components有效值=[]
+  空闭包。草案一致但不可构建，硬门全部明标 MISSING，无猜值。
+- 实打实纠错一处：逐键表行26记 arch 片段「8键」，本轮直读锁定树 arm64e
+  common.config 实为7键（无 NATIVE_AES）；8键的是 arm64 片段且含
+  CONFIG_XNU_NATIVE_AES=y。os profile arch=arm64e，故行47「AES必须保持关」
+  在正确片段下成立，但若误取 arm64 片段会静默打开 AES——已钉进草案注释与检查器。
+
+原件（实际读过）
+rental-day/STATUS.md:425-480,675-696；ufs-review4-20261211/report.txt（上下文0/3、
+双件首缺正式board未定版 STATUS:432）；kernel-rebuild-readiness-20261210（实际目录名
+如此，18项就绪7硬缺11）；three-lines-20261210/kernel/board-key-table/
+board-key-table-20261210.txt（97行，STATUS:439 路径）；board-candidate-20261210
+三件；kernel-other-20261211/report.txt；ufs-provider-20261211/report.txt；
+锁定树纯文本 config.py/profiles.py/cli.py/kernel.py/devicetree.py、arch arm64e 与
+arm64 片段、soc sm8475.config/soc.toml、os macos.config（os profile 仅查顶层键）。
+
+字段表 fields-v1-20261211.tsv（97行）
+逐行：阶段/字段/已证或MISSING/出处分级（F原厂 Y在案yudi L锁定core/profile/soc
+C草案设计 U未证）/来源详情/有效合并后设置/原注。要点：
+- 已证37只指依据可归档，不等于已定版/已链接/运行已证（承逐键表口径）。
+- 草案已填形状但行状态仍MISSING者明分：行15 root_policies声明、16 defconfig名、
+  17三片段表、19单条archives、95映射——填了形状不翻转冻结账。
+- 行53不翻转：UFS五窗+SID/SPI/banks/groups 是代码侧值（ufs-provider，F/P/C分级），
+  handover仍false、硬件件0、ADT属性名R1不存在，草案不发明DT节点/属性。
+- 行77含 [adt.chosen.u32] kernel-ctrr-to-be-enabled：生成器不自动填、0/1待
+  Dot/Tom裁（kernel-other），草案无 [adt] 表、不写值。行67含正式 smp/SPI-IPI/
+  Edge/cpus=（QEMU cpu0-5不替代真机）。行74 unique_chip_id+种子来源/保管、
+  行75 chip_id正式值与取值规则，全MISSING硬门。行31 ramoops官方一致在案但与
+  DT_PANIC_REGION消费未接，不翻转。
+
+合并语义与有效设置（check_merge.py实跑，check-output.txt）
+- 锁定语义（纯文本）：profiles.py arch->soc->os->device，dict深合并、list/标量
+  后写替换；cli.py cmd_defconfig 片段按board序、device defconfig最后并拼接；
+  config.py parse_config 静默后写胜、无重复检出——双行冲突靠本检查器补。
+  合成自测：同文件双行冲突检出+后写胜 OK。
+- 输入键数 arch arm64e 7 / soc 3 / os 2 / defconfig 6。跨文件重复5：
+  ARMCPU、ARM_DT_PLATFORM、NATIVE_ARCH_TIMER（soc与arch同值y）、BUILD_ARCHIVES
+  （defconfig与arch同值y）、CRYPTO_BOOTSTRAP os "prelinked" -> defconfig "source"
+  为唯一值冲突且有意（后写胜，baseline门）。注意拼接后 .config 里这5键各有两行，
+  解析器静默取后行；正式留证时须带本检查输出，勿只看 .config 首行。
+- 有效13键见 check-output（Data UUID冻结值在草案文件内，报告不复述）。
+- TOML侧：os profile无components、kernel仅prelink（实查）；有效
+  components.include=[]（soc [] 替换 arch 三件，最大静默坑）、patch_series仅
+  继承 arch+os、archives单条草案、kit/device_tree.source/adt 全缺席。
+
+第一停止点（静态判定，未实跑）
+- 现状评审件未装入任何 device 仓：按设计停在入口前（config.py Context 要
+  {device}/board.toml）。
+- 假设原样装入（本轮未做）：解析/defconfig 段静态可过（片段三件在位）；
+  cmd_build 先 need_config 再 prepare（fetch/组树，环境依赖、未证，可能先停在
+  缓存/网络）；第一个由本配置确定性造成的停止点是 kernel.preflight
+  （kernel.py:196-222）：archives 的 build-yudi-source-storage.py 未装入
+  {tree}/scripts，报 Build inputs missing，在 root_policies.prepare 之前、
+  更在 bootstrap/编译之前。补齐脚本后下一停点才是真实策略头/锚/verification
+  缺失（声明已在，不走静默跳过）。上下文0/3 与 Xcode环境缺在更后。
+  以上为行号级静态推断，锁定入口实跑0次，明标未验证。
+
+文件 board-config-draft-20261211/：board-draft-v1-20261211.diff（评审新文件差异，
+明标DO NOT APPLY）、board-draft-v1-20261211.toml、yudi_macos_defconfig.draft-v1、
+fields-v1-20261211.tsv、check_merge.py、check-output.txt、report.txt
+未验证：锁定入口解析/defconfig/build实跑、合并.config实物、同次上下文、双件、运行。
+是否需要启帆批准：本评审草案不需要；board形态/闭包/CTRR/smp/策略生成/构建另按门槛。

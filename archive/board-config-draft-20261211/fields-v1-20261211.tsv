@@ -1,0 +1,100 @@
+# grades: F=factory Y=yudi in-record L=locked core/profile/soc C=draft/design U=unproven-missing
+# source file for every row: three-lines-20261210/kernel/board-key-table/board-key-table-20261210.txt (frozen 97), plus column detail; 2026-12-11 updates in effective/note
+row	phase	field	status	grade	source_detail	effective_merged	note
+1	pre-compile	schema_version	PROVEN	L/Y	config.py 只许1/2；现yudi board=2	2 (device)	已齐；可直接归档
+2	pre-compile	board.name	PROVEN	Y	config.py 必需；现board yudi	yudi	已齐
+3	pre-compile	board.soc	PROVEN	F/Y	现board SM8475；原厂entry40 SM8475	SM8475	已齐
+4	pre-compile	board.soc_source	PROVEN	L	profiles.py 必需；soc-seed sm8475	sm8475	已齐；SoC种子仅3个CONFIG键
+5	pre-compile	board.os_profile	PROVEN	L	锁定 macos-27.3-26C5035r profile c2b2b644…	macos-27.3-26C5035r (base form, T1 unadjudicated)	已齐；依据齐，未落board；基底还是os_overrides形态未裁定
+6	pre-compile	board.kit	MISSING	U	现board有iPadOS线kit	MISSING (absent)	仍缺：macOS是否沿用/新kit未裁定
+7	pre-compile	os.arch	PROVEN	L	profile arm64e	arm64e (os profile)	已齐；profile提供
+8	pre-compile	os.xnu_version/xnu_revision	PROVEN	L	profile xnu-12377.121.6同钉	xnu-12377.121.6 pinned (os profile)	已齐；非Apple原生13432
+9	pre-compile	os.target/ios_version	PROVEN	L	profile macosx/27.0	macosx/27.0 (os profile)	已齐；锁定配方仍用iphoneos SDK
+10	pre-compile	ipsw.url/product/version/build/device_class	PROVEN	L	profile 26C5035r	os profile-provided (not duplicated in draft)	已齐；profile提供，不抄iPadOS ipsw段
+11	pre-compile	ipsw.chip_id/board_id	PROVEN	L	profile，仅IPSW身份匹配	os profile-provided (not duplicated in draft)	已齐；绝不写进yudi ADT
+12	pre-compile	ipsw.fetch	PROVEN	L	profile fetch清单	os profile-provided (not duplicated in draft)	已齐；OS/SystemOS卷输入暂存另缺，见下
+13	pre-compile	root.os/systemos/app UUID+SHA	PROVEN	L	profile锚点	os profile-provided (not duplicated in draft)	已齐；App是否纳入未裁定
+14	pre-compile	userdata.windows	PROVEN	L	profile OS/SystemOS/App顺序	os profile-provided (not duplicated in draft)	已齐；策略preflight按此顺序读；几何在组包账
+15	pre-compile	payload.root_policies	MISSING	U	root_policies.py:54 无此键静默跳过	declaration shape only; real inputs MISSING	仍缺：声明+真实输入全缺，静默跳过不算通过
+16	pre-compile	kernel.defconfig	MISSING	U	config.py schema2必需	yudi_macos_defconfig (draft name; formal unadjudicated)	仍缺：v9仅候选片段 NOT A BOARD，未定版
+17	pre-compile	kernel.config_fragments	MISSING	U	arch common+soc sm8475+os macos预期	[arch common, soc sm8475, os macos] (draft list replaces arch default)	仍缺：未落board；漏arch片段则CORECRYPTO14缺、开编即死
+18	pre-compile	kernel.patch_series	MISSING	U	arch+os series profile默认	inherited arch+os series only; yudi series MISSING	仍缺：yudi runtime调用补丁与series落位缺
+19	pre-compile	kernel.archives	MISSING	U	现board=[]（iPadOS聚合线）	[build-yudi-source-storage.py] incomplete; script not installed	仍缺：macOS归档构建器清单未裁定
+20	pre-compile	components.include	MISSING	U	arch ArmDTPlatform/ArmCpu/XnuPrelink	EFFECTIVE [] EMPTY (soc include=[] replaces arch 3) HARD GATE	仍缺：SM8475 macOS组件闭包未裁定，不抄他机清单
+21	pre-compile	kernel.prelink.tool/kernel	PROVEN	L	profile XnuPrelink+BCM2837 noctf	os profile-provided (not duplicated in draft)	已齐
+22	pre-compile	kernel.prelink.roots	PROVEN	L	profile roots清单	os profile-provided (not duplicated in draft)	已齐；同次闭包未实测
+23	pre-compile	kernel.prelink.kernelcache_sha256/early_security_init	PROVEN	L	profile	os profile-provided (not duplicated in draft)	已齐
+24	pre-compile	device_tree.source	MISSING	U	现board device:dts/yudi.dts（iPadOS线）	MISSING (absent)	仍缺：macOS导出节点/timebase/DRAM未定
+25	pre-compile	device_tree.include_dirs	PROVEN	Y	现board soc:dts	[soc:dts]	已齐；路径依据在，内容随上行
+26	pre-compile	arch:configs/common.config	PROVEN	L	锁定core，8键含CORECRYPTO14	arm64e fragment 7 keys as read 2026-12-11 (key table said 8; arm64 has 8 incl NATIVE_AES=y)	已齐
+27	pre-compile	soc:configs/sm8475.config	PROVEN	L	soc-seed，ARMCPU/DT/TIMER 3键	3 keys, all same-value duplicates of arch	已齐
+28	pre-compile	os:configs/macos.config	PROVEN	L	锁定profile，CRYPTO_BOOTSTRAP=prelinked	2 keys (CRYPTO_BOOTSTRAP=prelinked, NATIVE_CS_HASH_CACHE=y)	已齐；须被defconfig后写覆盖为source
+29	pre-compile	CONFIG_XNU_BUILD_ARCHIVES	PROVEN	L/C	v9候选 4c11dd8e…（草案）	y (arch+defconfig same)	已齐；arch片段同键
+30	pre-compile	CONFIG_XNU_CRYPTO_BOOTSTRAP="source"	PROVEN	C	v9候选 4c11dd8e…（草案）	"source" (defconfig later-write over os "prelinked")	已齐；baseline门L180-183
+31	pre-compile	CONFIG_XNU_DT_PANIC_REGION	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：仅他机/iPadOS参考，yudi ramoops依据未接
+32	pre-compile	CONFIG_XNU_KERNEL_CHAINED_FIXUPS	PROVEN	C	v9候选 4c11dd8e…（草案）	y (defconfig)	已齐；承v7
+33	pre-compile	CONFIG_XNU_SOURCE_STORAGE_TABLES="userdata"	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：yudi构建器缺，无消费方
+34	pre-compile	CONFIG_XNU_SOURCE_STORAGE	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：provider不存在
+35	pre-compile	CONFIG_XNU_OWNER_ROOT_AUDIT	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：RootPolicies消费方0
+36	pre-compile	CONFIG_XNU_OWNER_ROOT_TRUST	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：同上
+37	pre-compile	CONFIG_XNU_NATIVE_RAM_BLOCK	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：A路线归档未建，开关不产生驱动
+38	pre-compile	CONFIG_XNU_OWNER_CACHE_MOUNT	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：未裁定/运行0
+39	pre-compile	CONFIG_XNU_OWNER_CACHE_STARTUP	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：未裁定/运行0
+40	pre-compile	CONFIG_XNU_OWNER_BOOT_MANIFEST	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：未裁定
+41	pre-compile	CONFIG_XNU_OWNER_DATA_MOUNT	PROVEN	C	v9候选 4c11dd8e…（草案）	y (defconfig)	已齐；baseline L427-435+04断言
+42	pre-compile	CONFIG_XNU_OWNER_UNION_SYSTEMOS	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：未裁定
+43	pre-compile	CONFIG_XNU_OWNER_DATA_VOLUME_UUID	PROVEN	Y	v9候选 4c11dd8e…（草案）	frozen value in draft file (not restated here)	已齐；冻结键在位，值不复述
+44	pre-compile	CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP	PROVEN	C	v9候选 4c11dd8e…（草案）	y (defconfig)	已齐；承v7，固件挂起未验
+45	pre-compile	CONFIG_XNU_EXTRA_LD_ARCHIVES	MISSING	U	v9候选 4c11dd8e…（草案）	MISSING (key absent from all fragments+defconfig)	仍缺：libYudiSourceStorage.a不存在
+46	pre-compile	CONFIG_XNU_SOURCE_CORECRYPTO14	PROVEN	L	arch片段显式y	y (arch fragment only)	已齐；v9文件本身未写，靠片段
+47	pre-compile	CONFIG_XNU_NATIVE_AES	PROVEN	L(absence)	v9+片段均未设置，门默认0	UNSET (arm64e; must stay off)	已齐；A路线必须保持关；SoftwareAES组件是否需要未覆盖
+48	pre-compile	yudi源码存储构建器	MISSING	U	参考形状在core，yudi件0	MISSING (absent / no entity)	仍缺：首个卡点之一
+49	pre-compile	SourceStorage启动/注册	MISSING	U	yudi 0	MISSING (absent / no entity)	仍缺
+50	pre-compile	RootPolicies消费方	MISSING	U	device检索0；隔离草案不计	MISSING (absent / no entity)	仍缺：阻塞保留
+51	pre-compile	SourceRootBinding	MISSING	U	yudi 0	MISSING (absent / no entity)	仍缺
+52	pre-compile	runtime调用补丁	MISSING	U	yudi 0	MISSING (absent / no entity)	仍缺
+53	pre-compile	UFS验根读+.vroot+macOS ABI适配	MISSING	U	现UFS为Darwin24线	MISSING (2026-12-11 five windows code-side only, handover false, hardware piece 0)	仍缺：含写路径/他机几何硬编码，不可直用
+54	pre-compile	VerifiedRoot源码	PROVEN	L	974f043d… 10件验版	source in place, not linked	已齐
+55	pre-compile	IOStorageFamily头	PROVEN	L	337.100.1 19头验版	headers in place, compile/vtable unproven	已齐；同版编译/虚表未证
+56	pre-compile	core NativeRamBlock源码	PROVEN	L	772d47a0…	source in place; store/archive MISSING	已齐；store/归档未建
+57	pre-compile	SM8475 NativeUfs源码	PROVEN	Y/L	f86a0616…/3452fd0b…	controller/transport shape only; provider 0/6	已齐；仅控制器/传输形状
+58	pre-compile	策略头 manifest.header.bin	MISSING	U	项目自有0	MISSING (absent / no entity)	仍缺：阻塞保留，不生成
+59	pre-compile	信任锚 trusted-key.bin	MISSING	U	0	MISSING (absent / no entity)	仍缺：须链入编译
+60	pre-compile	verification.json	MISSING	U	0	MISSING (absent / no entity)	仍缺
+61	pre-compile	Apple签名Xcode 26.6环境	MISSING	U	规格在案，环境无	MISSING (absent / no entity)	仍缺：Linux路线本轮收口
+62	pre-compile	KernelCache/prelink输入复算	MISSING	U	本机未暂存	MISSING (absent / no entity)	仍缺
+63	pre-compile	解开的OS/SystemOS构建输入	MISSING	U	AEA原包在专机，解封缺	MISSING (absent / no entity)	仍缺
+64	pre-compile	完整04入口	PROVEN	C	v2合成10/10	v2 script; formal 04 0/1	已齐；正式04仍0/1，待同次双件
+65	packaging-only	payload.title/volume	MISSING	U	现board为iPadOS值	MISSING (absent / no entity)	仍缺：不抄
+66	packaging-only	payload.size_mib	MISSING	U	现96为PONGFAT1账	MISSING (absent / no entity)	仍缺：载体未裁定
+67	packaging-only	payload.kernel_args	MISSING	U	现为pong/iPadOS参数	MISSING incl formal smp/SPI-IPI/Edge/cpus=	仍缺：macOS参数集未裁定，不抄他机
+68	packaging-only	payload.panic_screen	MISSING	U	现false有iPadOS实证	MISSING (absent / no entity)	仍缺：macOS内核填充未验
+69	packaging-only	payload.adt.owned_memory_size	MISSING	U	现值自述他机常数UNCONFIRMED	MISSING (absent / no entity)	仍缺：真实DRAM未知
+70	packaging-only	payload.adt.owned_memory_excluded_ranges	MISSING	U	core消费在案	MISSING (absent / no entity)	仍缺：真实表缺
+71	packaging-only	payload.adt.owned_memory_outside_ranges/reserved	MISSING	U	core消费在案	MISSING (absent / no entity)	仍缺：真实表缺
+72	packaging-only	payload.adt.loader_inputs	MISSING	U	core消费在案	MISSING (absent / no entity)	仍缺：未裁定
+73	packaging-only	payload.adt.packed_data_ramdisk	MISSING	U	现false（iPadOS）	MISSING (absent / no entity)	仍缺：core/Data载体未裁定
+74	packaging-only	payload.adt.unique_chip_id (B)	MISSING	U	required仅开关	MISSING incl seed source/custody	仍缺：合法来源契约硬缺
+75	packaging-only	payload.adt.chip_id (C)	MISSING	U	候选值不算正式	MISSING formal chip_id + derivation rule	仍缺：取值规则硬缺，不抄Mac/他机
+76	packaging-only	payload.adt.root_match_volume_uuid	PROVEN	L	profile提供	os profile	已齐
+77	packaging-only	adt.root/chosen/product	MISSING	U	profile提供Mac身份段	MISSING incl [adt.chosen.u32] CTRR slot (no value written)	仍缺：OS首项/model裁定未过，A类原厂描述不自动批准
+78	packaging-only	ADT A类 model/compatible	PROVEN	F	原厂entry40静态2/2	factory static 2/2; sample board unproven	已齐；不证样机选板
+79	packaging-only	userdata.first_lba/last_lba	MISSING	U	现board明示无几何	MISSING (absent / no entity)	仍缺：Pad分区未采集
+80	packaging-only	userdata.lba_bytes	MISSING	U	userdata.py默认4096	MISSING (absent / no entity)	仍缺：本机实测无
+81	packaging-only	hashes.bin/userdata .vroot表	MISSING	U	尺寸在案，实体0	MISSING (absent / no entity)	仍缺：OS 113,229,824/SystemOS 22,790,144 B
+82	packaging-only	root-policies.bin VROOTB01束	MISSING	U	格式在案，实体0	MISSING (absent / no entity)	仍缺
+83	packaging-only	TrustCache载荷/组件	MISSING	U	外层消费已证	MISSING (absent / no entity)	仍缺：成对载荷缺
+84	packaging-only	Data .dbr种子	PROVEN	Y	21,602,464 B原生验收1/1	in place (no new seed)	已齐；现版不新制种
+85	packaging-only	payload.runtime.target/build	MISSING	U	消费键在runtime.py	MISSING (absent / no entity)	仍缺：yudi runtime工具缺
+86	packaging-only	payload.runtime.data_gib/skip_setup/data_seed_tool	MISSING	U	同上	MISSING (absent / no entity)	仍缺：不抄他机容量
+87	packaging-only	payload.runtime.trust_components/boot_shims	MISSING	U	同上	MISSING (absent / no entity)	仍缺：未裁定
+88	packaging-only	firmware.config/dsc/fd	MISSING	U	现Mu yudiPkg；iPadOS线	MISSING (absent / no entity)	仍缺：edk2-msm底座集成0/4，未裁定
+89	packaging-only	firmware.packages/preflight/patches	MISSING	U	现含DarwinBoot24	MISSING (absent / no entity)	仍缺：core四件/HOB/FdtLib未落
+90	packaging-only	firmware.defines	MISSING	U	现iPadOS定义	MISSING (absent / no entity)	仍缺
+91	packaging-only	bootimg.dtb	MISSING	U	现build/yudi/yudi.dtb	MISSING (absent / no entity)	仍缺：macOS DTB未定
+92	packaging-only	bootimg.image.header_version/pagesize	MISSING	U	现0/4096有注释依据	MISSING (absent / no entity)	仍缺：正式载体未裁定
+93	packaging-only	bootimg.ramdisk_compression/max_image_bytes	MISSING	U	消费键在bootimg.py	MISSING (absent / no entity)	仍缺：不抄他机
+94	packaging-only	package.unixnu	PROVEN	Y	现../UniXNU	../UniXNU	已齐；路径约定
+95	packaging-only	package.defconfig[macos-27.3-26C5035r]	MISSING	U	现只有iPadOS映射	draft mapping present; formal follows defconfig adjudication	仍缺：随defconfig定版
+96	packaging-only	HOB发布/保留+GOP参数	MISSING	U	板级报告	MISSING (absent / no entity)	仍缺：真机探针/裁定缺
+97	packaging-only	core DarwinBoot入卷	MISSING	U	独立实体48,128 B	MISSING (absent / no entity)	仍缺：未切换、未集成

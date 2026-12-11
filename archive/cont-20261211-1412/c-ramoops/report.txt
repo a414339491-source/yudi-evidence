@@ -1,0 +1,77 @@
+yudi C线 ramoops 复用为 DT panic region 离线评审（批次1，2026-12-11）
+正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。纯离线：未改正式ADT/板配置/源码、
+未跑CI/编译、未填猜值、签名放宽STOP未打开未应用、未发PR、STATUS只读。他机明标参考。
+产物同目录：panic-region-wiring-draft.txt（隔离草案，6个MISSING硬门）+check_ramoops.py+输出。
+
+结论
+区间实据够硬、接线还不能裁「开」：官方 ramoops 是唯一有厂商依据的候选，静态形状全过；
+但消费方三件原文缺（节点名/元素宽度/头大小）、生成器零绑定、继承 pool 整块吞它、
+Mu FD 与它互斥、ADT 排除表缺、回读路径 0。裁定件已备齐，解除条件见第5节；在此之前
+01 CONFIG_XNU_DT_PANIC_REGION 维持 MISSING，开关写上不解除（同 b-gates11）。
+
+1. 消费方要求（原文实读）
+- baseline L551-560（490e362d…）：XNU_DT_PANIC_REGION 只许 0/1，宏只进 pe_init.o。
+- 补丁 ship/core/patches/xnu-12377/native-dt-panic-region.patch（091fdf08…，arch series L9）：
+  宏唯一作用=抑制 PLATFORM_PANIC_LOG_PADDR 固定分支（storage-gates8 L19-22 同判）；
+  DT 查找本身不带宏。reg：属性长恰 2*sizeof(*reg_prop)、reg[0]≠0、
+  reg[1]≥sizeof(embedded_panic_header)、reg[0]≤UINTPTR_MAX-reg[1]；
+  /chosen embedded-panic-log-size：恰1元素、头≤值≤reg[1]；
+  ml_io_map_wcomb 后空检；任一不合静默 return（映射为空、无报错——接错看不出来）。
+- 缺（明标，不猜）：①节点查找不在 hunk 内，节点名无补丁实据；/pram 只见他机文档
+  （core docs dby-w09 L830、luming-infinityex-rsxq L523，参考），且 ship/core/scripts
+  全扫 pram/embedded-panic 0 命中——转换器无绑定，正式 ADT 现产不出该节点。
+  ②*reg_prop/长度元素宽度与端序不在案。③embedded_panic_header 大小不在案。
+  ④yudi 目标是否定义 PLATFORM_PANIC_LOG_PADDR 未证（开门收益本身未定）。
+  补法：读同钉 XNU pe_init.c 原文一次可闭①②③④（本批在案无该原文，未外取）。
+
+2. ramoops 在案区间逐项对（检查器直解析，非转抄）
+- 官方 xiaomi-sm8475-common.dtsi L199-204（pr-follow-20261211-1202，commit 150762e2…）：
+  [0xA7000000,0xA7400000) 0x400000，console/pmsg 各 0x200000 恰填满；entry40 逐字一致
+  （report L27）；no_map=False（board-integration-memory-20261210 L73）。
+- 对要求：基址非零✓、4MiB 对齐✓、不溢出✓、与36固定区全不交✓（global_sync no-map
+  恰止于其基址，相邻）；reg[1]≥头只能条件成立（头≤4MiB 才过，头未知不报已证）；
+  Linux reg 是 2+2 四 cell，消费方要 2 元素——绝不照抄四 cell（合成反例已拒）。
+- 名字陷阱（本批新钉）：cape.dtsi 另有动态 ramoops_region（compatible=ramoops、
+  alloc-ranges 全域、mem-type=2、无 reg，在16动态表内）与固定 ramoops@ 并存；
+  ABL 运行时填哪个、是否同区，未知——裁定前须运行时 FDT 分清，不能只认名字。
+- 旧候选 0x86000000/4MiB（stage1清单 2026-12-06「空洞里挑的」，当时误记原厂无
+  ramoops 节点，已被 entry40/官方推翻）：静态也不交36区，但空白≠可用（16动态池落点
+  全未知）、无厂商依据——建议裁定正式弃用，不与官方区并列。
+
+3. 冲突矩阵
+- 继承 pool/DXE Heap L39 [0xA0000000,0xAEB00000)：整块含 ramoops（E6 交5区
+  0x35C0000 之一，HOB 自由跨度同含）——pool 不先挖洞，UEFI 堆可在内核映射前/后写它。
+- Mu 候选 FD [0xA7000000,0xA72A0000) 100% 在内：与复用互斥，二选一须先裁路线。
+  edk2-msm FD [0xCE000000,0xD0000000)、双栈、cont_splash：全不交（检查器实算）。
+- ADT 侧：owned_memory_size/excluded/outside-reserved 三行全 MISSING（fields 69-71）——
+  不排除就映射，等于内核分配器与 panic 区同权，静默损坏风险；排除必须同批落。
+- ABL/安卓未知：运行时搬移/清零/保护 0 证；暖重启保留 0 证；安卓 pstore 认不认
+  XNU embedded panic 头 0 证（格式不同，不假设兼容）；panic 内容跨重启留存、
+  回安卓后谁可读，属隐私/安全裁定项。
+- 边界：只收 XNU pe_init 映射之后的内核 panic；UEFI/ABL 阶段收不了（unlock-prereq
+  L50 在案），映射前早期 panic 同样收不了（时点未证）。它不是启动日志通道。
+
+4. 接线草案（panic-region-wiring-draft.txt，隔离不应用）
+值只用官方区间；MISSING_NODE_PATH / reg 编码 / MISSING_SIZE / MISSING_EXCLUSION /
+MISSING_ROUTE / MISSING_READER 六硬门。同落规则：节点+chosen+内存排除+pool 挖洞
+同一评审变更全落或全不落（补丁静默失败+同权风险，半落最危险）。全 4MiB 会毁安卓
+console+pmsg 两半，子区间是新值非官方值——草案不替裁定选大小。
+
+5. 裁定清单与否定条件
+待裁：(a)复用官方区 vs 不做 panic 区（panic_screen 另账在案 MISSING）；
+(b)固件路线（Mu FD 互斥先解）+pool 挖洞归 E6 定版；(c)大小（全区/子区，须头大小到手后）；
+(d)回读手段与留存/隐私口径；(e)旧 0x86000000 正式弃用。
+前置实据：同钉 pe_init.c 原文（节点名/宽度/头/PLATFORM 宏）、运行时 FDT（固定 vs 动态
+ramoops、ABL 占用，E6 F2/F3 同采）、ADT 排除表、生成器绑定施工+隔离验收。
+运行时验证（将来另批，本批不做）：受控 panic→暖重启→约定读取方回读头+文本哈希对账；
+静默 return 使「没报错」不算证，必须回读到本次 nonce/文本才算通。
+否定条件（任一成立即否复用）：运行时 FDT 显示 ABL 搬移/保护/另占该区；pool 定版
+挖不出洞；Mu 路线定版且 FD 不挪；头/宽度原文与 4MiB 不容；无合规回读路径
+（只写不读则收益为零，不值得占区毁 pstore）。
+
+测试：check_ramoops.py 实跑 42 项通过 42 项 rc=0，第一条报错无（check-output.txt）。
+覆盖官方节点直解析/36区求交/双 ramoops/pool+Mu+双栈+FD/补丁九守卫原文/节点名与宽度
+缺席/生成器0绑定/排除表MISSING/消费方复刻合成4例（头大小作输入明标合成）/草案硬门。
+尚未验证：pe_init.c 原文四件、运行时占用与保留、回读、编译/运行/真机一切。
+是否需要 Tom 批准：本评审不需要；复用与否、路线/大小/留存口径、真机采集与受控
+panic 验证须 Tom/Dot 裁定，本批无申请。

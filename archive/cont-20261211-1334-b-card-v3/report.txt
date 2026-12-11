@@ -1,0 +1,42 @@
+yudi 任务B 命令卡v3送专机核对（2026-12-11 13:34-13:36 CST，未碰Pad）
+正式账不变：四前置0/4、可刷0/1、DO NOT BOOT；解锁批准未获Tom勾选，停点0=未批准不接设备。
+红线实执：未接/未碰Pad，未运行任何adb/fastboot命令，未运行回退脚本，未回帖PR，未改STATUS；只做专机文件只读哈希+2件小文本scp（目标事先确认不存在，无覆盖）。office-ssh.sh主通道通，未用备用门；13:35:01 OFFICE-PC空闲内存5464MB，轻传送。
+
+现状判定（先读STATUS尾部+最新目录）：v3已存在，不重复造。
+- 本机 archive/cont-20261211-1329/b-unlock-drill/command-card-v3-drill.txt
+  7,062 B SHA-256 d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0
+- 上一批已送专机 [REDACTED_PATH]
+  本轮专机端独立重算 7,062 B、同哈希逐字一致（非只信在案报告）。
+- 定性提醒：卡头明标 DRILL COPY / UNAPPROVED，在案报告明标v3卡/生成器修复副本未裁定
+  替换在用v2路径、批准文件格式/offline_tools选用待裁。故本轮不放入unlock-day-controlled
+  冒充在用版，不删不覆盖v2；执行日认哪张卡仍须协调者/Dot明裁。
+- 在案修正核对：停点0置顶、恰一台设备、anti须Tom亲看原文后ASCII单行转录且空/非数字/
+  重复/>1硬停无默认0、档2B日志/档3临时启动/模式切换/写入/回退均不在卡上（无可执行勾选行）、
+  哈希门为REM模板（批准三值未填，不凭空填）。卡面本身未写唯一审阅版文件名引用——本轮把唯一
+  审阅版原件补送同目录作对齐依据，但不改卡文冒充已裁定版。
+
+本轮补送2件（此前专机演练目录与受控目录均实查不存在）：
+1) 02-image-identity-cards.txt（双boot-yudi.img同名同字节6,731,776B身份卡/哈希清单：
+   卡A ad67e0b6bbf8bceae71b022cf8d905d1d6786e82e5ee6f1a0fbd4c29a92b2ddb，
+   卡B 066d98ac53e7336b01debc379f308f9556d9ef1b71bc0ccc2b43f9ba7cef8924）
+   2,728 B 1e3c96916a121c0aae3b0169ed3c2abfa628b9cf61bccb8851fe6d364fb09c88，scp rc=0
+2) unique-review-and-bat-audit-20261211.txt（唯一审阅版，档2B/探针/回退未批准区依据）
+   8,349 B 47a8d6989bbd229c20b3b4ef41ded51d422ced799953019bb65d13d3db092411，scp rc=0
+落点均为 [REDACTED_PATH]
+
+专机端送后重算（Get-FileHash SHA256，rc=0）与本机8/8字节+哈希逐字一致：
+VERIFY|[REDACTED_PATH]|7062|d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0
+VERIFY|[REDACTED_PATH]|2728|1e3c96916a121c0aae3b0169ed3c2abfa628b9cf61bccb8851fe6d364fb09c88
+VERIFY|[REDACTED_PATH]|8349|47a8d6989bbd229c20b3b4ef41ded51d422ced799953019bb65d13d3db092411
+VERIFY|[REDACTED_PATH]|3921|7a002366301cf96b1b957f09d239f5c78f211b5bd19ec7d0ac21bafdd88e4717
+VERIFY|[REDACTED_PATH]|6198|cdd87abd0c4c45a1ea7f5d5d76b22446dcac5d166432d7f2710cbf9e84a043ae
+VERIFY|[REDACTED_PATH]|3640|692d3bbd34004f8fd4f8aa6cc576f2b920ea7dcc56478e0a90acaebd4fb7db1d
+VERIFY|[REDACTED_PATH]|4690|0a6257a8f5cc6f1827c2caad46dd591d0b8b2b43c97c0888ee2d36b11cf31743
+VERIFY|[REDACTED_PATH]|1912|9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97
+注：探针转录模板v3（含4处漏写修正）即上列01件，早已在受控目录，本轮只复核不重复送；
+hash_gate.py同理。
+
+未送达项：本包0件。未闭合（非送达问题）：Tom分档书面批准/停点0、v3替换在用v2与
+生成器/offline_tools选用裁定、批准文件格式、哈希门批准三值、真机一切未验证。
+结论上限：命令卡v3演练版+直接配套已在专机且双端一致；不构成批准或可执行。四前置0/4、
+可刷0/1、DO NOT BOOT不变。

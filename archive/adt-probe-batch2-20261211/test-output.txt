@@ -1,0 +1,50 @@
+ok   low-io gcc -Werror
+ok   table 7 windows valid/disjoint/in-parent
+ok   7 windows
+ok   arm-io base all = 0 (generator would refuse)
+ok   arm-io base each single window = 0
+ok   control: intc base 0x17000000 legal
+ok   SE13 RCG cmd in qup1 page
+ok   SE13 M_AHB in qup1 page
+ok   vote reg in vote page
+ok   vote reg NOT in qup1 page
+ok   se13 last word ok
+ok   se13 past end refused
+ok   overlap rejected
+ok   outside stock parent rejected
+ok   unaligned rejected
+ok   board unconfirmed: refused, backend 0 calls
+ok   cut touch window: no live consumer, 0 calls
+ok   wrong consumer refused, 0 calls
+ok   se13 map via mock backend
+ok   vote claimed by se13
+ok   vote already owned by another: refused
+ok   backend failure surfaced
+ok   UFS pages match yudi_ufs_board_values.c
+22/22 passed
+ok   low-io host tests  22/22 passed
+ok   generator refuses intc+se13  arm-io needs a non-zero base: an exported register lies below 16 MiB
+ok   generator refuses intc+gcc-ufs  arm-io needs a non-zero base: an exported register lies below 16 MiB
+ok   generator refuses intc+clkref  arm-io needs a non-zero base: an exported register lies below 16 MiB
+ok   generator refuses intc+se4  arm-io needs a non-zero base: an exported register lies below 16 MiB
+ok   generator control intc alone  (385875968, 16777216)
+ok   reg-less node ignored by arm_io_window
+ok   whitelist drops spi-base entirely  []
+ok   host v2.1 valid  []
+ok   host ext 54/38/0/8/both  {'rsv_nodes': 54, 'rsv_regs': 38, 'memrsv': 0, 'cpu_regs': 8, 'initrd': 'both'}
+ok   F2 54 nodes, e6 reserved 38 fixed ranges
+ok   E2: 16 dynamic requested, allocated still missing  16
+ok   F4 initrd cells  {'end': 3087004676, 'start': 3063119872}
+ok   F3 cont_splash [0xb8000000,+0x2b00000)
+ok   host base/x0 missing, not host pointer
+ok   ddr attrs/bootcpu/cpu regs
+ok   F6/E4 stay missing
+ok   QEMU v2.1 valid + IMAGE  [] {'base': 2087952384, 'size': 155648, 'code_type': 1, 'data_type': 2, 'note': 'this probe image only, not ABL/kernel range'}
+ok   QEMU AAVMF FDT absent (as v2)
+ok   v2 regression still valid, F2 missing  []
+ok   v2 host regression valid  []
+ok   bad: ext count lie  ['line 237: FDT ext counts (53, 38, 0, 8) != parsed (54, 38, 0, 8)']
+ok   bad: initrd end<start
+ok   bad: dropped rsv-node  ['line 53: rsv 10 line without rsv-node', 'line 54: rsv 10 line without rsv-node']
+ok   bad: v2.1 uefi without IMAGE  ['missing section: IMAGE (v2.1)']
+26/26 passed

@@ -1,0 +1,37 @@
+HOST=[REDACTED]
+TIME=2026-12-11T14:14:37+08:00
+BASE_EXISTS=True
+ENTRY FILE 01-probe-p1-p10-reconciliation-and-template.txt 4690
+ENTRY FILE 02-anti-card-session-log-rollback-checklist.txt 4588
+ENTRY FILE 05-reboot-archiving-and-command-card.DO-NOT-EXECUTE-20261211.txt 1073
+ENTRY FILE 05-reboot-archiving-and-command-card.txt 6278
+ENTRY FILE command-card-draft.txt 1545
+ENTRY FILE d-office-rollback-manifest.txt 14479
+ENTRY FILE g-probe-parser-v22.py 47554
+ENTRY FILE hash_gate.py 1912
+ENTRY FILE log-transcript-template-v2.txt 1338
+ENTRY FILE make_1b_commands.py 3709
+ENTRY FILE offline_tools.py 4655
+ENTRY FILE offline-gates.py 1362
+ENTRY DIR offline-tools-v2-20261211 -
+ENTRY FILE partition-template.json 36256
+ENTRY FILE probe_parser.py 26236
+ENTRY FILE probe_parser_v21.py 32005
+ENTRY FILE rehearse.py 3450
+ENTRY FILE test_offline_tools.py 1899
+ENTRY FILE unlock-day-run-sheet-draft-20261211.md 24104
+TREE_FILES=20 BYTES=228239
+SIX 01-tier01 exists=False dir=False entries=- path=[REDACTED_PATH]
+SIX 02-fastboot-pre exists=False dir=False entries=- path=[REDACTED_PATH]
+SIX 03-unlock exists=False dir=False entries=- path=[REDACTED_PATH]
+SIX 04-fastboot-post exists=False dir=False entries=- path=[REDACTED_PATH]
+SIX 05-video exists=False dir=False entries=- path=[REDACTED_PATH]
+SIX 06-redacted exists=False dir=False entries=- path=[REDACTED_PATH]
+SAME_NAME_IN_PREP:
+END
+
+STDERR:
+CONNECT status: HTTP/1.1 200 Connection Established
+#< CLIXML
+<Objs Version="[REDACTED]" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>姝ｅ湪鍑嗗棣栨浣跨敤妯″潡銆�</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj><Obj S="progress" RefId="1"><TNRef RefId="0" /><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>姝ｅ湪鍑嗗棣栨浣跨敤妯″潡銆�</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>
+RC=0

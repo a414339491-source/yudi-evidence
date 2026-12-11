@@ -1,0 +1,43 @@
+PASS official ramoops node parses (4-cell reg+console+pmsg)
+PASS region [0xA7000000,0xA7400000) 4MiB
+PASS console+pmsg == size (Android split fills it)
+PASS base/size 4MiB-aligned, nonzero, no 64-bit overflow
+PASS entry40 exact-match in case
+PASS coexisting dynamic ramoops_region (no reg, mem-type 2) in cape
+PASS 36 fixed stock regions parsed
+PASS ramoops disjoint from all 36 fixed
+PASS global_sync ends exactly at ramoops base (adjacent no-map)
+PASS E6 output cites pool x ramoops 0x400000
+PASS pool contains ramoops whole
+PASS HOB/heap free span contains ramoops whole
+PASS Mu FD in case and 100% inside ramoops
+PASS ramoops disjoint: declared tail stack
+PASS ramoops disjoint: actual SP stack
+PASS ramoops disjoint: edk2 FD
+PASS ramoops disjoint: cont_splash
+PASS ramoops no_map=False in case
+PASS old 0x86000000 candidate is a chosen hole, in case
+PASS 0x86000000+4MiB also disjoint from 36 (blank != available)
+PASS patch: macro only suppresses fixed branch
+PASS patch: reg 2 elements
+PASS patch: reg nonzero
+PASS patch: reg >= header
+PASS patch: reg no overflow
+PASS patch: chosen 1 element
+PASS patch: chosen <= reg
+PASS patch: wcomb map + null check
+PASS patch: silent early returns
+PASS patch hunk has NO node lookup (/pram absent)
+PASS patch does not state header size/element width
+PASS baseline 0/1 gate, pe_init.o only
+PASS /pram only other-board docs (reference)
+PASS converter scripts: 0 pram/embedded-panic hits
+PASS ADT owned/excluded/reserved rows MISSING
+PASS UEFI logs not captured, in case
+PASS synthetic H=0x1000: full region accepted
+PASS synthetic H=0x1000: chosen>reg rejected
+PASS synthetic H=0x1000: 4-cell Linux reg rejected
+PASS conditional only: H>4MiB would reject (H unknown)
+PASS draft: 6 MISSING hard gates, not applied
+PASS draft picks no chosen size / node
+summary ran=42 pass=42 fail=0

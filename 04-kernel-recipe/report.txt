@@ -13,7 +13,7 @@ OS补丁序列签名放宽条未打开未应用，STOP保持。只复用在案�
   FAIL/MISSING。11项 0/11，语法可解析/层合并成功不折抵。
 
 一、草案对照归档（本轮复算，与STATUS/原报告钉值逐字一致）
-实物 ~/workspace/yudi-prep/board-config-draft-20261211/report.txt｜5947B
+实物 archive/board-config-draft-20261211/report.txt｜5947B
  SHA-256 93ded1b5aca5d798573bd3671659e7c49419a9ffa23a7ea3ed01bd13a3125db0
  ｜第一缺项 空闭包/硬门11/11｜下一步 Tom/Dot裁闭包与定版，工程供证据
 实物 board-draft-v1-20261211.toml 3964B 6c96334343581360420fd097c961fb0c6e00b5a6d0ead48b84c065228a700243；
@@ -31,10 +31,10 @@ OS补丁序列签名放宽条未打开未应用，STOP保持。只复用在案�
   OS profile不在锁定core、components=[PongPlatform24]旧ABI别板、defconfig 55键、
   patch 4条(0+0+os+14)、kit/DTS/ADT有旧值；macOS草案换OS/ABI，kit/DTS/ADT/
   分区/镜像全MISSING，未抄旧值/别板值。feeds配套件：缺（soc本地固定件在案）。
-实物 ~/workspace/yudi-prep/cont-20261211-1341/d-format2-report.txt｜7913B
+实物 archive/cont-20261211-1341/d-format2-report.txt｜7913B
  16f29d3463186a67f0b84240021c2c5e3121d43d753c177605c2f4f562eeecbc
  ｜第一缺项 组件闭包/ABI+签名STOP裁定｜下一步 Tom/Dot裁定
-实物 ~/workspace/yudi-prep/cont-20261211-1359/b-format2-feeds-report.txt｜13472B
+实物 archive/cont-20261211-1359/b-format2-feeds-report.txt｜13472B
  88aa571cc85cf454a77da432b279b415f7fdb8ce82c2347b8e2b7427b7d91977
  ｜第一缺项 同上，补回arch三件亦不成立｜下一步 工程供同版ABI证据后裁定
 
@@ -73,7 +73,7 @@ yudi板级｜草案12+6键（哈希见一），三片段写全+defconfig最后
 - 裁定输入缺：逐件同版ABI证据、SM8475板级输入（DT/GIC/timer/UFS provider/
   显示输入有无）、callbacks供方、存储/验根链件、verified口径与kit。全部：缺。
 归档（kernel.archives单条）：
-实物 ~/workspace/yudi-prep/storage-install-20261211/device/scripts/build-yudi-source-storage.py
+实物 archive/storage-install-20261211/device/scripts/build-yudi-source-storage.py
  ｜5420B 8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d
  （隔离件；正式device/scripts与core/scripts均无，正式采信未裁；另两旧版并存）
  ｜第一缺项 未装正式树+不覆盖组件配方｜下一步 闭包裁定后工程装入并同次留证
@@ -105,7 +105,7 @@ yudi板级｜草案12+6键（哈希见一），三片段写全+defconfig最后
  ｜第一缺项 components=[]｜下一步 Tom/Dot裁闭包后工程同落四数组
 
 五、11项前置逐条状态（CONFIG 11门；已齐0。批准草案11勾选是另一组，不合并）
-原始日志 ~/workspace/yudi-prep/cont-20261211-1359/d-precheck11/check-output.txt
+原始日志 archive/cont-20261211-1359/d-precheck11/check-output.txt
  ｜3143B 5375fa64b2b6daa4b3e25367929c225b3e4ff250ab1a92fc2779ea0426451de7
  ran=11 present/pass=0 missing/fail=11 exit_code=1（在案实跑，本轮不重跑）
 报告 d-precheck11/report.txt 9518B e1206ba5441e69f65c648d14ba98917d08b8d1bdd206d31d06ed7f6e440e5db1；
@@ -143,7 +143,7 @@ yudi板级｜草案12+6键（哈希见一），三片段写全+defconfig最后
 不许当绕过，正式验根标准在链外照旧未闭。本项不申请撤链/改crypto。
 
 六、同版UFS实际归档/构建配置/消费方
-实物 ~/workspace/yudi-prep/ufs-provider-20261211/report.txt｜4977B
+实物 archive/ufs-provider-20261211/report.txt｜4977B
  9e0537d6b96f71cae36cee2e73ff4e6397103136d5f7d43cb4f81c55f67d3019
  ｜第一缺项 SMMU交接未证、硬件件0｜下一步 工程/真机只读采集另按批准
 实物 ufs-review4-20261211/report.txt 7972B 1c835e65252a86ac22b933fd774d18964c50b327e70d6de0113d2f06cf3d0ce9；

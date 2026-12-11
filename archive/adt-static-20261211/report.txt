@@ -1,0 +1,50 @@
+yudi 例行线D ADT静态补项（2026-12-11）
+DO NOT BOOT，可刷0/1，正式双件0/2，正式ADT未裁定。未碰Pad；不填猜值；
+种子/身份值不入件；无验根绕过。ECID/#360复核20:00未到，自生成未放行。
+
+结论
+- 全表52项：实据F24 / 参考R10 / 硬缺M18（adt-static-table.tsv，逐项出处）。
+  今日新补19项标记（F/R可补17 + 新定硬门2：M12低址导出、M18拓扑生效）。
+- 新实据补入隔离草案 yudi-adt-draft.dts.in：UFS host/PHY/SID-SPI/SMMU、
+  SE13 i2c@a94000+nanosic@4c脚位+时钟ID、splash静态、MDSS存在、
+  「ADT不写IPI」、CTRR槽、探针字段对接、cluster-type映射。
+  但只有 intc 带 adt-name（唯一消费者已定位的硬件节点）；UFS/SE13
+  disabled sidecar、无 adt-name——不是偷懒，是两道实门：
+  ①生成器白名单（devicetree.py 25281602…:205-256）只留 compatible/reg/
+    interrupts/iommus/clocks等，脚位/banks/groups/电压约束全丢弃，写了也
+    不进ADT，代码侧值件才是正路；UFS属性名R1/SE13消费者仍缺（M11）。
+  ②本轮复算新发现 M12：ARM_IO_ALIGN=1<<24，base=min(reg)&~(16MiB-1)
+    须非零（:189-202）；SE13 0xa94000、GCC 0x187000、clkref 0x19c000
+    全<16MiB，任一 adt-name 导出即 base=0 整次 Error。低址窗须代码侧
+    值或生成器/映射裁定，不能照抄节点集。intc base 0x17000000 合法。
+
+cluster-type/节点集定清程度
+- 映射静态定清（R03）：原厂4+3+1、capacity 0x400x4/0x8cdx3/0x952
+  （2e7b853b…）+ soc-seed sm8475.dtsi 9eb956e0… cpu0-3 E/cpu4-7 P，
+  生成器只收E/P（:392-397），三簇压两类无其他合理切分（prime并P）。
+- 生效未定清（M18）：xnu-12377 bcm2837-machine-config.patch:237
+  MAX_CPU_CLUSTERS=2 在钉内，但正式构建是否含、QEMU实测8核仍全
+  set0/type0、Edge跨簇未行使（y f3511b08…）。草案带映射+硬门：
+  无拓扑确认拒出正式件（防 alioth 记录的 MAX=1 越界类事故）。
+- 节点集：cpus/psci/intc 必需且消费者齐；timer不导出（ArmCpu硬编码
+  PPI27）；显示不建ADT节点（BootArgs GOP为消费面，c90d1068…）；
+  ITS/PDC/USB/PCIe/GPU 条件/可选无消费者，不先编 adt-name。
+
+硬门生成器
+- adt_gate.py：M档任一/ @MISSING@ token/ cluster无拓扑确认/ timebase
+  19.2或24MHz直填/ 6050或身份值 → 拒正式 rc=2。草案 token 故意不可编译。
+- 实跑：draft rc=0；--formal rc=2（M01-M18+4 token+拓扑）；test_gate 8/8
+  （含合成闭合正例，明标合成非正式）。
+
+仍硬缺18
+M01 B unique-chip-id、M02 C chip_id、M03 timebase+缩放、M04连续DRAM、
+M05 GOP、M06 x0/DTB/initrd、M07 ABL选板/硅片/V1、M08 OS首项、
+M09 CTRR正式值、M10 board内存表、M11 adt-name/R1、M12低址导出路、
+M13 SMMU交接、M14 L13C/ICC/速率、M15 boot-args smp/ipi/edge、
+M16 RootPolicies消费、M17真机PSCI/redist、M18拓扑生效。
+探针v2（38e32b5a…）可采 MPIDR/CNTFRQ/GOP/FDT memory/内存图，
+对接 M03(部分)/M04/M05/M06/M17，须解锁批准后；M01/M02/M08/M09 是裁定不是探针。
+
+尚未验证：真机一切、正式生成器实跑（草案故意不可编译）、dtc编译、
+消费者认领UFS/SE13、拓扑多set。是否需要启帆批准：离线不需要；
+CTRR/timebase/OS首项/B-C 裁定与20:00复核另议。

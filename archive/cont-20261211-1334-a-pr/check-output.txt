@@ -1,0 +1,18 @@
+profile_commit_local=f383c9fad229bee0e9b2161fd05c6eaf78bc858e (checked separately)
+profile_OS_window_whole_System_Sealed_No_no_snapshot= True
+OS bytes [REDACTED] declared_dual True window_os True boot_root_authenticated False host_only True eligible False upgrade False
+SystemOS bytes 2917138432 declared_dual False window_os False boot_root_authenticated False host_only True eligible False upgrade False
+App bytes 54525952 declared_dual False window_os False boot_root_authenticated False host_only True eligible False upgrade False
+TEST full_synthetic PASS
+TEST systemos_window PASS
+TEST data_window PASS
+TEST uuid_mismatch PASS
+TEST sha_mismatch PASS
+TEST declared_not_recomputed PASS
+TEST metadata_no_payload PASS
+TEST untraceable PASS
+TEST scheme_unadjudicated PASS
+TEST missing_mount_return PASS
+TEST missing_verification_pass PASS
+TEST no_run_id PASS
+synthetic 12/12

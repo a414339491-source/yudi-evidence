@@ -1,0 +1,9 @@
+PASS draft passes
+PASS formal refused M+tokens
+PASS cluster w/o topology refused
+PASS synthetic closed passes
+PASS timebase guess refused
+PASS 6050 refused
+PASS low windows base0
+PASS intc base nonzero
+8/8

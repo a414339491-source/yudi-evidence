@@ -1,0 +1,124 @@
+yudi 子线 C：显示/USB 公开新源核查（2026-12-11，离线；不碰 Pad、不改 STATUS、不回帖）
+DO NOT BOOT，可刷 0/1，显示可用 0/1，USB 可用 0/1。真机验证 0。
+红线执行：未抽原厂/闭源地址表，未读第三方 ABI 头的偏移值，未猜偏移/电压/真机参数，
+显示许可 clearance 重大项未推进（无 XNU 补丁），验根绕过未做，仓内脚本一律未运行。
+GPL 边界：主线源只取寄存器语义事实，我方件自写，未复制代码；并入正式树前许可口径仍须项目门槛裁定。
+另须明标：本目录 ref/ 下留有主线文件副本（reset.c、clk-alpha-pll.c/.h、gcc-sm8450.c、
+phy-nxp-ptn3222.c 的 .txt，GPL-2.0/GPL-2.0-only 原文，非我方自写），打包/并入者勿当自写件处理。
+
+结论先行
+1. 显示：无新源能填任何一格。GopFramebuffer 上游 HEAD 仍是在案钉版；其余候选或同源、
+   或参考板未真机、或私有 ABI 路线未采纳。ABI 公开头 0/24、bindings 供给 0/20、
+   early hook 许可门、真机 GOP BGR 首缺，全部不变。
+2. USB：UniXNU QcomDwc3「新提交」是历史重写，代码零变化，host 枚举仍未验。真增量在
+   主线直读三件（E 线留的下一步）：BCR 极性在主线驱动语义层直证、LUCID_OLE 偏移/recalc
+   直证、PTN3222 主线驱动形态直证；且在案 gcc-sm8450.c 副本出处缺口关闭。六前置无一关闭，
+   ②cape GCC 再收窄一层（见批2边界）。同 SoC pong 系 DWC3 CDC 记录只登记为待审计候选。
+
+== 批1 显示逐源 ==
+水位：GopFramebuffer@2bb3503f、胶水 24/27、earlyhook 报告、XNU 两 tar 实扫。
+a) UniXNU/GopFramebuffer（公开，BSD-2-Clause-Patent 系，仓级 NOASSERTION）：2026-12-11
+   实读 current commit = 2bb3503f0d6206a14011abe5104448e82700f19d，与钉版逐字相同，
+   63 commits、无 release/tag。判定：无新提交，填 0 格。README 另注 macOS 显示属性/
+   timing/color/hotplug 跟随 macOS-DroidVM 显示驱动——出处线索，非新实现。
+b) unixnu.com/porting/display（约 10 天前更新）：上游文档，内容与在案审计同源
+   （PE_current_console、offline-legacy-*、板级脚本对 prelinked candidate 资格化 ABI）。
+   判定：同源重复；且其 ABI 路线仍是「对候选二进制资格化」，不供公开头/证明单，填 0 格。
+c) AFK-surf/xnulinux kexts/XnuDisplay（2026-11-20 建仓，XnuDisplay BSD-2-Clause-Patent，
+   仓内其余 GPL/APSL 混合）：自述 derived from macOS-DroidVM，与 a) 同一血统，非独立实现；
+   含 IOMobileFramebufferABI.h 一类私有 ABI 声明。判定：未读其偏移值、未采纳——无完整
+   证明单（目标 collection/槽位/多样性/类型核对）在案，许可 clearance 门亦在前。填 0 格；
+   若将来要审，须按 ABI-ROUTE 先过人事审查，不由本线先读值。
+d) armgit hakios-xnu-kernel（MiniIOMobileFramebuffer/MiniIOSurface 自研替代）：搜索只见
+   其自家审查文档，许可证/出处/钉版本轮未核实，路线是换掉 family 而非供 Legacy ABI。
+   判定：不采纳、未深读，填 0 格（换 family 是方向性事项，非本线可定）。
+e) sirius 板级 GopFramebuffer fork（unixnu.com/devices/sirius-huajifruit，fork 自
+   33e941a8…，非在案钉版）：唯一改动自述为可选 write-combined 映射 scanout；该机显示
+   仍是 next action、未真机。判定：参考板未验选项，yudi 映射属性无据，不借，填 0 格。
+f) liuqin（SM8475 参考板，unixnu.com/devices/liuqin-document97，源记录 fe0e8d79…）：
+   SimpleFbDxe GOP/ABL framebuffer + KTZ8866 背光，iPadOS 18 pong 栈；自述 nothing is
+   device-verified、bootloader 仍锁、built not booted。其几何/基址/背光总线是 liuqin
+   板级值，明标参考不顶替 yudi，填 0 格。仅证同 SoC 参考路线形态存在，未证 yudi GOP。
+g) Apple 开源：本轮搜索只返回旧 IOFramebuffer 文档与无关材料，未定位到 IOMobile 系
+   公开头；不据此对 Apple 现行发布下结论。在案两版 XNU tar 实扫结论（0/24）不变。
+h) 主线 MSM DSI 2026-11 补丁（dsi_phy_7nm PLL_SYSTEM_MUXES 首使能、bindings endpoint）：
+   原生 DPU/DSI 路径，GPL-2.0，首版 GOP CPU 路径不用；寄存器值不迁移。填 0 格，仅登记
+   「若将来走原生显示须重审」。
+i) EDK2/Mu、MiCode：搜索未定位 yudi 官方 MiCode 分支直链（只见社区 sm8475 5.10 树，
+   GPL-2.0、非官方钉版）；Mu 侧只有 liuqin/pipa 参考记录（见 f）。判定：无可钉新源。
+
+== 批1 USB 逐源 ==
+水位：QcomDwc3@d4e96f32、U1 六前置、U2 静态识别闭合、1309 时钟/消费者件（BCR 极性与
+LUCID_OLE 偏移未直证）、SharkyWoA 已销账未再查。
+a) UniXNU/QcomDwc3 HEAD f5edd26d8c539a4faff2c6de151ba4a3c8796bde（2026-11-16）：隔离
+   no-checkout 克隆纯文本对照——与 d4e96f32 非祖先关系（历史重写），全树 diff 只有
+   README 删 2 行 UCSI 接口说明，代码零变化；README State 仍「Host mode: xHCI runs and
+   completes commands; enumerating a peripheral is not verified」。许可不变（PHY 头
+   GPL-2.0-only，其余 BSD-2-Clause-Patent）。判定：同源重复，填 0 格，钉版不必换。
+b) unixnu.com/porting/usb（约 22 天前）：sheng 值表 + gen-usb27-abi 类脚本说明，ABI 仍
+   「对 kernelcache 生成」。同源，SM8550 参考不借值，填 0 格。
+c) 主线 torvalds HEAD b3b75d4f18c4fe2f2be3cb718095483d46330808 小文件直读（GPL-2.0/
+   GPL-2.0-only，哈希见末）：reset.c、clk-alpha-pll.c/.h、gcc-sm8450.c、phy-nxp-ptn3222.c。
+   - 出处缺口关闭：gcc-sm8450.c SHA-256 cba7d04d… 与在案 keyboard-se13 ref 副本逐字相同，
+     即在案副本 = 主线该 HEAD 内容（此前「上游 commit/URL 缺口」就此销账；其余在案副本未逐一复核）。
+   - BCR：qcom_reset_set_assert 置位=assert、清位=deassert、后回读；通用脉冲 fsleep
+     (udelay?:1)us。gcc-sm8450 USB 三条目（QUSB2PHY_PRIM 0x22000 / USB30_PRIM 0x49000 /
+     AHB2PHY 0x7a000）只有 reg，bit/bitmask/udelay 全 0 ⇒ BIT(0)、通用脉冲 1us。
+     边界：这是主线驱动语义直证，不是 yudi 真机读数；消费者时序（dwc3 glue assert 后
+     10–1000us、PHY 100–150us，在案）与通用 1us 不同层，1309「BCR 永不写」维持。
+   - LUCID_OLE：偏移表 MODE+0x00/OPMODE+0x04/STATE+0x08/STATUS+0x0c/L_VAL+0x10/
+     ALPHA+0x14/USER_CTL+0x18（gcc_gpll0 offset 0x0、投票 0x62018 BIT0 在案）；
+     fixed_lucid_ole_ops 是 fixed_lucid_evo_ops 的头文件别名；recalc = L&GENMASK(15,0)、
+     alpha 16 位（表内无 ALPHA_VAL_U）、rate=prate*L+((prate*frac)>>16) 且 frac 不掩码
+     （我方件保守拒高位）；is_enabled=OPMODE RUN 且 MODE OUTCTRL BIT0，LOCK_DET=MODE BIT31；
+     postdiv 读 USER_CTL[13:10]、表 {1->2}，主线未知 code 默认 div=1（我方件拒宣称）。
+     CAL/RINGOSC 字段只有移位 16/24 在 configure 路径，宽度未证，不解码宣称。
+   - PTN3222 主线驱动（2024 入主线，GPL-2.0）：零 I2C 寄存器编程——两轨 vdd3v3/vdd1v8
+     使能 + reset GPIO 逻辑释放，复位态自动协商角色/速率（提交说明在案搜索）。与 yudi
+     原厂 fragment@23（nxp,eusb2-repeater@4f、param-override-seq/-seq-host、pm8350c
+     GPIO7）不同形：compatible 不同、原厂有参数序列而主线不编。判定：料号仍未证，
+     「主线形态可免 I2C 编程」只是候选假设，不能关前置①；NXP 数据手册 PTN3222HUK
+     Rev.2.0 2026-05-06 公开（I2C 地址四选一、VDD3V3/VDD1V8），未据此定料号/电压。
+d) 主线 2026-11 dwc3-qcom 补丁两组（lore/lkml，GPL-2.0，未必已入 torvalds）：
+   UTMI-as-PIPE 在 resume 重编（SM7250 peripheral 实测）；DP-only 时切 UTMI 钟保 USB2
+   （Kaanapali，xHCI reset 超时背景）。判定：规格旁证——HS-only 须 UTMI 顶 PIPE 且掉电后
+   QSCRATCH 丢失须重编，与 U1 §3e 同向；cape QSCRATCH 偏移/位义仍只有通用模型，未证，填 0 格。
+e) pong 系 SM8475 DWC3 CDC（unixnu.com thor/diting 设备记录，2026-12-10 前后更新）：
+   记录自述真实 USB CDC 枚举/控制台字节、DWC3 Mux bridge，device 模式，iPadOS 18。
+   本轮未钉仓/提交/许可证、未读源码。判定：同 SoC cape USB 上电/时钟/PHY 的潜在参考
+   候选，列下一轮审计；device 模式不证 host/VBUS/XHCI ABI，板级 repeater/轨未知，填 0 格。
+f) 主线 eUSB2 2026 补丁（Nord AHB2PHY bus clock、eUSB2 中断处理、QCOM PMIC repeater
+   漏电）：Nord/Glymur 他机，AHB2PHY 风险类比在案已有，不证 cape。填 0 格。
+
+== 批2 离线施工 ==
+已做（自写，零 MMIO、零写、输入为外部提供的寄存器快照）：
+- gpll0_decode2.{h,c}：按 c) 直证语义解 enabled/lock_det/vote/L/alpha/postdiv/MAIN/EVEN；
+  保守门：TCXO 未实测无速率、alpha 高位拒绝、未知 postdiv code 无 EVEN、L=0 无速率。
+  BCR 纯模型 yb_next（assert 置 BIT0/deassert 清 BIT0）+ 三偏移登记，明写不授权任何写。
+- test_decode2.c 合成测试 14/14 实跑（cc -std=c11 -Wall -Wextra -Werror，test-output.txt）：
+  名义 600/300MHz 仅验算术（合成 TCXO 19.2M+L31+alpha 0.25），不是 yudi 实测。
+边界（不升格）：除 GDSC 地址与时钟/复位 ID 识别有原厂对账外，GCC 偏移数值（含 BCR 与
+LUCID_OLE 布局）仍只有主线一源；GPLL0 真机 L/alpha/使能态、ABL 既有状态、TCXO 实测、
+消费者复位时序、GDSC/genpd 时点、时钟所有权、FSEL、AHB2PHY，全部仍缺。1309 消费者件
+15 门不因本轮减少——BCR 门由「极性未证」收窄为「极性主线直证、时序+真机快照仍缺」，
+PLL 门由「偏移未直证」收窄为「偏移/recalc 直证、真机值仍缺」。探针候选可更新为只读
+GCC+0x00/0x04/0x10/0x14/0x18/0x62018（须单独批准，本线未编入任何探针）。
+显示批2：无可落地件，负结果如实交——ABI/bindings/hook/GOP 四硬门无一因新源松动，
+不凑数造件。
+
+== 仍缺（汇总）==
+显示：许可 clearance、ABI 24 偏移+instance_size+槽位多样性、bindings 20 合规供给、
+early hook、真机 GOP 存在/BGR/几何/背光。USB 六前置：①repeater 料号/序列语义
+②cape 真机状态与时序（静态层再收窄）③轨/RPMh/TCS ④SMMU 真 SID ⑤VBUS ⑥macOS XHCI ABI。
+下一轮候选：pong 系 CDC 仓钉版+许可审计（cape 上电序参考）；其余等真机探针。
+
+文件（字节 / SHA-256；本报告哈希由回报给）
+gpll0_decode2.h 2106 35ca9a3c43e39257e8b4ebf16413c9105774af7c34e9d12f47ca794369549fd0
+gpll0_decode2.c 1052 847c54c06b3256ddb1a1d267fc913d4d37e2b935d3b5036c0e7d8200e11ae94e
+test_decode2.c 1616 b63b0f03c9262530f85553cf99bdbe3dd544b0ad7d94dd07e0b6517f494d50e3
+test-output.txt 13 5a0775c65223bb6698f450e4c79adc94d3fcf5b876ecdcabb96823ec1ca774b3
+ref/reset.c.txt 1537 434e63a159118f20a49114f5b184f405739e5ba4cda4148f4e101bf6b36326e8
+ref/clk-alpha-pll.c.txt 92540 9a93019436b59ce3020940e0b91615bcaddc233da37951dcf492b2f09a9de433
+ref/clk-alpha-pll.h.txt 9343 6eb0ff4de568da94e486fc1c5e2b9ddf3db51383ce35ab45908832e780d26697
+ref/gcc-sm8450.c.txt 94013 cba7d04d1576dd72a5c7c917e17ef8d9846f45679935cbb8572a8e8e03e3714c
+ref/phy-nxp-ptn3222.c.txt 2742 0c55b6d8e47b49006f50844975f1be46b88e621200ce706cc7bd4196d26bfb34

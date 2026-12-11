@@ -1,0 +1,16 @@
+v2 [REDACTED_PATH] 6278 1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821
+v3 [REDACTED_PATH] 7062 d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0
+approval [REDACTED_PATH] 10423 edc680aeb1cd57814a0d2c23a3253eddcf0229d4e70dbca0103399198bb1a0df
+gate [REDACTED_PATH] 4759 7e2884d2152c98056e1eac33cd36279a95a39bb3b35035136c03617aa5cff553
+gen_fixed [REDACTED_PATH] 3921 7a002366301cf96b1b957f09d239f5c78f211b5bd19ec7d0ac21bafdd88e4717
+c_report [REDACTED_PATH] 3440 7bbd50aa596c7c72957fe6d135d09432a81c62808e46ac3cf693120e09a7e362
+office1359 [REDACTED_PATH] 11275 87c1405716a4230c926372d5307592ab698f4b68d847feed7a2dfaf89a654867
+v3_fixed_gen_line ['"[REDACTED_PATH] Files\\Python312\\python.exe" "[REDACTED_PATH]" --root-listing "[REDACTED_PATH]" --reserved-listing "[REDACTED_PATH]" > "[REDACTED_PATH]"']
+v3_GAP ['REM GAP: offline_tools old vs v2 path is unratified; no line here picks one.', 'REM GAP: no approval-file format is ratified; the drill gate cannot enforce STOP 0 for real.']
+boxes_empty 11 ticked 0
+head {'APPROVAL_ID': '', 'TIERS': '', 'BATTERY_MIN_PERCENT': '', 'CARD_FULL_PATH': '', 'CARD_BYTES': '', 'CARD_SHA256': '', 'VALID_FROM': '', 'VALID_UNTIL': '', 'MAX_SESSIONS': '', 'SCOPE_PRE_POST': ''}
+BATTERY_READ_head_line False
+gate_checks_SCOPE_value False gate_BATTERY_READ_key False gate_expanduser False
+literal_tilde_isfile False
+['BEFORE adb_fastboot_processes= 1', 'AFTER adb_fastboot_processes= 1']
+copy_boxes 11 ticked 0 original_verbatim_suffix True

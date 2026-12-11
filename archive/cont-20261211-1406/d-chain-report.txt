@@ -1,0 +1,58 @@
+yudi 第二批D:11硬门依赖链裁定一页表+PR水位复查(2026-12-11)
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。不碰Pad;签名放宽STOP未打开未应用;
+验根绕过/反推/取件解封停;无猜值,未动正式配置/草案/冻结脚本,未推送/CI/锁定解析器/回帖。
+本表不替Tom/Dot拍板,不推荐任何绕验根选项。UUID/策略值不复述。
+
+一、PR水位(先实查仓,历史帖只取元数据)
+gh api repos/a414339491-source/yudi-handoff => private=true,visibility=private,main。
+PR#2 comments分页920行/unique920/max=7611766448,7611766448后=[],updated_at晚于
+2026-12-11T06:07:24Z者=[];pulls/2 open,comments=920,commits=1,review_comments=0,
+updated_at=06:07:24Z,head b07fd70d83e5969202cf69d6f8c3e127f4453cc5。
+Issue#1 open,7帖/max=7456335064,updated_at=2026-12-06T11:05:16Z,无新帖。
+06:11:05Z收尾复拉两项计数/时间不变。证据d-raw/:pr2-meta.jsonl 107640B
+29da542a83cc164221a7083ec0cdc67572376714e7478b3a8de9ca46b8f62d08;issue1-meta.jsonl 819B
+bbdeb0e4c7e2fb4285c6f18b85f729b8de216a2a5b56fa40a498fb78987e90c6;repo.json 109B bc411d7a…。
+
+二、B依赖链独立复核:主链证实,两处须收窄(静态,baseline/解析器实跑0次)
+锚:ship/core/scripts/build-xnu-4k-baseline.sh 848行/45873B
+490e362dd26283584d98bdded562b4b7060b1f941afe1cf23e833176816e6ac5;
+草案yudi_macos_defconfig.draft-v1 a430207a… L17 DATA_MOUNT=y,L15 CRYPTO_BOOTSTRAP="source";
+config.py L101-102 y->True,kernel.py L25 True->'1'(只读原文,未运行解析器)。
+逐跳(前件=1且后件!=1即exit1):
+ L432-435 DATA_MOUNT->09 BOOT_MANIFEST 证实 | L416-419 09->08 CACHE_STARTUP 证实
+ L407-410 08->07 CACHE_MOUNT 证实 | L398-401 07->05 ROOT_TRUST 证实
+ L307-311 05->04 ROOT_AUDIT 且(VIRTIO_BLOCK=1 或 03 SOURCE_STORAGE=1) 证实但存储是或门
+ L298-301 04->(VERIFIED_ROOT_PROBE=1 或 03=1) B未单列,本批补
+收窄1:baseline单独不逻辑强制03——virtio/probe是名义备选。但草案现状下备选不通:
+probe L288须prelinked;virtio L210须NATIVE_AES,AES L201须prelinked;草案L15=source且
+AES/virtio/probe/03四输入全缺席。故不改crypto口径时,整链实际只剩03一路;改crypto是
+另一裁定,本表不申请。另09=1须根卷UUID(L463-464,签名策略来源),DATA_MOUNT另须
+data ramdisk种子(unixnu/payload.py L57-69);DATA+06同开时L443-448验Data卷UUID。
+收窄2:10 UNION只可"独立不开",不能独立开。L499-502:10=1须08=1且CRYPTEX_FILES=0,
+即单开10反把08->07->05->04->存储整链拉回(仅不拉09/DATA)。全脚本10的"!=1"仅L495
+取值校验,无其他门要求10=1,故"不被DATA链强制"成立。草案四输入AIR_INIT/CRYPTEX/
+CARRIER/10全缺席(默认0),故当前唯一链触发者确是DATA_MOUNT;AIR若开L513反要求DATA+07+05。
+
+三、裁定一页表(前置/仍缺证据/影响;缺据据b-gates11表0264c76b…/fields 9ad6a2f3…)
+[A 整链开] 保留DATA=y,裁定09/08/07/05/04=1+03(现crypto口径下)。
+ 前置:验根正式材料整组(策略头/锚/verification/哈希表,fields58-60全0)+RootPolicies
+  消费方/SourceRootBinding(50/51缺)+yudi源码存储provider/注册/ABI(48/49/53缺,UFS
+  provider0/6)+可挂SystemOS(63解封输入缺)+manifest与签名策略根卷UUID+Data种子+
+  同次构建。仍缺:上列全部+运行证0;01/02/06/11亦不因此解除。影响:功能面最全
+  (SystemOS挂载/startup/manifest/Data都在),但开关先写不解除硬门,材料到齐前0/11不变。
+[B 裁定撤DATA_MOUNT] 草案去L17(本批未动),07/08/09/04/05不再被baseline静态强制。
+ 前置:Tom/Dot明裁+07-10/04/05逐项明定取值(缺席默认0不等于硬门已裁定通过)。
+ 仍缺:01 ADT落点/冲突、02 tables+几何、03 provider、06正式归档、11 .a照旧全缺;
+  正式验根标准(上游owner签名逐块验)在baseline之外照旧未闭,撤链不解除、不许当绕过。
+ 影响(明标):可能伤正式目标——无scratch/持久Data卷发布路(payload L57-69;baseline
+  L442选择禁用),AIR_INIT路同时不可用(L513);无Data能否进桌面/可用运行证0,在案
+  board文件未证正式目标可无Data。若正式目标含可写Data/桌面持久化,此项即不成立。
+[C 10 UNION] C1不开:无前置、无链影响,仅须裁定记0;union组成缺席,运行后果未验证。
+ C2开:前置08=1+CRYPTEX=0,连带07/05/04/存储与[A]同批材料(除09/DATA/manifest);
+  仍缺可挂SystemOS+运行证0。影响:不是省料独立项,只能在链已开后叠加裁定。
+
+四、测试与未验证
+自写只读d-check.py实跑35/35 rc=0(首跑29/31:检查器把L428/L495取值校验误计为依赖,
+修检查器后+4项crypto备选核查,实据未改);d-check.py 3527B 6f41492e…,输出1365B 95dd3e32…。
+未验证:锁定解析器/baseline实跑(0次)、.config实物、11键正式值、无Data运行后果、真机一切。
+需Tom批准:本表不需要;A/B/C取舍、crypto口径、验根材料路线、签名姿态须Tom/Dot裁定,STOP维持。

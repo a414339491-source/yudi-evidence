@@ -1,0 +1,53 @@
+id	tier	item	value_or_gap	source	new_today
+F01	F	root model	Yudi based on Qualcomm Technologies, Inc SM8475	entry40 999e7163…; adt-a-bc 55e3b954…	0
+F02	F	root hardware compatible	qcom,cape-mtp/cape/mtp	entry40 999e7163…	0
+F03	F	xiaomi,miboard-id/board-id	<0xb 0> unique50 / <0x10008 0>	entry40; adt-a-bc	0
+F04	F	8 CPU reg/compatible	0,0x100..0x700 qcom,kryo psci	idx0/1/2 28路径零差; adt-cpu 2e7b853b…	0
+F05	F	CPU拓扑/capacity	4+3+1; 0x400x4/0x8cdx3/0x952	adt-cpu 2e7b853b…	0
+F06	F	PSCI	arm,psci-1.0 method=smc (/soc/psci)	adt-cpu	0
+F07	F	stock timer (非timebase字段)	19.2MHz PPI13/14/11/12	adt-cpu; timebase e23612e1…	0
+F08	F	intc GICv3	0x17100000/0x10000+0x17180000/0x200000 stride0x40000	adt-cpu; ufs evidence-fdt	0
+F09	F	GIC ITS/PDC reg	ITS 0x17140000/0x20000; PDC 0xb220000/0x30000+0x174000f0/0x64	adt-cpu N5/N6	0
+F10	F	reserved固定区	36固定 (52中)	adt-a-bc	0
+F11	F	entry40 splash/ramoops/disp_rdump	cont_splash [0xB8000000,0xBAB00000) 非no-map; disp全含	display c90d1068…	1
+F12	F	UFS host	0x01d84000/0x3000 qcom,ufshc	ufs-provider 9e0537d6… 14/14基DTB	1
+F13	F	UFS PHY窗	0x01d80000/0x2000 qcom,ufs-phy-qmp-v4-cape	ufs-provider 9e0537d6…	1
+F14	F	UFS SID/SPI	SID0xe0; DT265/INTID297 level	ufs-provider	1
+F15	F	SMMU基窗/banks/groups	0x15000000/0x100000; 78/120 vendor override	ufs-provider (IDR0未读)	1
+F16	F	SE13 I2C	i2c@a94000 0xa94000/0x4000 interrupts<0 0x166 4> gpio48/49	keyboard-main b-report 7d52f68c… se13-base-raw	1
+F17	F	nanosic@4c脚位	irq50/0x6001 reset83 status46 sleep42; hall10/23	entry40 fragment39/35/29; display c90d1068…	1
+F18	F	SE13时钟ID	114 WRAP1_S5/136 M_AHB/137 S_AHB	se13-report c1712f21… 原厂ID=公开头	1
+F19	F	MDSS/DSI节点存在	mdss_mdp@ae00000 dsi0/1 phy0/1; 无framebuffer	adt-cpu N12	1
+F20	F	ADT不写IPI	无interrupts/function-ipi_dispatch; ArmCpu内定SGI0/SPI1008+	kernel-other c45872f2…; y f3511b08…	1
+F21	F	CTRR槽语义	/chosen kernel-ctrr-to-be-enabled必需; 0无/1限制性	kernel-other c45872f2…	1
+F22	F	生成器白名单/arm-io门	adt-name启用节点; 白名单外丢弃; ARM_IO_ALIGN=1<<24 base须非零	devicetree.py 25281602…:189-256,407-415	1
+F23	F	探针字段覆盖(工具)	MPIDR/MIDR/CNTFRQ/CNTVCT/GOP/FDT memory/内存图	probe-v2 38e32b5a…	1
+F24	F	FDT boot_cpuid_phys	0 (三基树头)	adt-cpu	0
+R01	R	基树idx0/1/2	CapeP/LTE/Cape 未定样机	adt-a-bc	0
+R02	R	社区DTB/运行时值	高度一致无来源链	adt-a-bc	0
+R03	R	cluster-type映射	cpu0-3 E/cpu4-7 P	soc-seed sm8475.dtsi 9eb956e0…+F05; QEMU仍set0 y f3511b08…	1
+R04	R	UFS gcc/clkref窗	0x187000/0x1000; 0x19c000/0x1000 (P/C粒度)	ufs-provider 9e0537d6…	1
+R05	R	SE13 GCC寄存器	RCG0x28618 CBCR0x28610 vote0x62008 BIT27等	se13 c1712f21… 公开同表非真机	1
+R06	R	USB dwc3 reg/IRQ	0xa600000 SPI0x85 (社区; overlay phy/force-gen1原厂)	display c90d1068…	0
+R07	R	sheng 6050/Mac17,11	仅参考,绝不写入	STATUS口径	0
+R08	R	QEMU 8核	cntfrq=100000 self-ipi=1 SGI通; Edge跨簇未行使	y f3511b08…	1
+R09	R	2880x1800	yudi.dsc Pcd; 不证GOP stride/格式/面板	display c90d1068…	0
+R10	R	soc-seed timebase声明	种子dtsi有值但非原厂/裁定,本草案不采用	sm8475.dtsi 9eb956e0…; e23612e1…	0
+M01	M	B unique-chip-id	硬缺:来源治理契约	adt-a-bc	0
+M02	M	C chip_id	硬缺:取值+裁定人+依据+范围	adt-a-bc; 验收v1	0
+M03	M	/cpus timebase-frequency+缩放	硬缺:搬移/profile裁定+CNTFRQ; 不填19.2/24	e23612e1…	0
+M04	M	连续DRAM	静态/memory全零; 实际段/动态池	adt-a-bc	0
+M05	M	GOP	base/stride/格式/方向/实装面板	display	0
+M06	M	x0/DTB/initrd实址保留	运行时	adt-a-bc	0
+M07	M	ABL选板/硅片/V1 subtype	运行时	adt-a-bc	0
+M08	M	OS root compatible首项	裁定	adt-cpu	0
+M09	M	CTRR正式值	Dot/Tom裁; 实验1不回写	kernel-other	0
+M10	M	唯一macOS board/owned/excluded/outside	真实表	adt-a-bc	0
+M11	M	adt-name节点集裁定	消费者:仅cpus/psci/intc已定位; UFS R1属性名/SE13消费者缺	adt-cpu; ufs-provider	0
+M12	M	低址窗导出路	SE13/GCC/clkref <16MiB 撞arm-io base=0门	本轮复算 devicetree.py:189-202	1
+M13	M	SMMU交接/TCU-TBU窗	handover false; TCU在基窗外	ufs-provider	0
+M14	M	L13C工作电压/ICC/速率	DTB未给,不内嵌	se13 c1712f21…	0
+M15	M	正式boot-args smp/self/spi/edge	真机SGI/SPI1008未证	y f3511b08…	0
+M16	M	RootPolicies/TrustCache占位消费	yudi消费方未闭合	adt-a-bc	0
+M17	M	boot CPU/PSCI应答/redist亲和	真机探针	adt-cpu	0
+M18	M	cluster-type生效证明	MAX_CPU_CLUSTERS=2补丁在xnu-12377,正式构建含否+多set未证	bcm2837-machine-config.patch:237; y set0	1

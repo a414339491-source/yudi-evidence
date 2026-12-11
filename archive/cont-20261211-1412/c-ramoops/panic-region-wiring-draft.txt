@@ -1,0 +1,56 @@
+ISOLATED REVIEW DRAFT - NOT APPLIED - NOT A DTS/ADT/CONFIG - DO NOT BOOT
+yudi ramoops -> XNU DT panic region wiring shape (2026-12-11)
+Every MISSING below is a hard gate; a generator/config must refuse, not default.
+
+[evidence-backed values only]
+source_region        = official ramoops [0xA7000000, 0xA7400000), size 0x400000
+                       (MiCode xiaomi-sm8475-common.dtsi L199-204 in
+                        pr-follow-20261211-1202; entry40 exact, report L27;
+                        Linux reg = <0x0 0xa7000000 0x0 0x400000>, 2+2 cells;
+                        console-size = pmsg-size = 0x200000, Android split)
+switch               = CONFIG_XNU_DT_PANIC_REGION in {0,1}
+                       (baseline L551-560; value NOT chosen here)
+
+[shape required by the locked patch, native-dt-panic-region.patch 091fdf08...]
+node_path            = MISSING_NODE_PATH
+                       # patch hunk does not contain the entry lookup.
+                       # /pram appears only in other-board core docs
+                       # (dby-w09.md L830, luming-infinityex-rsxq.md L523) =
+                       # reference only; ship/core/scripts grep pram = 0 hits,
+                       # so no converter binding in case. Do not emit /pram on
+                       # this evidence alone.
+node.reg             = (0xA7000000, 0x400000) AS A PAIR, encoding MISSING
+                       # consumer: property size == 2*sizeof(*reg_prop),
+                       # reg[0] != 0, reg[1] >= sizeof(embedded_panic_header),
+                       # reg[0] <= UINTPTR_MAX - reg[1].
+                       # Element width/endianness of *reg_prop NOT in case.
+                       # The Linux 4-cell reg must NOT be copied verbatim.
+chosen.embedded-panic-log-size = MISSING_SIZE
+                       # consumer: size == sizeof(*panic_region_length),
+                       # sizeof(embedded_panic_header) <= value <= reg[1].
+                       # Header size and element width NOT in case; full
+                       # 0x400000 vs a sub-range is an adjudication (full
+                       # range destroys both Android console and pmsg; any
+                       # sub-range is a new value, not an official one).
+memory_exclusion     = MISSING_EXCLUSION
+                       # region must be excluded/reserved in the ADT owned-
+                       # memory tables (fields rows 69-71 all MISSING) and
+                       # carved out of any firmware pool/heap; inherited
+                       # pool [0xA0000000,0xAEB00000) contains it whole.
+firmware_route       = MISSING_ROUTE
+                       # Mu candidate FD [0xA7000000,0xA72A0000) is mutually
+                       # exclusive; edk2-msm FD [0xCE000000,0xD0000000) is
+                       # disjoint. Route/pool adjudication precedes wiring.
+reader               = MISSING_READER
+                       # who reads an XNU embedded-panic header back, in
+                       # what format, after which reset type: unproven.
+                       # Android pstore compatibility NOT assumed.
+
+[same-landing rule]
+node.reg + chosen size + memory exclusion + pool carve-out land in ONE
+reviewed change or none: the patch silently maps nothing if any property
+is absent/invalid (early return), and maps writable memory the allocator
+may also own if the exclusion is absent. Switch alone creates nothing:
+the macro only suppresses the PLATFORM_PANIC_LOG_PADDR fixed branch
+(patch hunk 1; storage-gates8 report L19-22), and whether yudi's target
+defines that macro is itself MISSING.

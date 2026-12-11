@@ -1,0 +1,33 @@
+01 ok  local-abs-existing-pass rc=0 want=0 :: PASS synthetic format-only; not an approval; device_actions_run=0
+02 ok  tilde-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: '~/synthetic-card.txt'
+03 ok  placeholder-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: '<UNRESOLVED-LOCAL-ABSOLUTE-POSIX-PATH>'
+04 ok  relative-refused rc=40 want=40 :: STOP not POSIX absolute: 'synthetic-card.txt'
+05 ok  env-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: '$HOME/synthetic-card.txt'
+06 ok  blank-path-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: ''
+07 ok  missing-abs-refused rc=41 want=41 :: STOP pinned file missing/not a file here
+08 ok  directory-refused rc=41 want=41 :: STOP pinned file missing/not a file here
+09 ok  bytes-mismatch rc=42 want=42 :: STOP bytes 41 != 42
+10 ok  sha-mismatch rc=43 want=43 :: STOP sha256 mismatch
+11 ok  short-sha-refused rc=43 want=43 :: STOP CARD_SHA256 not full 64-hex lowercase
+12 ok  mode-unruled rc=45 want=45 :: STOP PIN_MODE unruled/unknown: ''
+13 ok  mode-unknown rc=45 want=45 :: STOP PIN_MODE unruled/unknown: 'EITHER'
+14 ok  extra-path-field-refused rc=45 want=45 :: STOP path fields ['CARD_FULL_PATH', 'CARD_OFFICE_FULL_PATH'] != mode LOCAL fields ['CARD_FULL_PATH']
+15 ok  office-win-on-linux-wrong-host rc=44 want=44 :: STOP WRONG-HOST: syntax ok, file NOT verified here
+16 ok  office-forward-slash-refused rc=40 want=40 :: STOP not canonical Windows absolute (drive+backslash): '[REDACTED_PATH]'
+17 ok  office-tilde-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: '~/card.txt'
+18 ok  dual-local-ok-partial-not-pass rc=44 want=44 :: STOP PARTIAL dual: this host ok, other receipt absent
+19 ok  dual-office-placeholder-refused rc=40 want=40 :: STOP CARD_OFFICE_FULL_PATH: placeholder/tilde/env/blank/UNC path refused: '<UNRESOLVED>'
+20 ok  dual-with-single-field-refused rc=45 want=45 :: STOP path fields ['CARD_FULL_PATH'] != mode DUAL fields ['CARD_LOCAL_FULL_PATH', 'CARD_OFFICE_FULL_PATH']
+21 ok  anti-0-pass rc=0 want=0 :: PASS synthetic anti transcription only; human gate still required
+22 ok  anti-1-pass rc=0 want=0 :: PASS synthetic anti transcription only; human gate still required
+23 ok  anti-empty-refused-never-0 rc=50 want=50 :: STOP anti empty/non-numeric/signed/non-canonical: ''
+24 ok  anti-2-refused rc=50 want=50 :: STOP anti 2 > 1
+25 ok  anti-nonnumeric rc=50 want=50 :: STOP anti empty/non-numeric/signed/non-canonical: 'FAIL'
+26 ok  anti-duplicate-lines rc=50 want=50 :: STOP ANTI_VALUE occurs 2 times, need exactly 1
+27 ok  anti-signed rc=50 want=50 :: STOP anti empty/non-numeric/signed/non-canonical: '+1'
+28 ok  anti-two-values-one-line rc=50 want=50 :: STOP anti empty/non-numeric/signed/non-canonical: '0 1'
+29 ok  anti-leading-zero-proposal rc=50 want=50 :: STOP anti empty/non-numeric/signed/non-canonical: '01'
+30 ok  anti-absent rc=50 want=50 :: STOP ANTI_VALUE occurs 0 times, need exactly 1
+31 ok  nonsynthetic-refused rc=20 want=20 :: STOP UNAPPROVED draft gate: synthetic only
+ran=31 passed=31 failed=0 first_error=none
+device_actions_run=0 adb_fastboot_run=0 office_connected=0
