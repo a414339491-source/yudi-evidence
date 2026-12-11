@@ -1,0 +1,47 @@
+yudi F线 panic 回读/所有权证据门离线设计（2026-12-11，UNAPPROVED）
+正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。只读同批
+d-panic/report.txt 与 a-pr-report.txt 两件；未读归档其他文件、未动正式
+配置、不猜区间/头大小/PADDR值，签名/AMFI放宽STOP未打开未应用，未回帖，
+未改 STATUS。已知口径照收：XNU 正常启动 bzero panic 区、合格区间0、
+消费方四件2/4、③头/④PADDR 未闭。
+
+Dot 7612041724（第1门候选，编排侧转告）：本线未直拉、未核对原文——任务
+材料未给本线已验证的直拉通道，明标待E线对账，其内容一字未编入门里。
+候选不等于所有权实据：门里单设硬停，evidence_level=candidate（或未声明）
+哪怕其余字段全完美也 HARD_STOP（测试04/05实证），合格区间数不因候选改动。
+
+产物（本目录）
+- DESIGN.txt 5010B sha256 5865597cf11241391e6d26ab846ba9bff3388fbe82baa189a655683439b4a629
+- panic_gate.py 10364B sha256 31b37123d53a1cf47aab8c0c08a8fbfa33e439a91f59dd3f207db8ecbc8561f4
+- test_panic_gate.py 10693B sha256 614ad32d2c3a30cf211d8971db1cfb28d7a674ebbcfa5271ae59d432ac1f3b15
+- test-output.txt 3357B sha256 374ffec3f3007abb9a77ec15d702d98de62ad6eef31ccb76d50f186a33b3feed
+
+门设计（自写，fail-closed，只收合成包，formal 恒 STOP_UNAPPROVED，
+输入自称批准也拒；四段同一 binding_id；不闭生成器/固件路线两硬门）
+A ③④硬停：③须 CLOSED+正整数大小+证据哈希（GUESSED同停，无默认头大小）；
+  ④须 CLOSED+明确布尔+哈希，若为已定义则本 DT 门仍停转单独裁定（保守
+  选择，不主张上游分支优先级）；节点名 pram 且放置 caveat 须另闭。
+B 所有权：proven_ownership 才过；固件明确划给 XNU、非 ramoops 重用
+  （换标签仍拒）、独占 XNU、无其他所有者、可清空+清空后果已评估、运行时
+  落点确认、pool/ADT 排除，逐项为真；chosen≤reg、chosen≥头、不溢出，
+  无小尺寸豁免。
+C 四cell：长度无鉴别力，故 provenance 显式 xnu_2x64le 且 '<QQ'/'<I'
+  解码与独立实据逐值相等；伪装四cell、大端、未知来源全拒。残余边界明说：
+  实据若同源误读会自洽，门只查齐全自洽，真伪归采集/评审。
+D 清前回读：方法只收固件/引导前 XNU 捕获或外部离线；printf 不算回读；
+  不许依赖 SHMC/BTRC/查找失败早退；事件须 panic→回读完成→下次 XNU 启动
+  完整一轮、seq 严增、中间无启动/bzero；捕获覆盖整个清空跨度且带哈希。
+
+测试：40/40 通过，rc=0，第一条报错无（test-output.txt）。合成地址/大小/
+哈希全为夹具明标，非 yudi 值。覆盖：好例+好例仍正式停、现状形状硬停
+（③④未闭+区间缺+放置未闭）、候选硬停、③缺/猜/无哈希/过小、④缺/未知/
+已定义、ramoops 原形与换标签、其他所有者、不可清空等六项逐项、四cell
+声明与伪装、大端/错长/超界/溢出、回读晚于启动/bzero在前/printf/早退
+依赖/部分捕获/无哈希/seq乱/缺下次启动、binding 串包、非合成拒、自批拒、
+畸形不抛异常。
+
+尚未验证：7612041724 原文与候选（待E线对账）、头大小、PADDR 定义、放置
+语义、任何真实区间所有权与回读通道、编译/真机一切。合成全绿只证门逻辑，
+合格区间仍0、硬门不降。
+是否需要 Tom 批准：本设计 UNAPPROVED 不应用；真实证据包/新版门、③④放行、
+区间裁定、真机采集均须 Tom/Dot 另批。

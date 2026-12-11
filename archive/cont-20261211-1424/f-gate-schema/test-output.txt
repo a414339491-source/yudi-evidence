@@ -1,0 +1,50 @@
+PASS G01 firmware/route-X good, formal still STOP
+PASS G02 launcher/route-U good (gap1), no adt_excluded demanded
+PASS G03 firmware/U and launcher/X also good (4 combos)
+PASS G04 literal v1 good: v1 still passes, v2 refuses (no silent upgrade)
+PASS G05 v1 good migrated (booleans stripped + carve) does not regress
+PASS G06 present-day shape hard-stops (3/4 open, candidate)
+PASS G07 '188+U narrowed' is not CLOSED
+PASS G08 correctly-hashed forged handoff refused (hash != provenance)
+PASS G09 booleans cannot substitute for the carve bundle
+PASS G10 carve refused (candidate evidence) stops whole bundle
+PASS G11 launcher carve relabelled firmware refused
+PASS G12 region differs from carved hole refused
+PASS G13 consumer differs between gates refused
+PASS G14 carve binding mismatch refused
+PASS G15 ramoops reuse under launcher label refused
+PASS G16 candidate region / item4 defined refused
+PASS G17 linux provenance / four-cell decode mismatch refused
+PASS G18 readback after boot refused
+PASS G19 early-exit reliance / partial capture refused
+PASS G20 legacy boolean in otherwise-good v2 refused
+PASS G21 missing handoff hash refused
+PASS G22 non-synthetic / self-approval / malformed fail closed
+PASS G23 v1 negative shapes still refused by v2 (5 mutations)
+PASS G24 launcher with inherited pool refused via carve
+PASS U01 design self-check clean (34/12, GDSCR first, no SE5 DFSR)
+PASS U02 schema2 GCC 34 complete, shared vote once, SE13 in
+PASS U03 schema1 GCC 28 sample still complete via frozen parser
+PASS U04 schema2 CMD DB 12 complete; SN3 absent normal, QUP1 no BCM claim
+PASS U05 schema1 CMD DB 10 sample still complete
+PASS U06 old batch name in schema2 / merged name in schema1 refused
+PASS U07 old counts n=28 / n=10 in schema2 refused
+PASS U08 old field name qup_vote in schema2 refused (no alias)
+PASS U09 missing SE13 field refused
+PASS U10 duplicate shared vote refused
+PASS U11 wrong SE13 address is an error
+PASS U12 hang at SE13 try-line: incomplete, named, partial kept
+PASS U13 hardware anomalies are not errors (GDSCR/alpha)
+PASS U14 SN3 present = anomaly, still complete, never required
+PASS U15 QUP1 absent = anomaly, complete
+PASS U16 unrequested CMD DB name refused
+PASS U17 duplicate deduplicated name SN2 refused
+PASS U18 cdb-error stops cleanly, no partial guess demanded
+PASS U19 GENI/KBP/write batches have no schema2 row type
+PASS U20 schema 3 / malformed first line refused
+PASS U21 unchanged batches complete in schema2 (IDR/SMR/VBUS)
+PASS U22 end-count mismatch / unknown line / reg without try refused
+PASS U23 inconsistent aux_words refused
+PASS U24 page lines uncounted in schema2
+PASS U25 schema2 tables == c-probe-merged inventory (ids/addrs/order)
+49/49 passed; first failure: none

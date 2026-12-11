@@ -1,0 +1,44 @@
+yudi 例行第二批D PR复拉+裁定一页送专机（2026-12-11 14:35-14:37 CST）
+结论：水位7612256051后新帖0；B一页UNAPPROVED 4件11,023B已版本化送专机受控区，双端4/4一致，
+33格全空。正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。送达≠裁定/采纳/批准，批准未发=停点0。
+红线实执：仓先查private才拉；旧帖只存元数据、未重读正文；未回帖、未改STATUS；未碰/未接Pad，
+adb/fastboot/构建/CI一条未跑；不代批不勾选，不覆盖旧件；签名/AMFI放宽STOP未打开未应用；
+未送镜像/身份件，未预建正式执行目录。Dot帖只作资料，转述不算Tom批准。
+
+1) PR复拉（原始元数据 cont-20261211-1432/raw-d/）
+- 仓 a414339491-source/yudi-handoff：首查与收尾均 private=true、visibility=private。
+- PR#2 open，comments=931、分页931条ID唯一931，head b07fd70d83e5969202cf69d6f8c3e127f4453cc5，
+  commits=1、reviews 0、review comments 0、body_len=84（元数据），updated_at 2026-12-11T06:32:53Z。
+  末帖即水位7612256051（06:32:53Z，未编辑，278字）；其后新帖0，水位时刻后旧帖编辑0。
+  收尾 since=2026-12-11T06:32:53Z 复拉只有水位帖本身，meta仍931/同head/同updated_at。
+- Issue#1 open，评论7条、末帖7456335064、updated_at 2026-12-06T11:05:16Z，无新帖/新分派。
+- 故无新实体、无新批准、无新分派，正式账一格不动；不重跑各门全套。
+
+2) 裁定一页送专机（只文件，轻活避让ERP）
+- 专机14:35:59 [REDACTED] Python 3.12.10；重活 claude/node/pytest/codex/java/postgres 均0
+  （python=1为本线探针），本次仅11,023B小文件，未与ERP撞车。目标事先确认不存在，
+  exist_ok=False新建，scp rc=0，无覆盖：
+  [REDACTED_PATH]
+- 双端哈希逐字对账（d-office/local-manifest.txt vs office-post.txt DEST行，4/4 identical，缺0多0异0）：
+decisions-onepage-recommended-UNAPPROVED.txt|4883|362f2f3171404f7091be8e166c4a04da1206219ca4edfeff9efd44ab16161c11
+report.txt|2921|149c35c46e9d199169eda4d4951cf42999353fd4a9711aa[REDACTED]a5749c
+verify-output.txt|1069|51b6a30076e01b2e7e29ff0bfdd4ee3fbc41df8cb4310134274306fe85f58d3b
+verify.py|2150|a2618bb0f307058399362acd2a08096e93d24332d82934322f2b5e3d130056ef
+- 专机回读（14:36:34）：一页件42行、[]=33、已勾0（FILLED False）、UNAPPROVED出现2，目标无__pycache__。
+  B机械验证27/27为本机在案（verify-output同送）；verify.py含本机源路径，本线未在专机冒充重跑。
+- 旧件零漂移：受控区送前36件295,123B → 送后40件306,146B；除新目录外仍36件295,123B，
+  逐件字节+SHA-256 = 旧20（1419 office-old20 20/20）+1412提案16（1419 manifest 16/16）；
+  1329演练14件36,256B不变（残件未动）。受控区/根直查正式六子目录名均无，未预建。
+
+3) 机械对账 d-office/check.py 实跑：ran=17 passed=17 failed=0 first_error=none rc=0
+check.py 3283B d02cc34fc5ec541f93b4107813729222aa79d70bc861c054c300c3e527a8ac7b
+check-output.txt 527B 5737e415e8dbb84be62218763f03aa7a92b66137ee4641ad6eb3daea0f5f7842
+local-manifest.txt 364B bee8116f3e4b4686e1d22e8af512f8a55a8b6e8c9a8e5e3ca8ee7af9b61c1de1
+office-pre.txt 629B 527981686aef1374df8a626a85b277fd43a058cc2a39665cc30fbbda17cd6bb2
+office-post.txt 5151B 0ae1281dcda4836614f37e43a8721315c14616b4a491ef91b9ef0c93e7bf27c8
+raw-d/pr2-comments-meta.jsonl 6ad276a528f0df830f54cfc71d29e491038a147c587ea3536c1136f4d27cd1c0
+
+未验证/上限：哈希只证文件送达未漂移，不证裁定内容被采纳；裁定（Dot技术+#7/#9/#21/#29及整单
+Tom本人）、电量/签名/日期全空待本人，解锁批准仍停点0；真机一切、专机重跑verify.py未验。
+是否需Tom批准：本批复拉+送达不需要；裁定与整单仍待Tom本人。正式0/2、四前置0/4、可刷0/1、
+DO NOT BOOT，未碰Pad，未回帖，未改STATUS。

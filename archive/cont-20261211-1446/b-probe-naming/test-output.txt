@@ -1,0 +1,38 @@
+PASS 01 draft registry clean, files re-hashed
+PASS 02 10 entries, 6 wires, ids unique
+PASS 03 bare v2.2 hard-refused (6 artifacts)
+PASS 04 probe-v22 and parsed/1 also ambiguous
+PASS 05 unique filename alias resolves to one
+PASS 06 unknown/latest refused, not guessed
+PASS 07 canonical id resolves to itself
+PASS 08 same family/role/version, other hash = reuse
+PASS 09 same bytes, second identity refused
+PASS 10 duplicate entry refused
+PASS 11 truncated 8-hex hash in id refused
+PASS 12 field/id version mismatch refused
+PASS 13 unknown family refused
+PASS 14 mutable token latest in identity refused
+PASS 15 approval status in identity refused
+PASS 16 efi without cfg refused
+PASS 17 source without cfg->wire map refused
+PASS 18 unregistered accepted wire refused
+PASS 19 bare wire v2.2 refused
+PASS 20 legacy colliding schema as proposed refused
+PASS 21 cross-family schema refused
+PASS 22 proposed schema reuse refused
+PASS 23 hash drift vs file = STOP
+PASS 24 bytes drift refused
+PASS 25 missing pinned path refused
+PASS 26 approval mark stripped refused
+PASS 27 alias to unregistered refused
+PASS 28 gopx-on banner clean
+PASS 29 same source gopx-off = base wire, clean
+PASS 30 gopx-on claiming ufsgeo wire refused
+PASS 31 undeclared cfg refused
+PASS 32 legacy substring banner refused
+PASS 33 banner with trailing v2.2 comment refused
+PASS 34 parser id as banner source refused
+PASS 35 uppercase/short hash id refused
+PASS 36 future per-family v2.3 representable
+PASS 37 efi cfg pair distinct (synthetic hashes)
+ran=37 passed=37 failed=0 first_error=none

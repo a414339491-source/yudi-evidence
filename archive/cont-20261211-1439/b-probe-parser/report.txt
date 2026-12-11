@@ -1,0 +1,43 @@
+yudi 例行线B：探针全清单统一解析器离线联调（2026-12-11，UNAPPROVED）
+键盘0/1、USB0/1、显示0/1、可刷0/1、DO NOT BOOT。未碰Pad,零MMIO/I2C/
+RPMh/SPMI,默认不编入,不替换在用v2.1/统一v2.2待裁路径,未读uuid,
+签名放宽STOP未触,未回帖未改STATUS。依据STATUS尾部至14:32:76项清单
+（1424C）、USBP schema2（1424F）、GOPX草案（1432E）、统一v2.2（1248,
+IMAGE包含60/60待裁）。合成联调非硬件证据。
+
+结论:三家行型互不相认、两个v2.2撞号,统一解析器对76项一行都不认;
+本轮不替裁定合并,做隔离联调门joint_gate.py（各家走哈希钉版解析器+
+清单层J1-J7+76项账）并实证12处不一致D1-D12（DESIGN.txt全文）。
+
+一、覆盖（合成全行型）
+统一66/66（在案壳只54/66,12种从无样本:mp/gop_absent/image_absent/
+mrs_skip/bad-magic/fdt_base/memrsv/两truncated/memreg_unparsed/
+map_unavailable/host-no-dtb,变体补齐;截断类硬拒,bad-magic等忠实坏值
+valid=自洽不等于可用）、USBP 12/12（5批+cdb-error）、GOPX 7/7。
+76项好例账:54 collected/1 absent_recorded(SN3)/7 no_parser(KBP4+含写
+KB3)/14 blocked;空输入55 missing,值一律字符串missing+理由,absent与
+missing分账,挂死保留部分+未读逐项missing+hung_at,零null零猜值。
+
+二、要害不一致（全有测试实证,HOLE=钉版现状照收）
+1 两v2.2:统一版子串判版把GOPX日志判2.2再拒,反向UFSGEO被判版本2;
+  差集8/7,schema名/1 vs /2-draft。裁定前无唯一v2.2。
+2 静默丢数:USBP整批贴在[probe-v2/end]后,统一版valid且消失（section
+  外只计数）。门J1全文本拒外来行。
+3 无运行绑定+USBP无校验和:拼不同轮次、raw=翻一位都无从发现,干净
+  结果只叫PARSED_UNBOUND,永不叫证据。
+4 schema2四洞:VBUS 1行/3行同条件complete（清单3条件）;CMD DB
+  identical=0/坏magic/rsc出区anomaly-only照complete、data_off不查
+  （清单明写两遍不一致即弃）;cdb-error叫complete且error+半快照也
+  complete;SMMU倒序照过、任意try名/vbus try被吞。门J3-J7逐一硬拒或
+  降incomplete。p1b2的N与IDR无绑定、本层无钉版解码,N来源明标missing。
+5 清单陈旧:仍写schema须升版、batch_order两名与item不一致;76项只是
+  键盘/USB,探针/UFSGEO/GOPX字段0项。表本体GCC34/IDR2/CMD DB12对账全等。
+
+三、测试 test_joint.py实跑:已跑45、通过45、rc=0、首报错none
+（test-output.txt）。覆盖7+对撞8+对账4+账本7+洞13+硬拒6;HOLE用例断言
+钉版现状,日后修了会响亮失败,不许悄悄变绿。
+
+四、待裁（本轮不应用）:版本号归谁+横幅精确判版、USBP进section共FNV
+还是独立块+校验和+运行id、J3-J7并入schema2本体与否、KBP行型同批、
+76项是否扩围。每批上机仍须Tom单独批准。
+未验证:真机一切、变体行真机形态、转录折行、探针构建。字节/哈希见回报。

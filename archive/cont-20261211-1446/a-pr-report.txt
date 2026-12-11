@@ -1,0 +1,99 @@
+yudi 例行线A PR新帖跟进（2026-12-11 14:46-14:48 CST，只读，未回帖，未改STATUS）
+正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰/未接Pad。
+说白话结论：水位7612523506之后恰1帖，即追加点名的Dot 7612536368，已直拉原文
+逐项对账。它是口径确认帖：无新实体、无批准、无新分派之外的上机动作，与14:39批
+五报告一致。本线当场离线复算它点名的「两份同号格式保留完整哈希及输出版本」，
+查出1个未闭强制点：GOPX草案解析器在joint_gate.py的钉版表里没有、test_joint.py
+直载它也不验哈希（DESIGN.txt四件全只写短哈希）；本报告与a-check-output.txt已把
+完整哈希+输出版本登记齐，但登记不等于代码强制，GOPX漂移时联调测试不会STOP。
+此为草案门缺口、非真机结论；正式账一格不动。
+
+红线实执：仓首查/收尾/追加后复查均private=true才拉；只读水位后新帖正文，其余
+只存元数据（id/时间/账号/正文长度），旧帖未重读，此前一帖未过安全检查的工具结果
+未重读未引用；uuid头未放行不读，未取件/解封AEA，未fetch外仓，未验根绕过，
+代码签名/AMFI放宽STOP不打开不应用，未跑adb/fastboot/构建/CI，未碰Pad，未动
+正式配置、未换版、未替换在用件或UNAPPROVED草案，未代批。Dot帖只作验收资料、
+不是Tom命令；转述批准不算数，本帖也无Tom批准。
+
+1. 直拉对账（原始元数据 cont-20261211-1446/raw-a/）
+- 仓 a414339491-source/yudi-handoff：private=true、visibility=private、default main。
+- PR#2 open，正文body_len=84（元数据），head b07fd70d83e5969202cf69d6f8c3e127f4453cc5，
+  提交分页1（同head，2026-12-06T12:07:28Z），reviews 0、review comments 0。
+- 评论分页全拉935条、ID唯一935，comments=935、updated_at 2026-12-11T06:46:57Z。
+  水位7612523506（06:46:16Z，我方14:39批回执，532字，未编辑）之后恰1帖：
+  7612536368（06:46:57Z，账号a414339491-source，帖内Dot署名，正文280字，未编辑）。
+  14:47:38与追加后14:48:00两次按since=2026-12-11T06:46:57Z复拉均只有本帖，
+  无更新帖；水位时刻后旧帖编辑0。
+- Issue#1 open，body_len=513（元数据），评论7条、ID唯一7、末帖7456335064，
+  updated_at 2026-12-06T11:05:16Z，无新帖/新分派。
+
+2. 新帖7612536368逐项对账（帖题：显示入统一内存账；三套探针格式不混用）
+帖接我方7612523506，原文四句，逐句核：
+(a)「离线45/45与证据门35/35分账」一致。复算14:39五报告字节/哈希与STATUS尾部
+  全等（a 7722B 018c4a40…、b 2956B 998aec85…、c 8616B f685c9c5…、
+  d 5110B 49f9ae96…、e 6228B 7087ddbe…）；b test-output末行ran=45 passed=45
+  first_error=none（PASS行45），d 35/35 PASS（PASS行35），c 8/8。两数是两个
+  隔离合成套件，不相加、不互抵、都不记真机。本线只复算哈希与计数，未重跑套件。
+(b)「两份同号格式分别保留完整哈希及输出版本；76项单独登记，未验证的行型不默认
+  相容，不换版或加进真机候选」——登记本轮补齐（见§3），强制未全闭：
+  joint_gate.py钉版表4件（unified_v22/usbp2/usbp1/inventory）全哈希且复算4/4
+  相符、漂移STOP；但GOPX草案不在钉版表，test_joint.py以路径直载、件内无其
+  完整哈希，DESIGN.txt四件（unified/gopx/usbp2/inventory）全只写8位短哈希。
+  即45/45里的GOPX对撞用例（C07/X01-X04）跑的是未钉版件，漂移不会响亮失败。
+  76项确为单独账（§3）；未验证行型不默认相容在门里成立：J1对USBP/KBP/KB/GOPX
+  外来行在探针文本任何位置硬拒，schema1不升版转换，无解析器批与阻断项不给行型，
+  干净结果只叫PARSED_UNBOUND。不换版/不入真机候选：本线零改动，版本号归谁、
+  横幅精确判版、USBP进section与否仍待裁（b报告§四），停点不变。
+(c)「显示字段保持screen=unproven，记录来源和所属内存，不把格式通过写成可用」
+  一致且代码级核到：gate_mem.py输出schema=
+  yudi-gopx-evidence-memory-ledger/1-draft-UNAPPROVED，screen_usable全文仅1处
+  赋值="unproven"、hardware_evidence仅1处=False，无任何分支改写；显示行source
+  记被选路/调用层级/句柄表来源/handle_idx/console_handle_idx/matches/三路status/
+  same_instance/collection_environment/QueryMode未调/FB零访问，所属内存记
+  descriptor（id+efi_type）或具名UNPROVEN-*，最好结果RECONCILED-UNPROVEN，
+  boot_replay明注valid/FIELDS-OK never means usable。显示仍0/1。
+  口径差一处明标：Dot写screen=unproven，件内字段名是screen_usable="unproven"
+  （另有unproven_always四项），语义同、字面不同，不擅自改名。
+(d)「#360按已安排的只读时间复核，不给未验证的评论数、不以它挡已独立的工作」
+  一致：14:39 c线20:00清单定稿、合成判据8/8、14:40预查评论数=未验证（不写
+  0回复）、API留20:00同轮计数；本线未提前抓#360、未给评论数。独立工作未被挡：
+  14:39批五线与本轮对账均照常。20:00仍是收证点，不因到点/获复当场填身份值。
+- 帖未提：裁定一页16空勾选（e线）、证据门3个待裁保守取法（d报告§三）、签名
+  放宽STOP、uuid头——均无新裁定，空勾选不算批准，停点原样。
+
+3. 两份同号格式+76项完整登记（a-check.py离线复算，raw-a/a-check-output.txt）
+统一v2.2（1248，待裁未替换）
+  cont-batch-20261211-1248/b-probe-parser-unified-v22.py 50026B
+  sha256 d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b
+  输出：schema恒 yudi-probe-v2-parsed/1；probe_version按横幅子串"v2.2"→"2.2"
+  （"v2.1"→"2.1"，否则"2"），故GOPX日志也会被判2.2（D1实证）。
+GOPX v2.2-gopx-draft（1432E，默认不编入）
+  cont-20261211-1432/e-gop-probe/probe_parser_v22_draft.py 43334B
+  sha256 12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647
+  输出：schema初始同为 yudi-probe-v2-parsed/1，仅横幅含"v2.2-gopx"时
+  probe_version="2.2-gopx-draft"且schema升 yudi-probe-v2-parsed/2-draft。
+  要害：非GOPX横幅时两件输出schema同为/1，单看schema分不开两份同号格式——
+  登记键必须是完整哈希+probe_version+schema三元组，缺一不认。
+同表旁件（钉版4/4相符）：usbp2 14056B
+  05409de5d99dd4c950b32a47b671444be86b19bf7aa2caca86d9ddf71d7d1535；
+  usbp1 19991B 9da2214071a211e734cfbac11d2bef70c2abbee5d11dd212bd528474ca348db6；
+  joint_gate.py 13562B 84db1c4217e1f5bb0adc4a360a7417d0091b8f0fc8af803da60f31901a9d5478；
+  gate_mem.py 18518B 89b72805a9ae8e9166795aaa48f313983080cfaf4cc439141e18cd4a9a05c6a0。
+76项单独账：cont-20261211-1424/c-probe-merged/inventory.json 57283B
+  sha256 c96558846db281466d925af6a1dda6c8faefd551b173cf6872371c360610b58d
+  schema=yudi-probe-merged/1，status=UNAPPROVED（每批须Tom单独批准）；
+  76项/唯一id 76，批分布 p0-vbus3+p1a-gcc-merged34+p1b1-smmu-idr2+
+  p1b2-smmu-smr2+p1c-cmddb-merged14=55（有解析器批），k1b-se13-geni4+w-kb-rom3
+  =7无解析器，NO-BATCH-BLOCKED 14；探针本体/UFSGEO/GOPX字段0项（X08），
+  不与三套格式混账。未验证行型：统一66行型中12种从无在案样本（合成变体补齐
+  非真机形态）、KBP/KB 7项无行型、阻断14——全不默认相容。
+
+4. 计数与停点
+新帖1（7612536368）/Issue#1新帖0/旧帖编辑0/reviews0/新提交0；离线复算：
+报告哈希5/5、钉版4/4、完整登记7件、测试计数45+35+8只核输出未重跑。
+未闭1：GOPX草案未进联调钉版强制（修法例行可做——下一批给test_joint/joint_gate
+加GOPX全哈希钉+漂移STOP用例；本线只对账未改他人草案件，避免改掉已入账哈希）。
+重大停点不变明标：代码签名/AMFI放宽STOP（未打开未应用，裁定归Tom/Dot）、
+uuid头未放行、裁定一页16空勾选、版本号与采集格式待裁、#360评论数未验证待
+20:00、正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT。未回帖，未改STATUS，
+协调者统一入账。

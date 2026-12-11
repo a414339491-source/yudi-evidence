@@ -1,0 +1,36 @@
+PASS good-mmio-reconciled RECONCILED-UNPROVEN
+PASS good-source-column 
+PASS G1-handles-failed-hard-reject G1 handle enumeration failed status=0x8000000000000007: which handle the fields came from is unknown
+PASS G2-matches2-hard-reject G2 selected console instance_matches=2 != 1: same instance on multiple handles, handle ambiguous
+PASS G3-idx-mismatch-hard-reject G3 console_handle_idx=0 != console instance_idx=1
+PASS G1-empty-enumeration G1 handle enumeration empty (status 0, count 0): selected instance is on no listed handle
+PASS G1-selected-not-in-table G1 selected console instance not in handle table (idx=-1, matches=0)
+PASS G3-trusted-unlisted G3 console_handle_idx=-1 != console instance_idx=0
+PASS G3-listed-but-untrusted G3 console handle listed at idx=0 but console route untrusted (status=0x8000000000000007, gop=null)
+PASS G3-null-handle-listed G3 ConsoleOutHandle null but console_handle_idx=0
+PASS unselected-ambiguous-warning-only 
+PASS protocol-fail-warning-only 
+PASS locate-selected-good 
+PASS no-gop-is-no-display-not-reject NO-DISPLAY
+PASS short-info-carried-unaccepted boot replay is COMPROMISED-DATA, not FIELDS-OK
+PASS version9-anomaly-not-upgraded 
+PASS v21-log-rejected 
+PASS fb-outside-map-unproven UNPROVEN-FB-OUTSIDE-MEMORY-MAP
+PASS fb-conventional-unproven UNPROVEN-FB-IN-EfiConventionalMemory
+PASS fb-boot-services-unproven UNPROVEN-FB-IN-EfiBootServicesData
+PASS fb-not-in-one-descriptor UNPROVEN-FB-NOT-IN-ONE-DESCRIPTOR
+PASS declared-spill-warning-e6-withheld 
+PASS reserved+splash-tail-conditions 
+PASS splash-elsewhere-reclaim-only 
+PASS splash-partial-recorded 
+PASS mmio-splash-no-tail-reclaim 
+PASS probe-image-conflict ['exact FB extent overlaps probe-image (probe-image)']
+PASS non-splash-reserved-conflict 
+PASS initrd-conflict 
+PASS overlapping-map-not-sound 
+PASS unaligned-unknown-zero-map ['efi[0]: pages<=0', 'efi[0]: start not 4KiB aligned', 'efi[0]: unknown EFI type 99']
+PASS no-map-unproven 
+PASS dynamic-pool-row-no-guessed-range 
+PASS ledger-rows-unified rows=39
+PASS draft-parser-unchanged 12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647
+35/35 PASS first_error=none

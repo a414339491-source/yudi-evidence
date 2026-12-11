@@ -1,0 +1,47 @@
+PASS same-bgr-ok valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS schema2+compat+e6 
+PASS multi-console-selected-locate-bad valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS console-err-locate-ok valid=True gate={'selected_route': 'locate', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS true-not-found valid=True gate={'selected_route': 'none', 'bootvideo': 'NO-GOP-VIDEO-ZERO', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS not-found-reason 
+PASS other-error-fail valid=True gate={'selected_route': 'none', 'bootvideo': 'FAIL-STATUS', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS sizeofinfo35-withheld valid=True gate={'selected_route': 'console', 'bootvideo': 'COMPROMISED-DATA', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS mode-null valid=True gate={'selected_route': 'console', 'bootvideo': 'COMPROMISED-DATA', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS info-null valid=True gate={'selected_route': 'console', 'bootvideo': 'COMPROMISED-DATA', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS gop-null-success valid=True gate={'selected_route': 'console', 'bootvideo': 'FAIL-GOP-NULL-DEREF-RISK', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS bitmask2-masks-kept valid=True gate={'selected_route': 'console', 'bootvideo': 'UNSUPPORTED-FORMAT', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS masks-raw 
+PASS bltonly3 valid=True gate={'selected_route': 'console', 'bootvideo': 'UNSUPPORTED-FORMAT', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS mode-ge-max-anomaly-not-error valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS maxmode-count-anomaly 
+PASS version9-anomaly valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS version-anomaly 
+PASS nonzero-nonerror valid=True gate={'selected_route': 'console', 'bootvideo': 'UNKNOWN-NONZERO-NONERROR', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS d1-too-large valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'STOP-too-large', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS d1-stop-large 
+PASS fb-short valid=True gate={'selected_route': 'console', 'bootvideo': 'COMPROMISED-DATA', 'd1_geometry': 'STOP', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS e6-fb-withheld-on-bad-gate 
+PASS handles-fail-console-ok valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS stride-pad-fb-larger valid=True gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=[]
+PASS gopx-in-v21 valid=False gate={} errors=["GOPX lines in non-2.2 log: ['gopx_console', 'gopx_handles', 'gopx_identity', 'gopx_info_console', 'gopx_info_locate', 'gopx_locate', 'gopx_mode_console', 'gopx_mode_locate']", 'missing section: GOP']
+PASS legacy-in-v22 valid=False gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=['legacy GOP lines in 2.2-gopx log']
+PASS missing-identity valid=False gate={} errors=['missing section: gopx_identity']
+PASS same-yes-fields-differ valid=False gate={} errors=['GOPX same instance but route fields differ']
+PASS info-despite-short-sizeofinfo valid=False gate={} errors=['GOPX console info/withheld line != info_state+sizeofinfo', 'GOPX same instance but route fields differ']
+PASS withheld-despite-36 valid=False gate={} errors=['GOPX console info/withheld line != info_state+sizeofinfo', 'GOPX same instance but route fields differ']
+PASS ok-fail-ne-count valid=False gate={} errors=['GOPX protocol_ok+protocol_fail != count']
+PASS duplicate-mode valid=False gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=['line 22: duplicate gopx_mode_console line']
+PASS uppercase-hex valid=False gate={} errors=["line 18: malformed/unknown line inside probe section: 'GOPX console mode mode=0 max_mode=1 sizeofinfo=36 fb_base=0x8000000A fb_bytes=256'", 'GOPX console mode line presence != state']
+PASS untrusted-mode-line valid=False gate={} errors=['GOPX console mode line presence != state']
+PASS idx-out-of-bounds valid=False gate={} errors=['GOPX console instance idx/matches out of bounds', 'GOPX same instance but idx/matches differ']
+PASS mask-u32-overflow valid=False gate={} errors=['GOPX console.mask0=4294967296 out of range', 'GOPX locate.mask0=4294967296 out of range']
+PASS querymode-line-unknown valid=False gate={'selected_route': 'console', 'bootvideo': 'FIELDS-OK', 'd1_geometry': 'OK', '_note': 'derived from probe lines only; not hardware/boot evidence, FB write, backlight, ExitBootServices persistence and /arm-io still unproven'} errors=["line 22: malformed/unknown line inside probe section: 'GOPX console querymode 0 8x8'"]
+PASS same-unknown-when-both valid=False gate={} errors=['GOPX same_instance != both-routes-trusted']
+PASS v21-qemu-regression []
+PASS default-off 
+PASS no-state-calls-in-gopx 
+PASS sizeofinfo-gate-before-info 
+PASS emit7-regex7 
+PASS inuse-untouched 
+PASS compile-default-no-gopx/on-gopx [(0, False, 5), (0, True, 5)]
+46/46 PASS first_error=none

@@ -1,0 +1,193 @@
+{
+ "approval_status": "UNAPPROVED_DRAFT_NOT_IN_USE",
+ "note": "DRAFT registry only: no file renamed, no banner changed, nothing compiled in or replaced. Bare v2.2 quarantined.",
+ "wires": [
+  "yudi-probe-wire/1/base/v2",
+  "yudi-probe-wire/1/base/v2.1",
+  "yudi-probe-wire/1/ufsgeo/v2.2-legacy-g1239",
+  "yudi-probe-wire/1/gopx/v2.2-legacy-e1432",
+  "yudi-probe-wire/1/usbp/v1",
+  "yudi-probe-wire/1/usbp/v2"
+ ],
+ "entries": [
+  {
+   "family": "base",
+   "role": "source",
+   "version": "2.1",
+   "origin": "adt-probe-batch2-20261211",
+   "path": "adt-probe-batch2-20261211/yudi-probe-v21.c",
+   "bytes": 24010,
+   "sha256": "de86d2bbe1e8ee4a0441974b53c110ce9eaaacd75cf7e5076f24f9e3913ce669",
+   "wires_by_config": {
+    "default": "yudi-probe-wire/1/base/v2.1"
+   },
+   "legacy_banner": "[probe-v2/start] yudi read-only probe v2.1 (offline draft)",
+   "status_note": "in-use v2.1 per STATUS; status not in identity",
+   "canonical_id": "yudi-probe/1/base/source/v2.1/adt-probe-batch2-20261211/sha256-de86d2bbe1e8ee4a0441974b53c110ce9eaaacd75cf7e5076f24f9e3913ce669"
+  },
+  {
+   "family": "base",
+   "role": "efi",
+   "version": "2.1",
+   "origin": "adt-probe-batch2-20261211",
+   "path": "adt-probe-batch2-20261211/yudi-probe-v21.efi",
+   "bytes": 15872,
+   "sha256": "c45612cb8495221340db033cbe98ff5bc3340ffabc640dfcff72b98ba1c5479d",
+   "config": "default",
+   "canonical_id": "yudi-probe/1/base/efi/v2.1/adt-probe-batch2-20261211/cfg-default/sha256-c45612cb8495221340db033cbe98ff5bc3340ffabc640dfcff72b98ba1c5479d"
+  },
+  {
+   "family": "base",
+   "role": "parser",
+   "version": "2.1",
+   "origin": "adt-probe-batch2-20261211",
+   "path": "adt-probe-batch2-20261211/probe_parser_v21.py",
+   "bytes": 32005,
+   "sha256": "ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6",
+   "accepts_wire": [
+    "yudi-probe-wire/1/base/v2",
+    "yudi-probe-wire/1/base/v2.1"
+   ],
+   "legacy_schema": "yudi-probe-v2-parsed/1",
+   "proposed_schema": "yudi.probe.base.parsed.v2.1",
+   "canonical_id": "yudi-probe/1/base/parser/v2.1/adt-probe-batch2-20261211/sha256-ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6"
+  },
+  {
+   "family": "ufsgeo",
+   "role": "source",
+   "version": "2.2-legacy-g1239",
+   "origin": "cont-batch-20261211-1239-g",
+   "path": "cont-batch-20261211-1239/g-probe-v22.c",
+   "bytes": 31295,
+   "sha256": "b97147bfaa15aa8e72ad76c15b7e27b930d299baa77326ccad88b341631b9b85",
+   "wires_by_config": {
+    "default": "yudi-probe-wire/1/ufsgeo/v2.2-legacy-g1239"
+   },
+   "legacy_banner": "[probe-v2/start] yudi read-only probe v2.2 (offline draft)",
+   "canonical_id": "yudi-probe/1/ufsgeo/source/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-b97147bfaa15aa8e72ad76c15b7e27b930d299baa77326ccad88b341631b9b85"
+  },
+  {
+   "family": "ufsgeo",
+   "role": "efi",
+   "version": "2.2-legacy-g1239",
+   "origin": "cont-batch-20261211-1239-g",
+   "path": "cont-batch-20261211-1239/g-probe-v22.efi",
+   "bytes": 17408,
+   "sha256": "43c9909eea0f5e8a316faae8379dbe1d7781059b816d806d39b3879d68315b9f",
+   "config": "default",
+   "canonical_id": "yudi-probe/1/ufsgeo/efi/v2.2-legacy-g1239/cont-batch-20261211-1239-g/cfg-default/sha256-43c9909eea0f5e8a316faae8379dbe1d7781059b816d806d39b3879d68315b9f"
+  },
+  {
+   "family": "ufsgeo",
+   "role": "parser",
+   "version": "2.2-legacy-g1239",
+   "origin": "cont-batch-20261211-1239-g",
+   "path": "cont-batch-20261211-1239/g-probe-parser-v22.py",
+   "bytes": 47554,
+   "sha256": "efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d",
+   "accepts_wire": [
+    "yudi-probe-wire/1/base/v2",
+    "yudi-probe-wire/1/base/v2.1",
+    "yudi-probe-wire/1/ufsgeo/v2.2-legacy-g1239"
+   ],
+   "legacy_schema": "yudi-probe-v2-parsed/1",
+   "proposed_schema": "yudi.probe.ufsgeo.parsed.v2.2-legacy-g1239",
+   "status_note": "superseded-in-draft by unified1248; not deleted, not renamed",
+   "canonical_id": "yudi-probe/1/ufsgeo/parser/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d"
+  },
+  {
+   "family": "ufsgeo",
+   "role": "parser",
+   "version": "2.2-legacy-unified1248",
+   "origin": "cont-batch-20261211-1248-b",
+   "path": "cont-batch-20261211-1248/b-probe-parser-unified-v22.py",
+   "bytes": 50026,
+   "sha256": "d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b",
+   "accepts_wire": [
+    "yudi-probe-wire/1/base/v2",
+    "yudi-probe-wire/1/base/v2.1",
+    "yudi-probe-wire/1/ufsgeo/v2.2-legacy-g1239"
+   ],
+   "legacy_schema": "yudi-probe-v2-parsed/1",
+   "proposed_schema": "yudi.probe.ufsgeo.parsed.v2.2-legacy-unified1248",
+   "status_note": "pending adjudication, IMAGE containment added; parser revision != wire revision",
+   "canonical_id": "yudi-probe/1/ufsgeo/parser/v2.2-legacy-unified1248/cont-batch-20261211-1248-b/sha256-d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b"
+  },
+  {
+   "family": "gopx",
+   "role": "source",
+   "version": "2.2-legacy-e1432",
+   "origin": "cont-20261211-1432-e",
+   "path": "cont-20261211-1432/e-gop-probe/yudi-probe-v22-gopx-draft.c",
+   "bytes": 28735,
+   "sha256": "c1e8b4f6d1559c0e0f24c2f3812418a7936d0f877c3c758e251683d7d5d2754a",
+   "wires_by_config": {
+    "gopx-off": "yudi-probe-wire/1/base/v2.1",
+    "gopx-on": "yudi-probe-wire/1/gopx/v2.2-legacy-e1432"
+   },
+   "legacy_banner": "[probe-v2/start] yudi read-only probe v2.2-gopx-draft UNAPPROVED (offline draft)",
+   "status_note": "default not compiled in; macro off emits base v2.1 banner (c:419-421)",
+   "canonical_id": "yudi-probe/1/gopx/source/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-c1e8b4f6d1559c0e0f24c2f3812418a7936d0f877c3c758e251683d7d5d2754a"
+  },
+  {
+   "family": "gopx",
+   "role": "parser",
+   "version": "2.2-legacy-e1432",
+   "origin": "cont-20261211-1432-e",
+   "path": "cont-20261211-1432/e-gop-probe/probe_parser_v22_draft.py",
+   "bytes": 43334,
+   "sha256": "12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647",
+   "accepts_wire": [
+    "yudi-probe-wire/1/base/v2",
+    "yudi-probe-wire/1/base/v2.1",
+    "yudi-probe-wire/1/gopx/v2.2-legacy-e1432"
+   ],
+   "legacy_schema": "yudi-probe-v2-parsed/2-draft (gopx) / yudi-probe-v2-parsed/1 (otherwise)",
+   "proposed_schema": "yudi.probe.gopx.parsed.v2.2-legacy-e1432",
+   "canonical_id": "yudi-probe/1/gopx/parser/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647"
+  },
+  {
+   "family": "usbp",
+   "role": "parser",
+   "version": "2",
+   "origin": "cont-20261211-1424-f",
+   "path": "cont-20261211-1424/f-gate-schema/usbp_schema2.py",
+   "bytes": 14056,
+   "sha256": "05409de5d99dd4c950b32a47b671444be86b19bf7aa2caca86d9ddf71d7d1535",
+   "accepts_wire": [
+    "yudi-probe-wire/1/usbp/v1",
+    "yudi-probe-wire/1/usbp/v2"
+   ],
+   "legacy_schema": "yudi-usb-probe/2",
+   "proposed_schema": "yudi.probe.usbp.parsed.v2",
+   "status_note": "schema2 draft dispatching 1->pinned schema1, 2->draft; joint gate J2 refuses schema1 records in merged ledger",
+   "canonical_id": "yudi-probe/1/usbp/parser/v2/cont-20261211-1424-f/sha256-05409de5d99dd4c950b32a47b671444be86b19bf7aa2caca86d9ddf71d7d1535"
+  }
+ ],
+ "legacy_aliases": {
+  "v2.2": [
+   "yudi-probe/1/ufsgeo/source/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-b97147bfaa15aa8e72ad76c15b7e27b930d299baa77326ccad88b341631b9b85",
+   "yudi-probe/1/ufsgeo/efi/v2.2-legacy-g1239/cont-batch-20261211-1239-g/cfg-default/sha256-43c9909eea0f5e8a316faae8379dbe1d7781059b816d806d39b3879d68315b9f",
+   "yudi-probe/1/ufsgeo/parser/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d",
+   "yudi-probe/1/ufsgeo/parser/v2.2-legacy-unified1248/cont-batch-20261211-1248-b/sha256-d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b",
+   "yudi-probe/1/gopx/source/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-c1e8b4f6d1559c0e0f24c2f3812418a7936d0f877c3c758e251683d7d5d2754a",
+   "yudi-probe/1/gopx/parser/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647"
+  ],
+  "probe-v22": [
+   "yudi-probe/1/ufsgeo/source/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-b97147bfaa15aa8e72ad76c15b7e27b930d299baa77326ccad88b341631b9b85",
+   "yudi-probe/1/gopx/source/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-c1e8b4f6d1559c0e0f24c2f3812418a7936d0f877c3c758e251683d7d5d2754a"
+  ],
+  "yudi-probe-v2-parsed/1": [
+   "yudi-probe/1/base/parser/v2.1/adt-probe-batch2-20261211/sha256-ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6",
+   "yudi-probe/1/ufsgeo/parser/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d",
+   "yudi-probe/1/ufsgeo/parser/v2.2-legacy-unified1248/cont-batch-20261211-1248-b/sha256-d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b",
+   "yudi-probe/1/gopx/parser/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647"
+  ],
+  "g-probe-v22.c": [
+   "yudi-probe/1/ufsgeo/source/v2.2-legacy-g1239/cont-batch-20261211-1239-g/sha256-b97147bfaa15aa8e72ad76c15b7e27b930d299baa77326ccad88b341631b9b85"
+  ],
+  "yudi-probe-v22-gopx-draft.c": [
+   "yudi-probe/1/gopx/source/v2.2-legacy-e1432/cont-20261211-1432-e/sha256-c1e8b4f6d1559c0e0f24c2f3812418a7936d0f877c3c758e251683d7d5d2754a"
+  ]
+ }
+}

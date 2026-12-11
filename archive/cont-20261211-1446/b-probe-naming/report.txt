@@ -1,0 +1,38 @@
+yudi 例行线B：探针撞号隔离命名草案（2026-12-11，UNAPPROVED）
+正式0/2、可刷0/1、DO NOT BOOT。未碰Pad，默认不编入，不替换在用
+v2.1/统一v2.2待裁/USBP/GOPX路径，不改名不改横幅，未读uuid，签名
+STOP未触，不猜值不代批，未回帖未改STATUS。依据1439联调D1-D12/
+J1-J7（45/45）+本轮逐件实算哈希；DESIGN.txt全文。
+
+结论：不裁「谁是v2.2」——裸v2.2在案指6件（D1两家之外本轮钉清：
+UFSGEO一家内部两个不同哈希的v2.2解析器efcac4d2…1239G与
+d76fa9f0…1248B统一待裁，加源码/EFI/GOPX源码+解析器），schema
+yudi-probe-v2-parsed/1四解析器共用，GOPX同一源码宏开关打两种
+横幅。草案把身份改成元组，裸号隔离。
+
+一、规则：yudi-probe/1/<family>/<role>/v<version>/<origin>
+[/cfg-<config>]/sha256-<64位>，wire/schema同带family；family闭集
+base/ufsgeo/gopx/usbp，version只在family内有效，旧号钉legacy后缀
+（2.2-legacy-g1239/-unified1248/-e1432）不重写历史。解析器修订≠
+wire修订（accepts_wire显式列）；efi必带cfg、source必带
+wires_by_config（GOPX gopx-off->base v2.1）；可变状态不进身份
+（UNAPPROVED/latest拒，批准不该断引用）；全64位哈希+字节双钉。
+未来横幅整行精确+登记表查表，子串嗅探禁止；源码哈希构建器-D
+注入，不写字面量不填EFI自哈希（自指圆圈明说）。
+
+二、迁移对照 registry-draft.json：10件+6 wire逐件实算（base v2.1
+三件在用不动/UFSGEO 1239三件+1248统一待裁/GOPX两件默认不编入/
+USBP v2），带旧横幅/旧schema/建议schema；别名v2.2->6件、
+parsed/1->4件隔离硬拒，唯一别名可解。迁移动作零执行，须裁定另批；
+旧文件旧报告不批量改写（哈希会全断），旧日志走钉版回放。
+
+三、检查器 naming_gate.py+合成测试：已跑37、通过37、rc=0、首报错
+none（test-output.txt；真文件只读重哈希，变异全在内存）。硬拒：
+歧义别名、版本复用、同字节两身份、截断哈希、可变词、efi无cfg、
+跨family schema/横幅、哈希漂移STOP、批准标记被剥等。干净只叫
+CLEAN UNAPPROVED。
+
+四、待裁：是否采纳family内版本号、登记表维护、横幅时点、USBP同账
+与否、新schema名。未解明说：canonical id长，屏显拍照转录易错，
+FNV查错不能纠错，采纳前须议短显示+全量校验行。真机/构建注入
+未验证。每批上机仍须Tom单独批准。字节/哈希见回报。

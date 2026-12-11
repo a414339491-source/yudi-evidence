@@ -1,0 +1,50 @@
+yudi 例行线D：探针GOPX钉版缺口隔离修复（2026-12-11，UNAPPROVED）
+正式0/2、可刷0/1、DO NOT BOOT。未碰Pad，默认不编入，不改已入账件/
+在用路径（隔离副本+新件），未读uuid，签名STOP未触，不代批，未回帖
+未改STATUS。依据 cont-20261211-1446/a-pr-report.txt §2(b)/§4 未闭1。
+
+结论：缺口在隔离副本里闭合，合成57/57（原45逐行同名同PASS+新
+P01-P12），rc=0、首报错none。原1439三件与全部被钉件收尾复哈希
+零改动。本轮另查出第二个同类直载：test_joint的4份在案壳也未验
+哈希，一并钉（壳漂移同样会悄悄改45/45的含义）。
+
+一、改了什么（只在副本）
+joint_gate_pinned.py（源 joint_gate.py 13562B 84db1c42…5478）：
+PINNED 4->5件，GOPX probe_parser_v22_draft.py 43334B 全哈希
+12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647
+入表，五件统一全64位哈希+字节双钉，len!=64直接STOP；每件只读
+一次、验后从已验字节compile/JSON，关掉原门「验哈希后exec_module
+重读」窗口。diff只触文件头/钉表/_load，J1-J7与76项账逻辑零改。
+test_joint_pinned.py（源 test_joint.py 18617B 6fb2ed3c…c4f4）：
+GOPX改取mods["gopx"]，裸路径直载与importlib全删（P02查源码）；
+4壳SHELLS全钉（host_fdt含CRLF：原始字节哈希+原read_text换行归一，
+行为不变）。PIN-ADDENDUM.txt 补DESIGN短哈希：5+4件全哈希/字节/
+输出版本，身份三元组（哈希+probe_version+schema）；DESIGN原文不动。
+与b-probe-naming登记草案的GOPX哈希一致，但不采纳其命名、不改横幅。
+
+二、新用例P01-P12（变异全在临时目录，在案零写入）
+5钉全哈希+字节对盘；无直载；GOPX同长1字节漂移/追加/截断/缺失
+全STOP点名；5件逐件漂移STOP；8位短钉拒；evaluate()遇GOPX漂移
+=STOP+空账不解析；每件恰读一次（计数实证）；v2.1壳两家同出
+schema/1+2.1、只有哈希分得开（三元组实证）；4壳钉+漂移/缺失/
+短钉STOP。原45例输出行与1439 test-output逐行一致（diff空）。
+
+三、明说的代价与残余
+evaluate()仍不解析GOPX行（J1硬拒），但_load验并执行其顶层——
+GOPX坏了整门STOP，是有意fail-closed耦合+多一个可用性依赖；门钉
+与测试钉分表与否归裁定，不悄悄拆。usbp_schema2._load_v1()内部仍
+验后重读schema1，该草案本轮不改，「不重读」只覆盖本门加载。钉版
+只证跑的是这一件，不证解析正确/真机形态，不解版本号、横幅、USBP
+进section等待裁；76项单独账、GOPX 0项、PARSED_UNBOUND不变；
+合成非硬件证据，每批上机仍须Tom单独批准。是否以本副本替换1439
+联调门归裁定，本轮不替换——两份并存，引用须带完整哈希。
+
+字节/哈希：joint_gate_pinned.py 15975B
+89c2fc76cd1f5a7a8507ec658e6c78461182efc6802b5259d8d9693aa6033635；
+test_joint_pinned.py 24909B
+232c18f1a3ae285b6eea3483b096abc769ff16ec36b01d9b817301a64eb4bb77；
+PIN-ADDENDUM.txt 3581B
+4777f67144c076aea66cc5457f6f0257ef9d1b8efd94d093210cc2ba0a52fb0e；
+test-output.txt 3755B
+cfd4cadba1f36e418b7a3a7eac0cbc84c48dcbfbce1575cf4534830616981997。
+计数：钉5+壳4=9，测试57/57（原45+新12），原件复哈希13/13不变。

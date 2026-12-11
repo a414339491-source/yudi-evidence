@@ -1,0 +1,28 @@
+{
+  "verdict": "REJECT",
+  "synthetic": false,
+  "gates_in_packet": [
+    "02",
+    "03",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11"
+  ],
+  "formal_gates_passed": "0/11 (unchanged; this checker cannot pass a gate)",
+  "errors": [
+    "build_id missing/placeholder",
+    "config.DATA_MOUNT: BLOCKED_ADJUDICATION (this preflight covers only DATA_MOUNT=1 chain; withdrawal is not validated here and is not a bypass)",
+    "config.ROOT_TRUST_05_external: 07 requires external gate 05 evidence flag=1 (flag alone proves nothing)",
+    "02: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "03: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "06: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "07: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "08: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "09: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "10: BLOCKED_ADJUDICATION_OR_MISSING state=None",
+    "11: BLOCKED_ADJUDICATION_OR_MISSING state=None"
+  ]
+}

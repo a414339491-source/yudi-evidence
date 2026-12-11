@@ -1,0 +1,72 @@
+yudi D线 panic 消费方 pe_init.c 单文件只读（2026-12-11，Tom 14:19 本人放行）
+正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。范围硬守：仅流式提取
+并只读同钉归档单成员 pe_init.c，不解包其余、不执行/编译归档任何代码、不读其他
+归档文件（embedded_panic_header 头与 board_config 头均未放行、未读）；签名放宽
+STOP 未打开未应用，未动正式配置，未填猜值，未回帖，未改 STATUS。已读全 C/H 两
+报告 + A 线 a-pr-report.txt（Dot 7612006985 作资料，下以原文交叉核）。
+产物同目录：pe_init.c（受控留存，不入 PR 正文全文）+panic-wiring-draft-v3.txt
+（隔离草案不应用）+check_panic.py+check-output.txt。
+
+结论：消费方四件闭合 2/4（节点名、宽度/序）；头大小与 PLATFORM 宏在单文件内
+定不了，须另行放行对应头才闭。Dot「普通路径清空日志区、ramoops 不可直接重用」
+经原文确认且条件更细（第3节）；合格区间仍 0，硬门仍 6，01 开关维持 MISSING。
+
+1. 实体核验
+- 归档 headertars/xnu-public-headers-xnu-12377.121.6.tar.gz：18,026,277B，
+  SHA-256 3898466e5f4ba16c6e2ea291987e097792349a0b34dda89191c4b5e8da29118c，
+  与在案一致（target-context L10 / mac-bootstrap-runbook L12，6,511 条目）。
+- 单成员 xnu-xnu-12377.121.6/pexpert/arm/pe_init.c 流式提取（tar -xzOf 单成员）：
+  28,479B、960 行、SHA-256 e8dc60fafb6bcf407ceaf3ec8a6ed6237d5d927d57b87827a09136a67d6482eb。
+  补丁 hunk 坐标（L128 起）与原文 check_for_panic_log L128-216 对上。
+
+2. 四件逐项
+①节点名 闭合。L157 `SecureDTLookupEntry(0, "pram", &entry)`，注释 L149-151
+  pram{reg=...}。保留一 caveat：字面量无前导斜杠（对照 L165 "/chosen"），
+  SecureDTLookupEntry 的放置/查找语义不在本文件内——Dot 说「根 pram」，本单文件
+  只证名字 "pram"，不单独证根放置。生成器固定根集产不出该节点（H 线）不变。
+②宽度/端序 闭合。L138 `uintptr_t const *reg_prop;`、L139 `uint32_t const
+  *panic_region_length;`；目标 ARCH_CONFIGS=ARM64（baseline L147/L835）故
+  reg=2×64 位共 16B（补丁守卫 2*sizeof）、chosen 大小=1×32 位 4B；注释例 L150
+  reg 两 64 位值同向。全文件无字节交换/OSRead，L173/L176-177 直接解引用＝本机序，
+  在案 ADT 生成器全程 '<' 打包同向。**新陷阱（合成实证）**：Linux 2+2 cell reg
+  也是 16B，补丁长度守卫分不出；照抄会被解成基址 0xa700000000000000 且过全部
+  守卫去映射错误地址——「绝不照抄四 cell」从口径升级为实测危险。
+③embedded_panic_header 大小 未闭。本文件只用 struct（L82/L133/L176 等），
+  定义 0 处；字段访问推不出大小（对齐/填充未知），不猜。定义头未放行、未读。
+  故 reg[1]≥头、chosen 下限仍条件成立，大小裁定仍等头。
+④PLATFORM_PANIC_LOG_PADDR 是否为 yudi 目标定义 未闭，但边界收窄：本文件
+  L131 只 #ifdef 测它、L23 include <pexpert/arm64/board_config.h>，全文件
+  #define/#undef PLATFORM_PANIC 0 处、PLATFORM_PANIC_LOG_DISABLED 0 提及。
+  即在本文件层 DISABLED 压不住固定分支；定义与否全在未放行的 board_config/
+  机型头里。C/H 冲突（现行 BCM2837.h 补丁无 PADDR vs 旧记录 0x3C0FC000 被映射）
+  原样保留，开关收益/避害仍未定，不按任一侧猜。
+
+3. Dot 7612006985 清空声明交叉核（确认，附条件）
+- 普通路径必清：DT 分支 L173 映射 reg[0]、长度＝embedded-panic-log-size，
+  L177 gPanicSize=该长度；L214-215 CleanPoC_DcacheRegion_Force + bzero 整
+  gPanicSize。调用点 PE_create_console L547/L553，每次正常启动都走。
+- 清空跨度＝[reg[0], reg[0]+chosen_size)，不是自动整 reg[1]（reg[1] 上游注释
+  L154「not used」，补丁只拿它当上界守卫）。接全 4MiB 就清全区；接小尺寸只清
+  头部一段——但所有权问题不因尺寸变小消失。
+- 仅三类早退不清：查找/属性/守卫失败（L157-171+补丁守卫+映射空检，静默）；
+  既有 magic 'SHMC'（L196-198 共享内存控制台）；'BTRC'（L202-203 启动剖面）。
+  上次 panic 的 EMBEDDED_PANIC_MAGIC（L209-211）只 printf 一句随即被清——
+  回读方必须在 XNU 下次启动清掉它之前/之外读到，这收紧回读门（v3 门6）。
+- 裁断同 Dot/A 线：ramoops 曾存在不证所有权/可清空，不可直接重用；在案合格
+  「固件明确留给 XNU、无其他所有者」区间 0 个，ramoops 降为不合格候选，
+  草案不再把它当接线值（只留形状 '<QQ'/'<I' + MISSING 占位）。
+
+4. 草案 v3 判断（仍草案、不应用）
+编码知识门闭合，新增 ownership_clear 门顶替，阻断硬门仍 6：节点生成/放置、
+大小（头）、所有权与可清空、内存排除+pool 挖洞、固件路线、回读；④PADDR
+另挂未决。同落规则不变（全落或全不落）。解除需：放行头文件闭③④（另批申请，
+本批不扩围）、运行时 FDT/ABL 所有权实据、路线与排除定版、生成器代码+隔离验收、
+合规回读。否定条件同 C 线第5节，另加：无「清前回读」路径则收益为零。
+
+测试：check_panic.py 实跑 29 项通过 29 项 rc=0，第一条报错无（check-output.txt）。
+覆盖归档/单文件哈希、逐行断言（L23/131/138/139/157/165/169/173/177/196-215/553）、
+③④缺席实证、无字节交换、补丁守卫、合成消费方复刻 5 例（头大小为合成输入明标；
+好例/超界/过小/四 cell 陷阱/大端）、草案门数。检查器不打开归档其他成员。
+尚未验证：头大小、PADDR 定义、查找放置语义、运行时占用/保留、回读、编译/真机一切。
+是否需要 Tom 批准：本批已在放行内办结；闭③④须另行放行对应头单文件（未申请
+扩围、等编排），区间/路线/大小裁定与真机采集同前须 Tom/Dot 裁。

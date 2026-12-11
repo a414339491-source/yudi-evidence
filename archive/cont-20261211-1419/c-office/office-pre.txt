@@ -1,0 +1,7 @@
+CONNECT status: HTTP/1.1 200 Connection Established
+TIME 2026-12-11T14:20:02.486696+08:00
+DEST [REDACTED_PATH] exists= False
+ROOT [REDACTED_PATH] files= 20 bytes= 228239
+ROOT [REDACTED_PATH] files= 14 bytes= 36256
+SIX {'01-tier01': False, '02-fastboot-pre': False, '03-unlock': False, '04-fastboot-post': False, '05-video': False, '06-redacted': False}
+HEAVY {'claude.exe': 0, 'node.exe': 0, 'pytest.exe': 0, 'codex.exe': 0, 'java.exe': 0, 'postgres.exe': 0, 'python.exe': 1}

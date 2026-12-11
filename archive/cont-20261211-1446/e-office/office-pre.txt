@@ -1,0 +1,7 @@
+TIME 2026-12-11T14:49:48.966464+08:00
+HOST [REDACTED] PY 3.12.10
+DEST [REDACTED_PATH] exists= False
+ROOT [REDACTED_PATH] files= 40 bytes= 306146
+ROOT [REDACTED_PATH] files= 14 bytes= 36256
+SIX_DIRECT {'01-tier01': [], '02-fastboot-pre': [], '03-unlock': [], '04-fastboot-post': [], '05-video': [], '06-redacted': []}
+HEAVY {'claude.exe': 0, 'node.exe': 0, 'pytest.exe': 0, 'codex.exe': 0, 'java.exe': 0, 'postgres.exe': 0, 'python.exe': 1}

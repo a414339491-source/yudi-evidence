@@ -1,0 +1,18 @@
+counts tools8 8 firstboot9 9 partlayout 26 tgzlist 1 total 44
+tools8_vs_B_identical 8 / 8 drift []
+bytes 6497022 5822842 362408 6143
+local_yudi_prep_samename {'SHA256SUMS': 1, 'rawprogram1.xml': 1, 'rawprogram2.xml': 1, 'rawprogram0.xml': 1, 'patch5.xml': 1, 'patch4.xml': 1, 'patch2.xml': 1, 'patch0.xml': 1, 'rawprogram5.xml': 1, 'patch1.xml': 1, 'rawprogram3.xml': 1, 'patch3.xml': 1, 'rawprogram4.xml': 1}
+ LOCAL SHA256SUMS ['[REDACTED_PATH]']
+ LOCAL rawprogram1.xml ['[REDACTED_PATH]']
+ LOCAL rawprogram2.xml ['[REDACTED_PATH]']
+ LOCAL rawprogram0.xml ['[REDACTED_PATH]']
+ LOCAL patch5.xml ['[REDACTED_PATH]']
+ LOCAL patch4.xml ['[REDACTED_PATH]']
+ LOCAL patch2.xml ['[REDACTED_PATH]']
+ LOCAL patch0.xml ['[REDACTED_PATH]']
+ LOCAL rawprogram5.xml ['[REDACTED_PATH]']
+ LOCAL patch1.xml ['[REDACTED_PATH]']
+ LOCAL rawprogram3.xml ['[REDACTED_PATH]']
+ LOCAL patch3.xml ['[REDACTED_PATH]']
+ LOCAL rawprogram4.xml ['[REDACTED_PATH]']
+registry_rows 44

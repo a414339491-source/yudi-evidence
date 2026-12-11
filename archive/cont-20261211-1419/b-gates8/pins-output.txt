@@ -1,0 +1,12 @@
+PASS gates11_sources
+PASS gates11_8plus3
+PASS chain_report
+PASS format2_report
+PASS fields_v1
+PASS board_draft
+PASS defconfig_draft
+PASS baseline
+PASS storage_script_isolated
+PASS starter_isolated
+PASS ramblock_source
+summary ran=11 pass=11 fail=0

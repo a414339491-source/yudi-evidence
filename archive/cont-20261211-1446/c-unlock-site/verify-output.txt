@@ -1,0 +1,27 @@
+30sum PASS
+gates PASS
+battery_blank PASS
+no_checked PASS
+checklist28 PASS
+groups5_9_8_6 PASS
+T1-8 PASS
+P1-8 PASS
+S1-9 PASS
+stop_refs PASS
+est1080 PASS
+est4k PASS
+est_dual1080 PASS
+est_dual4k PASS
+estimate_labelled PASS
+60fps PASS
+defaultA PASS
+anti PASS
+no_prebuild PASS
+22_boundary PASS
+privacy PASS
+no_pad_drill PASS
+no_executable_lines PASS
+no_code_fence PASS
+cross_ref PASS
+ran=25 passed=25 failed=0 first_error=none
+checklist_items=28 rehearsal_chars=3259 checklist_chars=1331

@@ -1,0 +1,72 @@
+yudi 探针全清单 x 统一解析器离线联调设计（UNAPPROVED，2026-12-11 线B）
+键盘0/1、USB0/1、显示0/1、可刷0/1、DO NOT BOOT。未碰Pad,零MMIO/I2C/
+RPMh/SPMI访问,默认不编入,不替换在用v2.1探针/解析器、不替统一v2.2
+（待裁）/USBP schema2/GOPX草案定版,未读uuid等未放行件,签名放宽STOP
+未触,未回帖未改STATUS。合成样本非硬件证据。
+
+一、现状三家（本轮实测,不是转述）
+A 统一解析器v2.2 d76fa9f0…（1248,待裁未替换）:66行型,v2/v2.1+UFSGEO
+  8+IMAGE包含校验,schema名仍 yudi-probe-v2-parsed/1。
+B USBP schema2草案 05409de5…（1424F）:12行型,5批,委托钉版schema1。
+C GOPX草案 12dcb24b…（1432E,默认不编入）:v2.1副本+7行型,无UFSGEO、
+  无IMAGE包含校验,schema /2-draft,横幅 v2.2-gopx-draft。
+清单 inventory c9655884… 76项只是键盘/USB:探针本体/UFSGEO/GOPX字段
+一项都不在内（X08）。所以「全清单联调」真实形状=76项账 + 三家行型
+对撞,不是把76项喂一个解析器——统一解析器对76项的行型一家都不认。
+
+二、为什么做联调门不做合并解析器
+合并要先裁:下一个版本号归谁（两个v2.2已撞）、横幅/schema名、探针
+构建开关、USBP是否进同一section、校验和与运行绑定。这些是裁定项,
+例行线不替Tom/Dot定。joint_gate.py 因此只做:各家走各家钉版解析器
+（哈希漂移STOP）+ 清单层规则J1-J7 + 76项账（collected/
+absent_recorded/partial/missing/no_parser/blocked_no_row_type,值缺失
+一律字符串"missing"+理由,absent与missing分账,零null零猜值）。
+
+三、不一致清单（D1-D12,括号内=测试实证）
+D1 两v2.2撞号:统一版按横幅含"v2.2"判版,GOPX日志被判2.2然后因未知行
+   +缺UFSGEO被拒（X01）;反向UFSGEO日志被GOPX版判版本"2"被拒（X02）。
+   行型差集8/7（X03）,schema名也撞（统一/1 vs GOPX/2-draft,X04）。
+   裁定前任何一家都不能叫「唯一v2.2」。
+D2 统一版对section外行只计数不解析:USBP整批贴在[probe-v2/end]后
+   valid且消失（X05）。真采集若同屏顺序输出,最危险的静默丢数。J1拒。
+D3 无运行绑定:probe section与USBP块无共同id/时间/哈希,拼不同轮次
+   无从发现;USBP无校验和（end fields=只数行,raw=翻一位照过H12;
+   cdb-head的fnv是快照FNV、无冗余源）。故干净结果只叫PARSED_UNBOUND。
+D4 VBUS覆盖不查:schema2只查len(obs)==n(n=1..8),1行charger或3行
+   charger都complete（H01）,清单是3条件。J4降incomplete+逐项missing。
+   ma=na落None不是"missing"（J05）。
+D5 CMD DB硬门降anomaly:identical=0/坏magic照complete（H03,清单明写
+   两遍不一致即弃）;rsc hdr_off出区anomaly-only、data_off根本不查
+   （H05/H13,设计注释说每偏移对0x20000查）。J7硬拒。
+D6 cdb-error语义反:schema2把干净cdb-error叫complete（H07）;error在场
+   跳过全部完整性查,error+整份半快照也complete（H06）。J6:干净=
+   incomplete+14项missing,带半份=硬拒。
+D7 SMMU:schema2 sorted()后才查组号,倒序转录照过（H08,J5拒）;p1b2
+   的n与p1b1 IDR原值无绑定、本层无钉版IDR解码,N来源只能明标missing
+   （H09）,不发明解码。一行smmu-grp=2清单项（T04）。
+D8 try行松:cdb-head前任意try名照收,vbus里try行被无条件清pending
+   吞掉（H10）。J3:p1c恰['cmddb'],p0零try。
+D9 无解析器7项:KBP/GENI 4（地址在案、行型未定）+含写KB 3（bringup
+   专行待批文）;阻断14 parser NONE（T03）。升版/联调都不许偷渡（R02）。
+D10 清单文本陈旧:parser列仍写「schema须升版28->34/10->12」（T02,
+   schema2草案同日已在,只是未采纳）;batch_order两名带后缀与item
+   batch名不一致（X07）。表本体对账全等:GCC34/IDR2 id+序+地址、
+   CMD DB 12名（T01）。
+D11 忠实坏值valid:bad-magic FDT、map unavailable、mrs-skip都valid
+   （C03/C04）——valid=转录自洽,永不等于可用/可启动;截断类
+   （memrsv/mem-reg truncated、host-no-dtb）硬拒（C05）。
+D12 覆盖账:在案壳（QEMU v2.1/host/v2.2/synth UFS）只覆盖54/66,
+   12种（mp/gop_absent/image_absent/mrs_skip/fdt_magic/fdt_base/
+   memrsv/两trunc/memreg_unparsed/map_unavail/host_no_dtb）从无样本;
+   本轮变体补齐66/66（C01/C02）,USBP 12/12（C06）,GOPX 7/7（C07）。
+   变体是合成行,不是真机形态实证。
+
+四、裁定建议（只建议,本轮不应用）
+1 版本号先裁:UFSGEO与GOPX谁是v2.2、另一家改什么号,schema名同步;
+  横幅判版改精确匹配,不用子串"v2.2"。
+2 采集格式先裁:USBP进section内（共FNV）还是独立块+自带校验和+
+  运行id;不定这条,联调永远PARSED_UNBOUND。
+3 schema2采纳时把J3-J7并入本体（或明说anomaly口径不改、由门兜）;
+  KBP行型与探针同批批。
+4 清单扩围与否:76项外探针/UFSGEO/GOPX字段是否入同一账。
+每批上机仍须Tom单独批准;本门不是批准。

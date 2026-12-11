@@ -1,0 +1,52 @@
+TIME 2026-12-11T14:50:25.103815+08:00
+DEST|report.txt|3049|3cd87a8270a2a1e6d6601864c40347268c30c6f86a8442900e4c4e3072a444f3
+DEST|site-checklist-UNAPPROVED.txt|3125|f444adb409bf9fada1475d3dd7cf129c9100a939f930843603871c717363cad6
+DEST|unlock-site-rehearsal-UNAPPROVED.txt|8525|ac1635a21766e0174c3b56ed058784e0c635f3ec04b9304e199a1cecd76d8f5a
+DEST|verify-output.txt|482|e248bd259955890578d3468a95e698bfc1d4fa762897bd4e8ef86dd254987880
+DEST|verify.py|2753|e6081e286d8e6deb94f3cf38f39666b22c7c6a2bff870d079c953ff5181dcdad
+BOXES 28 FILLED False CHECK_UNAPPROVED 1 REHEARSE_UNAPPROVED 3 BATTERY_BLANK True CHECK_LINES 41 REHEARSE_LINES 88
+CONTROLLED files= 45 bytes= 324080
+OLD_EXCL_NEW files= 40 bytes= 306146
+OLD|01-probe-p1-p10-reconciliation-and-template.txt|4690|0a6257a8f5cc6f1827c2caad46dd591d0b8b2b43c97c0888ee2d36b11cf31743
+OLD|02-anti-card-session-log-rollback-checklist.txt|4588|e2ab451b7bb8f289ca53e7ada8bf2eb7d892922d4c071f2b665a4d07851bfb96
+OLD|05-reboot-archiving-and-command-card.DO-NOT-EXECUTE-20261211.txt|1073|49895c26f5d67e2bd8531df85e45fd51b5333120e8975df4f60a84cdc8257972
+OLD|05-reboot-archiving-and-command-card.txt|6278|1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821
+OLD|command-card-draft.txt|1545|3da6b46ce9f0d4b205ca05c76cb0a11e14bc42c40de4b928fa4b039ed0bb3e08
+OLD|d-office-rollback-manifest.txt|14479|382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2
+OLD|decisions-onepage-20261211-1432-UNAPPROVED\decisions-onepage-recommended-UNAPPROVED.txt|4883|362f2f3171404f7091be8e166c4a04da1206219ca4edfeff9efd44ab16161c11
+OLD|decisions-onepage-20261211-1432-UNAPPROVED\report.txt|2921|149c35c46e9d199169eda4d4951cf42999353fd4a9711aa[REDACTED]a5749c
+OLD|decisions-onepage-20261211-1432-UNAPPROVED\verify-output.txt|1069|51b6a30076e01b2e7e29ff0bfdd4ee3fbc41df8cb4310134274306fe85f58d3b
+OLD|decisions-onepage-20261211-1432-UNAPPROVED\verify.py|2150|a2618bb0f307058399362acd2a08096e93d24332d82934322f2b5e3d130056ef
+OLD|g-probe-parser-v22.py|47554|efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d
+OLD|hash_gate.py|1912|9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97
+OLD|log-transcript-template-v2.txt|1338|4ebe30b0401e1b96b1826973c928a2cb7e8740e7d4177240718641fbf11f7cba
+OLD|make_1b_commands.py|3709|1e780ea175b6ae9aebe0410d3e8bfc8e9e2cf0b0c7433e7dd4a56611abd6a7a4
+OLD|offline-gates.py|1362|9d7732e9ca0dd2a5e5883889a490e889a050505a756231e5ffdbfe56a8dfd18d
+OLD|offline-tools-v2-20261211\offline_tools.py|7753|158e4012e7e793a9140167837b4d9dcdc169ae7c996d098e3f870eb8df20085d
+OLD|offline-tools-v2-20261211\test_offline_tools.py|3353|d675cd4d81eca73001b2a5b5378c7b88d8364c8754fddc87427fa13325d8a7fc
+OLD|offline_tools.py|4655|3a84df6a6d96744c6209c80e9376f17d5b92b70b7cb179b5b083a9f744719334
+OLD|partition-template.json|36256|d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789
+OLD|probe_parser.py|26236|a1a55570420e8ba1c4713f93e70571fa4166c5929e74b283d10d7d977567e0e7
+OLD|probe_parser_v21.py|32005|ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6
+OLD|rehearse.py|3450|fbedaf61a933abdf2e899b0f28e902823bb8899f993ce497d550cd5a65b7d136
+OLD|test_offline_tools.py|1899|2cb08494585191732e9b2fa5b8eaef20c875f1a04f89ebf749b55595193e8351
+OLD|unlock-day-run-sheet-draft-20261211.md|24104|94756f409627972440f61b46a98f99d2a1054142a2762d31ec07db7352323694
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\b-unlock-path\path_gate_draft_UNAPPROVED.py|5701|6b9b3e1fea750c46c50bd5a5b2ea0341ebc65047dd6e8d0e6cb2703419e35dae
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\b-unlock-path\report.txt|3638|0dac68c2c9e74e3e0f765942c2d3f884c59c23e003d87ef148c47db157919700
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\b-unlock-path\test-output.txt|3211|2469c94e94def5641cf6609a582c53ce920e2483b78806944588a5df2cf16c35
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\b-unlock-path\test_path_gate.py|3348|936e4f9f60537f7d565b907a09542127c42dd244a98996e80bebdf63001af5b5
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\b-unlock-path\unlock-path-corrected-draft-UNAPPROVED.txt|8254|97aa9c990dc9098e9ebbfc4f3b530f916cc13aaca007e59117b85653181ab187
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\e-six-dirs\office-readonly.txt|2352|6ed7090cd8d2356fbf0b9e8086c153f2ab07bc4294b41d1c6fe037f77207dbad
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\e-six-dirs\report.txt|7035|5b6b3022b5a09144a102ce93fcfe6d044c2f5682db19dc1554c31588e4254b83
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\e-six-dirs\six_dirs_gate_DRAFT_UNAPPROVED.py|4887|862fe7f636a6d4fa075e1e463e9912f67de0326429edabfded7eb2882bc1c52e
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\e-six-dirs\test-output.txt|2103|c91988167200d0f9a9f51df1906416df89693c4fa2003e3f621dd1ff04ef7d20
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\e-six-dirs\test_six_dirs.py|2778|1cfac24e85ef225e3e6e59f154709f7616887cd5a5e9d47f76b1b3c3eb42480f
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\f-decisions\approval_format_gate_vocab_PROPOSAL-UNAPPROVED.py|5961|4a65d3ad4ad07069efaa8d2d1a6492919a0d378c873081d8c69127b054da2695
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\f-decisions\decision-checkbox-UNAPPROVED.txt|2302|9c9077b2307a54980e894d4b8543ad6296b77c60b720f6999b2feec999395ea5
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\f-decisions\report.txt|8118|ecb8ad1e3359147d31c1167dfcf4d03f152b2ba7f223faeb736c931c0b6122c1
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\f-decisions\test-output.txt|1562|3840518b5eb58ba7f8a79e80b65df815d47ce00c05d4fef4efb8f968a399cd63
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\f-decisions\test_vocab_proposal.py|2960|6dc750b53b23ec7d015be881bcbf9ef5b21fdeca99b53fe69a55fb52aa3ffa94
+OLD|unlock-proposals-20261211-1412-UNAPPROVED\f-decisions\vocab-patch-UNAPPROVED.diff|2674|8483bda6c3fd9a4b86dcecd7205c2b3913dab27bca21a04ec6f0556fdd64b43f
+DRILL files= 14 bytes= 36256
+PYCACHE_IN_DEST False
+SIX_DIRECT {'01-tier01': [], '02-fastboot-pre': [], '03-unlock': [], '04-fastboot-post': [], '05-video': [], '06-redacted': []}

@@ -1,0 +1,62 @@
+yudi 例行线C：键盘/USB 真机探针总清单合并（2026-12-11，离线文本/合成）
+键盘0/1、USB0/1、可刷0/1、DO NOT BOOT。未碰Pad,零MMIO/I2C/RPMh/SPMI实际
+访问,不猜电压/地址,默认不编入探针,不改在用探针v2.1/解析器路径,未回帖
+未改STATUS,未读未放行头,签名放宽STOP未触。全部批次 UNAPPROVED,每一批
+上机均须Tom单独批准;本清单不是批准,没实测一律未验证。
+
+依据(已读):STATUS尾部(至14:19)、usb-probe-20261211-batch2e(报告+设计表
+本体,三级五批30/30)、usb-gates-20261211-1334(六门29/29)、keyboard-se13
+(se13报告+probe-v2-keyboard-item+se13_clock.h偏移)、keyboard-a1-wiring
+(31/31)、keyboard-main b-report、cont-20261211-1341 c电压报告、
+keyboard-cmddb、probe-parser-20261211、adt-probe-batch2(探针v2.1严格零
+MMIO,拒未知行)。
+
+产出:merged-list.md(逐项九列:设备/字段/读法/副作用等级/前置证据/批准
+批次/挂死处置/解析器行型+id)、inventory.json(机读,含addr/window/
+depends_on/conflicts)、build_inventory.py、validate.py、test-output.txt。
+
+计数(项=字段/参数化字段族:SMR[n]算1、VBUS按条件3、CMD DB按名12;
+XHCI ABI无探针字段不计项不凑数)
+总76。等级:纯观测3/普通读59(在批56+阻断3)/副作用读6/含写8。
+批次:p0-vbus 3、p1a-gcc-merged 34、k1b-se13-geni 4(条件批)、
+p1b1-smmu-idr 2、p1b2-smmu-smr 2、p1c-cmddb-merged 14、
+w-kb-rom 3(含写隔离)、NO-BATCH-BLOCKED 14(无行型)。
+序:P0 -> GCC -> GENI(钟开才跑) -> IDR -> 离线定N -> SMR -> CMD DB ->
+写批(硬门齐才)。转录量:GCC约70行、SMR上限242行/11页、CMD DB约46行。
+
+合并裁定与冲突(C1-C9全文在清单尾)
+1 同窗合并两处,代价明说:GCC USB28+SE13 6=34一窗一批(GDSCR打头挂则
+  全停)、CMD DB USB10名∪键盘QUP1/SN3=12(五名SN2/SN0/SH0/MC0/ACV去重,
+  两遍128KiB只读一次)。两处都破原解析器硬核(n=28/n=10),USBP schema
+  必须升版且与探针同批并入;在用v2.1拒未知行,本轮不动在用路径。
+2 共享投票0x162008只读一次:USB SE5 BIT15/AHB6,7+键盘SE13 BIT27/AHB
+  20,21同快照;写批RMW须保对方位、绝不与只读批同跑。
+3 DFSR不冲突:USB排除只辖无DFS路径的USB RCG,SE13 DFSR(CMD+0x14)在案
+  入表;SE5 DFSR/GENI偏移不在案,不借SE13平移。
+4 SE13 GENI独立条件批:原键盘项把GCC+GENI快照写成一包,合并时按USB件
+  「无钟读GENI无意义也不安全」拆开——p1a证branch+M/S AHB钟开才跑4项
+  (FW_REV/IF_DISABLE/SER_M_CLK_CFG/SCL_COUNTERS;CLK_SEL不在原清单不擅加)。
+5 含写隔离:w-kb-rom仅时钟bring-up写+ROM id{0x5c,0x04}+state{0x5c,0x05}
+  各一次,不发verify/boot/控制/固件,首轮不reset;当前L13C工作电压硬缺
+  (init2.7V/约束2.700-3.544V不许冒充)=必然skipped、0写。reset时序/
+  原始帧另案无批。I2C ACK 0x4f/0x42、SPMI gpio7同为含写无批。
+6 副作用读6全无批无行型:glink、USB轨态、DWC3/PHY、SMMU TCU/TBU/CB、
+  键盘轨回读、ICC票态(后四语义未证,按副作用读管控明标)。
+7 rail:L13C/L12C共供DSI不改压不关轨;USB四轨不重叠但RPMh通道同;
+  CMD DB条目!=轨态/电压/票值,CMD DB跑完也不解L13C电压。
+8 SMMU同一快照答三线:USB SID0/UFS 0xe0/键盘qupv3_1 0x43(原USB件只记
+  两线,键盘0x43出自b-report原厂iommus)。
+9 顺序污染(新标):P0插外设/充电可能改USB钟/GDSC态,批准文须定GCC基线
+  在插外设前采或明标条件一致,不许把污染快照当ABL基线。TLMM同窗
+  0xf000000(USB206/207+键盘六脚)偏移全缺,补齐后一窗一批。
+
+校验:validate.py实跑23/23 PASS rc=0 首报错 none。查:九列字段齐/等级
+枚举/全UNAPPROVED/含写与副作用读不入只读批/阻断无行型而在批必有/
+一窗一批/寄存器不重/投票恰一次/排除偏移不回潮/地址在窗对齐/CMD DB
+并集12名+SN3围栏/GENI与SMR依赖/L13C门/GDSCR打头,加14个合成变异
+(ROM偷渡只读、批准偷渡、双窗同批等)逐一被抓。合成校验非硬件证据。
+
+仍缺不变:L13C工作电压/ICC票态/pinctrl/总线速率/ABL SE态、repeater料号、
+TCXO实测/AHB2PHY、SMMU所有者、VBUS固件实证、XHCI/IOHID ABI、映射属性/
+EL/XPU。批准轮还须定:USBP schema升版件、KBP行型、转录预算、P0基线条件。
+字节/SHA-256以回报为准。

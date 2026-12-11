@@ -1,0 +1,31 @@
+PASS archive size 18026277
+PASS archive sha256 = in-case 3898466e...
+PASS pe_init.c 28479B 960 lines sha e8dc60fa...
+PASS L23 includes board_config.h
+PASS L131 ifdef PADDR only
+PASS L138 reg_prop uintptr_t
+PASS L139 panic_region_length uint32_t
+PASS L157 lookup literal pram no slash
+PASS L165 /chosen with slash
+PASS L169 embedded-panic-log-size
+PASS L173 map reg[0] x chosen size
+PASS L177 gPanicSize = chosen size
+PASS L196-199 SHMC early return
+PASS L202-204 BTRC early return
+PASS L209-211 prior panic printf only, falls through
+PASS L214-215 CleanPoC + bzero whole gPanicSize
+PASS L553 called from PE_create_console L547
+PASS item3: struct never defined in file
+PASS item4: no #define/#undef PLATFORM_PANIC, no DISABLED mention
+PASS no byte-swap/OSRead/endian conversion in file
+PASS patch guards 2*sizeof / 1*sizeof / null map
+PASS baseline ARCH_CONFIGS=ARM64 + BCM2837
+PASS synthetic good <QQ+<I accepted, cleared=chosen not reg[1]
+PASS synthetic chosen>reg[1] rejected
+PASS synthetic chosen<header rejected
+PASS TRAP Linux 4-cell is also 16B (length guard blind)
+info linux4cell_decoded=('0xa700000000000000', '0x80000')
+PASS TRAP Linux 4-cell passes guards at WRONG base
+PASS synthetic BE <QQ wrong base
+PASS v3 not applied, 2/4, 6 gates, ramoops unqualified
+summary ran=29 pass=29 fail=0 first_error=None

@@ -1,0 +1,62 @@
+yudi 例行第二批F panic回读门v2评审草案+USBP schema升版（2026-12-11，UNAPPROVED）
+正式双内核0/2、四前置0/4、11门0/11、键盘0/1、USB0/1、可刷0/1、DO NOT BOOT，
+未碰Pad。不替换在用件：f门v1/挖洞门/探针v2.1/schema-1解析器未动（收尾复算
+v1与schema-1哈希与在案一致）；未读未放行头、签名/AMFI放宽STOP未触、不填
+真实值、默认不编入、未回帖未改STATUS。依据b-panic-pool、f-panic-gate、
+c-probe-merged、d-panic-headers加schema-1设计件本体核准表/语法。
+
+结论：两件草案办结，账面不变——合格区间仍0、硬门仍6、③188+U/④未闭、
+现状形状经v2必然硬停；合成全绿只证门与解析逻辑。
+
+①f门v2隔离草案（panic_gate_v2.py，synthetic专用，formal恒STOP）
+缺口1双origin：固件/启动器两origin原样收，region.origin须等于重算交接的
+origin，改标签不可能；两origin×独占路线U/X四组合合成好例全过，启动器配
+继承pool仍拒。缺口2关键修正：b线建议的「收交接哈希」单独不够——哈希只证
+完整性不证来源，伪造记录再正确哈希纯哈希门照放（测试G08实证本版拒之）；
+无可信登记处/签名通道，故v2收完整挖洞证据包、自己重跑哈希钉版挖洞门重算
+交接再核哈希，钉版漂移即STOP不降级。五旧布尔（firmware_explicit/
+pool_excluded/adt_excluded/clearable/clear_consequence_assessed）删出schema、
+出现即拒，全由挖洞证据包导出；顺带纠v1混账——路线U不是排除清单，v2不要求
+排除声明。仅runtime_placement_confirmed仍是挂哈希的声明（明标残余）。新增
+跨门两钉：region=挖出的洞+chosen、两门consumer逐字相同。188+U不编入门
+（188靠未证宏假设、U未知，下界也不进门）。不回归口径明说：字面v1好例v2
+必然拒（有意收紧，v1本体未动仍收它）；按迁移规则剥布尔+补挖洞包必过，
+v1负例五变异双门对照仍全拒。无静默升级。
+
+②USBP schema 2（usbp_schema2.py，设计件默认不编入）
+只变C2/C4两处、行语法原样：p1a-gcc-merged n=34（前28顺序/偏移逐字同
+schema-1、GDSCR打头、qup_vote改名qup_vote_shared只读一次、尾加SE13六字段；
+SE13 DFSR在、SE5 DFSR无字段不平移、SE13不发明gate号）、p1c-cmddb-merged
+n=12（QUP1插四轨后、SN3末位、五名去重；QUP1/SN3无slave/len预期不发明，
+SN3缺席正常/在场anomaly永不必需）。表与C线inventory逐项对账id/地址/顺序
+（U25）。p0/p1b1/p1b2不变；GENI/KBP/含写与副作用批本版仍无行型，升版不偷渡。
+兼容=按(schema,batch)精确分发零别名：schema-1委托哈希钉版冻结解析器（不
+重实现，旧28/10样本实测仍完整），schema-2拒旧批名/旧计数/旧字段名；记录
+不升版转换，28样本缺SE13是没采不许补null，改名只登记不改写证据。采纳须
+解析器与探针同批批准同批并入，每批上机仍须Tom单独批准。
+
+测试：已跑49、通过49、rc=0、第一条报错无（test-output.txt）。门24：四组合
+好例、v1字面拒/迁移过/负例对照、现状硬停、188+U形状、伪造交接自哈希、
+布尔替代、挖洞拒传导、改标签、洞/consumer/binding不一致、ramoops、候选、
+④已定义、四cell、回读时序三负、旧布尔、非合成/自批/畸形。USBP 25：自检、
+34/12好例、旧28/10样本、批名/计数/字段名串版、缺字段/重票/错址、SE13挂死
+定位保留部分、anomaly非error、SN3/QUP1、未知/重名、cdb-error、无行型批、
+schema3、不变批、end计数/未知行/无try、aux不一致、分页行、inventory对账。
+
+尚未验证：③确切头大小、④PADDR、放置语义、真实区间/池界/路线/回读、生成器、
+SE13/QUP1/SN3真机值、映射/EL/XPU、编译/真机一切。
+是否需要Tom批准：本批UNAPPROVED不应用；v2转正、schema-2与探针同批并入、
+③④放行、真实证据包与每批上机均须Tom/Dot另批。
+
+产物字节+SHA-256（命令直出）：
+ 6985 DESIGN.txt
+12616 panic_gate_v2.py
+14056 usbp_schema2.py
+19010 test_all.py
+ 2730 test-output.txt
+55397 total
+6e01677bbd99c49c8a3f8a698551f7e7791d8076f1e78be20a175a4c0ce59fee  DESIGN.txt
+4368273c5fd25c8128cfd82a72e78895546208e1212b180d1d880a5e61a91ceb  panic_gate_v2.py
+05409de5d99dd4c950b32a47b671444be86b19bf7aa2caca86d9ddf71d7d1535  usbp_schema2.py
+65cbc7064fe1e7122d31bb06f7d512e3b1021efe44389b5a0aaed7c588979ff6  test_all.py
+e1a94f374dc20abde3bf04fa09812492e9bc7f7ffa0ef8dfbad9f51a87a2aeaa  test-output.txt

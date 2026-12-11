@@ -1,0 +1,18 @@
+PASS ok-pre-only rc=0 :: PASS format-only dry-run: signature/identity/time NOT verified; this is not an approval; device_actions_run=0
+PASS ok-pre-post-battery-yes rc=0 :: PASS format-only dry-run: signature/identity/time NOT verified; this is not an approval; device_actions_run=0
+PASS synthetic-refused-no-drill rc=20 :: STOP synthetic/unapproved sample refused outside drill mode
+PASS scope-free-text rc=33 :: STOP SCOPE_PRE_POST not in PRE_ONLY|PRE_AND_POST
+PASS scope-contradicts-box rc=33 :: STOP SCOPE_PRE_POST contradicts ticked scope box
+PASS battery-read-vocab rc=34 :: STOP BATTERY_READ not YES|NO
+PASS battery-read-contradicts rc=34 :: STOP BATTERY_READ contradicts checkbox
+PASS battery-read-missing rc=23 :: STOP machine-head BATTERY_READ occurs 0 times, need exactly 1
+PASS date-date-only rc=35 :: STOP VALID_FROM not YYYY-MM-DDTHH:MM+08:00
+PASS date-wrong-tz rc=35 :: STOP VALID_UNTIL not YYYY-MM-DDTHH:MM+08:00
+PASS date-invalid-calendar rc=35 :: STOP VALID_FROM invalid calendar date/time
+PASS date-reversed rc=36 :: STOP VALID_FROM must be before VALID_UNTIL
+PASS date-equal rc=36 :: STOP VALID_FROM must be before VALID_UNTIL
+PASS max-sessions-zero-regress rc=23 :: STOP MAX_SESSIONS not a positive integer
+PASS empty-boxes-regress rc=21 :: STOP STOP0 no checkbox ticked; unapproved, do not connect any device
+PASS hash-mismatch-regress rc=32 :: STOP card sha256 mismatch ca98133e55ede2dfdafc9fe31c0db07ec95404a418b6fa9c556d1b944f7f0175
+PASS tiers-2b-regress rc=26 :: STOP TIERS has duplicate/unknown/unapproved code: ['1', '2B']
+TOTAL 17/17

@@ -1,0 +1,35 @@
+PASS archive size
+PASS archive sha
+PASS debug bytes/sha
+PASS board bytes/sha
+PASS debug L38 uuid include
+PASS flags options uint64 L381
+PASS version8/magic/oslen
+PASS struct L417-447 packed
+PASS union packed L436
+PASS uuid field L439, no typedef in header
+PASS all field names in struct text
+PASS bitfields sum 64
+PASS pre-uuid offsets
+PASS tail bytes 72, total 188+U
+PASS no flexible array in eph
+PASS board has no PLATFORM_PANIC_LOG_PADDR
+PASS board has no PLATFORM_PANIC_LOG_SIZE
+PASS board has no PLATFORM_PANIC_LOG_DISABLED
+PASS board has no BCM2837
+PASS board has no PANIC
+PASS 13 SoC branches
+PASS board includes only machine+H/VMAPPLE
+PASS debug no PLATFORM_PANIC
+PASS pe_init includes debug L19 board L23
+PASS pe_init DISABLED 0, ifdef PADDR L131
+PASS pe_init other includes exist L6-26
+PASS synthetic good (U sample)
+PASS synthetic chosen below header rejected
+PASS synthetic chosen>reg rejected
+PASS synthetic overflow rejected
+PASS reg shape 16B chosen 4B
+PASS 4MiB >> 188+U for any plausible synthetic U<=1024
+PASS draft 6 gates, 2/4, MISSING
+
+33/33 passed; first failure: none

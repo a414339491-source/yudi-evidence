@@ -1,0 +1,71 @@
+yudi panic 回读/所有权证据门 — 设计（UNAPPROVED，离线，合成测试专用）
+2026-12-11。正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。
+签名/AMFI放宽STOP未打开未应用；未动正式配置；不猜区间/头大小/PADDR值。
+
+依据仅两件：d-panic/report.txt、a-pr-report.txt（同批目录）。
+Dot 7612041724（第1门候选，编排侧转告）：本线未直拉、未核对原文，任务材料
+未给本线已验证的直拉通道，故明标待E线对账；其内容一字未编入门里。设计
+口径不受其影响：候选不等于所有权实据，见门B1。
+
+总姿态
+- fail-closed：缺字段、未知、未声明、畸形输入一律产生停因，不抛异常、不放行。
+- 本版只收 synthetic=true 的合成证据包；非合成包直接拒。evidence_ok=true
+  只表示合成包内部齐全，formal_authorization 恒为 STOP_UNAPPROVED；输入包
+  自称已批准也拒。真实使用须另行评审出新版，不许改输入字段解锁。
+- 四段（consumer/region/encoding/readback）须同一 binding_id，防跨目标、
+  跨构建拼证据。各段实据须带 SHA-256（合成测试用假哈希占位）。
+- 本门不闭合节点生成器、固件路线两道硬门（d-panic 硬门仍6），只管证据侧。
+
+门A 消费方与③④硬停
+- 节点名须 "pram"；放置语义须另有闭合证据（d-panic 只证字面量、根放置
+  有 caveat），未闭即停。
+- ③ embedded_panic_header：status=CLOSED + 正整数 size_bytes + 证据哈希，
+  三者缺一 HARD_STOP；status=GUESSED 同停。门内无默认头大小。
+- ④ PLATFORM_PANIC_LOG_PADDR：status=CLOSED + defined_for_target 为明确
+  布尔 + 证据哈希，缺一 HARD_STOP。若闭合结果为「已定义」，本 DT 区间门
+  仍停、转单独裁定——这是保守设计选择，不主张上游分支优先级（单文件
+  定不了）。门内无 PADDR 值。
+- 现状（③④未闭）必然硬停，测试03以现状形状实证。
+
+门B 区间所有权/可清空/非ramoops
+- B1 evidence_level 必须 proven_ownership；candidate/proposed/未声明一律
+  HARD_STOP_candidate_is_not_ownership_evidence——哪怕其余字段全完美也停
+  （测试04）。7612041724 的候选经E线对账后也只能进候选栏，升格须下述实据。
+- origin=firmware_explicit_for_xnu；reused_ramoops=false（ramoops 换标签
+  冒充固件区间仍拒，测试14）；exclusive_owner=XNU；other_owners=[]（未声明
+  同拒）；firmware_explicit、clearable、clear_consequence_assessed、
+  runtime_placement_confirmed、pool_excluded、adt_excluded 六项须逐项为真。
+  曾存在/静态不交固定区都不在可接受证据之列（a-pr 第2节同向）。
+- 数值：base/reg_length/chosen_size 为真整数；chosen≤uint32；
+  base+reg_length 不溢 uint64；chosen≤reg_length（清空跨度
+  [base, base+chosen) 不出区）；chosen≥③头大小。尺寸变小不免所有权
+  （d-panic 第3节），故无小尺寸豁免分支。
+
+门C 四cell陷阱
+- 长度守卫无鉴别力（XNU 2×64 与 Linux 2+2 cell 同为16B，d-panic 实测
+  陷阱），故双条件：①provenance 显式 xnu_2x64le（linux/未知/未声明拒）；
+  ②'<QQ' 解码须与独立实据的 (base, reg_length) 逐值相等、'<I' 与
+  chosen_size 相等。伪装成 xnu 的四cell字节因解码不等于实据区间被拒
+  （测试22，合成地址演示，不用真实 ramoops 值）。大端、错长同拒。
+- 残余边界（明说）：若实据区间本身就是从同一份四cell误读出来的，②会
+  自洽通过——所以②的前提是门B实据独立于该 reg 编码（固件/运行时来源
+  +哈希）；本门查不了证据真伪，只查齐全与自洽，证据真伪归采集/评审。
+
+门D 清前回读时序
+- 依据：正常启动 bzero [reg[0], reg[0]+chosen_size)，上次 panic magic
+  只 printf 一句随即被清（d-panic 第3节）。故：
+- method 只收 firmware_pre_xnu_capture / bootloader_pre_xnu_capture /
+  external_offline_capture；XNU 启动后读、magic printf 都不是回读。
+- relies_on_early_exit=false：SHMC/BTRC/查找失败三类早退不清区，但不许
+  把早退当回读路径依赖。
+- 事件日志须恰含 panic_recorded → readback_completed →
+  xnu_next_boot_started 各一次、seq 严格递增、顺序如上，且 panic 与回读
+  之间无 xnu 启动/bzero 事件。要求完整一轮（含下次启动事件）是保守口径：
+  无下次启动记录的日志证明不了「清前」，同停（测试35）。
+- capture 须覆盖整个清空跨度且带哈希；部分捕获拒。
+
+未验证/边界
+- 7612041724 原文与候选内容（待E线）、头大小、PADDR定义、放置语义、
+  任何真实区间所有权、回读通道实物、编译/真机一切，均未验证。
+- 合成测试全绿只证门逻辑，不证任何真实区间合格；合格区间仍0（两报告
+  口径，候选不改数）。

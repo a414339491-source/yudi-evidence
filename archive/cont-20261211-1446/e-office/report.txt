@@ -1,0 +1,48 @@
+yudi 第二批E PR复拉+解锁现场清单送专机（2026-12-11 14:48-14:50 CST）
+结论：水位7612536368后新帖0；C现场清单/演练UNAPPROVED 5件17,934B已版本化送专机受控区，
+双端5/5一致，28格全空。正式四前置0/4、可刷0/1、DO NOT BOOT，批准未发=停点0。
+送达≠现场就绪/裁定/批准。签名STOP，uuid未读。
+红线实执：仓先查private才拉；旧帖只存元数据、未重读正文；未回帖、未改STATUS；未碰/未接Pad，
+adb/fastboot/构建/CI一条未跑；不代批不勾选，不覆盖旧件；未预建正式六执行子目录，未送镜像/身份件。
+
+1) PR复拉（原始元数据 cont-20261211-1446/raw-e/）
+- 仓 a414339491-source/yudi-handoff：首查与收尾均 private=true、visibility=private、default main。
+- PR#2 open，comments=935、分页935条ID唯一935，head b07fd70d83e5969202cf69d6f8c3e127f4453cc5，
+  commits=1、reviews 0、review comments 0、body_len=84（元数据），updated_at 2026-12-11T06:46:57Z。
+  末帖即水位7612536368（06:46:57Z，未编辑，280字）；其后新帖0，水位时刻后旧帖编辑0。
+  收尾 since=2026-12-11T06:46:57Z 复拉只有水位帖本身，meta仍935/同head/同updated_at。
+- Issue#1 open，评论7条、末帖7456335064、updated_at 2026-12-06T11:05:16Z，无新帖/新分派。
+- 故无新实体、无新批准、无新分派，正式账一格不动。
+
+2) 现场清单送专机（只文件，轻活避让ERP；目录依STATUS尾部+1419c/1432d确认）
+- 专机14:49:48 [REDACTED] Python 3.12.10；重活 claude/node/pytest/codex/java/postgres 均0
+  （python=1为本线探针），本次仅17,934B小文件，未与ERP撞车。目标事先确认不存在，
+  exist_ok=False新建，scp rc=0，无覆盖：
+  [REDACTED_PATH]
+  源 cont-20261211-1446/c-unlock-site/ 全5件（演练文本+28项清单+verify.py/输出+report）。
+- 双端哈希逐字对账（e-office/local-manifest.txt vs office-post.txt DEST行，5/5 identical，缺0多0异0）：
+report.txt|3049|3cd87a8270a2a1e6d6601864c40347268c30c6f86a8442900e4c4e3072a444f3
+site-checklist-UNAPPROVED.txt|3125|f444adb409bf9fada1475d3dd7cf129c9100a939f930843603871c717363cad6
+unlock-site-rehearsal-UNAPPROVED.txt|8525|ac1635a21766e0174c3b56ed058784e0c635f3ec04b9304e199a1cecd76d8f5a
+verify-output.txt|482|e248bd259955890578d3468a95e698bfc1d4fa762897bd4e8ef86dd254987880
+verify.py|2753|e6081e286d8e6deb94f3cf38f39666b22c7c6a2bff870d079c953ff5181dcdad
+- 专机回读（14:50:25）：清单41行、[ ]=28、已勾0（FILLED False）、电量阈值留空__%在位，
+  清单UNAPPROVED 1、演练88行UNAPPROVED 3，目标无__pycache__。C一致性25/25为本机在案
+  （verify-output同送）；本线未在专机冒充重跑。
+- 旧件零漂移（全量，非仅抽核）：受控区送前40件306,146B → 送后45件324,080B；除新目录外
+  仍40件306,146B，逐件字节+SHA-256 = 1432d在案旧36 + 裁定一页4（40/40 identical，
+  missing=[] extra=[]），内含1412提案16件与一页4件；1329演练14件36,256B不变（残件未动）。
+  受控区/根直查正式六子目录名均无，未预建。
+
+3) 机械对账 e-office/check.py 实跑：ran=19 passed=19 failed=0 first_error=none rc=0
+check.py 3488B 1829cc54010a48692ec7bd4bc1d074dc9fec2791d8e880f722a26f0ebe56f053
+check-output.txt 606B 44cca235dd28c75505251bf03575872e5b284974bf816d858bc09d9be83eac94
+local-manifest.txt 455B 3c12a22ede6b754ddc38233515babe631832447715e9195af126ce7224ea26a8
+office-pre.txt 563B 463fa935298b478adbba3b33680b36be52d9afbaa581de6f1e52d68f2583981b
+office-post.txt 6004B 304b4840c6f6aae397f866a43d8b652ed86f1f79e6a1df475f424edd7ff03156
+raw-e/pr2-comments.jsonl 145195B c823a54192b71ba70f1c5e92618af8320c3acf587871a8febd45c8c1fce030ad
+
+未验证/上限：哈希只证文件送达未漂移，不证现场就绪——试录实拍、真机屏可读性、录像设备实际
+帧率码率、官方工具/驱动/登录态、anti与真机一切全未证，存储数为估算非实测；裁定10、电量
+阈值与整单批准全待Tom本人，停点0不变。是否需Tom批准：本批复拉+送达不需要；裁定与整单仍待本人。
+正式四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad，未回帖，未改STATUS。

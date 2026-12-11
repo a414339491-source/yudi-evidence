@@ -1,0 +1,73 @@
+yudi 探针撞号隔离命名草案（UNAPPROVED，2026-12-11 线B）
+正式0/2、可刷0/1、DO NOT BOOT。未碰Pad，默认不编入，不替换在用v2.1/
+统一v2.2待裁/USBP/GOPX任何路径，不改名不改横幅，未读uuid，签名STOP
+未触，不猜值，不代批：本草案不裁「谁是v2.2」，只让这个问题不再需要
+靠裸版本号回答。依据1439联调D1-D12/J1-J7（45/45）+本轮逐件实算哈希。
+
+一、撞号实物（比D1再多一件）
+裸「v2.2」在案指6件：UFSGEO源码b97147bf…/解析器efcac4d2…（1239G）、
+统一解析器d76fa9f0…（1248B，IMAGE包含校验，待裁）、GOPX源码
+c1e8b4f6…/解析器12dcb24b…（1432E，默认不编入）；另UFSGEO EFI
+43c9909e…。D1记两家，本轮钉清UFSGEO一家内部就有两个不同哈希的
+「v2.2解析器」（1239被1248在草案层接替，旧件仍在）。schema同撞：
+yudi-probe-v2-parsed/1由base v2.1、1239、1248三解析器全量输出，GOPX
+非GOPX时也输出它、GOPX时/2-draft。判版靠子串"v2.2" in横幅（三解析器
+同形），故GOPX日志被统一版判2.2、UFSGEO被GOPX版判2（1439 X01/X02）。
+再加一层：GOPX同一源码宏关打base v2.1横幅、宏开打GOPX横幅
+（yudi-probe-v22-gopx-draft.c:419-421）——源码哈希单独定不了wire，
+构建配置必须是身份的一部分。
+
+二、唯一命名规则（草案）
+身份=元组，显示名由元组派生，永不反过来当权威输入：
+  yudi-probe/1/<family>/<role>/v<version>/<origin>[/cfg-<config>]
+               /sha256-<64位小写hex>
+  wire:   yudi-probe-wire/1/<family>/v<version>
+  schema: yudi.probe.<family>.parsed.v<version>
+family闭集{base,ufsgeo,gopx,usbp}，role{source,efi,parser}；
+version是family内版本号（全局裸号废除），origin=批次slug，
+哈希全64位+字节数双钉（8位短哈希只许人读报告，不许进身份）。
+要点：①解析器修订≠wire修订（1248解析器吃1239的wire，两号分开记，
+accepts_wire显式列）；②efi必带cfg，source必带wires_by_config映射；
+③可变状态不进身份（UNAPPROVED/在用/latest/final等一律拒——批准了
+不该改名，改名即断哈希引用；状态另字段）；④历史号不重写：旧v2.2
+一律加legacy后缀钉死（2.2-legacy-g1239/-unified1248/-e1432），
+未来新号按family各走各的（如gopx v2.3与ufsgeo v2.3可并存不撞，
+测试36）；⑤文件名/路径不是身份，登记表里只作钉版定位。
+
+三、横幅与自哈希圆圈（草案，未应用任何源码）
+未来横幅整行精确：[probe/start] id=<source canonical> wire=<wire>
+cfg=<config> status=UNAPPROVED|APPROVED。id里的源码哈希由构建器
+-D注入，不许写成源码字面量、更不许填EFI自身哈希（两者都自指）；
+EFI哈希只钉在登记表。解析器输出同理可运行时算自身文件哈希。
+判版只许整行正则+登记表查表，子串嗅探禁止（D1病根）。旧横幅在
+采纳前照旧由各家钉版解析器+1439联调门处理，本门对旧横幅硬拒是
+设计如此（测试32），不冒充兼容层。
+
+四、冲突硬拒门 naming_gate.py（全有合成测试）
+裸/歧义别名（v2.2、probe-v22、parsed/1）隔离硬拒不猜；同family+
+role+version+cfg两哈希=版本复用拒；同字节两身份拒；截断/大写哈希、
+字段与id不一致、未知family、可变词、efi无cfg、source无映射、
+未登记wire、schema无family/跨family/复用、文件字节或哈希漂移STOP
+（不许悄悄重钉）、批准标记被剥、横幅跨family声称/未声明cfg/尾巴
+注释/拿解析器id当源码——全拒。干净只叫CLEAN UNAPPROVED，不叫批准。
+
+五、迁移对照表 registry-draft.json（10件+6 wire，逐件实算）
+base v2.1源码/EFI/解析器（de86d2bb/c45612cb/ad258302，在用不动）；
+ufsgeo 2.2-legacy-g1239源码/EFI/解析器（b97147bf/43c9909e/efcac4d2）；
+ufsgeo解析器2.2-legacy-unified1248（d76fa9f0，待裁）；
+gopx 2.2-legacy-e1432源码/解析器（c1e8b4f6/12dcb24b，默认不编入，
+cfg gopx-off->base v2.1、gopx-on->gopx wire）；
+usbp解析器v2（05409de5，分发wire1->钉版schema1/2->草案，联调门J2
+拒schema1入合并账）。每件带旧横幅/旧schema/accepts_wire/建议schema；
+别名表v2.2->6件、parsed/1->4件（隔离），唯一文件名别名可解。
+迁移动作（须裁定后另批，本轮零执行）：采纳登记表为唯一账→新构建
+注入横幅→解析器改整行查表+新schema→旧日志只走钉版旧解析器回放，
+不批量改写旧文件/旧报告（改了哈希全断）。
+
+六、待裁（不代批）
+是否采纳family内版本号（即放弃全局v2.2归属之争）、登记表放哪/
+谁维护、横幅采纳时点与构建注入方式、USBP是否同账（1439待裁2/4
+未动）、新schema名是否照草案。每批上机仍须Tom单独批准。
+未验证：真机一切、构建注入实跑、转录长行折行（canonical id长，
+屏显/拍照转录易错——FNV能查错不能纠错，采纳前须议短显示+全量
+校验行分工，本草案不假装已解）。

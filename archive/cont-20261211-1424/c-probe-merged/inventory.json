@@ -1,0 +1,1430 @@
+{
+ "schema": "yudi-probe-merged/1",
+ "status": "UNAPPROVED - every batch needs Tom separate approval",
+ "device": "Xiaomi Pad 6 Max 14 (yudi, SM8475) - NOT touched",
+ "counts_note": "item=字段/参数化字段族(SMR[n]算1,VBUS按条件3,CMD DB按名12);XHCI ABI无探针字段不计项,见report",
+ "batch_order": [
+  "p0-vbus",
+  "p1a-gcc-merged",
+  "k1b-se13-geni(conditional)",
+  "p1b1-smmu-idr",
+  "offline N",
+  "p1b2-smmu-smr",
+  "p1c-cmddb-merged",
+  "w-kb-rom(write-isolated, hard-blocked today)",
+  "NO-BATCH-BLOCKED"
+ ],
+ "items": [
+  {
+   "id": "usb_vbus_no_peripheral",
+   "device": "USB VBUS(外部)",
+   "field": "vbus cond=no-peripheral mV/mA/online",
+   "read": "外部表/USB测试器观测,无SoC事务;三条件合计<=8行",
+   "level": "纯观测",
+   "batch": "p0-vbus",
+   "prereq": "usb-gates⑤负结果(AP DT无VBUS脚,ADSP候选);基线;force-host不作条件",
+   "hang": "无SoC事务不挂机;读数异常照记(anomaly不丢),不重试插拔扩大",
+   "parser": "USBP vbus",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "usb_vbus_peripheral",
+   "device": "USB VBUS(外部)",
+   "field": "vbus cond=peripheral mV/mA/online",
+   "read": "外部表/USB测试器观测,无SoC事务;三条件合计<=8行",
+   "level": "纯观测",
+   "batch": "p0-vbus",
+   "prereq": "usb-gates⑤负结果(AP DT无VBUS脚,ADSP候选);已知低功耗外设;插外设本身改状态/充电协商;force-host不作条件",
+   "hang": "无SoC事务不挂机;读数异常照记(anomaly不丢),不重试插拔扩大",
+   "parser": "USBP vbus",
+   "conflicts": [
+    "C9:外设/充电可能改变USB钟/GDSC态;批准文须定GCC基线在插外设前采,或明标条件一致,不许把污染快照当ABL基线"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "usb_vbus_charger",
+   "device": "USB VBUS(外部)",
+   "field": "vbus cond=charger mV/mA/online",
+   "read": "外部表/USB测试器观测,无SoC事务;三条件合计<=8行",
+   "level": "纯观测",
+   "batch": "p0-vbus",
+   "prereq": "usb-gates⑤负结果(AP DT无VBUS脚,ADSP候选);充电协商态;force-host不作条件",
+   "hang": "无SoC事务不挂机;读数异常照记(anomaly不丢),不重试插拔扩大",
+   "parser": "USBP vbus",
+   "conflicts": [
+    "C9:外设/充电可能改变USB钟/GDSC态;批准文须定GCC基线在插外设前采,或明标条件一致,不许把污染快照当ABL基线"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "gdscr",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gdscr @0x49004 (USB GDSC ABL电源域态;窗内唯一S直证地址,打头)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347588,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=S(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "GDSCR挂=全停(怪窗口/映射,不怪M偏移),其余批不跑;读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "gpll0_mode",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gpll0_mode @0x0 (OUTCTRL/LOCK_DET)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1048576,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "gpll0_opmode",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gpll0_opmode @0x4 (RUN否)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1048580,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "gpll0_l_val",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gpll0_l_val @0x10 (L[15:0])",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1048592,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "gpll0_alpha",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gpll0_alpha @0x14 (alpha16b,高位=anomaly)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1048596,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "gpll0_user_ctl",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gpll0_user_ctl @0x18 (postdiv码[13:10])",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1048600,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "gpll0_vote",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "gpll0_vote @0x62018 (GPLL0投票BIT0)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1450008,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "cbcr_master",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "cbcr_master @0x49018 (ABL钟态)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347608,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "cbcr_sleep",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "cbcr_sleep @0x49020 (ABL钟态)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347616,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "cbcr_mock_utmi",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "cbcr_mock_utmi @0x49024 (ABL钟态)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347620,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "cbcr_cfg_noc",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "cbcr_cfg_noc @0x49084 (ABL态+HWCG BIT1)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347716,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "cbcr_aggre",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "cbcr_aggre @0x49088 (ABL态+HWCG BIT1)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347720,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "clkref_en",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "clkref_en @0x9c00c (clkref BIT0)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1687564,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_master_cmd",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_master_cmd @0x49028 (root off/update)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347624,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_master_cfg",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_master_cfg @0x4902c (src/hid/mode)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347628,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_master_m",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_master_m @0x49030 (M原值)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347632,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_master_n",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_master_n @0x49034 (N原值)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347636,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_master_d",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_master_d @0x49038 (D原值)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347640,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_mock_cmd",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_mock_cmd @0x49040 (mock UTMI root)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347648,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "rcg_mock_cfg",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "rcg_mock_cfg @0x49044 (mock src/hid)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347652,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "mock_postdiv",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "mock_postdiv @0x49058 (原值,解码未证)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347672,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "bcr_usb30_prim",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "bcr_usb30_prim @0x49000 (复位BIT0)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1347584,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "bcr_qusb2phy",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "bcr_qusb2phy @0x22000 (PHY复位)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1187840,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se5_27610",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se5_27610 @0x27610 (SE5分支态(按偏移命名,CBCR认定仅范式))",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1209872,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se5_rcg_cmd",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se5_rcg_cmd @0x27618 (SE5 RCG cmd(DFS件;不读DFSR))",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1209880,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se5_m_ahb_halt",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se5_m_ahb_halt @0x27004 (wrap0 m-AHB halt)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1208324,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se5_s_ahb_halt",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se5_s_ahb_halt @0x27008 (wrap0 s-AHB halt)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1208328,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "qup_vote_shared",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "qup_vote_shared @0x62008 (共享投票:USB SE5 BIT15/AHB BIT6,7 + 键盘SE13 BIT27/AHB BIT20,21)",
+   "read": "32b普通load一次,原值出,机上不解码过滤",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1449992,
+   "window": "gcc",
+   "prereq": "usb-probe-2e表 src=M(S原厂/M主线一源);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C1:与键盘vote同寄存器,只读一次同快照供两线;共享页单主(low_io),探针零RMW",
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_branch_cbcr",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se13_branch_cbcr @0x28610 (wrap1 S5 branch CBCR)",
+   "read": "32b普通load一次,原值出",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1213968,
+   "window": "gcc",
+   "prereq": "keyboard-se13:原厂时钟ID 0x72/0x88/0x89=公开gcc-sm8450同表(非真机实测);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_rcg_cmd",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se13_rcg_cmd @0x28618 (SE13 RCG CMD)",
+   "read": "32b普通load一次,原值出",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1213976,
+   "window": "gcc",
+   "prereq": "keyboard-se13:原厂时钟ID 0x72/0x88/0x89=公开gcc-sm8450同表(非真机实测);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_rcg_cfg",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se13_rcg_cfg @0x2861c (SE13 RCG CFG(CMD+4))",
+   "read": "32b普通load一次,原值出",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1213980,
+   "window": "gcc",
+   "prereq": "keyboard-se13:原厂时钟ID 0x72/0x88/0x89=公开gcc-sm8450同表(非真机实测);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_rcg_dfsr",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se13_rcg_dfsr @0x2862c (SE13 DFSR(CMD+0x14,BIT0))",
+   "read": "32b普通load一次,原值出",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1213996,
+   "window": "gcc",
+   "prereq": "keyboard-se13:原厂时钟ID 0x72/0x88/0x89=公开gcc-sm8450同表(非真机实测);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并",
+    "C3:USB排除DFSR只辖USB无DFS路径的RCG;SE13是DFS件且偏移在案,不冲突,SE5 DFSR仍不加"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_m_ahb_cbcr",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se13_m_ahb_cbcr @0x28004 (wrap1 M-AHB CBCR)",
+   "read": "32b普通load一次,原值出",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1212420,
+   "window": "gcc",
+   "prereq": "keyboard-se13:原厂时钟ID 0x72/0x88/0x89=公开gcc-sm8450同表(非真机实测);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_s_ahb_cbcr",
+   "device": "GCC 0x100000/0x1f4200",
+   "field": "se13_s_ahb_cbcr @0x28008 (wrap1 S-AHB CBCR)",
+   "read": "32b普通load一次,原值出",
+   "level": "普通读",
+   "batch": "p1a-gcc-merged",
+   "addr": 1212424,
+   "window": "gcc",
+   "prereq": "keyboard-se13:原厂时钟ID 0x72/0x88/0x89=公开gcc-sm8450同表(非真机实测);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg (schema须升版:28->34)",
+   "conflicts": [
+    "C2:GCC同窗合并"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "se13_geni_ser_m_clk_cfg",
+   "device": "SE13 GENI i2c@a94000/0x4000",
+   "field": "SER_M_CLK_CFG @0x48",
+   "read": "32b普通load一次,原值出;在案语义无clear-on-read(未真机证)",
+   "level": "普通读",
+   "batch": "k1b-se13-geni",
+   "addr": 11092040,
+   "window": "se13",
+   "prereq": "原厂SE13基址/SPI358/gpio48,49;公开GENI偏移(se13_clock.h);硬前置:p1a快照证SE13 branch+M/S AHB钟开着,否则整批不跑(承SE5 GENI无钟读无意义也不安全);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at;本窗挂不回头重试GCC",
+   "parser": "KBP try + KBP reg (新行型,须与探针同批并入解析器)",
+   "depends_on": [
+    "p1a-gcc-merged:se13 clocks on"
+   ],
+   "conflicts": [
+    "C5:SE5 GENI偏移不在案,不借SE13偏移平移;CLK_SEL 0x7c不在原快照清单,不擅加"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "se13_geni_if_disable_ro",
+   "device": "SE13 GENI i2c@a94000/0x4000",
+   "field": "IF_DISABLE_RO bit0 @0x64",
+   "read": "32b普通load一次,原值出;在案语义无clear-on-read(未真机证)",
+   "level": "普通读",
+   "batch": "k1b-se13-geni",
+   "addr": 11092068,
+   "window": "se13",
+   "prereq": "原厂SE13基址/SPI358/gpio48,49;公开GENI偏移(se13_clock.h);硬前置:p1a快照证SE13 branch+M/S AHB钟开着,否则整批不跑(承SE5 GENI无钟读无意义也不安全);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at;本窗挂不回头重试GCC",
+   "parser": "KBP try + KBP reg (新行型,须与探针同批并入解析器)",
+   "depends_on": [
+    "p1a-gcc-merged:se13 clocks on"
+   ],
+   "conflicts": [
+    "C5:SE5 GENI偏移不在案,不借SE13偏移平移;CLK_SEL 0x7c不在原快照清单,不擅加"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "se13_geni_fw_revision_ro",
+   "device": "SE13 GENI i2c@a94000/0x4000",
+   "field": "FW_REVISION_RO proto[15:8]=3门 @0x68",
+   "read": "32b普通load一次,原值出;在案语义无clear-on-read(未真机证)",
+   "level": "普通读",
+   "batch": "k1b-se13-geni",
+   "addr": 11092072,
+   "window": "se13",
+   "prereq": "原厂SE13基址/SPI358/gpio48,49;公开GENI偏移(se13_clock.h);硬前置:p1a快照证SE13 branch+M/S AHB钟开着,否则整批不跑(承SE5 GENI无钟读无意义也不安全);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at;本窗挂不回头重试GCC",
+   "parser": "KBP try + KBP reg (新行型,须与探针同批并入解析器)",
+   "depends_on": [
+    "p1a-gcc-merged:se13 clocks on"
+   ],
+   "conflicts": [
+    "C5:SE5 GENI偏移不在案,不借SE13偏移平移;CLK_SEL 0x7c不在原快照清单,不擅加"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "se13_geni_scl_counters",
+   "device": "SE13 GENI i2c@a94000/0x4000",
+   "field": "SCL_COUNTERS @0x278",
+   "read": "32b普通load一次,原值出;在案语义无clear-on-read(未真机证)",
+   "level": "普通读",
+   "batch": "k1b-se13-geni",
+   "addr": 11092600,
+   "window": "se13",
+   "prereq": "原厂SE13基址/SPI358/gpio48,49;公开GENI偏移(se13_clock.h);硬前置:p1a快照证SE13 branch+M/S AHB钟开着,否则整批不跑(承SE5 GENI无钟读无意义也不安全);映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at;本窗挂不回头重试GCC",
+   "parser": "KBP try + KBP reg (新行型,须与探针同批并入解析器)",
+   "depends_on": [
+    "p1a-gcc-merged:se13 clocks on"
+   ],
+   "conflicts": [
+    "C5:SE5 GENI偏移不在案,不借SE13偏移平移;CLK_SEL 0x7c不在原快照清单,不擅加"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "smmu_idr0",
+   "device": "apps SMMU 0x15000000/0x100000",
+   "field": "smmu_idr0 @0x20 (stream matching/EXIDS/几何)",
+   "read": "32b普通load一次,原值出,机上不盲解位",
+   "level": "普通读",
+   "batch": "p1b1-smmu-idr",
+   "addr": 352321568,
+   "window": "smmu",
+   "prereq": "usb-probe-2e④/ufs-smmu v1;DT groups=120不是硬件证明;映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg",
+   "conflicts": [
+    "C8:SMMU三线共享 USB SID0/UFS 0xe0/键盘qupv3_1 0x43,同一快照"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "smmu_idr1",
+   "device": "apps SMMU 0x15000000/0x100000",
+   "field": "smmu_idr1 @0x24 (banks/groups)",
+   "read": "32b普通load一次,原值出,机上不盲解位",
+   "level": "普通读",
+   "batch": "p1b1-smmu-idr",
+   "addr": 352321572,
+   "window": "smmu",
+   "prereq": "usb-probe-2e④/ufs-smmu v1;DT groups=120不是硬件证明;映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at",
+   "parser": "USBP try + USBP reg",
+   "conflicts": [
+    "C8:SMMU三线共享 USB SID0/UFS 0xe0/键盘qupv3_1 0x43,同一快照"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "smmu_smr_n",
+   "device": "apps SMMU 0x15000000/0x100000",
+   "field": "smmu_smr_n @0x800+n*4, n<N<=120 全组原值",
+   "read": "逐组32b load;N由IDR离线定,机上不做valid过滤(过滤=猜解码)",
+   "level": "普通读",
+   "batch": "p1b2-smmu-smr",
+   "addr": 352323584,
+   "window": "smmu",
+   "prereq": "p1b1 IDR原值+离线定N(上限120,SMR不重叠S2CR);转录上限242行11页须预算;映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at(try到组号)",
+   "parser": "USBP try + USBP smmu-grp",
+   "depends_on": [
+    "p1b1-smmu-idr",
+    "offline N"
+   ],
+   "conflicts": [
+    "C8:同一快照答USB SID0/UFS 0xe0/键盘0x43;TCU/TBU/CB不加窗"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "smmu_s2cr_n",
+   "device": "apps SMMU 0x15000000/0x100000",
+   "field": "smmu_s2cr_n @0xc00+n*4, n<N<=120 全组原值",
+   "read": "逐组32b load;N由IDR离线定,机上不做valid过滤(过滤=猜解码)",
+   "level": "普通读",
+   "batch": "p1b2-smmu-smr",
+   "addr": 352324608,
+   "window": "smmu",
+   "prereq": "p1b1 IDR原值+离线定N(上限120,SMR不重叠S2CR);转录上限242行11页须预算;映射属性/EL/XPU/try真刷屏在批准文逐项定(在案未证);一窗一跑",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at(try到组号)",
+   "parser": "USBP try + USBP smmu-grp",
+   "depends_on": [
+    "p1b1-smmu-idr",
+    "offline N"
+   ],
+   "conflicts": [
+    "C8:同一快照答USB SID0/UFS 0xe0/键盘0x43;TCU/TBU/CB不加窗"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_head",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "head version/magic/FNV/两遍一致",
+   "read": "整区128KiB读两遍进RAM逐字节比对,不一致即弃;机上有界抽取不倾倒不写存储",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "原厂aop_cmd_db_region S;映射WC/NC未证+ABL后可达性/EL+两块128KiB RAM,批准文定;复用se13_cmddb界检",
+   "hang": "读前刷 try 行;挂死=停、不重试、不扩大,try 行点名定位,保留已读部分,解析器报 incomplete+hung_at;界检失败只出cdb-error停,不出半份猜值",
+   "parser": "USBP cdb-head / cdb-error (schema须升版:n 10->12)",
+   "conflicts": [
+    "C4:USB/键盘同区同两遍读,只跑一次"
+   ],
+   "approval": "UNAPPROVED",
+   "depends_on": []
+  },
+  {
+   "id": "cmddb_rsc_8",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "8个rsc头 slv/hdr_off/data_off/cnt/ver",
+   "read": "同上两遍快照内抽取,全部offset/cnt对0x20000界检",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "keyboard-cmddb格式(公开P);重名拒/未知slave拒",
+   "hang": "界检失败cdb-error停,不出半份",
+   "parser": "USBP cdb-rsc",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:同区只跑一次"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_ldob5",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "ldob5 addr/len/aux<=16B+截断旗 (USB hsphy轨)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_ldoc10",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "ldoc10 addr/len/aux<=16B+截断旗 (USB轨)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_smpb10",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "smpb10 addr/len/aux<=16B+截断旗 (USB/repeater vdd18)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_ldob2",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "ldob2 addr/len/aux<=16B+截断旗 (USB/repeater vdd3)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_QUP1",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "QUP1 addr/len/aux<=16B+截断旗 (键盘core(键盘独有,USB原表无))",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_SN2",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "SN2 addr/len/aux<=16B+截断旗 (重叠:USB aggre1+键盘A1 config/DDR)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_SN0",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "SN0 addr/len/aux<=16B+截断旗 (重叠)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_SH0",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "SH0 addr/len/aux<=16B+截断旗 (重叠)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_MC0",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "MC0 addr/len/aux<=16B+截断旗 (重叠)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_ACV",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "ACV addr/len/aux<=16B+截断旗 (重叠)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_CN0",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "CN0 addr/len/aux<=16B+截断旗 (USB config独有)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "cmddb_SN3",
+   "device": "CMD DB 0x80860000/0x20000",
+   "field": "SN3 addr/len/aux<=16B+截断旗 (键盘collect在否核查;A1定案后永不必需/永不入计划,仅证伪A2形)",
+   "read": "两遍一致快照内有界抽取;缺席照记absent不猜;CXO名不在案不加;电压不入件",
+   "level": "普通读",
+   "batch": "p1c-cmddb-merged",
+   "addr": 2156265472,
+   "window": "cmddb",
+   "prereq": "usb-gates③BCM名/四轨 + keyboard A1六名QUP1/SN2/SN0/SH0/MC0/ACV(31/31);条目!=轨态/电压/票值",
+   "hang": "界检/重名失败cdb-error停",
+   "parser": "USBP cdb-ent/cdb-absent + cdb-aux",
+   "depends_on": [
+    "cmddb_head identical"
+   ],
+   "conflicts": [
+    "C4:五名SN2/SN0/SH0/MC0/ACV去重;n 10->12解析器升版",
+    "C7:CMD DB条目不是运行期轨电压"
+   ],
+   "approval": "UNAPPROVED"
+  },
+  {
+   "id": "kb_clock_bringup_writes",
+   "device": "GCC+SE13 GENI",
+   "field": "时钟bring-up写序列(se13_clock同序列)",
+   "read": "非读:AHB投票/RCG或DFS选级/branch/CLK_CFG/SCL写;DFS开不重编RCG",
+   "level": "含写",
+   "batch": "w-kb-rom",
+   "prereq": "L13C工作电压实据(当前硬缺,init2.7V/2.700-3.544V约束不许冒充=0写)+L12C/L13C上电确认(共供DSI,不改压不关轨不写RPMh)+QUP core ICC+gpio48/49 pinctrl固件确认+FW proto=3/IF_DISABLE=0+批文写明100k或400k+键盘吸附在位记录;只读轮全部落袋后单独跑",
+   "hang": "任一硬门缺=KB skipped整项不跑;有界轮询超时即停,不重试不扩大",
+   "parser": "KB skipped <reason> / KB snapshot(原设计行型;bringup专行待批文定)",
+   "depends_on": [
+    "p1a-gcc-merged",
+    "k1b-se13-geni",
+    "p1c-cmddb-merged"
+   ],
+   "conflicts": [
+    "C1:vote RMW碰共享寄存器,写批与USB只读批绝不同跑;须保USB SE5/AHB位",
+    "C7:L13C/L12C共供DSI"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null
+  },
+  {
+   "id": "kb_rom_id",
+   "device": "Nanosic 803 GENI I2C 0x4c",
+   "field": "ROM id(候选0xc8,803=WN8030未证)",
+   "read": "I2C写命令字节{0x5c,0x04}再读,各一次;不发头/数据/verify0x08/boot0x09/控制0x21,23,25,2e,不上传固件",
+   "level": "含写",
+   "batch": "w-kb-rom",
+   "prereq": "L13C工作电压实据(当前硬缺,init2.7V/2.700-3.544V约束不许冒充=0写)+L12C/L13C上电确认(共供DSI,不改压不关轨不写RPMh)+QUP core ICC+gpio48/49 pinctrl固件确认+FW proto=3/IF_DISABLE=0+批文写明100k或400k+键盘吸附在位记录;只读轮全部落袋后单独跑;YUDI_PROBE_KEYBOARD_ROM_ID默认0",
+   "hang": "超时即停报M_IRQ原值;id!=0xc8照实打印不是重试理由,定案回Tom/Dot",
+   "parser": "KB rom_id=.. state=.. m_irq=.. / KB skipped",
+   "depends_on": [
+    "kb_clock_bringup_writes"
+   ],
+   "conflicts": [
+    "含写隔离:绝不混入严格只读默认构建/只读批"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null
+  },
+  {
+   "id": "kb_rom_state",
+   "device": "Nanosic 803 GENI I2C 0x4c",
+   "field": "ROM state",
+   "read": "I2C写命令字节{0x5c,0x05}再读,各一次;不发头/数据/verify0x08/boot0x09/控制0x21,23,25,2e,不上传固件",
+   "level": "含写",
+   "batch": "w-kb-rom",
+   "prereq": "L13C工作电压实据(当前硬缺,init2.7V/2.700-3.544V约束不许冒充=0写)+L12C/L13C上电确认(共供DSI,不改压不关轨不写RPMh)+QUP core ICC+gpio48/49 pinctrl固件确认+FW proto=3/IF_DISABLE=0+批文写明100k或400k+键盘吸附在位记录;只读轮全部落袋后单独跑;YUDI_PROBE_KEYBOARD_ROM_ID默认0",
+   "hang": "超时即停报M_IRQ原值;id!=0xc8照实打印不是重试理由,定案回Tom/Dot",
+   "parser": "KB rom_id=.. state=.. m_irq=.. / KB skipped",
+   "depends_on": [
+    "kb_clock_bringup_writes"
+   ],
+   "conflicts": [
+    "含写隔离:绝不混入严格只读默认构建/只读批"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null
+  },
+  {
+   "id": "i2c_ack_4f_repeater",
+   "device": "NXP repeater 0x4f (SE5)",
+   "field": "ACK在否",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "含写",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "GENI配置+传输命令写,START/地址可能唤醒/锁存未识别料号;料号PTN3222仅候选;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "i2c_ack_42_fsa4480",
+   "device": "fsa4480 0x42 (SE5)",
+   "field": "ACK在否",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "含写",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "同总线;是否在USB2路未证,ACK也不证在路;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "pm8350c_gpio7_level",
+   "device": "pm8350c gpio7",
+   "field": "repeater reset电平",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "含写",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "SPMI仲裁器命令写,不是load;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "adsp_charger_glink",
+   "device": "ADSP charger/UCSI glink",
+   "field": "服务在否",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "副作用读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "开通道即事务,我方链客户端行为未知;VBUS是唯一可观测后果;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "usb_rail_state_rpmh",
+   "device": "USB四轨/CXO RPMh",
+   "field": "轨态/投票态",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "副作用读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "TCS/RSC所有权+XPU未证;按副作用读管控(语义未证),别家drv窗不碰;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [
+    "C7:RPMh同通道/共轨"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "se5_geni_status",
+   "device": "SE5 GENI i2c@994000",
+   "field": "GENI状态",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "普通读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "偏移不在案不猜;且须p1a先证SE5钟开;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "tlmm_gpio206_207",
+   "device": "TLMM 0xf000000",
+   "field": "gpio206/207脚位",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "普通读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "脚位状态偏移不在案;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [
+    "C6:TLMM同窗"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "dwc3_phy_qscratch",
+   "device": "DWC3/QUSB2PHY/QSCRATCH",
+   "field": "控制器/PHY寄存器",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "副作用读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "GDSC/钟/AHB2PHY未知;中断clear-on-read未证,按副作用读管控;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "smmu_tcu_tbu_cb",
+   "device": "SMMU TCU/TBU/CB/ACTLR",
+   "field": "故障/CB态",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "副作用读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "ufs-smmu v1不加窗;CB几何/故障语义未证;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "kb_reset_gpio_timing",
+   "device": "Nanosic reset83/sleep42",
+   "field": "reset时序",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "含写",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "首轮不reset;sheng低10ms是他机值yudi未证,批文单列才谈;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "kb_raw_frames",
+   "device": "Nanosic 803 0x4c",
+   "field": "原始68B帧/帧循环",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "含写",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "GENI命令写+可能控制命令;原探针项明写不读帧循环,ROM id定案后另案;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "kb_regulator_readback",
+   "device": "L13C ldoc13/L12C ldoc12",
+   "field": "运行期轨电压/状态回读",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "副作用读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "电压报告:另批只读实据候选,但通道(RPMh/SPMI)与语义未设计未证,不猜地址;与USB轨态同通道冲突C7;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [
+    "C7:RPMh同通道/共轨"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "kb_tlmm_pins",
+   "device": "TLMM 0xf000000",
+   "field": "gpio48/49/50/83/46/42脚位",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "普通读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "脚位状态偏移不在案;与USB206/207同窗C6,将来一窗一批;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [
+    "C6:TLMM同窗"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  },
+  {
+   "id": "kb_icc_rpmh_vote_state",
+   "device": "QUP core ICC/RPMh",
+   "field": "ABL既有投票态",
+   "read": "不设计读法(见前置/阻断理由)",
+   "level": "副作用读",
+   "batch": "NO-BATCH-BLOCKED",
+   "prereq": "TCS所有权/XPU未证;CMD DB只给addr/aux不给票态;须先有协议/料号/偏移/所有权实据再另案",
+   "hang": "不上机,无挂死处置;不得以'只是读一下'偷渡",
+   "parser": "NONE",
+   "conflicts": [
+    "C7:RPMh同通道/共轨"
+   ],
+   "approval": "UNAPPROVED",
+   "addr": null,
+   "window": null,
+   "depends_on": []
+  }
+ ]
+}

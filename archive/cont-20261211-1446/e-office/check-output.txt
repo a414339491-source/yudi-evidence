@@ -1,0 +1,20 @@
+PASS repo private first+closing 
+PASS pr935 unique 
+PASS after 7612536368 zero 
+PASS last waterline unedited 
+PASS no edit after waterline time 
+PASS pr meta 
+PASS closing same 
+PASS closing since only waterline 
+PASS reviews0 rc0 commits1 
+PASS issue1 7 last7456335064 
+PASS dual hash 5/5 identical 5/5 bytes=17934
+PASS dest absent pre heavy0 
+PASS boxes28 filledFalse battery blank 
+PASS controlled45 old40 
+PASS old40 = 1432 old36+onepage4 identical missing=[] extra=[]
+PASS 1412 proposals16 in old 
+PASS onepage4 in old 
+PASS drill14 unchanged 
+PASS no pycache six absent 
+TOTAL 19/19 first_error=none

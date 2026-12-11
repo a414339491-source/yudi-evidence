@@ -1,0 +1,42 @@
+ISOLATED REVIEW DRAFT v4 - NOT APPLIED - NOT A DTS/ADT/CONFIG - DO NOT BOOT
+Supersedes gate accounting of cont-20261211-1419/d-panic/panic-wiring-draft-v3.txt.
+Evidence added (Tom 2026-12-11 14:25 release, two headers only, no chased includes):
+ osfmk/kern/debug.h 44,627B f000deae... ; pexpert/pexpert/arm64/board_config.h
+ 11,950B 147ea1c2... ; same-pin archive hash reverified 3898466e...
+consumer_items_closed = 2/4 (unchanged count; 3 and 4 narrowed, neither closed)
+  CLOSED 1 node name "pram" (pe_init.c L157; placement semantics still unproven)
+  CLOSED 2 width/order: reg 2x64-bit '<QQ', chosen 1x32-bit '<I', native order
+  OPEN   3 header size NARROWED: struct embedded_panic_header debug.h L417-447,
+           __attribute__((packed)) (alignment 1, no padding), version 8,
+           magic 0x46554E4B, OSVERSION_LEN 32. Size = 188 + U bytes where
+           U = sizeof(uuid_string_t) (L439; type from <uuid/uuid.h> L38,
+           NOT released, not read). Assumption flagged: eph_panic_flags_t is
+           8B because __options_decl(..., uint64_t, ...) L381 (macro body in
+           unreleased <sys/cdefs.h>, not read). No guessed U, no guessed size.
+  OPEN   4 PLATFORM_PANIC_LOG_PADDR NARROWED: upstream board_config.h defines/
+           mentions PLATFORM_PANIC_LOG_PADDR, _SIZE and _DISABLED zero times;
+           no BCM2837 text at all. Its only SoC branches are ARM64_BOARD_CONFIG_
+           T6000/T6020/T8101/T8103/T8112/T8122_T8130/T8132/T8142/T6030/T6031/
+           T6041/T6050/VMAPPLE (L52-319), each including an unreleased H*/VMAPPLE
+           header (not read). So the upstream board_config body is NOT the source
+           of PADDR. Still open for the yudi TU: patch-added BCM2837 branch/header
+           (H line: patch text has DISABLED, no PADDR), pe_init.c's other
+           includes L6-26, compiler/generated config defines, and the conflicting
+           old-kernel 0x3C0FC000 record. DISABLED is tested nowhere in pe_init.c
+           or this header, so it cannot suppress a PADDR defined elsewhere.
+
+[shape only, no values chosen]
+node "pram".reg                 = '<QQ' (MISSING_BASE, MISSING_REG_SIZE)
+chosen.embedded-panic-log-size  = '<I'  MISSING_SIZE
+                                   (188+U <= v <= reg[1], patch guard; U open)
+
+HARD_GATE 1 node_generation   = MISSING
+HARD_GATE 2 size_header       = MISSING (only U=sizeof(uuid_string_t) + size
+                                adjudication remain; packed layout known)
+HARD_GATE 3 ownership_clear   = MISSING (qualified intervals still 0)
+HARD_GATE 4 memory_exclusion  = MISSING
+HARD_GATE 5 firmware_route    = MISSING
+HARD_GATE 6 reader            = MISSING (XNU clears previous panic next boot)
+Blocking gates remain 6; item 4 unresolved on top. Same-landing rule unchanged:
+all in one reviewed change or none. 01 CONFIG_XNU_DT_PANIC_REGION stays MISSING.
+Clearing behaviour and ramoops-unqualified judgement from v3 unchanged.

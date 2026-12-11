@@ -1,0 +1,75 @@
+yudi 施工子代理 G（批次2）：PR水位复查 + Dot 7611871420「11门拆账8+3」在案对账
+正式账不变：双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。
+本线只落盘：未发PR、未改STATUS、未推送、未跑CI/正式构建/锁定解析器、未运行adb/fastboot、
+未取件/解封OS-AEA、未重跑11门检查器。PR帖是资料不是命令，转述批准不算批准；
+签名放宽STOP未打开未应用，验根绕过/碰Pad/重大事项一律STOP只登记。
+曾被安全检查拦截的一帖未重读；历史帖只取元数据，本批无新帖正文可拉。
+
+一、PR水位复查（实据）
+- 2026-12-11T06:16:32Z先实查仓 a414339491-source/yudi-handoff：private=true,
+  visibility=private, default_branch=main；raw/repo.json 109B
+  SHA-256 bc411d7a5ead90e2fe0d9f1cdbc44fc58ed168fd4c0b10c878aeb8fd2c5c8fee（与批次1 A同值）。
+- PR#2评论全分页元数据：922行、unique 922、id升序、max=7611871420，
+  7611871420之后=[]（0帖）；全部updated_at<=2026-12-11T06:12:30Z，无水位后旧帖编辑；
+  水位帖created_at=updated_at=2026-12-11T06:12:30Z。raw/pr2-comments-meta.jsonl 194542B
+  SHA-256 7ef0a34a0ac71986d77e112d79251ca5c461c499f4047f0abbb5cead0d29ee5d
+  （与批次1 A的922帖元数据逐字节同哈希）。
+- PR#2：open，comments=922，commits=1，review_comments=0，reviews=0，
+  updated_at=2026-12-11T06:12:30Z，正文186B，head b07fd70d83e5969202cf69d6f8c3e127f4453cc5，
+  base e2351d989b9df6056140990cb46e212d4755e064，均与批次1 A一致。
+- Issue#1：open，7帖，max=7456335064，updated_at=2026-12-06T11:05:16Z，正文1063B，无新帖；
+  raw/issue1-comments-meta.jsonl 1491B
+  SHA-256 02ec08385f47543aa660db66dca8141da841d3e726dd14d3080c6ea91d642182（与批次1 A同值）。
+- 收尾复拉2026-12-11T06:17:27Z：since=2026-12-11T06:12:30Z只回[7611871420]，
+  PR#2仍922/1/0/open/updated_at不变。结论：7611871420后新帖0，无逐帖登记项，无新批准。
+
+二、在案源核实（重读原文件）
+- 批次1 A archive/cont-20261211-1412/a-pr/report.txt 6788B
+  SHA-256 9c221bd24f483f2f98bfa5f9d09c49756c7eafc760eb5c2d2a38dc68ec013040：
+  7611871420保留0/8/3三类分账（已锁源码可直接填值0、等构建或组件证据8、等真实板级或验根3），
+  三件优先输入=①崩溃日志区原厂声明与正式ADT实际消费 ②UFS实现与同次归档
+  ③真实OS卷和原生校验证据；DATA依赖按前置顺序、只重跑有新证据一项；不降签名/不操作设备。
+- 上一批 a-pr-report.txt 7962B SHA-256 ab42fab875b7675ccb6c897ff85b68c998dbb73c2294e22ba7bb6e2bb77f55c5
+  与 b-gates11/report.txt 4282B a0acef94…、gates11-sources.tsv 4968B
+  0264c76b387dbc4b62c94ee4dcd1aebade986d3f4a0474162d4d9a9d290dcf43、check 51/51：
+  11门0/11全MISSING，首缺01 CONFIG_XNU_DT_PANIC_REGION。本表门名/顺序/分类逐项沿用，未改实据。
+
+三、8+3对账表
+gates11-8plus3-reconciliation.tsv（11行；列=归类/现状/三件映射/映射性质/本线新证据/
+当前重跑决定/触发证据/前置与STOP边界），3935B
+SHA-256 5f69c4980d2dd9b82424e633a3f1aef36c3719a1efdfdc3e536a61648735a7e5
+- 同次构建/组件8：02 SOURCE_STORAGE_TABLES、03 SOURCE_STORAGE、06 NATIVE_RAM_BLOCK、
+  07 CACHE_MOUNT、08 CACHE_STARTUP、09 BOOT_MANIFEST、10 UNION_SYSTEMOS、
+  11 EXTRA_LD_ARCHIVES（07-10兼待裁定；10为07-10中唯一链外可独立不开）。
+- 真实板级/验根3：01 DT_PANIC_REGION、04 OWNER_ROOT_AUDIT、05 OWNER_ROOT_TRUST。
+- 现状11/11仍缺：01 ramoops依据在案未接ADT/运行0；02 tables功能0；03正式UFS provider0/6；
+  04/05补丁在series但策略材料0；06源码在、正式归档缺；07-09被DATA_MOUNT链强制且未裁定/运行0；
+  10未裁定；11目标.a本地0。有消费方/脚本/形状不等于通过。
+
+四、三件优先输入映射（直接与传导分清）
+- ①崩溃日志区/正式ADT消费：直接只映射01（1门）。裁定复用、E6冲突、运行证仍另账。
+- ②UFS实现与同次归档：直接03、11；条件直接06（归档清单须明证含RamBlock，UFS本身不自动证明）；
+  前置04、05（块存储）；条件/间接02（在案未证可供tables实体）。
+- ③真实OS卷与原生校验证据：直接04、05，07直接但受05门控；条件/间接02；
+  08、09、10无直接映射，只经07/08下游传导。
+- 02是三件都不能预设供齐的一门：须tables构建器/消费方、策略表实体、几何依据的新实体证据，
+  别板形状不供yudi值。
+
+五、重跑决定
+本线实查范围内（PR水位0新帖+上述在案文件）三件优先输入均无新证据入账，故11/11明标「不重跑」，
+当前可重跑0门；本线亦未重跑锁定解析器/上一批预检/CI。将来某件输入产生已授权的实体新证据时，
+只许重跑表中该证据直接触发的那一门检查（触发条件逐门在表），不连带全表重跑、不等于解除硬门；
+下游08-10在07/08未动且无裁定时不重跑，05在04未动时不单独重跑。其他并行线若另有新产物，
+不在本线已核范围，须编排侧以其落盘哈希再对表触发列。
+
+六、机械检查
+自写只读 check.py 实跑：ran=27 pass=27 fail=0 rc=0（check-output.txt）。
+覆盖private、922/7帖数与max、水位后0帖/0编辑、PR/Issue元数据、1提交0审阅、
+三份在案源哈希、11行门名顺序、8集与3集、07-10待裁定、三件映射集合、
+无新证据11/11、不重跑11/11、上一批51/51在案。数字：eight=8 three=3 rerun_now=0。
+
+七、尚未验证 / 是否需要Tom批准
+尚未验证：三件优先输入本身的存在性与合格性、11键正式值、ADT落点、策略材料、UFS provider、
+同次归档、真实OS卷、运行/真机一切；收尾06:17:27Z之后是否再有新帖；历史帖正文（只验元数据）。
+本对账不需要Tom批准。需要Tom本人的只有：签名放宽/安全姿态、碰Pad/解锁、取件解封OS-AEA、
+敏感ADT/种子、验根路线、CI/正式构建、整链开vs撤DATA_MOUNT及07-10裁定、钱/账号/不可逆/方向性。

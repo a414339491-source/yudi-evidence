@@ -1,0 +1,55 @@
+yudi 例行线C：CONFIG 11门新证据扫描（2026-12-11 14:51，纯本机只读）
+结论：11门仍 0/11，无变化（同次构建8=02/03/06/07/08/09/10/11，真实板级/验根3=01/04/05）。
+1419后只有01门有新实体证据（两头收窄，未闭）；其余10门新实体0，明标不重跑。
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。未碰Pad、未回帖、未改STATUS；uuid头未放行未读，
+签名/AMFI放宽STOP未打开未应用，不填猜值、不动正式配置、不fetch外仓、不取件解封。
+
+扫描范围与方法
+- 基线：1406/b-gates11/gates11-sources.tsv SHA-256
+0264c76b387dbc4b62c94ee4dcd1aebade986d3f4a0474162d4d9a9d290dcf43；
+1419/b-gates8 空模板 cb80b262b0748b384ad6a600f085fbeeb111c951e6ad7788bdcea96963d24519（49 null槽）。
+- 新产出全量清单（除__pycache__）：1424=50件/6报告、1432=51/5、1439=31/5、1446=52/5，
+共184件/21报告（含raw 92件）；逐报告读结论+全件11键精确检索+实体扩展名清点
+（scan.py 1044B 370378ad…，scan-output.txt 598B 13c045ac…，rc=0）。
+精确键只命中01草案1处，02-11键0命中；.a/.o/.efi/.img/.bin/.d 实体全0。
+关键词旁扫（panic/tables/UFS provider/RamBlock/验根/SystemOS挂载/manifest/union/同次构建）
+命中只在panic线与各批A/E对账、1439 c-360的旧账复述，无新实体藏在别名下。
+- STATUS：rental-day/STATUS.md 202208B SHA-256
+7e4ed91e3836bb08243c0598c2b5f7f0396320e603266590c675150ff32b157f，尾部至14:46批
+（帖7612614602），14:24/14:32/14:39/14:46四段与各报告一致，无报告外新证据。
+
+逐门判定
+01 DT_PANIC_REGION
+新实体（1424，Tom 14:25放行两头）：d-panic-headers/report.txt 6507B
+538203c19d9196201c93ef46014bf96618bbadd15b691fa88a1ff232eb7a108e；
+debug.h 44627B f000deaef2758c3a884fd7c2b3b3ca60056ea969338cab02709ccd8dec14d83c；
+board_config.h 11950B 147ea1c2e2e23b7844dcebe3ae099f1443505997acb8063da309827b2fb299be。
+③布局定死、大小=188+U（U=sizeof(uuid_string_t)，uuid头未放行，未知不猜）；
+④上游board_config.h本体排除为PADDR来源，yudi翻译单元未闭。消费方仍2/4、硬门6、
+合格区间0、01维持MISSING。Dot 225（1424 e-batch2 dbe494ad…）二手总数、自限非sizeof、
+同版未证，闭不了③，不进门。1424 b挖洞门53/53（080e2f20…）/f门v2 49/49（fff9236b…）、
+1439显示内存账均为UNAPPROVED合成工具，现状硬停，不算区间/所有权实体。
+重跑：仅本门 check_headers.py（17c7c74d…）33/33 rc=0，gate01-rerun.txt 1091B
+3cff69af8566b64a25ca6ba09e8f4d3012969df55dfd60678853a5d535c8507d，与1424原
+check-output.txt同哈希。注：1419八项形状预检本就不含01/04/05，故01无形状槽可填，
+本门检查即对应重跑；33/33只证两头静态收窄，不证U/区间/运行。
+02 SOURCE_STORAGE_TABLEStables功能/策略实体/真机几何/落点裁定/
+同次构建全0；1432 A（ec45cc2b…）已清点本机同次构建清单/编译报告0，1439/1446无增。
+03 SOURCE_STORAGE正式UFS provider仍0/6，闭包/注册/同次编译0；
+1424探针76项、1432-1446 GOP/探针线均默认不编入合成件，非存储provider。
+04 OWNER_ROOT_AUDIT策略整组/锚/哈希表/消费链0；1439 c-360
+（f685c9c5…）只复述04依赖链与20:00收证清单，#360评论数未验证，无验根材料。
+05 OWNER_ROOT_TRUST04未闭、已验块存储0、安全裁定0；签名STOP原样。
+06 NATIVE_RAM_BLOCK正式归档/注册/store/HOB/真实区间0（.a全批0）。
+07 OWNER_CACHE_MOUNT裁定0、05未闭、SystemOS可挂副本0、运行0。
+08 OWNER_CACHE_STARTUP07未动、裁定/运行0。
+09 OWNER_BOOT_MANIFEST整链裁定0、manifest材料0、08未动；
+1432裁定一页33格全空/1439一页16空勾选/1446现场28格全空均非本门裁定。
+10 OWNER_UNION_SYSTEMOSon/off裁定本身0；可独立不开不等于已过。
+11 EXTRA_LD_ARCHIVES.a本地新产出0、路径裁定/同次链接0。
+
+形状预检处置：八项（02/03/06/07/08/09/10/11）无一有新证据，gates8_preflight本轮重跑0次，
+1419的34/34与空模板拒绝在案口径不变（模板哈希复算同上）；04/05无新证据亦不重跑。
+尚未验证：U与确切头大小、④翻译单元、合格区间、11键正式值、provider/归档/链接/
+同次构建/运行/真机一切。是否需Tom批准：本扫描不需要；闭③（uuid链放行或目标sizeof）、
+闭④构建侧预处理、区间/整链/安全姿态裁定、正式构建CI、取件解封仍须Tom/Dot，STOP维持。

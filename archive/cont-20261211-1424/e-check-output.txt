@@ -1,0 +1,41 @@
+PASS debug.h bytes 44627
+PASS debug.h sha matches D
+PASS flags decl L381 explicit uint64_t
+PASS version8 L405
+PASS osversion len32 L407
+PASS struct L417
+PASS struct packed L447
+PASS union packed L436
+PASS 18 fixed fields all in struct
+PASS fixed sum 172
+PASS char[16]/[32] literal
+PASS bitfields 8+8+8+40=64
+PASS uuid field present, no typedef in debug.h
+PASS no flexible array
+PASS D equation 172+8+8=188
+PASS 225-188 residual 37 (implied only)
+PASS 225 => F+N+U=53 if same fields
+PASS synthetic alt1 F4 also 225
+PASS synthetic alt2 union16 also 225
+PASS synthetic padding4 also 225
+PASS order permutation same total
+PASS residual positive integer: no arithmetic contradiction
+PASS repo private
+PASS PR2 open 929 comments
+PASS comments 929 unique max=target
+PASS no post after 7612114769
+PASS target unedited 690 chars
+PASS Dot says 225 packed field sum
+PASS Dot self-limits: not target sizeof
+PASS Dot self-limits: not capacity
+PASS Dot post has no per-field table (no eph_ names)
+PASS Dot cites 3 headers incl unreleased uuid/_types
+PASS Dot debug range L358-L421 != local struct L417-447
+PASS Dot no version stated
+PASS Issue1 7 comments max old
+PASS gate rejects Dot 225 alone
+PASS gate rejects implied residual 37
+PASS gate shape accepts released typedef+hash (synthetic)
+PASS gate shape accepts target sizeof+hash (synthetic)
+
+39/39 passed; first failure: none

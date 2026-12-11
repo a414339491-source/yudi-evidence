@@ -1,0 +1,80 @@
+yudi 例行第二批E：GOP扩项探针草案（UNAPPROVED，默认不编入，2026-12-11）
+显示0/1、可刷0/1、DO NOT BOOT。未碰Pad、未上机、零FB解引用/写、零SetMode/
+QueryMode/Blt、零EDID/MMIO/背光，不替换在用v2.1探针/解析器，未回帖未改
+STATUS。真机值仍0；本草案+合成测试非硬件证据，-DYUDI_GOPX_UNAPPROVED=1
+本身不是批准。依据：cont-20261211-1432/c-gop-fields（29项）、探针v2.1
+de86d2bb…/解析器ad258302…（完工复核哈希不变）、DarwinBoot.c ReadBootVideo、
+BootVideo.h、MdePkg GraphicsOutput.h。
+
+一、产出与开关
+隔离副本 yudi-probe-v22-gopx-draft.c + probe_parser_v22_draft.py +
+test_gopx.py/test-output.txt。YUDI_GOPX_UNAPPROVED 默认0：横幅仍v2.1、旧
+GOP三行型原样，目标文件实测零GOPX字符串。开启才换横幅v2.2-gopx-draft
+UNAPPROVED、旧GOP行全替换为GOPX（防两套语义并存）。本轮只做x86 gcc
+freestanding语法编译（关/开均rc=0，警告同为v2.1既有5条misleading-
+indentation），未编AArch64 EFI、未跑QEMU——批准批须补。
+
+二、探针只读扩项（4固定行+0..4详情行=4..8行，7种行型）
+调用序：HandleProtocol(ConsoleOutHandle) → LocateProtocol（无条件，仅供
+身份比对；DarwinBoot只在前者EFI_ERROR时才Locate，选择回放归解析器）→
+LocateHandleBuffer(ByProtocol)逐句柄HandleProtocol → FreePool自有RAM缓冲。
+副作用仅此：无OpenProtocol计数、池缓冲即释（内存图在后，池复用可能与
+v2.1有细微差，批准文须知）。ConsoleOutHandle为NULL也照DarwinBoot原样调用
+（规范EFI_INVALID_PARAMETER），句柄空否另印。
+1 handles：status原值/count/protocol_ok/protocol_fail/console_handle_idx
+  （失败时count等清零；ok=成功且非空）。
+2 console、3 locate 各一行：status原值分开（不再absent吞）、gop=
+  present/present-on-error/null、mode/info=present/null/na、instance_idx/
+  instance_matches（指针等值定位到句柄表，不印裸指针）。非零status带回的
+  指针只报不解引用。
+4 identity same_instance=yes/no/unknown（两路成功非空才判）。
+详情按路各至多2行（同例也双印供解析器交叉核）：mode行=Mode/MaxMode/
+SizeOfInfo/fb_base/fb_bytes；info行=Version/宽高/stride/format/masks
+R,G,B,Reserved原值。硬闸：SizeOfInfo<36时只印withheld行、绝不读Info字段
+（旧v2.1无条件读，短Info下探针自身越界；草案修掉，另有sizeof==36编译断言）。
+Masks仅format=2有效、记录不放宽format=1门。
+纠正C清单一处：GraphicsOutput.h明文MaxMode是模式个数、合法Mode为
+0..MaxMode-1，不是「最大下标」；解析器按此记异常。
+
+三、解析器schema同批草案（yudi-probe-v2-parsed/2-draft）
+7条锚定正则对7种emitf；v2/v2.1日志照旧（QEMU回归valid、schema/1），
+GOPX进非2.2日志、旧GOP行进2.2日志均报错。结构错误才invalid：缺固定行、
+ok+fail≠count、idx/matches越界或互斥、不可信路带详情、info/withheld与
+SizeOfInfo不符、同例字段/idx有差、u32/u64溢出、重复、大写hex、未知行
+（含QueryMode行）。忠实但坏的固件值valid=true+anomalies（Mode≥MaxMode、
+SizeOfInfo<36、Version≠0、format≥4），valid绝不等于可启动。
+派生门 darwinboot_derived（标注非硬件证据）：回放ReadBootVideo——console
+非EFI_ERROR即选console（非零非error时探针扣了指针=UNKNOWN，不猜）；console
+error后locate=EFI_NOT_FOUND(0x8000…0e)=NO-GOP-VIDEO-ZERO（启动继续、显示
+停），其它error=FAIL-STATUS。再过BootVideo.h全门（SizeOfInfo/空指针/
+format恰1/几何/对齐/容量/溢出）+D1≤16384分列。新钉：BootVideo.h不查
+Gop本身空（直解Gop->Mode），成功却空指针=FAIL-GOP-NULL-DEREF-RISK，
+不是C清单写的整次Fail那么干净。兼容视图d.gop/F7=被选路（非盲locate），
+门非FIELDS-OK时E6 framebuffer扣为missing。
+
+四、覆盖账（对C 29项）
+关缺硬1-3（selection/locate_status_reason/size_of_info）+缺条件3
+（pixel_masks/mode_index_max/info_version）。仍缺不变：缺硬4-7（背光
+观测、FB写上屏另批、ExitBootServices后持续、/arm-io）、QueryMode清单
+（协议调用另批，有BGR模式也不自动授权SetMode）、方向、无硬消费方6项，
+及ABI/bindings/early hook、WindowServer接受性。当前模式不合格时本草案
+只能定性、给不出替代模式。
+
+五、合成测试（test_gopx.py实跑 46/46 PASS rc=0 first_error=none）
+QEMU日志壳换GOPX行+重算FNV，8x8类纯合成：同例全绿、多GOP console好
+locate坏仍选console、console错locate好、真NOT_FOUND、其它error、
+SizeOfInfo35、Mode/Info/Gop空、format2 masks原值、BltOnly、Mode≥MaxMode
+与Version9只记异常、非零非error、D1超大、fb不足扣E6、handles失败仍可
+定选、stride填充；结构非法14例全拒；v2.1回归、默认关/无状态调用/
+SizeOfInfo先于Info/emit7=正则7/在用哈希不变/关开编译。
+
+六、批准文须定（本轮未批）
+确切源码+解析器哈希、原厂ABL/自制FD(SimpleFbDxe)/QEMU分账、4..8行转录
+（极端值下最长行147字符，须核控制台列宽/折行）、AArch64 EFI构建+QEMU先跑、
+无条件Locate+逐句柄HandleProtocol+池分配的接受与否。
+
+文件（字节/SHA-256；本报告哈希由回报给）
+yudi-probe-v22-gopx-draft.c 28735 c1e8b4f6d1559c0e0f24c2f3812418a7936d0f877c3c758e251683d7d5d2754a
+probe_parser_v22_draft.py 43334 12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647
+test_gopx.py 9927 a9daa74472759e18610fe1304544ba021db2816a0a5059faaf2d7c887e8a0a26
+test-output.txt 8007 4cc735bf929ccd6c60e0adc3f077e0c6a56aeddc84f03396f1b034b58b4c699e

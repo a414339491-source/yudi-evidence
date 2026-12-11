@@ -1,0 +1,40 @@
+yudi 例行线B:11门同次构建8项离线可备输入(2026-12-11)
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT,11硬门0/11不变。未碰Pad,未回帖,未改STATUS,
+未跑锁定解析器/CI/构建/baseline,未动正式配置/草案/冻结脚本,未fetch/取件解封,不填猜值不借别板值;
+签名/AMFI放宽STOP未打开未应用,pe_init.c未读,验根绕过停,撤DATA_MOUNT不作绕过。
+依据只读在案:1406 b-gates11(51/51)+d-chain、1412 g-pr-gates(8+3无新证据不重跑)+i-ufs、
+1359 b-format2-feeds。本轮无新实体证据,故未重跑11门检查器;只备将来同次构建的证据包工具。
+
+产出(archive/cont-20261211-1419/b-gates8/)
+- gates8_preflight.py 9,887B 12b17a4e1fdbee8d5c66b0c9049c70555be659d95f96766d2a02b5b4fc4fc69b
+  自写离线形状预检(UNAPPROVED,非正式解析器):至多输出SHAPE_OK_NOT_GATE_PASS,永不判硬门过。
+- evidence-packet-template-UNAPPROVED.json 2,582B cb80b262b0748b384ad6a600f085fbeeb111c951e6ad7788bdcea96963d24519
+  由检查器--template生成,8门证据槽全null、零猜值;空模板实跑REJECT rc=1(11错,blank-template-rejection.txt 979B 2a7de2ff…)。
+- gates8-inputs.tsv 2,524B 40b7cd052b045b3bf1271e54d71a9ddee76636d3064d839f7af8398407030a20(8行逐项)
+- pins.tsv 1,986B 3815d7324eccbafd11324ab45fedeb731c3e414fd05e793bdf35b40d024a3703
+  哈希钉11件(来源表/8+3/链/格式2/fields/双草案/baseline/隔离脚本+starter/RamBlock源码),verify_pins.py复算11/11 rc=0。
+- test_gates8.py 6,183B d5068f590f8dfb0c09f6402e0015367fdce3935c21d90b18d065d198df5fd5ea
+  合成测试34/34 rc=0(test-output.txt 1,210B 31efc133…);全部临时假件,明标synthetic_only=1。
+
+检查器硬拒(合成实测覆盖)
+开关开无实体、别板/猜值/公开形状provenance、跨build_id、盘上字节/哈希不符、文件缺席、路径穿越/重复、
+03六接口不齐、11只有UFS归档不证RamBlock、非.a/空归档、原始UUID/种子字段、多塞04、未决、
+无裁定记录哈希、占位build_id、schema漂移、未知证据键;依赖链DATA=1->09/08/07+05外部旗,
+10开须CRYPTEX_FILES=0。范围明标:只验现crypto口径整链开一路;撤DATA_MOUNT、AES/virtio/probe备选、
+07-09不开一律BLOCKED_ADJUDICATION拒绝(不在本件校验,不当绕过);10可独立不开但off须裁定记录哈希,
+形状过仍不等于过门。05只收外部旗,旗本身不证验根;01/04/05不入包。
+
+8项逐项状态(详表gates8-inputs.tsv;已备=工具/模板/钉,不是输入实体)
+02 TABLES 缺:槽5+拒绝门已备;卡tables功能0/策略实体/真机几何/落点裁定/同次构建。
+03 SOURCE_STORAGE 缺:槽6+六接口清单+隔离件钉已备;卡正式provider0/6须新写/空闭包裁定/同版上下文/同次编译。
+06 RAM_BLOCK 缺:源码钉772d47a0…+槽5+covers06门已备;卡正式归档注册/store/HOB/真实区间裁定/同次构建。
+07 CACHE_MOUNT 缺:槽3+05依赖门已备;卡裁定/05未闭/SystemOS可挂0/运行0。
+08 CACHE_STARTUP 缺:槽2+链前置已备;卡裁定/07未动/运行0。
+09 BOOT_MANIFEST 缺:槽3(禁原始UUID/种子)+DATA链门已备;卡整链裁定/manifest材料0/08未动。
+10 UNION 缺:on/off双路形状已备;卡裁定本身(on另缺08/运行);可独立不开不等于已过。
+11 EXTRA_LD_ARCHIVES 缺:.a清单门(covers并集={03,06}/同次/盘上哈希)+槽3已备;卡.a本地0/路径裁定/同次链接。
+
+尚未验证:正式解析器是否认本模板字段(自写约定,未跑锁定解析器)、11键正式值、provider/归档/链接/
+运行/真机一切、裁定内容。将来某门有已授权实体新证据时只查该门(触发列在表),不连带全表。
+是否需要Tom批准:本工具与模板不需要;整链取舍/07-10裁定/闭包与区间路径裁定/正式构建CI/取件解封/
+安全姿态须Tom/Dot裁定或另行授权,STOP维持。

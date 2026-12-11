@@ -1,0 +1,12 @@
+item	path_relative_to_yudi-prep	bytes	sha256	role	verified
+gates11_sources	cont-20261211-1406/b-gates11/gates11-sources.tsv	4968	0264c76b387dbc4b62c94ee4dcd1aebade986d3f4a0474162d4d9a9d290dcf43	11门来源/分类锚	本轮现算
+gates11_8plus3	cont-20261211-1412/g-pr-gates/gates11-8plus3-reconciliation.tsv	3935	5f69c4980d2dd9b82424e633a3f1aef36c3719a1efdfdc3e536a61648735a7e5	8+3对账/无新证据不重跑	本轮现算
+chain_report	cont-20261211-1406/d-chain-report.txt	4944	746bf89270b55bb9a7a790b0954dde502337201cf1ecb9ef6901cc8221ab45c3	DATA依赖链/两收窄	本轮现算
+format2_report	cont-20261211-1359/b-format2-feeds-report.txt	13472	88aa571cc85cf454a77da432b279b415f7fdb8ce82c2347b8e2b7427b7d91977	空闭包/archives/feeds三坑	本轮现算
+fields_v1	board-config-draft-20261211/fields-v1-20261211.tsv	14309	9ad6a2f370f943e732281944ab96d28af6d1adf442ca24d18b6ab71fd115b0d0	97行字段账	本轮现算
+board_draft	board-config-draft-20261211/board-draft-v1-20261211.toml	3964	6c96334343581360420fd097c961fb0c6e00b5a6d0ead48b84c065228a700243	草案(未动)	本轮现算
+defconfig_draft	board-config-draft-20261211/yudi_macos_defconfig.draft-v1	1108	a430207a1c0d7074dd447155b370ef282b732fc0c784dff6a3e3cd22afc5790f	草案(未动)	本轮现算
+baseline	ship/core/scripts/build-xnu-4k-baseline.sh	45873	490e362dd26283584d98bdded562b4b7060b1f941afe1cf23e833176816e6ac5	依赖门原文锚(未运行)	本轮现算
+storage_script_isolated	storage-install-20261211/device/scripts/build-yudi-source-storage.py	5420	8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d	隔离脚本(非正式/无TABLES)	本轮现算
+starter_isolated	storage-install-20261211/device/scripts/YudiStorageStart.cpp	5461	e95c4360043d4ccdf0324447b1faf48357dd904f8a1e716e2c7876100349f925	隔离starter	本轮现算
+ramblock_source	ship/core/drivers/RamBlock/NativeRamBlock.cpp	39516	772d47a069c50c9bf92f6c9292668340e005a61d996651033d9af2b6474b897c	06源码钉(非归档/非注册)	本轮现算

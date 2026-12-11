@@ -1,0 +1,10 @@
+接口/件	在案实物（本线现算或原报告）	正式缺口	出处
+1 存储构建器/归档	隔离构建脚本与 starter 在位，哈希与装入报告钉值相符（见 ufs-sources.tsv）	未装入 device 仓；组件闭包为空；脚本不产 root-policies 束；正式归档不在指定目录	storage-install-20261211/report.txt；cont-20261211-1406/b-gates11/gates11-sources.tsv 03/11
+2 启动/注册	starter 源码在位	两 provider 正式定义缺；runtime 调用与 personality 未进正式链；产物不链入、不注册	formal-link-inputs-20261210.txt 接口2；storage-install 报告
+3 RootPolicies 消费	隔离草案在案；上游三窗材料绑定记录在案（本线未读策略值）	yudi 采信的锚/头/verification 未建立；签名未做密码学复验；目标编译未闭	formal-link-inputs 接口3；pr-follow-20261211-1228/report.txt
+4 UFS 读验	板级描述、只读适配、SMMU 交接与带电证明等离线源码在位（ufs-sources.tsv）	真实 SM8475 硬件 provider 须新写；可直接复用的后端入口为零；SMMU 交接未证；盘号/容量/几何/载体未定	ufs-provider-20261211/report.txt；storage-backend-entry-20261211.txt；STATUS 几何段
+5 根绑定	消费形状与所需符号在案	yudi 实现全缺，依赖已认证窗口与介质绑定	formal-link-inputs 接口5
+6 RamBlock/Data	core NativeRamBlock 源码在位且哈希对钉；实验运行记录与正式账分开	store、HOB、真实区间与正式注册未闭	formal-link-inputs 接口6；STATUS 实验段
+同次归档	指定五目录元数据清点：.a、.vroot、root-policies.bin 均为零（check-output.txt）	正式同次构建记录、对象/map、链接证据缺；实验构建配置不同，不替代正式	check_inventory.py 实跑；storage-install 报告；gates11 11
+目标上下文	锁定源码形状在案	同版 IOKit/MIG 上下文未齐，目标编译/链接未证	formal-link-inputs 同版上下文段
+判定	本线未发现 gates11 之后能改变状态的新输入	无新证据不重跑；真机探针、正式构建或 CI 另按重大门槛	cont-20261211-1412/a-pr/report.txt 候选边界

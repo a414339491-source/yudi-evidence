@@ -1,0 +1,29 @@
+PASS empty_boxes_33 33
+PASS filled_0 
+PASS star_recommend_11 11
+PASS one_page_le60_lines 42
+PASS items_11 11
+PASS order ['1) #9 防回滚数读异常怎', '2) #10 批准单写法钉不', '3) #13 离线工具/解析', '4) #7 当天照着敲的命令', '5) #12 1B命令生成器', '6) #11 批准格式校验器', '7) #8/PIN_MODE', '8) #14a 专机合成残件', '9) #14b 旧adb服务', '10) #21 回退刷机（T', '11) #29 档2B/档3']
+PASS option_lines_11_each3 [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+PASS star_each_option_line 
+PASS no_ruling_consequence_11 11
+PASS reason_11 11
+PASS has_UNAPPROVED 
+PASS has_DO NOT BOOT 
+PASS has_四前置0/4 
+PASS has_可刷0/1 
+PASS has_停点0 
+PASS has_签名放宽STOP 
+PASS has_不选变体 
+PASS has_电量阈值____% 
+PASS has_签名____ 
+PASS has_PIN_MODE 
+PASS has_16/16 
+PASS battery_no_digit 
+PASS pin_ABC 
+PASS rec_pin_A 
+PASS rec_7c 
+PASS no_approval_claim 
+PASS src_33_empty_0_filled 
+ran=27 passed=27 failed=0 first_error=none
+file bytes=4883 lines=42 sha256=362f2f3171404f7091be8e166c4a04da1206219ca4edfeff9efd44ab16161c11

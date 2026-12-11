@@ -1,0 +1,71 @@
+yudi H线 ramoops/panic 消费方四件在案核查（批次2，2026-12-11）
+正式0/2、0/4、可刷0/1、DO NOT BOOT，未碰Pad。纯离线只读：未发PR、STATUS未改、
+未改正式ADT/配置/源码、未跑CI/编译、未新下载。签名放宽STOP：补丁只按名读
+native-dt-panic-region 与 bcm2837-machine-config 两件，签名/安全类补丁一件未打开。
+已重读 C 报告全文（6651B，2c616095…，本批复算一致）+草案+检查器。
+
+结论：四件闭合 0/4。关键新事实两条——(1) 同钉 pe_init.c 在案有实体，但只在
+归档里，本批未能合法读到正文（下）；(2) 生成器不是「没绑定配置」，是结构上
+产不出根 panic 节点，补它要改生成器代码。草案硬门仍 6，不降。
+
+1. pe_init.c 定位与受阻点（实证）
+- 明文树全扫：[REDACTED_PATH] 21,118 个文件，文件名 pe_init* = 0；
+  符号 PLATFORM_PANIC_LOG_PADDR/embedded_panic_header/embedded-panic-log-size
+  明文命中只有他机文档、storage-gates8、b-gates11 与 C 线产物，无消费方原文。
+- 归档清单（只列名）命中：headertars/xnu-public-headers-xnu-12377.121.6.tar.gz
+  （18,026,277B，6,511 条目）含 xnu-xnu-12377.121.6/pexpert/arm/pe_init.c
+  （+i386 版）；8796.101.5 旧钉同有（5,329 条目，不作同钉据）。ship-stage
+  src/patch/inputs（16,987/470/3）、ship/core.tgz（2,855）、cachebundle（38）
+  清单均无 pe_init。故 C 线「本批在案无该原文」应更正为：在案有、未解包。
+- 受阻：该次归档清单工具结果触发执行风险检查，规矩上不得解包/提取/处理其
+  内容，我未解包、未提取、未读 pe_init.c 正文，也未绕路外取。要读它须 Tom
+  明确放行（或由已授权通道把该单文件明文落盘）；放行后一次读 check_for_panic_log
+  + embedded_panic_header 定义头即可定四件。补丁 hunk 给了坐标：pe_init.c
+  约 L128-180（patch L5/L14/L26 的 @@ 行），不用全文件。
+
+2. 四件逐件（明文在案口径）
+①节点名 MISSING。patch（1795B 091fdf08…）L18-24 只见 entry 已在手后取 "reg"，
+  全件无 SecureDTLookup/节点名（检查器实证）；/pram 仍只有他机文档
+  （dby-w09.md L830「common generator emits no /pram」、L840 他机实机 ADT 有
+  /pram；luming L523），参考不闭合。debugging.md L267-273 只说读 /chosen
+  embedded-panic-log-size 与 region reg，不给节点名。
+②元素宽度/端序 MISSING。patch L20 恰 2*sizeof(*reg_prop)、L32 恰
+  sizeof(*panic_region_length)；类型声明不在 hunk 内，全件无 uint32/64/端序
+  字样。生成器 arm-io 硬件 reg 是小端 <QQ 且减 base（devicetree.py L254-255），
+  那是 arm-io 编码，不得冒充 panic reg 编码。
+③embedded_panic_header 大小 MISSING。patch 三处 sizeof（L12/L21/L33）无定义；
+  明文树无结构体定义。reg[1]≥头对 4MiB 仍只是条件成立。
+④yudi 目标是否定义 PLATFORM_PANIC_LOG_PADDR：MISSING，且明文证据互相打架，
+  比 C 线时更具体。现行：baseline L148/L836 MACHINE_CONFIGS=BCM2837；
+  arm64e series L1 bcm2837-machine-config、L9 panic 补丁；BCM2837.h
+  （patch L206）定义 PLATFORM_PANIC_LOG_DISABLED、全件不定义 PADDR，
+  board_config 接入 L232-240 也不带 PADDR。冲突：他机旧记录 fuxi-xrc111.toml
+  L82 称旧内核（65c4f4e，无 DT_PANIC 开关）反汇编见 BCM2837 的
+  PLATFORM_PANIC_LOG_PADDR 0x3C0FC000 被 wcomb 映射+清 16KiB、挡住启动。
+  即 PADDR 可能定义在未读到的上游原文（board_config/pe_init 侧）、DISABLED
+  是否压得住它未知。风险含义（明标推论）：若现行同钉仍定义 PADDR 且开关=0，
+  固定分支会去碰 0x3C0FC000 这类非 yudi RAM 地址——开关可能不只是「收益」，
+  而是避害项；定案前不许按任一侧猜。baseline L551-561 开关 0/1、默认 0、
+  只进 pe_init.o。
+
+3. ADT 实际消费侧（生成器现产不产）
+- 不产，且结构上产不出根节点：devicetree.py generate() 根子节点固定为
+  chosen L377、cpus L401、psci L406、arm-io L412、defaults/options/product/
+  buttons L415-417；无通用根节点入口。配置只能加 /chosen 子节点（L367-372）
+  或 arm-io 硬件节点（unixnu,adt-name，reg 减 base），都不是根 panic 节点。
+- /chosen embedded-panic-log-size 通用 typed_properties（L259 u32/u64/bytes）
+  形状上可表达，但现无绑定：scripts 330 个 .py/.sh 扫 pram/embedded-panic
+  0 命中；yudi-adt-draft.dts.in 无 pram/embedded-panic。故施工量更正：
+  不是填配置，是生成器代码变更+隔离验收，且须四件到手后才知道写什么。
+
+4. 草案更新（panic-wiring-draft-v2.txt，隔离不应用）
+硬门 6 不变（node/encoding/size/exclusion/route/reader），门1 备注升级为
+「需生成器代码」、另挂第④件冲突；同落规则不变。consumer_items_closed=0/4。
+
+测试：check_panic_consumer.py 实跑 23 项通过 23 项 rc=0，第一条报错无
+（check-output.txt）。覆盖明文 pe_init 缺席/补丁三缺/基线 BCM2837/DISABLED
+与冲突记录/生成器固定根集/scripts 0 命中/草案门数。检查器不打开任何归档。
+尚未验证：pe_init.c 正文四件（受阻于放行）、运行时 FDT 双 ramoops、回读、
+编译/运行/真机一切。
+是否需要 Tom 批准：需要一件——放行读在案归档内同钉 pe_init.c 单文件正文
+（或授权通道落明文）；其余复用/路线/大小裁定同 C 线，本批无其他申请。

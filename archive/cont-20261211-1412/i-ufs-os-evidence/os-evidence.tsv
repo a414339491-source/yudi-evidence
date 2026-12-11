@@ -1,0 +1,12 @@
+件	在案声明/证据	层级与缺口	出处
+OS 封存原件	专机 AEA 11,408,506,880 B；当时实算 SHA-256 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434 与入账记录一致	封存形态，不是可挂副本；本线未连专机、未取件、未解封	kernel-today-20261211/l-official-inputs/official-inputs-inventory-20261211.txt
+SystemOS 封存原件	专机 AEA 2,483,027,968 B（该轮只核大小）	同上，不顶替 OS	同上
+OS 明文记录	14,493,417,472 B；SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70；4096 块数 3,538,432（本线算术）	记录声明与 profile 双条件相符，但不是本线对明文载荷的重算	official-inputs 报告；cont-20261211-1334-a-pr/report.txt
+SystemOS 明文记录	2,917,138,432 B；4096 块数 712,192（本线算术）	非 OS 双条件，不顶替真实 OS 卷	cont-20261211-1334-a-pr/report.txt
+可挂副本	在案为零	实证范围：官方输入盘点查本机 yudi-prep、专机两目录、ECS 三暂存与 GitHub 产物清单；其后报告引精确尺寸扫描为零且明说未重扫。本线不重扫大件	official-inputs 报告；1334 A 报告
+原生只读对照	租机时期两卷只读附加/分离成功，操作前后摘要不变，残留为零	只到宿主只读工具不改字节层；Dot 记为观察、未升正式验收；新内核动态未证；副本现不在位	STATUS 2026-12-09 原卷只读副本试验段
+APFS 标志双读	三卷双读取器命中同一块与原值（在案）	文件系统标志层，不是根认证；其中一读取器校验实现不足已在案明标	STATUS C 三卷 APFS 标志段
+项目策略材料	上游三窗材料摘要绑定与块数算术在案（本线未读值）	签名未密码学复验；锚信任未建立；镜像本体、全量块表与 yudi 束缺	pr-follow-20261211-1228/report.txt
+auth-blob	本钉 macOS profile 为 Sealed: No、无 snapshot；在案判定无可补的 Apple auth-blob，iPadOS 先例不可移植	Apple 密封/个性化链缺；项目逐块验消费链亦未闭；不称 Apple 认证	kernel-today-20261211/x-auth-blob/x-report.txt
+证据门	离线证据门与合成负例在案	只证判据逻辑，不证载荷、挂载或校验通过	cont-20261211-1334-a-pr/report.txt
+判定	本线未发现新载荷或新校验证据	卡重大 STOP：取件、解封、采信上游锚、正式运行均不在本线授权	cont-20261211-1412/a-pr/report.txt 候选边界

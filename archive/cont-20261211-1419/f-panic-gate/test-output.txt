@@ -1,0 +1,45 @@
+test_01_good_synthetic_evidence_ok (__main__.Gate.test_01_good_synthetic_evidence_ok) ... ok
+test_02_good_still_formally_stopped (__main__.Gate.test_02_good_still_formally_stopped) ... ok
+test_03_current_state_hard_stop (__main__.Gate.test_03_current_state_hard_stop) ... ok
+test_04_candidate_is_not_ownership (__main__.Gate.test_04_candidate_is_not_ownership) ... ok
+test_05_evidence_level_undeclared (__main__.Gate.test_05_evidence_level_undeclared) ... ok
+test_06_missing_header (__main__.Gate.test_06_missing_header) ... ok
+test_07_guessed_header (__main__.Gate.test_07_guessed_header) ... ok
+test_08_header_unhashed (__main__.Gate.test_08_header_unhashed) ... ok
+test_09_chosen_below_header (__main__.Gate.test_09_chosen_below_header) ... ok
+test_10_missing_paddr (__main__.Gate.test_10_missing_paddr) ... ok
+test_11_paddr_defined_unknown (__main__.Gate.test_11_paddr_defined_unknown) ... ok
+test_12_paddr_defined_true_stops_dt_gate (__main__.Gate.test_12_paddr_defined_true_stops_dt_gate) ... ok
+test_13_ramoops_origin (__main__.Gate.test_13_ramoops_origin) ... ok
+test_14_ramoops_relabelled_still_rejected (__main__.Gate.test_14_ramoops_relabelled_still_rejected) ... ok
+test_15_other_owner (__main__.Gate.test_15_other_owner) ... ok
+test_16_not_clearable (__main__.Gate.test_16_not_clearable) ... ok
+test_17_clear_consequence_unassessed (__main__.Gate.test_17_clear_consequence_unassessed) ... ok
+test_18_runtime_placement_unconfirmed (__main__.Gate.test_18_runtime_placement_unconfirmed) ... ok
+test_19_pool_not_excluded (__main__.Gate.test_19_pool_not_excluded) ... ok
+test_20_adt_not_excluded (__main__.Gate.test_20_adt_not_excluded) ... ok
+test_21_four_cell_declared (__main__.Gate.test_21_four_cell_declared) ... ok
+test_22_four_cell_disguised_as_xnu (__main__.Gate.test_22_four_cell_disguised_as_xnu) ... ok
+test_23_unknown_provenance (__main__.Gate.test_23_unknown_provenance) ... ok
+test_24_big_endian_reg (__main__.Gate.test_24_big_endian_reg) ... ok
+test_25_reg_wrong_length (__main__.Gate.test_25_reg_wrong_length) ... ok
+test_26_chosen_exceeds_reg (__main__.Gate.test_26_chosen_exceeds_reg) ... ok
+test_27_uint64_overflow (__main__.Gate.test_27_uint64_overflow) ... ok
+test_28_readback_after_next_boot (__main__.Gate.test_28_readback_after_next_boot) ... ok
+test_29_bzero_before_readback (__main__.Gate.test_29_bzero_before_readback) ... ok
+test_30_printf_only_is_not_readback (__main__.Gate.test_30_printf_only_is_not_readback) ... ok
+test_31_relies_on_early_exit (__main__.Gate.test_31_relies_on_early_exit) ... ok
+test_32_partial_capture (__main__.Gate.test_32_partial_capture) ... ok
+test_33_capture_unhashed (__main__.Gate.test_33_capture_unhashed) ... ok
+test_34_event_seq_not_increasing (__main__.Gate.test_34_event_seq_not_increasing) ... ok
+test_35_no_next_boot_in_log (__main__.Gate.test_35_no_next_boot_in_log) ... ok
+test_36_binding_mismatch (__main__.Gate.test_36_binding_mismatch) ... ok
+test_37_placement_unclosed (__main__.Gate.test_37_placement_unclosed) ... ok
+test_38_non_synthetic_refused (__main__.Gate.test_38_non_synthetic_refused) ... ok
+test_39_input_cannot_self_approve (__main__.Gate.test_39_input_cannot_self_approve) ... ok
+test_40_malformed_never_raises (__main__.Gate.test_40_malformed_never_raises) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.005s
+
+OK

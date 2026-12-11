@@ -1,0 +1,94 @@
+yudi 例行线C：显示 GOP 真机字段清单（2026-12-11，离线文本/合成）
+显示0/1、可刷0/1、DO NOT BOOT。未碰Pad,零FB写/零SetMode/零MMIO,不产XNU补丁,
+不猜地址/格式/面板值,不改探针v2.1与解析器在用路径,未回帖未改STATUS,签名放宽
+STOP未触,early hook许可重大项未推进。ABI 0/24、bindings供给0/20不变——本清单
+全齐也不解桌面驱动。全部真机值仍0;QEMU GOP(BltOnly)与合成值不入正式账。
+
+依据(已读):STATUS尾部至14:24(探针76项UNAPPROVED为键盘/USB,无GOP扩项)、
+display-input-20261211、d1-report、display-d1-glue报告+core+boot-args、
+cont-20261211-1329/c-display-usb、探针v2.1源码+probe_parser_v21、旧
+probe-parser(3条GOP正则与v2.1逐字同形)、锁定树BootVideo.h/DarwinBoot.c/
+LoaderInputs.h、NativeLegacyDisplay.cpp、UEFI GraphicsOutput.h枚举。
+产出:fields.tsv(29项六列:id/状态/行型或来源/消费方/合格判据/缺了硬停哪步)、
+build_fields.py、validate.py、test-output.txt。逐字段全文以fields.tsv为准。
+
+计数:29 = 探针已采7(其中present是混同项) + 相邻已采/外部4 + 缺硬7 +
+缺条件5 + 无硬消费方6。
+
+一、探针v2.1已能采(行型逐字段,源码:369-376,仅当前模式、只读)
+行1 `GOP %ux%u stride_px=%u format=%u[ BltOnly]`:width=Info.H、height=Info.V、
+stride_px=PixelsPerScanLine、format=PixelFormat原值;BltOnly后缀是format==3的
+派生标记,不算独立字段。行2 `GOP fb_base=0x%X fb_bytes=%U`:FrameBufferBase/
+Size(%X实为小写hex,格式化器upper=0,与解析器[0-9a-f]对上)。或单行`GOP absent`。
+判据(消费方实码):format恰1=BGR Reserved8(0 RGB/2 BitMask/3 BltOnly/>=4非法),
+非1=EFI_UNSUPPORTED且DarwinBoot.c:1135-36 goto Fail——整次启动停,不是降级
+无显示;宽高>0、stride>=width(可填充,不得假设=width)、rowBytes=stride*4不
+溢出、base非0且4字节对齐、fb_bytes>=rowBytes*height且base+fb_bytes不溢出,
+违者COMPROMISED_DATA整次Fail。D1另加宽高<=16384、depth32/rotate0(loader
+派生,非探针字段)、provider映射精确=rowBytes*height——fb_bytes可更大,但
+provider必须裁精确,给整个cont_splash必被D1拒。2880x1800/0xB8000000只是
+候选静态账,不是合格门,真机异值只记差异不判废。
+混同坑:absent吞掉LocateProtocol失败status与Gop/Mode/Info空指针四种情形。
+消费方分流完全不同:真EFI_NOT_FOUND=Video全零、启动继续但控制台+显示停;
+其它错误/空指针=整次Fail。探针absent只能判UNKNOWN,不能报「无GOP」。
+
+二、相邻已采4(非GOP行,解析器不做交叉核)
+内存图M行(type/start/pages/attr全图)、FDT reserved(rsv reg/label/flag)、
+firmware_rev、外部meta(解析器--collection-environment/--image-sha256/--time)。
+splash尾回收要FDT splash名或label=cont_splash_region全含FB+EfiReserved描述符
+含FB,保留max(FB,24MiB);不齐只return 0停回收,不挡BootVideo/D1——但FB若落
+可回收区,复用保护未证。meta缺=原厂ABL/自制FD(SimpleFbDxe)/QEMU三账分不开,
+值再齐不入正式账。解析器现状不核FB⊂描述符/splash,离线对账须另做。
+
+三、缺硬7(缺一停对应步)
+1 gop_selection:探针只LocateProtocol第一例;DarwinBoot先ConsoleOutHandle
+  HandleProtocol、失败才Locate。多GOP时探针全绿可能测错对象。合格=句柄数1
+  或两路实例/字段一致。未证则启动层不得判过——本轮新钉的对账差。
+2 locate_status_reason:两路status原值+空指针分项(见混同坑)。
+3 size_of_info:Mode.SizeOfInfo探针结构有、不打印;BootVideo首门>=36,
+  <36整次Fail。现状此格永远UNKNOWN,探针六字段全绿也判不了BootVideo过。
+4 panel_lit_backlight(非GOP字段):D1假定固件点亮、PM仅逻辑两态;背光/供电
+  交接后保持须观测实据,不猜轨/总线。缺=软件全绿仍黑屏。
+5 fb_write_visible(写,另批):只读快照不证base是真扫出缓冲;最小FB写上屏
+  须单独批准,本清单不授权。
+6 persistence_exitbs:ExitBootServices后仍扫出/不复用/几何不变,快照不证。
+7 arm_io_node(非GOP):ADT缺/arm-io则D1 late probe fail-closed,不挡BootVideo。
+
+四、缺条件5(当前模式合格则不挡)
+pixel_masks(Masks[4]结构有不打印;仅format=2诊断,现行消费方直接拒2,不得
+据masks自行放宽BGR门)、mode_index_max(Mode/MaxMode)、querymode_inventory
+(逐模式宽高/stride/格式/masks/SizeOfInfo;QueryMode是协议调用须批文列明,
+SetMode改状态另批且有BGR模式也不自动授权)、info_version(无消费方,纯诊断)、
+visible_orientation(GOP无rotate;方向错停可用性不挡启动)。
+
+五、无硬消费方6(不采不挡首版,防凑数)
+refresh_hz(缺=派生timing默认60+vsync tick关;给值须真面板实据<=240)、
+real_edid(D1自合成256B EDID+容器UUID,合成不得冒充实测)、dot_pitch(无则不
+发布物理尺寸,不借sheng 294,代价默认缩放可能非2x)、panel_model(m80/m11a
+未证,原生DPU/背光另案才需)、color_gamma(合成sRGB)、vblank/双缓冲(单层
+全屏CPU拷贝)。EDID/背光总线/面板寄存器不因「显示清单」偷渡上机。
+
+六、解析器行型对账+合成测试(validate.py实跑27/27 PASS rc=0 首报错none)
+探针3种GOP emitf = 解析器3条锚定正则,小写hex对上;旧parser同形。合成法:
+QEMU日志段换GOP行+重算FNV(几何8x8等纯合成),真解析器跑+自写消费门
+(BootVideo+D1几何,SizeOfInfo/selection恒UNKNOWN)。
+解析器抓得住:BltOnly标记撒谎、缺fb行、重复GOP、fb行在前、未知行、大写hex。
+解析器放行而消费门硬停(10例,valid=true绝不等于可启动):format 0/2/3/99、
+宽0、stride<width、base0/不对齐、fb不足/溢出;16385宽过BootVideo停D1。
+新增任何GOP行(如sizeofinfo)现解析器必拒未知行——探针扩项与解析器schema
+必须同批升版,在用v2.1不动。合成校验非硬件证据。
+
+七、扩项提案(UNAPPROVED,本轮未编入未改码)
+只读结构字段一小批即可关1-3格:两路status/句柄数/同例否+SizeOfInfo+
+Version+Mode/MaxMode+Masks原值(全是已映射协议结构读,无MMIO/FB访问);
+QueryMode清单、FB写上屏、背光观测各另批。批准文须定:行型+schema升版件、
+原厂/自制FD分账、转录行数。仍缺不变:真机全部值、ABI/bindings/early hook、
+/arm-io、WindowServer接受性、CPU拷贝流畅度。
+
+文件(字节/SHA-256;本报告哈希由回报给)
+fields.tsv 6290 47f9417f17600445ca32c9029c8506455fa56392aace3b0310f57af7e879a4a3
+validate.py 6407 68d10a354d1a197b5d76aeab0b989a561d089c050aee6df360ebc0f0674dd296
+build_fields.py 6986 8950b3cf8c8a2eebbb3c35e4b284b358ab437685095d9e2336de8caf12f87e47
+test-output.txt 2788 d61a11a4bfdea98696d29f1d16c71010b76a98a9686b3ed21d4ffd62de248451
+锚点:探针v2.1 de86d2bb… 解析器v2.1 ad258302… BootVideo.h 8d25e85a…
+DarwinBoot.c 0b207e6b… NativeLegacyDisplay.cpp 59b44731…

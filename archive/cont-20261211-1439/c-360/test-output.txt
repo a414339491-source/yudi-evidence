@@ -1,0 +1,9 @@
+PASS zero
+PASS missing-count
+PASS count-mismatch
+PASS maintainer
+PASS role-unknown
+PASS only-poster
+PASS bad-count
+PASS bool-count
+8/8

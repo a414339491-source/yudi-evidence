@@ -1,0 +1,100 @@
+{
+  "schema": "yudi-gates8-offline-preflight-v1-UNAPPROVED",
+  "synthetic": false,
+  "build_id": null,
+  "note": "UNAPPROVED offline shape preflight only; SHAPE_OK != gate pass; 0/11",
+  "config": {
+    "DATA_MOUNT": null,
+    "CRYPTEX_FILES": null,
+    "ROOT_TRUST_05_external": null
+  },
+  "gates": {
+    "02": {
+      "name": "CONFIG_XNU_SOURCE_STORAGE_TABLES",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "builder": null,
+        "tables_consumer": null,
+        "policy_table_entity": null,
+        "geometry_record": null,
+        "tables_manifest": null
+      }
+    },
+    "03": {
+      "name": "CONFIG_XNU_SOURCE_STORAGE",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "provider_source_manifest": null,
+        "interface_checklist": null,
+        "closure_manifest": null,
+        "registration_personality": null,
+        "abi_evidence": null,
+        "object_manifest": null
+      },
+      "interfaces": []
+    },
+    "06": {
+      "name": "CONFIG_XNU_NATIVE_RAM_BLOCK",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "store_record": null,
+        "hob_record": null,
+        "interval_record": null,
+        "registration_record": null,
+        "archive_member_record": null
+      }
+    },
+    "07": {
+      "name": "CONFIG_XNU_OWNER_CACHE_MOUNT",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "systemos_mountable_record": null,
+        "root_trust_binding_record": null,
+        "mount_run_log": null
+      }
+    },
+    "08": {
+      "name": "CONFIG_XNU_OWNER_CACHE_STARTUP",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "dyld_startup_record": null,
+        "startup_run_log": null
+      }
+    },
+    "09": {
+      "name": "CONFIG_XNU_OWNER_BOOT_MANIFEST",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "boot_manifest_entity": null,
+        "root_volume_binding_record": null,
+        "data_binding_record": null
+      }
+    },
+    "10": {
+      "name": "CONFIG_XNU_OWNER_UNION_SYSTEMOS",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "union_composition_record": null,
+        "union_run_log": null
+      }
+    },
+    "11": {
+      "name": "CONFIG_XNU_EXTRA_LD_ARCHIVES",
+      "state": null,
+      "decision_record_sha256": null,
+      "evidence": {
+        "archive_manifest": null,
+        "link_log": null,
+        "symbol_map": null
+      },
+      "archives": []
+    }
+  }
+}

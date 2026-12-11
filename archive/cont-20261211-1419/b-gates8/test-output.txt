@@ -1,0 +1,35 @@
+PASS synthetic full packet shape ok
+PASS verdict never gate pass / 0-11 stated
+PASS blank template rejected
+PASS template has exactly 8 gates
+PASS template all evidence null
+PASS 10 off_decided with decision shape ok
+PASS 10 off without decision rejected
+PASS 07 off blocked adjudication
+PASS DATA_MOUNT=0 blocked not bypass
+PASS DATA_MOUNT missing rejected
+PASS 05 external flag absent rejected
+PASS 10 on + CRYPTEX=1 rejected
+PASS switch on but evidence missing rejected
+PASS other_board provenance rejected
+PASS guessed provenance rejected
+PASS public_shape provenance rejected
+PASS cross-build evidence rejected
+PASS hash mismatch on disk rejected
+PASS bytes mismatch rejected
+PASS absent file rejected
+PASS path traversal rejected
+PASS duplicate path rejected
+PASS 03 interfaces incomplete rejected
+PASS 11 UFS-only archive rejected (no RamBlock)
+PASS 11 non-.a rejected
+PASS 11 empty archives rejected
+PASS raw uuid field rejected
+PASS seed field rejected
+PASS extra gate 04 rejected
+PASS undecided 09 blocked
+PASS bad decision hash rejected
+PASS placeholder build_id rejected
+PASS schema drift rejected
+PASS unknown evidence key rejected
+summary ran=34 pass=34 fail=0 synthetic_only=1 gates_passed=0/11

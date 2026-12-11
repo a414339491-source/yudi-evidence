@@ -1,0 +1,54 @@
+PASS 01 good firmware/exclusion-route ok, remainders exact
+PASS 02 good launcher/used-payload route ok
+PASS 03 hole at pool start ok (touching protected ok)
+PASS 04 hole at pool end ok
+PASS 05 overlap ramoops refused
+PASS 06 overlap video_shared_pool refused
+PASS 07 overlap dynamic_pools refused
+PASS 08 past pool end refused
+PASS 09 hole before pool refused
+PASS 10 unaligned hole base refused
+PASS 11 unaligned hole length refused
+PASS 12 alignment missing refused (no default)
+PASS 13 alignment not power of two refused
+PASS 14 hole consumes entire pool refused
+PASS 15 remainder below minimum refused
+PASS 16 min remainder missing refused (no default)
+PASS 17 chosen exceeds hole refused
+PASS 18 chosen below header refused
+PASS 19 uint64 overflow refused
+PASS 20 zero hole base refused
+PASS 21 bool as int refused
+PASS 22 protected name missing refused
+PASS 23 protected interval malformed refused
+PASS 24 evidence missing pool_bounds refused
+PASS 25 evidence missing pool_ownership refused
+PASS 26 evidence missing hole_ownership refused
+PASS 27 evidence missing clearable_and_consequence refused
+PASS 28 evidence missing lifecycle refused
+PASS 29 evidence missing adt_same_publication refused
+PASS 30 evidence missing exit_failure_path refused
+PASS 31 evidence missing protected_inventory_complete refused
+PASS 32 route evidence missing refused
+PASS 33 candidate posing as proven refused (all else perfect)
+PASS 34 undeclared level refused
+PASS 35 evidence unhashed refused
+PASS 36 evidence binding mismatch refused
+PASS 37 ramoops reuse refused
+PASS 38 ramoops relabelled launcher still refused
+PASS 39 launcher origin with inherited pool refused
+PASS 40 'adt_address_written' is not an exclusivity route
+PASS 41 other owner present refused
+PASS 42 item3 unclosed hard stop
+PASS 43 item3 guessed hard stop
+PASS 44 item4 unclosed hard stop
+PASS 45 item4 defined stops for adjudication
+PASS 46 placement unclosed refused
+PASS 47 present-day shape hard stops (3/4 open, candidate, no evidence)
+PASS 48 non-synthetic refused, no remainders produced
+PASS 49 self-approval refused
+PASS 50 malformed input does not raise
+PASS 51 integration: firmware route passes f gate, still formal STOP
+PASS 52 integration: launcher origin verbatim, f gate v1 refuses (gap)
+PASS 53 integration: refused carve yields no handoff for f gate
+ran=53 passed=53 first_error=none

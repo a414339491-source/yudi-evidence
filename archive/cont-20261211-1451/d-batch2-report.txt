@@ -1,0 +1,73 @@
+yudi 例行第二批D（2026-12-11 14:53-14:56 CST，只读，未碰Pad）
+结论：PR#2 在 Dot 7612625635 后新帖0；B 登记外件补登记草案完成——核心43件
+（platform-tools另8 + FirstBoot其余9 + partition-layout 26）+ B 同行提到的
+tgz-list.txt 1件 = 44行，全部 UNAPPROVED、只登记字节+SHA-256、不替换在用件、
+不批准选用/执行。正式0/2、四前置0/4、可刷0/1、DO NOT BOOT；30项
+9/2/5/4/10、11门0/11 均不因补登记改变。
+红线实执：未碰/未接Pad；adb/fastboot 及登记件中一切 .exe/.ps1/.efi 零执行
+（只读字节哈希，旧adb进程仍1、fastboot0，未杀未动）；uuid头未读；代码签名/
+AMFI放宽STOP未打开未应用；未回帖、未改STATUS、未代批；专机零落盘（探针经
+stdin），未送/删/覆盖/改名任何件。
+
+1) PR 复拉（d-batch2/raw/，拉前与收尾均实查 private=true、visibility=private）
+仓 a414339491-source/yudi-handoff，default_branch=main。PR#2 open，
+comments=937、分页937条、ID唯一937、commits=1、
+head=b07fd70d83e5969202cf69d6f8c3e127f4453cc5、body_len=84、reviews=0、
+review_comments=0、updated_at=2026-12-11T06:51:43Z。末帖即水位
+7612625635（06:51:43Z，216字，未编辑）；水位后新帖0、水位时刻后旧帖编辑0。
+Issue#1 评论7条、唯一7、末帖7456335064（2026-12-06T11:05:16Z），新帖0。
+故无新实体/新证据/新批准/新分派；A 所记 Dot「只在新证据开批」仍是协作建议、
+非Tom命令，本线不据此停线或改排程。
+raw/pr2-comments.jsonl 132387B baf4d3e3eee732aa77f40b37157c5119dfcbaf42f83c6bc4665d825ac646b6de
+（元数据版，字段口径与A raw不同，哈希不可与A直比；计数/末帖/时刻与A一致）；
+raw/issue1-comments.jsonl 990B 9d41d0418dae51074c4098410b186de2d628580ed1a4e030843851205dcb2f0b（与A相同）；
+raw/pr2-new.txt 0B。
+
+2) 登记外件只读哈希（专机 2026-12-11T14:55:45+08:00，[REDACTED]，Python3.12.10）
+通道如实记：直连 office-jump 本轮5次连接重置（只记连接进不去、不定性离线）；
+改走在案备用门 NAS 2223 隧道，且覆盖配置里的弱校验——StrictHostKeyChecking=yes、
+UserKnownHostsFile=office-known_hosts、HostKeyAlias 钉专机地址，验钥通过
+（在案指纹 SHA256:fYtjuWiIQ/RXIKyJAa2cKa2faG6Q6hvj3rFdO7PN8Ec）后 hostname=
+[REDACTED] 才跑探针。重活 claude/node/pytest/codex/java/postgres 均0
+（python=1本线探针），收尾仍0，未撞ERP。
+- platform-tools 另8件 6,497,022B：NOTICE.txt 1155305B 50ba5419…a302、
+  etc1tool.exe 457368B 32cea567…44e6、hprof-conv.exe 53400B 87416afa…3bf5、
+  make_f2fs.exe 479384B 01a711f8…8b9b、make_f2fs_casefold.exe 479384B
+  87e64412…ea7a、mke2fs.conf 1157B ad58a58d…d067、mke2fs.exe 768152B
+  555e63c3…f10b、sqlite3.exe 3102872B e62172b0…c515。目录仍13件；
+  与 B 14:52 office-raw 同8件机械比对 8/8 字节+哈希一致、漂移[]。
+  此前「无在案登记哈希可比」至此补齐，但仍只是文件哈希，非运行时版本亲看，
+  #22 进程门/版本串不闭。
+- FirstBoot 其余9件 5,822,842B（目录11件、无子目录；已登记 boot-yudi.img/
+  check-probe-log.py 不重列）：QEMU-test-results.txt 619B a6662852…d39a、
+  README-先读.md 3709B a8358089…53e、SHA256SUMS 764B d0861e47…e25d、
+  boot-image-verification.txt 229B 9fa44926…d21c、yudi-dt-reference.json
+  6866B b058d3ea…5410、yudi-first-boot-kit.zip 5796767B e6c6be6c…19f0、
+  yudi-preflight.ps1 3664B d75d8bb5…0c02、yudi-probe.c 4592B e8e40a82…373c2、
+  yudi-probe.efi 5632B cb1a5b7c…7c54。只哈希、未读内容定性、未解 zip、
+  未跑 ps1/efi；档3/探针未批准口径不变，补登记不构成可执行选用。
+- partition-layout 26件 362,408B（无子目录）：gpt_backup0-5.bin 各20480B、
+  gpt_main0-5.bin 各24576B、patch0-5.xml、rawprogram0-5.xml、
+  parse-report.txt 8481B 2cd6122b…e460、xcheck-report.txt 2321B 5fc2e356…02ef。
+  GPT bin 只哈希未解析；全64位哈希在登记表。
+- 附 tgz-list.txt 6143B 08a4db02de1ef509dbba6a45548cdc260d9b58a4a2769323565bdb8a29941a2b
+  （B 与 partition-layout 同行列为未逐件，本线一并补，计数单列）。
+本机比对（仅 [REDACTED_PATH] 同名检索）：12件 XML（patch0-5/rawprogram0-5，
+continue-20261211-1301/d-office-partition-template/）与专机 12/12 字节+哈希
+SAME；本机同名 SHA256SUMS 243B 与专机764B 不同包、仅同名，不混账；其余登记件
+本机无同名件（本机 partition_ext.xml 不在专机登记内，未纳入）。见 local-compare.txt。
+
+3) 产出（d-batch2/）
+registry-addendum-UNAPPROVED.txt 6778B 9e38d28ab2e3341364da317768af3af6891f8c0c7b47455a5b20956d2b8b18f8
+  （44行全路径根+名+字节+64位SHA-256，头注 UNAPPROVED/DO NOT REPLACE/DO NOT EXECUTE）
+office-raw.txt 6888B 2ddf128cb2e4a3ff0e3c1890994bb51e596aee24605668a7415a40be1999ff0c
+office-audit.py 2352B 607bcd244ddda82dc95b4ac2aabb028e6be0671dcdacdc7f2470e0d395588c10
+verify.py 2252B d4eb83e29103cac5e63b95a80e451e9c4856339a0a9310d97ea012cb010d65ae
+verify-output.txt 1964B 1018856ad99470bd666e001cab9f7a987a83f3b3856f172adbfb800625b87efb
+local-compare.txt 945B a57120999eca26351e6bc071932f1ef3d0892b89bcbfc452e8f6168a39e251b3
+pull.py 2656B d5e5cf8551f7501f5fd8dc4acee07ec5f466457b79d0940f5f6d0c18e529bd3b
+
+未验证/上限：登记件内容正确性、工具运行时版本串、FirstBoot 包内件与目录件
+是否同版、GPT/分区几何真机一致性、真机一切。补登记不升级就绪、不解裁定10项/
+批准停点0/#22/#25。是否需Tom批准：本只读草案不需要；采纳登记、裁定与解锁
+整单仍待Tom/Dot本人，STOP维持。未回帖，未改STATUS，未碰Pad。

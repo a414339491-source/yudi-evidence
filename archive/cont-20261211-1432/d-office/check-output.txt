@@ -1,0 +1,18 @@
+PASS repo private first+closing 
+PASS pr931 unique 
+PASS after 7612256051 zero 
+PASS last is waterline 
+PASS no edit after waterline 
+PASS pr meta open931 head 
+PASS closing same 
+PASS closing since only waterline 
+PASS reviews0 reviewcomments0 commits1 
+PASS issue1 7 last7456335064 
+PASS dual hash 4/4 identical 4/4
+PASS boxes33 filledFalse 
+PASS controlled40 old36 
+PASS old20 subset identical 20/20 
+PASS 1412 16 subset identical 16/16 missing=[]
+PASS old =20+16 
+PASS drill14 unchanged count 
+TOTAL 17/17 first_error=none

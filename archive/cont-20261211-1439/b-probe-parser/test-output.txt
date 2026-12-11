@@ -1,0 +1,47 @@
+PASS C01 unified v2.2: all 66 line types in synthetic/in-case samples
+PASS C02 in-case shells alone cover only 54/66 (12 needed variants)
+PASS C03 mp/gop-absent/image-absent, mrs-skip, map-unavailable valid
+PASS C04 HOLE bad-magic FDT parses valid (faithful, not usable)
+PASS C05 truncated memrsv/mem-reg and host-no-dtb hard-refused
+PASS C06 USBP: all 12 line types across 5 batches + cdb-error
+PASS C07 GOPX draft: all 7 line types valid in its own parser
+PASS X01 two v2.2s: GOPX log classified 2.2 by unified, then refused
+PASS X02 UFSGEO v2.2 log classified version 2 by GOPX parser, refused
+PASS X03 line families disjoint: unified-only 8 UFSGEO, GOPX-only 7
+PASS X04 schema names collide too: unified /1 at v2.2, GOPX /2-draft
+PASS X05 HOLE USBP after [probe-v2/end] valid+vanishes in unified alone
+PASS X06 gate refuses foreign lines anywhere in probe text
+PASS X07 inventory batch_order names != item batch names (2 suffixes)
+PASS X08 76 inventory is keyboard/USB only: 0 probe/UFSGEO/GOPX items
+PASS T01 GCC34/IDR2 id+order+addr and CMD DB 12 names match inventory
+PASS T02 stale text: inventory still says schema must be bumped 28->34
+PASS T03 no parser: KBP 4 + KB write 3; blocked 14 with parser NONE
+PASS T04 one smmu-grp line = 2 items; cmddb_rsc_8 = 8 lines, 1 item
+PASS J01 all 5 batches+probe: 54 collected/1 absent/7 no-parser/14 blocked
+PASS J02 clean parse is never evidence: unbound+no-checksum residuals
+PASS J03 nothing supplied: 55 missing, every value the string missing
+PASS J04 absent (SN3) distinct from missing; no null values anywhere
+PASS J05 HOLE schema 2 vbus ma=na becomes None, not missing
+PASS J06 probe evidence missing fields carried through as strings
+PASS J07 hang: partial kept, unread fields missing+hung_at, not guessed
+PASS H01 HOLE 1 vbus line / 3x charger complete in schema 2
+PASS H02 gate: vbus condition coverage incomplete, items missing
+PASS H03 HOLE cdb identical=0 and bad magic complete in schema 2
+PASS H04 gate hard-refuses non-identical snapshot and bad magic
+PASS H05 HOLE rsc hdr_off leaving region anomaly-only; gate refuses
+PASS H06 HOLE cdb-error+full partial complete in schema 2; gate refuses
+PASS H07 clean cdb-error: schema2 complete, gate incomplete+14 missing
+PASS H08 HOLE reversed SMMU groups complete; gate refuses order
+PASS H09 p1b2 without p1b1 dependency incomplete, N provenance missing
+PASS H10 HOLE any try name before cdb-head; try line in vbus swallowed
+PASS H11 gate refuses both try-line abuses
+PASS H12 HOLE flipped USBP raw= undetectable (no checksum), residual kept
+PASS H13 HOLE rsc data_off never checked in schema 2; gate refuses
+PASS R01 schema-1 GCC 28 refused in joint gate, not up-converted
+PASS R02 KBP/GENI, KB write and blocked batches have no row type
+PASS R03 duplicate batch refused (two snapshots)
+PASS R04 unknown USBP line / wrong addr / missing field refused
+PASS R05 probe FNV mismatch and truncated section refused
+PASS R06 pinned files hash-clean; gate replaces nothing
+
+ran=45 passed=45 first_error=none

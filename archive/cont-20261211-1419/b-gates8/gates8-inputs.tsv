@@ -1,0 +1,9 @@
+no	gate	本轮离线已备(自写件)	现在不能备/卡什么	触发新证据后只查本门	状态
+02	CONFIG_XNU_SOURCE_STORAGE_TABLES	证据槽5(builder/tables_consumer/policy_table_entity/geometry_record/tables_manifest)+裁定记录哈希槽;拒别板/猜值/公开形状/开关无实体/跨次	tables功能0实体缺;策略表实体缺;真机userdata几何未采;落点裁定;同次构建本身	builder/消费方/策略实体/几何至少一项实体状态改变	缺0/1
+03	CONFIG_XNU_SOURCE_STORAGE	证据槽6+在案六接口清单硬核(构建器/启动注册/RootPolicies/UFS读验/根绑定/RamBlock)+闭包/ABI/对象清单槽;隔离脚本与starter哈希钉	正式UFS provider0/6实体缺(provider须新写在案);闭包为空/裁定;同版上下文;同次编译链接	provider实物+闭包/注册/personality同次归档新证据	缺0/1
+06	CONFIG_XNU_NATIVE_RAM_BLOCK	源码哈希钉772d47a0…;证据槽5(store/HOB/interval/registration/archive_member);11须明证covers06(UFS归档不自动证RamBlock)	正式归档/注册实体缺;store/HOB/真实区间缺+区间裁定;同次构建	同次归档清单明证含RamBlock+注册证据	缺0/1
+07	CONFIG_XNU_OWNER_CACHE_MOUNT	证据槽3(可挂记录/05绑定记录/挂载运行日志);依赖门05外部旗必须1;off路BLOCKED不作绕过	裁定;05真实验根未闭(3项另账);SystemOS可挂副本0实体缺;运行0	05闭合进展+已授权可挂/原生校验新证据+裁定	缺0/1
+08	CONFIG_XNU_OWNER_CACHE_STARTUP	证据槽2(dyld startup记录/运行日志);链上07前置由包结构强制(07不可off/未决)	裁定;07未动;运行实体0;同次构建	07状态改变+本门裁定/运行证据	缺0/1
+09	CONFIG_XNU_OWNER_BOOT_MANIFEST	证据槽3(manifest实体/根卷绑定记录/Data绑定记录,全哈希记录禁原始UUID/种子);DATA=1链门	裁定(整链取舍);manifest材料0;08未动;签名策略来源绑定缺	08改变+manifest材料(撤DATA裁定另案,本件不验不当绕过)	缺0/1
+10	CONFIG_XNU_OWNER_UNION_SYSTEMOS	双路形状:on须08链+CRYPTEX_FILES=0+证据2;off_decided须裁定记录哈希且无on证据	裁定本身缺(可独立不开不等于已裁/已过);on路另缺08/运行	纳入方式裁定新增,或08改变+运行证据	缺0/1
+11	CONFIG_XNU_EXTRA_LD_ARCHIVES	archives清单门(.a/唯一路径/同build_id/盘上字节哈希/covers并集={03,06})+archive_manifest/link_log/symbol_map槽	目标.a本地0实体缺;03/06归档内容;路径裁定;同次构建与链接本身	同次归档实物/路径/哈希+链接清单	缺0/1

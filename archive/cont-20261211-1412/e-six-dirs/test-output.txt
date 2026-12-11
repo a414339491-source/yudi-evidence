@@ -1,0 +1,40 @@
+PASS 01 approval missing expect_rc=21 rc=21 base_unchanged=True
+   REFUSE rc=21 approval unreadable: [Errno 2] No such file or directory: '/tmp/six-dirs-drill-1412/nope.txt'
+   created=0
+PASS 02 approval empty expect_rc=21 rc=21 base_unchanged=True
+   REFUSE rc=21 approval empty
+   created=0
+PASS 03 placeholder left expect_rc=22 rc=22 base_unchanged=True
+   REFUSE rc=22 placeholder/marker in approval: 'APPROVED_64_HEX'
+   created=0
+PASS 04 UNAPPROVED marker expect_rc=22 rc=22 base_unchanged=True
+   REFUSE rc=22 placeholder/marker in approval: 'UNAPPROVED'
+   created=0
+PASS 05 base contains tilde expect_rc=23 rc=23 base_unchanged=True
+   REFUSE rc=23 unsafe base path: '~/yudi-flash-prep/unlock-day-controlled'
+   created=0
+PASS 06 base relative expect_rc=23 rc=23 base_unchanged=True
+   REFUSE rc=23 base not absolute: 'unlock-day-controlled'
+   created=0
+PASS 07 CARD_SHA256 blank expect_rc=26 rc=26 base_unchanged=True
+   REFUSE rc=26 CARD_SHA256 missing/blank/not 64 hex
+   created=0
+PASS 08 card hash mismatch expect_rc=26 rc=26 base_unchanged=True
+   REFUSE rc=26 card hash mismatch approval=0000000000000000000000000000000000000000000000000000000000000000 actual=d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0
+   created=0
+PASS 09 card missing expect_rc=27 rc=27 base_unchanged=True
+   REFUSE rc=27 card unreadable: [Errno 2] No such file or directory: '/tmp/six-dirs-drill-1412/no-card.txt'
+   created=0
+PASS 10 base does not exist expect_rc=24 rc=24 base_unchanged=True
+   REFUSE rc=24 base does not exist: /tmp/six-dirs-drill-1412/absent-base
+   created=0
+PASS 11 target non-empty (tmp fixture pre-seeded) expect_rc=25 rc=25 base_unchanged=True
+   REFUSE rc=25 target exists non-empty: /tmp/six-dirs-drill-1412/base2/03-unlock entries=['residue.txt']
+   created=0
+PASS 12 target is a file (tmp fixture pre-seeded) expect_rc=25 rc=25 base_unchanged=True
+   REFUSE rc=25 target exists as file: /tmp/six-dirs-drill-1412/base3/05-video
+   created=0
+
+RAN=12 PASSED=12 FAILED=0
+POSITIVE_PATH=NOT_RUN (no case passes all gates; script created 0 directories)
+FIRST_ERROR=none

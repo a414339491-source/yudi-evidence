@@ -1,0 +1,27 @@
+info unpacked_files=21118
+PASS no unpacked pe_init* file
+PASS same-pin archive exists (stat only, not opened here)
+PASS patch target pexpert/arm/pe_init.c
+PASS patch: reg 2 elements, chosen 1, header guards
+PASS patch: NO node lookup/name (item1 missing in patch)
+PASS patch: NO element width/endianness (item2 missing)
+PASS patch: NO header struct definition (item3 missing)
+PASS patch: fixed branch guarded by PLATFORM macro
+PASS baseline MACHINE_CONFIGS=BCM2837
+PASS baseline panic switch 0/1, pe_init.o only
+PASS BCM2837.h defines PLATFORM_PANIC_LOG_DISABLED
+PASS BCM patch defines NO PLATFORM_PANIC_LOG_PADDR
+PASS conflicting older secondary: BCM2837 PADDR 0x3C0FC000 mapped (other board/kernel)
+PASS arm64e series has bcm L1 + panic patch
+PASS generator: no pram/ramoops/embedded-panic
+info generator_root_children=['chosen', 'cpus', 'psci', 'arm-io']
+PASS generator root children fixed set (no generic root node)
+PASS hardware reg would be <QQ under arm-io, base-subtracted (not /pram reg)
+PASS chosen typed props possible generically (u32/u64/bytes) but unbound
+info scripts_py_sh=330
+PASS scripts 0 pram/embedded-panic hits
+PASS other-board doc: generator emits no /pram (reference)
+PASS yudi ADT draft: no pram/embedded-panic
+PASS v2 draft not applied, 6 hard gates
+PASS v2 draft 0/4 consumer items closed
+summary ran=23 pass=23 fail=0 first_error=None

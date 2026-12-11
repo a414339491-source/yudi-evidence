@@ -1,0 +1,12 @@
+no	gate	归类_8或3	现状_在案	三件优先输入映射	映射性质	本线新证据	当前重跑决定	将来只许重跑本门的触发证据	前置与STOP边界
+01	CONFIG_XNU_DT_PANIC_REGION	真实板级/验根3	缺(实据部分):ramoops官方依据在案,未裁定复用/未接ADT/E6未闭/运行0	①崩溃日志区原厂声明与正式ADT实际消费	直接	无	不重跑	原厂声明与正式ADT实际消费的脱敏离线核对新结果(节点/chosen落点及冲突结论有实体证据)	裁定复用与运行证仍另账;敏感ADT本体/种子/真机即STOP
+02	CONFIG_XNU_SOURCE_STORAGE_TABLES	同次构建/组件8	缺:yudi正式tables功能0,隔离脚本无TABLES/root-policies,策略与几何未齐	②UFS实现与同次归档+③真实OS卷与原生校验证据	条件/间接(在案未证任一输入可供tables实体)	无	不重跑	新证据明证tables构建器/消费方、策略表实体与几何依据中至少一项状态改变	别板形状不供yudi值;取件解封/真机分区采集/正式构建即STOP
+03	CONFIG_XNU_SOURCE_STORAGE	同次构建/组件8	缺(隔离件):正式UFS provider0/6,隔离件未装device/不链不注册	②UFS实现与同次归档	直接	无	不重跑	UFS provider实物及闭包/注册/personality的同次归档新证据	隔离最小脚本不顶正式;CI/正式构建/真机运行即STOP
+04	CONFIG_XNU_OWNER_ROOT_AUDIT	真实板级/验根3	缺:审计补丁在series,策略消费/材料0,macOS policies目录缺席	③真实OS卷与原生校验证据;②为存储前置	直接(③)+前置(②)	无	不重跑	真实OS卷原生校验/正式验根材料存在性与合格性的已授权离线新证据	不绕过不反推验根;取件解封OS/AEA/种子/安全路线变更即STOP
+05	CONFIG_XNU_OWNER_ROOT_TRUST	真实板级/验根3	缺:认证打开补丁在series,材料0,04未闭	③真实OS卷与原生校验证据+②UFS实现与同次归档	直接(③)+前置(②)	无	不重跑	04有新证据闭合进展且已验块存储证据新增	安全姿态/签名放宽/验根绕过即STOP;04未动则本门不单独重跑
+06	CONFIG_XNU_NATIVE_RAM_BLOCK	同次构建/组件8	缺(实据部分):RamBlock源码在,正式归档/注册/区间依据缺	②UFS实现与同次归档	条件直接(归档清单须证含RamBlock)	无	不重跑	同次归档清单/哈希明证含RamBlock且注册证据新增	UFS实现本身不自动证明RamBlock;区间裁定/正式构建/真机即STOP
+07	CONFIG_XNU_OWNER_CACHE_MOUNT	同次构建/组件8(兼待裁定)	缺:未裁定/运行0,SystemOS可挂副本0,前置ROOT_TRUST	③真实OS卷与原生校验证据	直接但受前置门控	无	不重跑	05闭合进展+已授权真实OS卷可挂/原生校验新证据+裁定	DATA依赖按前置顺序;取件解封OS/AEA即STOP
+08	CONFIG_XNU_OWNER_CACHE_STARTUP	同次构建/组件8(兼待裁定)	缺:未裁定/运行0,前置CACHE_MOUNT	无直接;③经07传导	下游	无	不重跑	07状态改变的新证据及本门裁定/运行证据	07未动不重跑;运行/真机/正式构建按授权边界STOP
+09	CONFIG_XNU_OWNER_BOOT_MANIFEST	同次构建/组件8(兼待裁定)	缺:未裁定,前置CACHE_STARTUP;草案DATA_MOUNT=y使07-09被链强制	无直接;③经07/08传导	下游	无	不重跑	08状态改变且manifest材料或撤DATA_MOUNT裁定新增	整链开vs撤DATA_MOUNT须裁定;08未动且无裁定不重跑
+10	CONFIG_XNU_OWNER_UNION_SYSTEMOS	同次构建/组件8(兼待裁定)	缺:未裁定,前置CACHE_STARTUP;07-10中唯一链外可独立不开	无直接;③经07/08传导	下游/可独立取舍	无	不重跑	纳入方式裁定新增,或08状态改变且本门运行证据新增	可独立不开不等于已通过;无裁定不重跑
+11	CONFIG_XNU_EXTRA_LD_ARCHIVES	同次构建/组件8	缺:目标静态归档.a本地0,脚本能产名不等于实物	②UFS实现与同次归档	直接	无	不重跑	同次归档实物/路径/哈希及链接清单新证据	03/06归档内容须对账;CI/正式构建即STOP

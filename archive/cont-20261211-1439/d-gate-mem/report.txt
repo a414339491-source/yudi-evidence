@@ -1,0 +1,68 @@
+yudi 例行第二批D：GOPX证据门收紧+显示栏入统一内存账（隔离合成，2026-12-11）
+显示0/1、正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT。未碰Pad、未写FB、
+未上机、未改UNAPPROVED草案本体与在用v2.1、uuid未读、签名放宽STOP未触、
+未回帖未改STATUS。依据：1439 A线报告（Dot 7612395106对账）、1432C字段表、
+1432E草案解析器/探针源码只读、STATUS尾部。合成结果不记真机，屏幕区域
+不假定可用。
+
+结论：隔离叠加件 gate_mem.py（吃1432E草案解析器的dict，不改它一字），
+三层分账——启动回放原样保留、身份证据门硬拒、内存所有权单独对账。
+A线实测的3个未闭点同形状复跑：草案仍FIELDS-OK，本门全部REJECT；FB在
+内存图外不再无声过门，定UNPROVEN-FB-OUTSIDE-MEMORY-MAP且E6 framebuffer
+扣为missing。最好结果也只叫RECONCILED-UNPROVEN，screen_usable恒unproven、
+hardware_evidence恒False。
+
+一、身份硬拒（只门FIELDS-OK的显示主张）
+G1 句柄枚举失败/空（status0 count0，探针handles为NULL时正是此形）/被选
+实例不在句柄表（matches=0）→REJECT，显示行扣下不入账。
+G2 被选 instance_matches!=1（如2，同实例挂两句柄）→REJECT。
+G3 console_handle_idx与console路双向不一致→REJECT：idx不同、可信却未
+列出、列出却不可信（console错而句柄在GOP表内）、ConsoleOutHandle为null
+却有idx。1432E多GOP合成例（console_handle_idx=0、实例idx=1）正在此拒。
+分账不越界：NO-GOP-VIDEO-ZERO仍NO-DISPLAY（无GOP时枚举空是合法形，不
+硬拒成坏日志）；短Info等回放非FIELDS-OK原样携带不接受、不升级；Version=9
+等草案anomalies只带警告，未擅自升硬门（A线旁注口径）；v2.1日志/无效输入拒。
+
+二、显示栏入统一内存账（此前无统一内存账实体，本件为隔离草案schema
+yudi-gopx-evidence-memory-ledger/1-draft-UNAPPROVED，不替换E6契约）
+同表行：EFI描述符全图、FDT memory reg、reserved节点reg（动态池行range=
+null零猜址）、memreserve、initrd、探针IMAGE、显示行；缺的来源明名
+sources_absent。显示行来源栏：被选路+调用层级（HandleProtocol
+(ConsoleOutHandle)/LocateProtocol、句柄表=LocateHandleBuffer(ByProtocol)
++逐句柄HandleProtocol）、handle_idx/console_handle_idx/matches、三路status
+原值、same_instance、collection_environment（缺=missing）、QueryMode未调、
+FB零访问。区间分两口径：硬核精确消费区[fb_base, fb_base+stride*4*height)
+（1432C表），declared fb_bytes区单独记。
+所有权RECONCILED须同时：内存图结构健全（描述符无重叠/零页/未对齐/u64
+溢出/未知类型）、精确区全含于恰一个type0 EfiReserved或type11 MMIO描述
+符、不撞探针IMAGE/initrd/非splash reserved reg。图外、跨描述符、
+Conventional/BootServices/其余类型、无图、图不健全、跨源冲突各有具名
+UNPROVEN-*，E6 framebuffer一律扣missing（草案_e6只看FIELDS-OK就给FB，
+本门堵住这条）。splash/cont_splash全含只管尾回收资格（1432C：不含只停
+回收不挡BootVideo/D1）：全含+EfiReserved才记conditions-met（保留
+max(FB,24MiB)），MMIO含splash/异地/部分重叠均ineligible并记录，不拒显示。
+尾回收条件按1432C表，本轮未重读消费方源码，明标在输出里。
+恒unproven四项随每份输出：FB写上屏、背光、ExitBootServices后持续/复用
+保护、/arm-io。
+
+三、待裁口径（本轮保守取法，未冒充定版）
+①未选路matches!=1、protocol_fail>0只警告不拒——被选对象已钉死；要不要
+全表加严待裁。②declared fb_bytes溢出所属描述符：警告+E6扣下，精确区
+仍可RECONCILED（provider本须裁精确）；要不要硬拒待裁。③所有权只认
+type0/11，Loader/RT/ACPI等一律UNPROVEN，真机若异型须裁定再扩，不自动放宽。
+
+四、合成测试 test_gate_mem.py实跑 35/35 PASS rc=0 first_error=none
+身份17（QEMU壳换GOPX行+重算FNV、真跑钉版草案解析器：好例/来源栏/3未闭
+点原形/G1空与不在表/G3四形/未选含糊/protocol_fail/locate被选/无GOP/短
+Info/Version9/v2.1）、内存端到端5（图外0xf000000000/Conventional/
+BootServices/跨界/declared溢出）、内存变体12（真解析deepcopy改FDT/图：
+reserved+splash尾条件/异地/部分/MMIO无尾回收/IMAGE/ramoops/initrd冲突/
+重叠图/坏图/无图/动态池/统一行39=37描述符+IMAGE+显示）、草案哈希不变1。
+未验证：真机一切、消费方尾回收源码、转录折行、多FDT summary只取首个
+（同草案证据层）。
+
+文件（字节/SHA-256；本报告哈希由回报给）
+gate_mem.py 18518 89b72805a9ae8e9166795aaa48f313983080cfaf4cc439141e18cd4a9a05c6a0
+test_gate_mem.py 12978 cfd561fbbfaf0135f2b2643599bdd63b82641e4f93d4814822a693e98af957ae
+test-output.txt 2142 42c91f26db5043468a4d4e71c03a37dd35e3cf38927a886cf4ec827e229034ef
+锚点不变：草案解析器12dcb24b… 草案探针c1e8b4f6…

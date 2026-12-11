@@ -1,0 +1,55 @@
+PASS source present ufs-provider-20261211/yudi_ufs_board_values.h 5677B
+PASS source present ufs-provider-20261211/yudi_ufs_board_values.c 1219B
+PASS source present kernel-other-20261211/ufs-description/yudi_ufs_description.h 3011B
+PASS source present kernel-other-20261211/ufs-description/yudi_ufs_description.c 2670B
+PASS source present storage-readonly-adapter-20261211/yudi_ufs_readonly_adapter.h 4694B
+PASS source present storage-readonly-adapter-20261211/yudi_ufs_readonly_adapter.c 3465B
+PASS source present storage-readonly-adapter-20261211/YudiUfsReadonlyPrepare.cpp 4742B
+PASS source present three-lines-20261210/kernel/ufs-readonly-interface/yudi_ufs_readonly_interface_draft.c 4774B
+PASS source present three-lines-20261210/kernel/device-read-adapter/yudi_readonly_device_adapter_draft.c 8475B
+PASS source present ufs-smmu-20261211/yudi_smmu_handover.c 3561B
+PASS source present ufs-power-proof-20261211/yudi_ufs_power_proof.c 3649B
+PASS source present storage-install-20261211/device/scripts/build-yudi-source-storage.py 5420B
+PASS source present storage-install-20261211/device/scripts/YudiStorageStart.cpp 5461B
+PASS source present ship/core/drivers/RamBlock/NativeRamBlock.cpp 39516B
+PASS storage script hash 8586d76f
+PASS starter hash e95c4360
+PASS RamBlock hash 772d47a0
+PASS no .a/.vroot/root-policies in storage-install-20261211 a=0 vroot=0 rp=0
+PASS no .a/.vroot/root-policies in board-config-draft-20261211 a=0 vroot=0 rp=0
+PASS no .a/.vroot/root-policies in ufs-provider-20261211 a=0 vroot=0 rp=0
+PASS no .a/.vroot/root-policies in storage-readonly-adapter-20261211 a=0 vroot=0 rp=0
+PASS no .a/.vroot/root-policies in ufs-smmu-20261211 a=0 vroot=0 rp=0
+PASS gates03 provider0/6
+PASS gates07 ROOT_TRUST prereq
+PASS gates11 .a absent
+PASS provider smmu false
+PASS provider 0/6
+PASS reusable backend 0
+PASS hardware provider must be new
+PASS formal interface 1 listed
+PASS formal interface 2 listed
+PASS formal interface 3 listed
+PASS formal interface 4 listed
+PASS formal interface 5 listed
+PASS formal interface 6 listed
+PASS formal 0/6
+PASS context 0/3
+PASS OS AEA size in-case
+PASS OS plain size in-case
+PASS AEA not mountable copy
+PASS decrypted copy missing
+PASS mountable 0 recompute 0
+PASS declaration not recompute
+PASS sealed no
+PASS sheng 9 files binding
+PASS signature not reverified
+PASS images 0 tables 0
+PASS auth-blob none for macOS pin
+PASS boot authenticated false in-case
+PASS STATUS native readonly 2/2 observation
+PASS STATUS mountable 0
+PASS STATUS geometry provider_ready false
+PASS OS blocks
+PASS SystemOS blocks
+summary ran=54 pass=54 fail=0 sources=14

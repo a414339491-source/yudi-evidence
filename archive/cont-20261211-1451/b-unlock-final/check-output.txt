@@ -1,0 +1,68 @@
+PASS local_registered_count 43
+LOCAL|cont-20261211-1329/b-unlock-drill/command-card-v3-drill.txt|7062|d9312baad79ceea87934d2804ea03ce4034c6cd2a8e820df58633798522d93a0
+LOCAL|cont-20261211-1329/b-unlock-drill/make_1b_commands_fixed.py|3921|7a002366301cf96b1b957f09d239f5c78f211b5bd19ec7d0ac21bafdd88e4717
+LOCAL|cont-20261211-1341/b-approval/owner-approval-unique-format-draft-20261211.txt|10423|edc680aeb1cd57814a0d2c23a3253eddcf0229d4e70dbca0103399198bb1a0df
+LOCAL|cont-20261211-1359/c-office-drill/approval_format_gate.py|4759|7e2884d2152c98056e1eac33cd36279a95a39bb3b35035136c03617aa5cff553
+LOCAL|cont-20261211-1359/c-office-drill/report.txt|11275|87c1405716a4230c926372d5307592ab698f4b68d847feed7a2dfaf89a654867
+LOCAL|cont-20261211-1406/c-unlock-readiness/readiness-checklist.txt|5335|2365dfa77e05ae96a97118fc83b0a7c79815fd901f7f1a20eeaeece1fd5459e8
+LOCAL|cont-20261211-1406/c-unlock-readiness/tom-actions-20261212.txt|2561|14ae3683d8b3ca69b9ae9419d443be0989bdc14a8049e88994ef99e0c3511c22
+LOCAL|cont-20261211-1412/b-unlock-path/path_gate_draft_UNAPPROVED.py|5701|6b9b3e1fea750c46c50bd5a5b2ea0341ebc65047dd6e8d0e6cb2703419e35dae
+LOCAL|cont-20261211-1412/b-unlock-path/report.txt|3638|0dac68c2c9e74e3e0f765942c2d3f884c59c23e003d87ef148c47db157919700
+LOCAL|cont-20261211-1412/b-unlock-path/test-output.txt|3211|2469c94e94def5641cf6609a582c53ce920e2483b78806944588a5df2cf16c35
+LOCAL|cont-20261211-1412/b-unlock-path/test_path_gate.py|3348|936e4f9f60537f7d565b907a09542127c42dd244a98996e80bebdf63001af5b5
+LOCAL|cont-20261211-1412/b-unlock-path/unlock-path-corrected-draft-UNAPPROVED.txt|8254|97aa9c990dc9098e9ebbfc4f3b530f916cc13aaca007e59117b85653181ab187
+LOCAL|cont-20261211-1412/e-six-dirs/office-readonly.txt|2352|6ed7090cd8d2356fbf0b9e8086c153f2ab07bc4294b41d1c6fe037f77207dbad
+LOCAL|cont-20261211-1412/e-six-dirs/report.txt|7035|5b6b3022b5a09144a102ce93fcfe6d044c2f5682db19dc1554c31588e4254b83
+LOCAL|cont-20261211-1412/e-six-dirs/six_dirs_gate_DRAFT_UNAPPROVED.py|4887|862fe7f636a6d4fa075e1e463e9912f67de0326429edabfded7eb2882bc1c52e
+LOCAL|cont-20261211-1412/e-six-dirs/test-output.txt|2103|c91988167200d0f9a9f51df1906416df89693c4fa2003e3f621dd1ff04ef7d20
+LOCAL|cont-20261211-1412/e-six-dirs/test_six_dirs.py|2778|1cfac24e85ef225e3e6e59f154709f7616887cd5a5e9d47f76b1b3c3eb42480f
+LOCAL|cont-20261211-1412/f-decisions/approval_format_gate_vocab_PROPOSAL-UNAPPROVED.py|5961|4a65d3ad4ad07069efaa8d2d1a6492919a0d378c873081d8c69127b054da2695
+LOCAL|cont-20261211-1412/f-decisions/decision-checkbox-UNAPPROVED.txt|2302|9c9077b2307a54980e894d4b8543ad6296b77c60b720f6999b2feec999395ea5
+LOCAL|cont-20261211-1412/f-decisions/report.txt|8118|ecb8ad1e3359147d31c1167dfcf4d03f152b2ba7f223faeb736c931c0b6122c1
+LOCAL|cont-20261211-1412/f-decisions/test-output.txt|1562|3840518b5eb58ba7f8a79e80b65df815d47ce00c05d4fef4efb8f968a399cd63
+LOCAL|cont-20261211-1412/f-decisions/test_vocab_proposal.py|2960|6dc750b53b23ec7d015be881bcbf9ef5b21fdeca99b53fe69a55fb52aa3ffa94
+LOCAL|cont-20261211-1412/f-decisions/vocab-patch-UNAPPROVED.diff|2674|8483bda6c3fd9a4b86dcecd7205c2b3913dab27bca21a04ec6f0556fdd64b43f
+LOCAL|cont-20261211-1432/b-decisions-onepage/decisions-onepage-recommended-UNAPPROVED.txt|4883|362f2f3171404f7091be8e166c4a04da1206219ca4edfeff9efd44ab16161c11
+LOCAL|cont-20261211-1432/b-decisions-onepage/report.txt|2921|149c35c46e9d199169eda4d4951cf42999353fd4a9711aa[REDACTED]a5749c
+LOCAL|cont-20261211-1432/b-decisions-onepage/verify-output.txt|1069|51b6a30076e01b2e7e29ff0bfdd4ee3fbc41df8cb4310134274306fe85f58d3b
+LOCAL|cont-20261211-1432/b-decisions-onepage/verify.py|2150|a2618bb0f307058399362acd2a08096e93d24332d82934322f2b5e3d130056ef
+LOCAL|cont-20261211-1446/c-unlock-site/report.txt|3049|3cd87a8270a2a1e6d6601864c40347268c30c6f86a8442900e4c4e3072a444f3
+LOCAL|cont-20261211-1446/c-unlock-site/site-checklist-UNAPPROVED.txt|3125|f444adb409bf9fada1475d3dd7cf129c9100a939f930843603871c717363cad6
+LOCAL|cont-20261211-1446/c-unlock-site/unlock-site-rehearsal-UNAPPROVED.txt|8525|ac1635a21766e0174c3b56ed058784e0c635f3ec04b9304e199a1cecd76d8f5a
+LOCAL|cont-20261211-1446/c-unlock-site/verify-output.txt|482|e248bd259955890578d3468a95e698bfc1d4fa762897bd4e8ef86dd254987880
+LOCAL|cont-20261211-1446/c-unlock-site/verify.py|2753|e6081e286d8e6deb94f3cf38f39666b22c7c6a2bff870d079c953ff5181dcdad
+LOCAL|pr-follow-20261211-batch2/unique-review-and-bat-audit-20261211.txt|8349|47a8d6989bbd229c20b3b4ef41ded51d422ced799953019bb65d13d3db092411
+LOCAL|unlock-day-20261211/unlock-day-run-sheet-draft-20261211.md|24104|94756f409627972440f61b46a98f99d2a1054142a2762d31ec07db7352323694
+LOCAL|unlock-prereq-20261211/owner-approval-draft-20261211.txt|1605|511b00df3d1a4e32dd39778613b62c825f90711ba48cd03536fd8f5f5fda95a7
+LOCAL|unlock-prereq-20261211/unlock-prereq-20261211.txt|16833|fda6452379e62e78b6704f55418fd249ac4072c81e608172e704ae11e8085ae6
+LOCAL|unlock-rehearsal-20261211/batch2/01-approval-comparison-and-candidate.txt|7928|f37ba1e63fd74da52ad49b7b4c124de6f0a2c2857cd037e5a6d1de5758161f21
+LOCAL|unlock-rehearsal-20261211/batch2/05-reboot-archiving-and-command-card.txt|6278|1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821
+LOCAL|unlock-rehearsal-20261211/batch2/hash_gate.py|1912|9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97
+LOCAL|unlock-rehearsal-20261211/batch2/report.txt|3361|c945178c5819e915ef7d10b4ee7bb422f12507eab926b55a0a3b416c2377a474
+LOCAL|unlock-rehearsal-20261211/log-transcript-template-v2.txt|1338|4ebe30b0401e1b96b1826973c928a2cb7e8740e7d4177240718641fbf11f7cba
+LOCAL|unlock-rehearsal-20261211/offline-gates.py|1362|9d7732e9ca0dd2a5e5883889a490e889a050505a756231e5ffdbfe56a8dfd18d
+LOCAL|unlock-rehearsal-20261211/unlock-rehearsal-20261211.txt|9579|5d43abf2ed282e004f133caa0e08af16031ea9b83eea55aa5a76630a44aa290e
+PASS local_43_identical missing=[] drift=[]
+PASS office_CONTROLLED expected=45 actual=45 missing=[] extra=[] drift=[] unregistered_allowed=[]
+PASS office_DRILL1329 expected=14 actual=14 missing=[] extra=[] drift=[] unregistered_allowed=[]
+PASS office_DRILL1359C expected=2 actual=2 missing=[] extra=[] drift=[] unregistered_allowed=[]
+PASS office_TOOLS expected=5 actual=13 missing=[] extra=[] drift=[] unregistered_allowed=['NOTICE.txt', 'etc1tool.exe', 'hprof-conv.exe', 'make_f2fs.exe', 'make_f2fs_casefold.exe', 'mke2fs.conf', 'mke2fs.exe', 'sqlite3.exe']
+PASS office_ZIP {'[REDACTED_PATH]': (8188601, '89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d')}
+PASS office_README {'[REDACTED_PATH]': (3024, '74bb5218efdcc28fb01b1989d6519e8725c33d4c9b0d73dd68739e2248812b50')}
+PASS office_FIRSTBOOT_IMG {'[REDACTED_PATH]': (6731776, 'ad67e0b6bbf8bceae71b022cf8d905d1d6786e82e5ee6f1a0fbd4c29a92b2ddb')}
+PASS office_FIRSTBOOT_CHECK {'[REDACTED_PATH]': (2796, '262b8bfa055a0bad07c22a829cef3681166c5e4957f3f57284b05278c9275c59')}
+PASS office_TGZ {'[REDACTED_PATH]': (6778536421, '00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1')}
+PASS six_dirs_absent 
+PASS old_adb_proc1_fastboot0 
+PASS firstboot_11 
+PASS approval_11empty_0ticked 11
+PASS blank_APPROVAL_ID 
+PASS blank_BATTERY_MIN_PERCENT 
+PASS blank_CARD_SHA256 
+PASS blank_VALID_FROM 
+PASS blank_MAX_SESSIONS 
+PASS decisions_33empty 33
+PASS site_28empty 28
+PASS checklist30_parse 30 {'就绪': 9, '卡Tom': 5, '卡裁定': 10, '缺': 2, '卡真机': 4}
+PASS office_registered_total 45+14+2+5tools+5singles=71
+SUMMARY ran=24 passed=24 failed=0 first_error=none

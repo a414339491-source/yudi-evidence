@@ -1,0 +1,176 @@
+yudi panic 所有权 / pool 挖洞 离线设计（UNAPPROVED，合成专用，2026-12-11）
+正式双内核 0/2、四前置 0/4、11门 0/11、可刷 0/1、DO NOT BOOT。未碰 Pad。
+依据只用编排给的在案报告：d-panic（pe_init.c 单文件已放行结论）、
+f-panic-gate（DESIGN+report）、c-ramoops、h-panic-consumer、e-batch2-report，
+加 f-panic-gate/panic_gate.py 接口原文（衔接用）。未读任何未放行头文件、
+未追读 pe_init.c 的 include、未解包归档、签名/AMFI 放宽 STOP 未打开、
+未动正式配置/草案在用路径、未填猜值、未开编未跑 CI、未回帖未改 STATUS。
+本件不含任何 yudi 可上机值：文中真实区间只作在案反例/冲突登记，代码只收
+synthetic=true，非合成一律拒，formal 恒 STOP_UNAPPROVED。
+
+================================================================
+一、panic 区所有权模型（逐项：[实据]/[候选]/[硬缺]）
+================================================================
+总账先说清：合格区间 0 个，第一门未通过（e-batch2 7612069300 明示）。
+下面「模型」是将来合格区必须满足的账面形状，不是已有区间。
+
+1. 谁拥有（按生命周期分段，任一时刻唯一所有者）
+  (a) 预留前：区间属于其来源池。来源只许两类且不许混账——
+      固件明确划给 XNU 的区（f 门 origin=firmware_explicit_for_xnu），或
+      启动器对自有可用内存单独保留（7612041724 路线）。后者 [候选]：
+      锁定 DarwinBoot 现版布局/回填无专用崩溃日志区、生成器无 pram，
+      未实现、零板级实体、零地址（e-batch2 对账）。前者 [硬缺]：在案
+      无任何区间被证为固件留给 XNU。
+      继承 UEFI pool/DXE Heap 与「启动器自有可用内存」是两个池概念，
+      在案未证二者同界/同账 [硬缺]；代码 pool_kind 必显式声明，
+      不许拿继承 pool 的界冒充启动器自有内存的界（证据项 pool_bounds
+      与 pool_ownership 分开钉）。
+  (b) 预留→发布：预留者（固件或启动器）独占，负责从普通可分配内存
+      排除、ADT 同次发布、退出前失败路径（7612041724 待补五项之三，
+      全部 [硬缺]）。发布失败/退出失败时区间归谁、是否归还池，
+      须预先定死并留据，不许靠「大概没人用」。
+  (c) XNU 交接后：唯一所有者 XNU，other_owners=[]（f 门口径）。
+      独占判据二选一且都要核全生命周期（7612069300，资料口径，
+      本线未读所链 arm_vm_init.c/外仓行文）：
+        路线 U：证明纳入有效已用载荷且不在 XNU 后续释放路径；
+        路线 X：证明独立排除清单被同次正式内核实际消费。
+      「ADT 写了地址」「低于 TopOfKernelData 边界」都不算独占
+      [实据=该判据已被明确作废，e-batch2]。两条路线实据均 [硬缺]，
+      代码要求 exclusivity_route 显式选一且对应证据项齐，选了不给据、
+      两条都不选、或自称「写了 ADT 即独占」全拒。
+  (d) 重启后/回安卓：谁拥有、panic 内容留存多久、谁可读，属隐私/安全
+      裁定 [硬缺]（c 线第3节）；暖重启保留 0 证。模型默认：未裁定前
+      不许把「跨重启留存」写成收益。
+
+2. 谁可写
+  - XNU 正常启动清空 [实据]：pe_init.c 普通路径映射 reg[0]、长度=
+    chosen embedded-panic-log-size，CleanPoC_DcacheRegion_Force+bzero
+    整 gPanicSize（L173/177/214-215），每次 PE_create_console 都走
+    （d 线）。清空跨度=[reg[0], reg[0]+chosen_size)，不是自动整 reg[1]。
+  - XNU panic 时写入：单文件只见上次 EMBEDDED_PANIC_MAGIC 的检查/
+    printf（L209-211），写入方机制/时点不在已放行单文件结论内 [硬缺]，
+    本设计不主张写入时序；只登记「映射前早期 panic、UEFI/ABL 阶段
+    收不了」（c 线边界，时点未证）。
+  - 其他一切写者必须为零，且要逐名排除、不许笼统声明：UEFI 堆
+    （pool 未挖洞时可在映射前/后写它 [实据=c 线冲突矩阵]）、ABL/安卓
+    （搬移/清零/保护 0 证 [硬缺]）、内核普通分配器（ADT 排除三行
+    69-71 全 MISSING [实据=缺]）、视频帧缓冲/GPU/显示共享池
+    （7612048981：日志区只入同一张所有权账、不入共享视频池，
+    统一账本身未接 [候选/硬缺]）、固件栈、原厂保留、内核载荷、
+    帧缓冲。代码以 protected 区间表逐名求交，缺名即拒（见第二节）。
+  - 回读方只读：固件/引导前 XNU 捕获或外部离线（f 门三法），
+    回读通道实物 0 [硬缺]。
+
+3. 清空条件（全部 [实据]，d 线原文交叉核，附条件确认）
+  - 普通路径必清整 chosen 跨度；仅三类早退不清：查找/属性/守卫失败
+    （静默）、既有 magic 'SHMC'、'BTRC'。早退不许当回读路径依赖
+    （f 门已钉）。上次 panic magic 只 printf 一句随即被清。
+  - 推论（设计约束，非新实据）：尺寸变小只缩小被清跨度，所有权问题
+    不消失，无小尺寸豁免；任何接线跨度在正常启动被毁是设计内行为，
+    故「可清空+清空后果已评估」是合格前置，不是事后补记。
+  - 守卫失败静默 return（c 线补丁原文）：没报错不算接通证，
+    唯一通证是清前回读到本次内容（f 门时序）。
+
+4. 与 ramoops / pool / Mu 的关系
+  - ramoops [不合格候选]：官方 4MiB 固定区是唯一有厂商依据的候选、
+    静态形状过（c 线 42/42），但曾存在不证所有权/可清空，不可直接
+    重用（d 线裁断同 Dot/A 线）；另有动态 ramoops_region 同名并存、
+    ABL 运行时填哪个未知；全区接线会毁安卓 console+pmsg，子区间是
+    新值非官方值。代码：reused_ramoops 必须 false，换 origin 标签
+    仍拒；ramoops 在 protected 表里以禁区身份出现，不作洞的来源。
+  - pool [实据=冲突]：继承 pool/DXE Heap 整块含 ramoops，HOB 自由
+    跨度同含；pool 不先挖洞，UEFI 堆可写洞内。pool 定版/挖洞归属
+    （E6）未定 [硬缺]。本件只给挖洞算法与硬门，不给界。
+  - Mu [实据=互斥]：Mu 候选 FD 100% 在 ramoops 内，与复用二选一，
+    路线未裁 [硬缺]；edk2-msm FD/双栈/cont_splash 静态不交（c 线
+    实算，仅静态）。代码把 firmware_fd 列 protected 必填名：路线未裁
+    时证据包凑不齐、必然拒，这正是期望行为。
+  - 消费方四件 2/4：①节点名 "pram" 闭（放置语义 caveat 未闭）
+    ②reg 2x64 本机序 / chosen 1x32 闭（四 cell 同长陷阱实测）
+    ③头大小 [硬缺，未放行头不读] ④PLATFORM_PANIC_LOG_PADDR 是否
+    为 yudi 定义 [硬缺，C/H 冲突原样]。③④任一未闭，本门硬停，
+    与 f 门同口径、无默认值。
+
+================================================================
+二、pool 挖洞方案（算法 + 硬门；代码 pool_carve_gate.py）
+================================================================
+输入：合成证据包（binding_id 全包同一；pool / hole / protected /
+consumer / evidence 五段）。输出：ok 与否 + 停因表；ok 时附合成
+余区表与交接记录（明标 SYNTHETIC_NOT_A_DEVICE_VALUE）。非合成、
+自称已批准、真实输入缺项，一律拒且不产出余区。
+
+算法（纯区间算术，半开区间 [base, base+length)）：
+  1 界检：一切数须真整数（bool 拒）；base>=0、length>0、base+length
+    <=2^64 不溢出；chosen<=uint32；hole 非零基址（补丁 reg[0]!=0）。
+  2 对齐：alignment_bytes 由证据包显式给（须 2 的幂、>0），门内无
+    默认对齐值——真实对齐要求在案未定 [硬缺]，不许门替裁定选。
+    pool 与 hole 的 base/length 四者全须对齐；余区因此自动对齐。
+  3 包含：hole 须在 pool 内（pool.base<=hole.base 且 hole.end<=
+    pool.end）；越界一字节也拒。洞贴边（起/止与 pool 重合）允许；
+    洞=整池拒（池被吃光，UEFI 堆/启动器无余地，保守口径明标）；
+    余区总长须 >= min_pool_remainder_bytes（证据包显式给，无默认）。
+  4 交叠拒绝：protected 必填名九个——ramoops、firmware_fd、
+    firmware_stack、factory_reserved、kernel_payload、framebuffer、
+    video_shared_pool、ordinary_allocatable_elsewhere、dynamic_pools；
+    每名须显式给区间表（可为空表，但空表须有对应证据项背书，
+    不许缺名装没事）。任一 protected 区间与 hole 交叠（真交，
+    相邻贴边不算）即拒；protected 区间自身畸形/溢出同拒。
+    注：dynamic_pools 在案落点全未知（c 线 16 动态池），真实包此项
+    给不出实据表，必然拒——期望行为。
+  5 尺寸链：header<=chosen<=hole.length（③闭合为前置）；
+    清空跨度=[hole.base, hole.base+chosen) 恒在洞内，由构造保证。
+  6 余区：[pool.base,hole.base) 与 [hole.end,pool.end) 去空后输出；
+    不做合并/重排/再分配——余区怎么还给池是实现裁定 [硬缺]，
+    本门只证「切得开且不碰禁区」。
+
+证据硬门（缺一即拒，逐项须 level=proven + SHA-256 + 同 binding）：
+  通用八项：pool_bounds、pool_ownership、hole_ownership、
+  clearable_and_consequence、lifecycle、adt_same_publication、
+  exit_failure_path、protected_inventory_complete；
+  路线 U 另加 in_used_payload_not_released；路线 X 另加
+  exclusion_list_consumed_by_same_kernel。
+  - level=candidate/proposed/未声明：HARD_STOP，候选冒充实据
+    哪怕其余全完美也拒（测试实证）。7612041724 候选经对账也只能
+    进候选栏，本门无升格通道。
+  - origin 显式：firmware_explicit_for_xnu 或
+    launcher_owned_explicit_for_xnu；reused_ramoops=false、
+    exclusive_owner=XNU、other_owners=[]、pool_kind 显式且与
+    origin 不矛盾（启动器 origin 不许配 inherited_uefi_pool 冒充
+    自有内存；固件 origin 两种池都须各自证据）。
+  - ③头 CLOSED+正整数+哈希；④PADDR CLOSED+明确布尔+哈希，
+    已定义则停转单独裁定（同 f 门保守口径）；节点名 pram+放置闭合。
+  现状形状包（③④未闭+候选+证据缺）必然硬停，测试实证。
+
+残余边界（明说）：本门查齐全与自洽，查不了证据真伪；哈希只钉
+「有件」，件的内容归采集/评审。合成全绿只证门逻辑，合格区间仍 0。
+
+================================================================
+三、与回读门（f-panic-gate）衔接
+================================================================
+- 分工：本门管「洞切得开+所有权账齐」，f 门管「消费方/编码/清前
+  回读时序」。两门同一 binding_id；任一门停，整单停；两门都过也
+  只是合成自洽，formal 恒 STOP_UNAPPROVED，节点生成器与固件路线
+  两硬门两门都不闭（硬门仍 6）。
+- 交接记录（本门 ok 时产出）：binding_id、hole 区间、chosen、
+  cleared_span、pool_excluded=true（仅指本合成包内挖洞成立）、
+  exclusivity_route、origin 原样透传、证据包摘要哈希。
+  f 门 region 段需要的 pool_excluded 由此来，不许手填 true 而无
+  本门记录（设计口径；f 门 v1 本身查不了来源，见下条缺口）。
+- 已知衔接缺口两条（本批新钉，不许绕）：
+  (1) origin 口径差：f 门 v1 只收 firmware_explicit_for_xnu；
+      7612041724 的启动器自有保留路线即使将来实据齐，也会被 f 门
+      v1 拒。正确处置是另行评审出新版门，绝不许把 launcher origin
+      改标签成 firmware 骗过（测试实证：本门透传原样、f 门拒）。
+  (2) f 门 v1 的 pool_excluded/adt_excluded 是布尔自声明，无来源
+      绑定；新版门应改收本门交接记录哈希+同 binding。本批只登记，
+      不改 f 门（不动在用路径）。
+- 时序衔接：回读捕获须覆盖 cleared_span 整段、panic→回读完成→
+  下次 XNU 启动完整一轮、中间无启动/bzero、不依赖早退——全归
+  f 门 D，本门只把 cleared_span 算准交过去，不重复实现。
+- 集成测试：合成固件路线好包经本门 ok 后组装 f 门包，f 门
+  evidence_ok=true 且 formal 仍 STOP；启动器路线好包本门 ok、
+  f 门 v1 因 origin 拒（缺口 1 实证）；本门拒的包不产交接记录。
+
+未验证：头大小、PADDR 定义、放置语义、任何真实池界/所有权/路线/
+回读通道、生成器、编译/真机一切。真实使用须 Tom/Dot 裁定+另行
+评审新版，不许改输入字段解锁本版。

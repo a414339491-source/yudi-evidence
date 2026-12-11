@@ -1,0 +1,57 @@
+yudi 例行线C 1412解锁裁定提案送专机（UNAPPROVED，只文件，2026-12-11 14:19-14:21 CST）
+正式账不变：四前置0/4、可刷0/1、DO NOT BOOT，批准未发=停点0。送达不等于裁定选用/采纳/批准。
+红线实执：未碰/未接Pad；adb/fastboot/回退脚本一条未运行；未代批未勾选（F勾选单 []=33格、[x]=0，
+B草案[x]=0，UNAPPROVED明标）；不覆盖旧件；未送镜像/身份件；签名STOP未打开未应用；
+残件8件+旧adb待裁未动（本线未查未碰进程处置）；未回帖、未改STATUS。
+专机轻活：14:20:02 [REDACTED] Python 3.12.10，重活进程 claude/node/pytest/codex/java/postgres 均0
+（python=1为本线探针），未与ERP撞车。
+
+1) 送达实体（先读1412 F/B/E三报告定位，只送解锁新件三线原件）
+目标（事先确认不存在，scp rc=0，无覆盖）：
+[REDACTED_PATH]
+  b-unlock-path\ 5件（路径修正草案8254B+path_gate草案+原测试/输出+report）
+  e-six-dirs\ 5件（六目录拒绝门草案+原测试/输出+office-readonly+report）
+  f-decisions\ 6件（裁定10项可勾选提案全空+#10词表补丁门/diff+原测试/输出+report）
+合计 16件 66,884 B。本线冒烟脚本只经stdin在专机跑、未落专机；合成夹具全在专机临时目录并已随
+TemporaryDirectory清理；目标无__pycache__新增。
+
+双端哈希逐字对账（本机local-manifest.txt vs 专机office-post.txt，16/16 identical=True，缺0多0异0）：
+b-unlock-path/path_gate_draft_UNAPPROVED.py|5701|6b9b3e1fea750c46c50bd5a5b2ea0341ebc65047dd6e8d0e6cb2703419e35dae
+b-unlock-path/report.txt|3638|0dac68c2c9e74e3e0f765942c2d3f884c59c23e003d87ef148c47db157919700
+b-unlock-path/test-output.txt|3211|2469c94e94def5641cf6609a582c53ce920e2483b78806944588a5df2cf16c35
+b-unlock-path/test_path_gate.py|3348|936e4f9f60537f7d565b907a09542127c42dd244a98996e80bebdf63001af5b5
+b-unlock-path/unlock-path-corrected-draft-UNAPPROVED.txt|8254|97aa9c990dc9098e9ebbfc4f3b530f916cc13aaca007e59117b85653181ab187
+e-six-dirs/office-readonly.txt|2352|6ed7090cd8d2356fbf0b9e8086c153f2ab07bc4294b41d1c6fe037f77207dbad
+e-six-dirs/report.txt|7035|5b6b3022b5a09144a102ce93fcfe6d044c2f5682db19dc1554c31588e4254b83
+e-six-dirs/six_dirs_gate_DRAFT_UNAPPROVED.py|4887|862fe7f636a6d4fa075e1e463e9912f67de0326429edabfded7eb2882bc1c52e
+e-six-dirs/test-output.txt|2103|c91988167200d0f9a9f51df1906416df89693c4fa2003e3f621dd1ff04ef7d20
+e-six-dirs/test_six_dirs.py|2778|1cfac24e85ef225e3e6e59f154709f7616887cd5a5e9d47f76b1b3c3eb42480f
+f-decisions/approval_format_gate_vocab_PROPOSAL-UNAPPROVED.py|5961|4a65d3ad4ad07069efaa8d2d1a6492919a0d378c873081d8c69127b054da2695
+f-decisions/decision-checkbox-UNAPPROVED.txt|2302|9c9077b2307a54980e894d4b8543ad6296b77c60b720f6999b2feec999395ea5
+f-decisions/report.txt|8118|ecb8ad1e3359147d31c1167dfcf4d03f152b2ba7f223faeb736c931c0b6122c1
+f-decisions/test-output.txt|1562|3840518b5eb58ba7f8a79e80b65df815d47ce00c05d4fef4efb8f968a399cd63
+f-decisions/test_vocab_proposal.py|2960|6dc750b53b23ec7d015be881bcbf9ef5b21fdeca99b53fe69a55fb52aa3ffa94
+f-decisions/vocab-patch-UNAPPROVED.diff|2674|8483bda6c3fd9a4b86dcecd7205c2b3913dab27bca21a04ec6f0556fdd64b43f
+DEST_TOTAL files=16 bytes=66884
+
+旧件零漂移：受控旧20件228,239B，逐件字节+SHA-256与1359在案表20/20 identical=True
+（office-old20.txt）；受控全树现36件295,123B（旧20+本线16）；1329演练14件36,256B不变
+（登记6+残件8，残件未动）；正式六执行子目录送达/冒烟前后仍全 False，未预建。
+
+2) 专机合成/拒绝门冒烟（office-smoke.py / office-smoke-output.txt，rc=0，第一条报错：无）
+F 交付原测试 test_vocab_proposal.py 专机原样实跑 17/17：词表rc33/34、日期rc35/36、空勾选rc21
+  硬停、哈希不符rc32、2B混入rc26、非drill合成rc20等；format-only、不是批准。
+B OFFICE合成 12/12（原31例为Linux宿主形、本机在案31/31，本线不冒充专机31/31）：专机绝对路径
+  存在过、~/占位符rc40、哈希rc43/字节rc42、LOCAL在Windows WRONG-HOST rc44、DUAL专机半边
+  PARTIAL rc44不假PASS、PIN_MODE未裁rc45、anti 1过/空绝不默认0 rc50/>1 rc50、非合成rc20。
+  这补上了B在案「专机Windows侧未验证」的OFFICE/DUAL专机半边（合成级）；PIN_MODE仍待Tom/Dot裁。
+E 拒绝门 8/8（全拒绝、每例created=0且基目录快照不变）：批准缺21/UNAPPROVED标记22/~路径23/
+  哈希不符26/卡缺27/基目录不存在24/目标非空25/目标是文件25。正路（真建六目录）故意NOT_RUN、
+  未验证；#25仍缺，脚本与两卡逐条手跑口径冲突未裁，执行日不得拿它代卡。
+SUMMARY F=17/17 B=12/12 E_refusal=8/8 positive_path=NOT_RUN device_actions=0 adb_fastboot_run=0
+
+未验证/上限：真实填好批准单（不存在）、卡选用#7/三值#8/anti#9/词表#10/校验器采纳#11等裁定
+全未裁，勾选全空；校验器不验签名/身份/当下有效期；E正路、交互cmd、真机一切未验；本目录在
+受控区内的版本化UNAPPROVED子目录只是文件落点，不进在用路径、不替换v2卡/旧校验器口径。
+是否需Tom批准：本线文件送达+合成冒烟不需要；裁定（Dot技术+#7/#9/#21/#29与整单Tom）与解锁
+批准仍待本人，停点0不变。四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。

@@ -1,0 +1,85 @@
+yudi D线 panic ③④两头只读（2026-12-11，Tom 14:25 本人放行两个头）
+正式双内核0/2、四前置0/4、可刷0/1、DO NOT BOOT，未碰Pad。范围硬守：仅流式
+提取并只读两件（定义头 kern/debug.h + pexpert/arm64/board_config.h），两头再
+include 的其他头一律未追读（uuid/uuid.h、sys/cdefs.h、H13-H17/VMAPPLE 等均
+未读），不解包其余、不执行/编译归档代码；签名/AMFI 放宽 STOP 未打开，未动
+正式配置，未填猜值，未回帖，未改 STATUS。头文件受控留存（只读权限），不入
+PR 正文全文。产物同目录：debug.h+board_config.h+panic-wiring-draft-v4.txt
+（隔离草案不应用）+check_headers.py+check-output.txt。
+
+结论：③④都大幅收窄、都未闭合，消费方仍 2/4，硬门仍 6，01 开关维持 MISSING。
+③布局全定、只差一个未放行类型：packed、大小=188+U（U=sizeof(uuid_string_t)）。
+④上游 board_config.h 本体被排除为 PADDR 来源（PANIC 字样 0），但 yudi 整个
+翻译单元仍定不了，C/H 冲突原样保留。
+
+1. 实体核验与定位
+- 归档 headertars/xnu-public-headers-xnu-12377.121.6.tar.gz 复算：18,026,277B，
+  SHA-256 3898466e5f4ba16c6e2ea291987e097792349a0b34dda89191c4b5e8da29118c，
+  与在案一致。定位只用成员名清单（6,511 条）+pe_init.c include 行：L19
+  <kern/debug.h>→成员 xnu-xnu-12377.121.6/osfmk/kern/debug.h；L23
+  <pexpert/arm64/board_config.h>→xnu-xnu-12377.121.6/pexpert/pexpert/arm64/
+  board_config.h。未读其他成员正文。
+- debug.h：44,627B、987 行、SHA-256
+  f000deaef2758c3a884fd7c2b3b3ca60056ea969338cab02709ccd8dec14d83c。
+- board_config.h：11,950B、374 行、SHA-256
+  147ea1c2e2e23b7844dcebe3ae099f1443505997acb8063da309827b2fb299be。
+
+2. ③ embedded_panic_header（debug.h L417-447）——收窄未闭
+定义确在 debug.h：版本 8（L405）、EMBEDDED_PANIC_MAGIC 0x46554E4B（L406）、
+OSVERSION_LEN 32（L407），struct 与内层 union 均 __attribute__((packed))
+（L436/L447）——对齐 1、无填充，ARM64 LP64 自然对齐被 packed 覆盖，偏移只
+由字段大小累加，无柔性数组。明标假设一条：eph_panic_flags_t 按 8B 计，依据
+L381 __options_decl(eph_panic_flags_t, uint64_t, {...}) 的显式底层类型参数；
+宏体在未放行的 <sys/cdefs.h>（L35），未读、未独立证。逐字段偏移表：
+  0 eph_magic u32 | 4 eph_crc u32 | 8 eph_version u32 | 12 eph_panic_flags 8B*
+  20 eph_panic_log_offset u32 | 24 eph_panic_log_len u32
+  28 eph_stackshot_offset u32 | 32 eph_stackshot_len u32
+  36 eph_other_log_offset u32 | 40 eph_other_log_len u32
+  44 union{x86 位域 8+8+8+40=64 位 / u64 eph_x86_do_not_use} packed 8B
+  52 eph_os_version char[32] | 84 eph_macos_version char[32]
+  116 eph_bootsessionuuid_string uuid_string_t = U（未放行，未知）
+  116+U eph_roots_installed u64 | 124+U eph_ext_paniclog_offset u32
+  128+U eph_ext_paniclog_len u32 | 132+U eph_panic_initiator_offset u32
+  136+U eph_panic_initiator_len u32 | 140+U eph_device_target_type char[16]
+  156+U eph_device_model_type char[32] | 总大小 = 188+U 字节，对齐 1
+缺什么（明标）：uuid_string_t 定义在 <uuid/uuid.h>（debug.h L38 include），
+本头内无 typedef（检查器实证），该头未放行、未追读，故 U 与确切大小定不了，
+不按常识猜。故补丁守卫下限从「未知头」收窄为 188+U；reg[1]≥头对 4MiB 仍只
+能条件成立（合成 U≤1024 时远小于 4MiB，但那是合成输入、不是证明）。闭③只
+需另行放行 uuid/uuid.h 单件（或已授权通道给出 sizeof 实据），本批不扩围。
+
+3. ④ PLATFORM_PANIC_LOG_PADDR（board_config.h 全文）——收窄未闭
+- 本头边界内定案：PLATFORM_PANIC_LOG_PADDR/_SIZE/_DISABLED 定义与提及均为
+  0，甚至 PANIC、BCM2837 字样全文件 0（检查器实证）。全文只有 13 个 SoC
+  条件分支（L52-319：T6000/T6020/T8101/T8103/T8112/T8122_T8130/T8132/
+  T8142/T6030/T6031/T6041/T6050/VMAPPLE），各 include 未放行的 H13-H17/
+  VMAPPLE 头（未读），另 L17 <mach/machine.h>（未读）；尾部 L323-370 为
+  通用收尾宏，无 panic 相关。**即上游 board_config.h 本体不是 PADDR 来源**，
+  H 线「PADDR 可能定义在 board_config 侧」在本体层被排除。
+- 仍未闭（不扩围、原样保留）：yudi 翻译单元 = 上游头+补丁加入的 BCM2837
+  分支/头（H 线：补丁文有 DISABLED、无 PADDR，机型头本批未放行未读）+
+  pe_init.c 其余 include（L6-26 十余件，未读）+编译器/生成配置 -D。任一处
+  定义 PADDR，L131 #ifdef 固定分支就活；DISABLED 在 pe_init.c 与本头均
+  0 测试，压不住别处定义的 PADDR。C/H 冲突（现行 BCM2837.h 补丁无 PADDR
+  vs 旧内核记录 0x3C0FC000 被映射清 16KiB）不因本批消失——旧记录是旧内核
+  （65c4f4e、无 DT 开关），可能源于旧补丁/别头/配置，本批无据裁。开关收益/
+  避害仍未定，不按任一侧猜。闭④的正路（供编排）：构建侧预处理实据
+  （pe_init.o 的宏转储/反汇编看固定分支在不在）或逐件放行剩余 include 链，
+  前者一件顶一链；本批均未做。
+
+4. 草案 v4 判断（仍草案、不应用）
+硬门仍 6（节点生成/大小/所有权与可清空/内存排除/固件路线/回读），④另挂
+未决；门2 备注收窄为「只差 U+大小裁定」。清空行为、ramoops 不合格候选、
+合格区间 0、同落规则（全落或全不落）同 v3 不变。01 CONFIG_XNU_DT_PANIC_
+REGION 维持 MISSING。
+
+测试：check_headers.py 实跑 33 项通过 33 项 rc=0，第一条报错无
+（check-output.txt）。覆盖归档/两头哈希、L38/381/405-407/417-447 逐行断言、
+字段名全在 struct 文内、位域和 64、偏移累加 116/72/188+U、uuid typedef
+缺席、board 五词缺席+13 分支+include 清单、pe_init L19/23/131、合成守卫
+4 例（U 为合成输入明标：好例/低于头/超 reg/溢出）、草案门数。检查器不打开
+归档任何成员、不编译。
+尚未验证：U 与确切头大小、__options_decl 宏体、PADDR 在 yudi 翻译单元的
+定义与否、查找放置语义、运行时占用/保留、回读、编译/真机一切。
+是否需要 Tom 批准：本批已在放行内办结；闭③须另行放行 uuid/uuid.h 单件，
+闭④建议走构建侧预处理实据（另批），区间/路线/大小裁定同前须 Tom/Dot 裁。

@@ -1,0 +1,14 @@
+partition_ext.xml NOT_IN_OFFICE_REG
+patch0.xml local=6259/f382fccf50a5 office=6259/f382fccf50a5 SAME
+patch1.xml local=6263/e0fc75d2121a office=6263/e0fc75d2121a SAME
+patch2.xml local=6263/22cbb44b4acd office=6263/22cbb44b4acd SAME
+patch3.xml local=6263/5c59ffe895bd office=6263/5c59ffe895bd SAME
+patch4.xml local=6275/de8820b8334c office=6275/de8820b8334c SAME
+patch5.xml local=6263/81ebfb871dd0 office=6263/81ebfb871dd0 SAME
+rawprogram0.xml local=10694/d6c0e6e3ee77 office=10694/d6c0e6e3ee77 SAME
+rawprogram1.xml local=2472/1715ed34476b office=2472/1715ed34476b SAME
+rawprogram2.xml local=2415/b96835cb12bd office=2415/b96835cb12bd SAME
+rawprogram3.xml local=2412/4d69e068bb47 office=2412/4d69e068bb47 SAME
+rawprogram4.xml local=23001/3c92785fa8b6 office=23001/3c92785fa8b6 SAME
+rawprogram5.xml local=2690/bf7683cc3150 office=2690/bf7683cc3150 SAME
+SHA256SUMS local=243/5491704275de office=764/d0861e47ca5c DIFF (different pkg, same-name only)

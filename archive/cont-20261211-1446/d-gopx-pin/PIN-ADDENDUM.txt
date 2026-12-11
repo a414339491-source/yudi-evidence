@@ -1,0 +1,51 @@
+yudi 探针联调钉版补页（UNAPPROVED，2026-12-11 cont-20261211-1446 线D）
+正式0/2、可刷0/1、DO NOT BOOT。未碰Pad，默认不编入，不替换在用/
+待裁/草案任何路径，未读uuid，签名STOP未触，不代批。本页补1439
+DESIGN.txt（5038B sha256
+2a5ea113eb7b636d43f8de5e24227e111670a4cc3226974a0432260f122fda0e，
+原文不动）四件只有8位短哈希之缺：短哈希是标签不是钉，代码里
+len!=64直接STOP（P07/P12）。
+
+一、门钉版表5件（joint_gate_pinned.PINNED，全哈希+字节双钉）
+unified_v22 cont-batch-20261211-1248/b-probe-parser-unified-v22.py
+  50026B d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b
+  输出 schema恒 yudi-probe-v2-parsed/1；probe_version按横幅子串。
+gopx cont-20261211-1432/e-gop-probe/probe_parser_v22_draft.py
+  43334B 12dcb24bc15b2afd5bfddc351cfbd3c00085094e5eb0985399429e2d3feca647
+  输出 横幅含v2.2-gopx时 probe_version=2.2-gopx-draft、
+  schema yudi-probe-v2-parsed/2-draft；否则schema同为/1。
+  故身份键=完整哈希+probe_version+schema三元组（P10实证：v2.1壳
+  两家同出/1+2.1，只有哈希分得开）。与b-probe-naming登记草案
+  registry-draft.json的gopx解析器哈希一致，但那是UNAPPROVED命名
+  草案，本钉不采纳其canonical id、不改名不改横幅。
+usbp2 cont-20261211-1424/f-gate-schema/usbp_schema2.py
+  14056B 05409de5d99dd4c950b32a47b671444be86b19bf7aa2caca86d9ddf71d7d1535
+usbp1 usb-probe-20261211-batch2e/usb_probe_design.py
+  19991B 9da2214071a211e734cfbac11d2bef70c2abbee5d11dd212bd528474ca348db6
+inventory cont-20261211-1424/c-probe-merged/inventory.json
+  57283B c96558846db281466d925af6a1dda6c8faefd551b173cf6872371c360610b58d
+  76项单独账不变，GOPX字段仍0项（X08），钉版不等于入账/采纳。
+
+二、测试壳4件（test_joint_pinned.SHELLS，本轮新查出的第二个直载）
+qemu_v21 2971B 842a20a4ddf5946c7cb75e01fb43a0645848ff09c0b4a60cf2f6ca63af638ba7
+host_fdt 8914B 475214f60d9247465cda894eb4ec1c35238a1adfa893b607ad3e5c93e46403c7
+qemu_v22 4546B 60e648c6eb1c8df8fdd120ceab56cba0d54f60a96289a62c473278e3a2836b1e
+synth_ufs 3924B 987110b798b5e22ef29891362cc6f7bae0701f30eb05beb6c9ceba0b4df9c833
+（均 cont-batch-20261211-1239/；host_fdt含CRLF，哈希按原始字节、
+解码后按原read_text通用换行归一，行为不变。）
+
+三、强制语义与明说的代价/残余
+1 每件只读一次，验长度+哈希后从已验字节compile/JSON（P09计数
+  实证），关掉原门「验哈希后exec_module重读」的窗口。残余：
+  usbp_schema2._load_v1()内部仍验后重读schema1——该草案本轮不改，
+  「不重读」只覆盖本门自己的加载，不许扩大宣传。
+2 evaluate()仍不解析GOPX行（J1外来行硬拒），但_load会验并执行其
+  顶层代码，GOPX缺失/漂移时整门STOP、空账（P08）。这是有意fail-
+  closed耦合：一张表当对撞测试的身份账；若裁定要门与测试钉分表，
+  是裁定选择，不在本轮悄悄拆。钉住的是已知哈希件，顶层执行不引入
+  未知代码，但它确实多了一个可用性依赖，明说不藏。
+3 _load(pinned=...)参数只供合成测试指向临时变异副本；变异全在
+  TemporaryDirectory，在案文件零写入（收尾复哈希证）。
+4 钉版只证「跑的是这一件」，不证解析正确、不证真机形态、不解
+  版本号/横幅/USBP进section等待裁，45例原义不变（合成/在案壳，
+  非硬件证据），PARSED_UNBOUND口径不变。每批上机仍须Tom单独批准。

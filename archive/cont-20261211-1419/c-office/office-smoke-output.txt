@@ -1,0 +1,45 @@
+CONNECT status: HTTP/1.1 200 Connection Established
+--- F test_vocab_proposal.py (delivered) ---
+PASS ok-pre-only rc=0 :: PASS format-only dry-run: signature/identity/time NOT verified; this is not an approval; device_actions_run=0
+PASS ok-pre-post-battery-yes rc=0 :: PASS format-only dry-run: signature/identity/time NOT verified; this is not an approval; device_actions_run=0
+PASS synthetic-refused-no-drill rc=20 :: STOP synthetic/unapproved sample refused outside drill mode
+PASS scope-free-text rc=33 :: STOP SCOPE_PRE_POST not in PRE_ONLY|PRE_AND_POST
+PASS scope-contradicts-box rc=33 :: STOP SCOPE_PRE_POST contradicts ticked scope box
+PASS battery-read-vocab rc=34 :: STOP BATTERY_READ not YES|NO
+PASS battery-read-contradicts rc=34 :: STOP BATTERY_READ contradicts checkbox
+PASS battery-read-missing rc=23 :: STOP machine-head BATTERY_READ occurs 0 times, need exactly 1
+PASS date-date-only rc=35 :: STOP VALID_FROM not YYYY-MM-DDTHH:MM+08:00
+PASS date-wrong-tz rc=35 :: STOP VALID_UNTIL not YYYY-MM-DDTHH:MM+08:00
+PASS date-invalid-calendar rc=35 :: STOP VALID_FROM invalid calendar date/time
+PASS date-reversed rc=36 :: STOP VALID_FROM must be before VALID_UNTIL
+PASS date-equal rc=36 :: STOP VALID_FROM must be before VALID_UNTIL
+PASS max-sessions-zero-regress rc=23 :: STOP MAX_SESSIONS not a positive integer
+PASS empty-boxes-regress rc=21 :: STOP STOP0 no checkbox ticked; unapproved, do not connect any device
+PASS hash-mismatch-regress rc=32 :: STOP card sha256 mismatch ca98133e55ede2dfdafc9fe31c0db07ec95404a418b6fa9c556d1b944f7f0175
+PASS tiers-2b-regress rc=26 :: STOP TIERS has duplicate/unknown/unapproved code: ['1', '2B']
+TOTAL 17/17
+PASS F-delivered-17 rc=0 want=0 :: TOTAL 17/17
+--- B path_gate OFFICE synthetic ---
+PASS B-office-abs-existing rc=0 want=0 :: PASS synthetic format-only; not an approval; device_actions_run=0
+PASS B-tilde-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: '~\\card.txt'
+PASS B-placeholder-refused rc=40 want=40 :: STOP placeholder/tilde/env/blank/UNC path refused: '<UNRESOLVED>'
+PASS B-hash-mismatch rc=43 want=43 :: STOP sha256 mismatch
+PASS B-bytes-mismatch rc=42 want=42 :: STOP bytes 41 != 42
+PASS B-local-on-windows-wrong-host rc=44 want=44 :: STOP WRONG-HOST: syntax ok, file NOT verified here
+PASS B-dual-office-half-partial rc=44 want=44 :: STOP PARTIAL dual: this host ok, other receipt absent
+PASS B-mode-unruled rc=45 want=45 :: STOP PIN_MODE unruled/unknown: ''
+PASS B-anti-1 rc=0 want=0 :: PASS synthetic anti transcription only; human gate still required
+PASS B-anti-empty-never-0 rc=50 want=50 :: STOP anti empty/non-numeric/signed/non-canonical: ''
+PASS B-anti-2-refused rc=50 want=50 :: STOP anti 2 > 1
+PASS B-nonsynthetic-refused rc=20 want=20 :: STOP UNAPPROVED draft gate: synthetic only
+--- E six-dirs refusal only ---
+PASS E-approval-missing rc=21 want=21 base_unchanged=True :: REFUSE rc=21 approval unreadable: [Errno 2] No such file or directory: '[REDACTED_PATH]'
+PASS E-unapproved-marker rc=22 want=22 base_unchanged=True :: REFUSE rc=22 placeholder/marker in approval: 'UNAPPROVED'
+PASS E-tilde-base rc=23 want=23 base_unchanged=True :: REFUSE rc=23 unsafe base path: '~\\yudi-flash-prep\\unlock-day-controlled'
+PASS E-hash-mismatch rc=26 want=26 base_unchanged=True :: REFUSE rc=26 card hash mismatch approval=0000000000000000000000000000000000000000000000000000000000000000 actual=04a1923d8206e5db87a0f57a3c02189f3b33d1b0dfaa08a021ad014996b685a1
+PASS E-card-missing rc=27 want=27 base_unchanged=True :: REFUSE rc=27 card unreadable: [Errno 2] No such file or directory: '[REDACTED_PATH]'
+PASS E-base-absent rc=24 want=24 base_unchanged=True :: REFUSE rc=24 base does not exist: [REDACTED_PATH]
+PASS E-target-nonempty rc=25 want=25 base_unchanged=True :: REFUSE rc=25 target exists non-empty: [REDACTED_PATH] entries=['residue.txt']
+PASS E-target-is-file rc=25 want=25 base_unchanged=True :: REFUSE rc=25 target exists as file: [REDACTED_PATH]
+SIX_CONTROLLED {'01-tier01': False, '02-fastboot-pre': False, '03-unlock': False, '04-fastboot-post': False, '05-video': False, '06-redacted': False}
+SUMMARY F=17/17 B=12/12 E_refusal=8/8 positive_path=NOT_RUN device_actions=0 adb_fastboot_run=0

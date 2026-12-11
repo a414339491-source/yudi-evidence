@@ -1,0 +1,28 @@
+PASS bgr-ok parser_valid= True gate= ('FIELDS-OK', 'OK', ['SizeOfInfo', 'selection']) errors= []
+PASS stride-pad-fb-larger parser_valid= True gate= ('FIELDS-OK', 'OK', ['SizeOfInfo', 'selection']) errors= []
+PASS rgb0 parser_valid= True gate= ('UNSUPPORTED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS bitmask2-no-masks parser_valid= True gate= ('UNSUPPORTED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS bltonly3 parser_valid= True gate= ('UNSUPPORTED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS format99-parser-accepts parser_valid= True gate= ('UNSUPPORTED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS zero-width parser_valid= True gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS stride-short parser_valid= True gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS fb-zero parser_valid= True gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS fb-unaligned2 parser_valid= True gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS fb-short parser_valid= True gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS fb-overflow parser_valid= True gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= []
+PASS d1-too-large parser_valid= True gate= ('FIELDS-OK', 'STOP-too-large', ['SizeOfInfo', 'selection']) errors= []
+PASS absent-conflated parser_valid= True gate= ('ABSENT-OR-UNKNOWN', 'STOP', ['status', 'selection']) errors= []
+PASS blt-marker-lie parser_valid= False gate= ('FIELDS-OK', 'OK', ['SizeOfInfo', 'selection']) errors= ['line 14: BltOnly marker inconsistent with format=1']
+PASS missing-fb-line parser_valid= False gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= ['missing section: GOP fb_base/fb_bytes line']
+PASS duplicate-gop parser_valid= False gate= ('FIELDS-OK', 'OK', ['SizeOfInfo', 'selection']) errors= ['line 15: duplicate gop line']
+PASS fb-before-mode parser_valid= False gate= ('INCOMPLETE', 'STOP', ['SizeOfInfo', 'selection']) errors= ['line 14: GOP fb line without preceding GOP mode line', 'missing section: GOP']
+PASS unknown-sizeofinfo-line parser_valid= False gate= ('FIELDS-OK', 'OK', ['SizeOfInfo', 'selection']) errors= ["line 16: malformed/unknown line inside probe section: 'GOP sizeofinfo=36'"]
+PASS uppercase-hex parser_valid= False gate= ('COMPROMISED', 'STOP', ['SizeOfInfo', 'selection']) errors= ["line 15: malformed/unknown line inside probe section: 'GOP fb_base=0x8000000A fb_bytes=256'", 'missing section: GOP fb_base/fb_bytes line']
+PASS probe-3-gop-emitf
+PASS parser-3-gop-regex
+PASS probe-locate-only
+PASS probe-no-sizeofinfo-emit
+PASS probe-no-masks-mode-edid
+PASS probe-hex-lowercase
+PASS fields.tsv rows=29 unique=29
+27/27 PASS first_error=none

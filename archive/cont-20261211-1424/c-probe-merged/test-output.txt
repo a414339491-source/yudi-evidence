@@ -1,0 +1,26 @@
+levels {'纯观测': 3, '普通读': 59, '含写': 8, '副作用读': 6}
+batches {'p0-vbus': 3, 'p1a-gcc-merged': 34, 'k1b-se13-geni': 4, 'p1b1-smmu-idr': 2, 'p1b2-smmu-smr': 2, 'p1c-cmddb-merged': 14, 'w-kb-rom': 3, 'NO-BATCH-BLOCKED': 14}
+PASS inventory clean
+PASS total 76
+PASS levels 3/59/6/8
+PASS gcc 34
+PASS cmddb 14
+PASS geni 4
+PASS write 3
+PASS blocked 14
+PASS all UNAPPROVED
+PASS mut missing field
+PASS mut ROM into readonly
+PASS mut side-effect into readonly
+PASS mut blocked gains line
+PASS mut duplicate vote
+PASS mut excluded AHB2PHY back
+PASS mut addr out of window
+PASS mut GENI dep dropped
+PASS mut SMR dep dropped
+PASS mut L13C gate dropped
+PASS mut SN3 unfenced
+PASS mut approved smuggled
+PASS mut two windows one batch
+PASS mut GDSCR not first
+23/23 PASS; first_error=none

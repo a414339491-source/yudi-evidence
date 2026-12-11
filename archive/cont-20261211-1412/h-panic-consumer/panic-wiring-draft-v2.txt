@@ -1,0 +1,25 @@
+ISOLATED REVIEW DRAFT v2 - NOT APPLIED - NOT A DTS/ADT/CONFIG - DO NOT BOOT
+Supersedes gate accounting of c-ramoops/panic-region-wiring-draft.txt only;
+values unchanged: official ramoops [0xA7000000,0xA7400000) 0x400000.
+consumer_items_closed = 0/4   (node name / width+endianness / header size /
+PLATFORM_PANIC_LOG_PADDR for yudi target: all MISSING in plaintext case;
+same-pin pe_init.c located only as an archive entry, not extracted/read)
+
+HARD_GATE 1 node_path        = MISSING (patch has no lookup; /pram = other-board
+                               docs only; generator root children are a fixed
+                               set chosen/cpus/psci/arm-io/defaults/options/
+                               product/buttons - no generic root node, so a
+                               root panic node needs generator code, not config)
+HARD_GATE 2 reg_encoding     = MISSING (2 elements proven; element width and
+                               endianness not in plaintext case; Linux 4-cell
+                               reg and arm-io <QQ base-subtracted reg are both
+                               NOT this encoding)
+HARD_GATE 3 chosen_size      = MISSING (1 element, header<=v<=reg[1] proven;
+                               header size unknown; full vs sub-range adjudication)
+HARD_GATE 4 memory_exclusion = MISSING (ADT rows 69-71; pool contains region)
+HARD_GATE 5 firmware_route   = MISSING (Mu FD mutually exclusive)
+HARD_GATE 6 reader           = MISSING (no readback path proven)
+Plus unresolved item 4: current BCM2837.h patch defines
+PLATFORM_PANIC_LOG_DISABLED and no PADDR, while an older other-board record
+says BCM2837 PADDR 0x3C0FC000 was mapped - switch benefit/risk undecided.
+Same-landing rule from v1 unchanged: all in one reviewed change or none.
