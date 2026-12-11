@@ -1,0 +1,5 @@
+[probe-v2/start] yudi read-only probe v2 (offline draft)
+firmware_rev=0x10000 config_tables=8
+MRS try CurrentEL
+CPU CurrentEL=0x4 EL=1
+MRS try MPIDR_EL1

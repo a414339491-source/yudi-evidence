@@ -1,0 +1,283 @@
+{
+ "schema": "yudi-probe-v2-parsed/1",
+ "mode": "host-test",
+ "firmware": "missing",
+ "cpu": {},
+ "mp_services": "missing",
+ "gop": "missing",
+ "tables": "missing",
+ "fdt_summaries": [
+  {
+   "memory_regs": [
+    {
+     "base": 2147483648,
+     "size": 1778384896
+    },
+    {
+     "base": 4047503360,
+     "size": 247463936
+    },
+    {
+     "base": 34359738368,
+     "size": 965738496
+    },
+    {
+     "base": 38654705664,
+     "size": 6442450944
+    },
+    {
+     "base": 35433480192,
+     "size": 3221225472
+    },
+    {
+     "base": 35331768320,
+     "size": 31457280
+    }
+   ],
+   "present": true,
+   "total": 1058616,
+   "ver": 17,
+   "struct_off": 56,
+   "struct_sz": 995488,
+   "strings_off": 995544,
+   "strings_sz": 63072,
+   "model": "Yudi based on Qualcomm Technologies, Inc SM8475",
+   "compatible0": "qcom,cape-mtp",
+   "address_cells": 2,
+   "size_cells": 2,
+   "chosen_bootargs_len": 1052,
+   "memory_nodes_reg": [
+    {
+     "node": "memory",
+     "reg_len": 96
+    }
+   ],
+   "psci_compatible0": "arm,psci-1.0",
+   "psci_method": "smc",
+   "walk": {
+    "nodes": 4264,
+    "cpu_nodes": 8,
+    "cpu_enable_method": 8,
+    "memory_nodes": 1,
+    "psci_nodes": 1,
+    "result": "ok"
+   }
+  },
+  {
+   "memory_regs": [],
+   "present": true,
+   "total": 4294967295,
+   "ver": 0,
+   "struct_off": 0,
+   "struct_sz": 0,
+   "strings_off": 0,
+   "strings_sz": 0,
+   "bounds": "FAIL, not walked"
+  }
+ ],
+ "blockio": "missing",
+ "memory_map": "missing",
+ "check": {
+  "lines_before": 19,
+  "fnv1a32": 670153223,
+  "computed_lines_before": 19,
+  "computed_fnv1a32": 670153223
+ },
+ "start_banner": "HOST-TEST (FDT+checksum logic only)",
+ "page_lines": 0,
+ "section_lines": 21,
+ "lines_outside_section": 1,
+ "fdt": {
+  "memory_regs": [
+   {
+    "base": 2147483648,
+    "size": 1778384896
+   },
+   {
+    "base": 4047503360,
+    "size": 247463936
+   },
+   {
+    "base": 34359738368,
+    "size": 965738496
+   },
+   {
+    "base": 38654705664,
+    "size": 6442450944
+   },
+   {
+    "base": 35433480192,
+    "size": 3221225472
+   },
+   {
+    "base": 35331768320,
+    "size": 31457280
+   }
+  ],
+  "present": true,
+  "total": 1058616,
+  "ver": 17,
+  "struct_off": 56,
+  "struct_sz": 995488,
+  "strings_off": 995544,
+  "strings_sz": 63072,
+  "model": "Yudi based on Qualcomm Technologies, Inc SM8475",
+  "compatible0": "qcom,cape-mtp",
+  "address_cells": 2,
+  "size_cells": 2,
+  "chosen_bootargs_len": 1052,
+  "memory_nodes_reg": [
+   {
+    "node": "memory",
+    "reg_len": 96
+   }
+  ],
+  "psci_compatible0": "arm,psci-1.0",
+  "psci_method": "smc",
+  "walk": {
+   "nodes": 4264,
+   "cpu_nodes": 8,
+   "cpu_enable_method": 8,
+   "memory_nodes": 1,
+   "psci_nodes": 1,
+   "result": "ok"
+  }
+ },
+ "evidence": {
+  "F1_memory_reg": [
+   {
+    "base": 2147483648,
+    "size": 1778384896
+   },
+   {
+    "base": 4047503360,
+    "size": 247463936
+   },
+   {
+    "base": 34359738368,
+    "size": 965738496
+   },
+   {
+    "base": 38654705664,
+    "size": 6442450944
+   },
+   {
+    "base": 35433480192,
+    "size": 3221225472
+   },
+   {
+    "base": 35331768320,
+    "size": 31457280
+   }
+  ],
+  "F1_note": "probe v2: at most 8 mem-reg lines per memory node, no ddr attributes; partial F1",
+  "F2_reserved_memory": "missing",
+  "F2_note": "probe v2 does not walk /reserved-memory",
+  "F3_overlay_splash_rdump": "missing",
+  "F4_chosen_initrd": "missing",
+  "F4_bootargs_len_only": 1052,
+  "F5_fdt_base": "missing",
+  "F5_fdt_totalsize": 1058616,
+  "F5_note": "probe prints totalsize, not the table base or entry x0",
+  "F6_abl_load_range": "missing",
+  "F7_gop": "missing",
+  "F8_mrs": {
+   "CurrentEL": "missing",
+   "MPIDR_EL1": "missing",
+   "MIDR_EL1": "missing",
+   "CNTFRQ_EL0": "missing"
+  },
+  "F9_collection_environment": "host test on reference yudi.dtb (edk2 tree, not real device)",
+  "F9_image_sha256": "missing",
+  "F9_time": "missing",
+  "E1_dram_abl_map": "partial: F1 regs only",
+  "E2_dynamic_pools": "missing",
+  "E3_x0_payload_fb": "missing",
+  "E4_reuse_protection": "missing",
+  "E5_secondary_cores": "side evidence only: FDT cpu_nodes/MpServices count, entry not proven",
+  "E6_disjointness": "offline, needs E1-E5",
+  "E7_link_map": "offline, after evidence package",
+  "blockio_geometry": "missing",
+  "memory_map_note": "GetMemoryMap of the running firmware; under a self-built FD it is its own static table (self-proof loop), not E1/E2"
+ },
+ "e6_runtime_contract_v1": {
+  "source": "host test on reference yudi.dtb (edk2 tree, not real device)",
+  "dram": [
+   [
+    2147483648,
+    1778384896
+   ],
+   [
+    4047503360,
+    247463936
+   ],
+   [
+    34359738368,
+    965738496
+   ],
+   [
+    38654705664,
+    6442450944
+   ],
+   [
+    35433480192,
+    3221225472
+   ],
+   [
+    35331768320,
+    31457280
+   ]
+  ],
+  "reserved": "missing",
+  "payload": "missing",
+  "framebuffer": "missing",
+  "fd": "missing",
+  "proposed": "missing",
+  "conventional_rows": "missing",
+  "_note": "field names = e6_check.py --runtime contract v1; 'missing' fields must be supplied from runtime FDT/ABL evidence and reviewers before e6_check can pass (it FAILs on missing by design)"
+ },
+ "adt_backfill": {
+  "CurrentEL": "missing",
+  "MPIDR_EL1_boot_cpu": "missing",
+  "MIDR_EL1": "missing",
+  "CNTFRQ_EL0": "missing",
+  "cpu_nodes_fdt": 8,
+  "cpu_enable_method_count": 8,
+  "psci_method": "smc",
+  "mp_services": "missing",
+  "memory_regs": [
+   {
+    "base": 2147483648,
+    "size": 1778384896
+   },
+   {
+    "base": 4047503360,
+    "size": 247463936
+   },
+   {
+    "base": 34359738368,
+    "size": 965738496
+   },
+   {
+    "base": 38654705664,
+    "size": 6442450944
+   },
+   {
+    "base": 35433480192,
+    "size": 3221225472
+   },
+   {
+    "base": 35331768320,
+    "size": 31457280
+   }
+  ],
+  "gop": "missing",
+  "chip_id": "missing",
+  "unique_chip_id": "missing",
+  "owned_memory_size": "missing",
+  "_note": "chip_id needs value+adjudicator+written basis+scope (ADT acceptance v1); probe output supplies none of these and per-CPU MPIDR list is not collected (boot CPU only)"
+ },
+ "errors": [],
+ "valid": true,
+ "input": "[REDACTED_PATH]"
+}

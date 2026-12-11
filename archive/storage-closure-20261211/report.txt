@@ -1,0 +1,70 @@
+yudi storage 配置闭包离线草案 storage-closure-20261211（2026-12-11）
+承 storage-install-20261211/report.txt。正式双件0/2、可刷0/1、DO NOT BOOT。
+不碰Pad、不应用到任何仓、不推送、不跑CI、不试编、不回帖、不改STATUS；
+未改冻结脚本与 ship/core；无验根绕过/签名放宽（扫描0命中），未造策略材料。
+锁定源码仅纯文本读取（8件哈希钉死），未导入/未运行其中代码。
+
+结论：草案 v2 = v1 + storage 闭包一刀，静态自洽；真实根策略仍硬缺、未动。
+- 4 CONFIG 处置 3 设 1 不设（有据）：SOURCE_STORAGE=y（行34）、
+  NATIVE_RAM_BLOCK=y（行37；baseline L222 的 NativeAES 要求只在
+  SOURCE_STORAGE!=1 时成立，NATIVE_AES 保持未设）、
+  EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/yudi-source-storage/
+  libYudiSourceStorage.a"（行45；kernel.py:24 展 {tree}、baseline L793
+  原样追加、yudi 构建器正产此归档）。
+  SOURCE_STORAGE_TABLES（行33）故意不写：锁定 scripts 全扫唯一消费方是
+  他机 build-sheng-source-storage.py:117，yudi 构建器不读它、不产策略表；
+  写 "userdata" 是死键+假装根策略路径存在。随根策略材料同标硬缺。
+  CONFIG 硬门 11 -> 草案内闭3、仍缺8（DT_PANIC/TABLES/ROOT_AUDIT/ROOT_TRUST/
+  CACHE_MOUNT/CACHE_STARTUP/BOOT_MANIFEST/UNION_SYSTEMOS）。
+- components（行20）：soc include=[] 替换 arch 三件，故四件全名
+  [ArmDTPlatform, ArmCpu, XnuPrelink, RamBlock]，依据 yudi 自有 T 线 CI #7
+  board（逐项全等），不抄他机；SoftwareAES 不入（IOAESAccelerator 提供方
+  缺口照 t-report 在案）、UFS/GPU/输入不入——这是 storage 闭包不是全 board。
+  embedded_components={RamBlock="build-yudi-source-storage.py"}；
+  archives（行19）取 T 线顺序 corecrypto plain+--namespace、
+  component:ArmDTPlatform、component:ArmCpu、yudi storage、libpthread。
+- personality（行18 storage 切片）：不照搬 T 线 CI 树 stage（它给 core
+  baseline 加 XNU_SOURCE_STORAGE 通用 define，正式 core 会让他机
+  source-storage board 也得 yudi 类），改 device series：
+  patch_series 重名 arch+os+device:patches/xnu/series（list 替换语义），
+  device 唯一补丁给 iokit/KernelConfigTables.cpp 加 YudiStorageStarter
+  IOResources/IOBSD 条目（字段与 T stage 条目全等，类在 starter 源
+  OSDefineMetaClassAndStructors 在位）。无条件条目与三 CONFIG 耦合，
+  注释明标同进同退。T stage 的其余改动（parity 删 hunk、os series 摘件、
+  ArmCpu sleep 消费端）一律未带入，另批裁定；顺带实查：v1 已有的
+  ARMCPU_NO_PLATFORM_SLEEP 在锁定树无消费端（死键），非本批、明标在案。
+- 排除两件防假闭包：T 线 libYudiLinkStubs.a（CI 前置步编译、无 archives
+  构建器、桩提供方不算正式闭包）未进 EXTRA_LD；无它时 undefined 闭合
+  未验证。正式配置与 CI #7 不同（CRYPTO_BOOTSTRAP="source" vs prelinked、
+  OWNER_DATA_MOUNT=y、无 stubs），CI #7 不证明本草案。
+- 根策略硬缺不动：payload.root_policies 声明与 v1 逐字同，草案目录零
+  策略材料；上一批判定不变——preflight 仍停 verification.json 缺失，
+  本闭包在策略门之后才有意义。另 pre-existing：OWNER_DATA_MOUNT=1 而
+  BOOT_MANIFEST 缺，baseline 明拒（行40），本批未碰。冻结97行不翻转
+  （草案未裁定/未装入）。
+
+已跑/通过/第一报错
+- check_closure.py（自有代码）实跑 rc=0，43/43 PASS，无报错。方法：锁定
+  8件哈希钉死+复刻 profiles 合并/parse_config/components.selected/
+  kernel.archive_plan（required={ArmCpu,ArmDTPlatform,RamBlock} 全 visited、
+  embedded 一条命令无独立 recipe、XnuPrelink build=[] 不入 required）；
+  TABLES 消费方全扫；KernelConfigTables 触点全扫（锁定补丁仅2件，尾部
+  已知）；device 补丁对合成 post-arch 尾部（filler 1-60+native-aes
+  post-image 61-108）git apply --check+apply 过，条目恰一次。
+- 隔离差异应用实测：v1 两件副本上 git apply --check+apply rc=0，结果与
+  v2 两件 cmp 全等。差异 4 文件 +69/-17。
+
+文件（storage-closure-20261211/，SHA-256）
+- board-draft-v2-storage-closure.toml 5,275 B b47865da56b9a7f747fc8e357fd510cda6be06d582ee338b7e192679f0e63283
+- yudi_macos_defconfig.draft-v2 2,087 B 89c927e0071c5ce24ae4c4f81593468fa24a069000585442d43a98a1367776f7
+- device/patches/xnu/series 251 B 5bb248bb9ebb251eda2b93cdfb88cbf3b8a78e2033dff07be92356b4d8d68950
+- device/patches/xnu/yudi-storage-starter-personality.patch 488 B 5465e8c508609421bf4c355b03b13593098ab68d20e68543812159ebbce09732
+- storage-closure-20261211.diff 7,806 B 073f1d6d36d019c8ac4ef11af5c01552b95f6ad0db3350128c39501434776635
+- check_closure.py 10,874 B db80c3987fdc3aa4e3834fedb6f35e6c5483e3a7ea942a2f7d7b8730c98427c5
+- check-output.txt 2,985 B bf7bc7b4e06f79ba4b79740e7a8748d940647fcd78df17bf35389781460d34fa
+
+未验证：锁定入口实跑0次（复刻靠哈希钉死，非同次执行）；device 补丁对真实
+XNU 源（arch+os 全序列后）apply 0次（仅合成尾部，真实文件 108 行后内容未读）；
+正式配置编译/链接/undefined 闭合/starter 运行时匹配全未证；board 未定版、
+device 仓未装入、双件0/2、运行0。
+是否需要启帆批准：本隔离草案不需要；真正装入/裁定闭包/策略材料/构建另按门槛。

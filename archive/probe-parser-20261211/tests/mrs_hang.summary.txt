@@ -1,0 +1,17 @@
+probe v2 parse: mode=uefi valid=False section_lines=5 page_lines=0 outside=1
+CPU: EL=1 MPIDR_EL1=0x0 MIDR_EL1=0x0 CNTFRQ_EL0=None CNTVCT delta_100ms=None
+MP: missing  TABLES: missing
+evidence missing fields: F1_memory_reg, F2_reserved_memory, F3_overlay_splash_rdump, F4_chosen_initrd, F4_bootargs_len_only, F5_fdt_base, F5_fdt_totalsize, F6_abl_load_range, F7_gop, F9_collection_environment, F9_image_sha256, F9_time, E1_dram_abl_map, E2_dynamic_pools, E3_x0_payload_fb, E4_reuse_protection, blockio_geometry
+ERROR: truncated: no [probe-v2/end] line
+ERROR: truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable
+ERROR: missing section: MP/MpServices
+ERROR: missing section: GOP
+ERROR: missing section: TABLE FDT/ACPI2
+ERROR: missing section: BLOCKIO
+ERROR: missing section: [map/start]
+ERROR: missing section: [map/end]
+ERROR: missing section: FDT summary/absent
+ERROR: missing section: CPU MPIDR_EL1 (try line present: read may have trapped/hung)
+ERROR: missing section: CPU MIDR_EL1
+ERROR: missing section: CPU CNTFRQ_EL0
+ERROR: missing section: CPU CNTVCT

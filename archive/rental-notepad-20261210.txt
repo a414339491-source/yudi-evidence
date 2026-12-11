@@ -1,0 +1,30 @@
+yudi 进度（2026-12-10 18:00 更新）
+
+当前状态：正式候选镜像已交付且复现确认。~/yudi-day/asm/out/yudi-macos-candidate-26C5035r.img，17,482,924,544 B，SHA-256 d4d2381a44c9ae4c…a44；正式组装累计 4 次同输入同哈希；ESP 五件回读＋GPT 语义检查全过。DO NOT BOOT 不变（真机未放行、ADT 为候选值）。管理器入包验收（模拟）已过，见下节；正式镜像未动。
+
+管理器交接实测（2026-12-10 午间，Dot 裁定项）：独立合成候选（GPT 盘 69,206,016 B，ESP 新布局含管理器三件＋三件合成载荷；不带正式 ADT/原卷/身份种子）在 QEMU（AAVMF、整盘）实跑：
+- 正样例：DARWINBOOT24 协议注册（installed EL1）、管理器交接成立（handing off to loader），DarwinBoot 打开并解析合成 kernel＋ADT 后止于输入一致性门（合成 ADT 无 RAMDisk 占位）以 Compromised Data 拒绝、固件保留、未跳 XNU。
+- 反样例：缺 kernel／缺 ADT 均由 DarwinBoot 本体报 Not Found；缺 ramdisk 由管理器在暂存阶段报缺（未到加载器），分开记。
+- UniXNUDxe 试载：start failed Not Found——注册需板级固件卷，实证 DSC/FDF 缺件后果。
+- 新布局验收：两次组装同哈希 df255add…；独立检查 21/21 PASS（GPT 主备 CRC、条目 CRC、ESP 回读 7 文件逐个对哈希）；EDK2 自身从该盘 ESP 启动成功。
+- yudi 板级 DSC/FDF：未找到（钉住三树＋UniXNU 组织仓全查；devices.toml 无 yudi，组织仓只有 uefi-sheng，无 uefi-yudi；未拿别机件顶替）。
+- 材料在租机 ~/yudi-day/loader-probe/，证据副本已回存本机 workspace/yudi-prep/loader-probe/。
+
+EFI 线（2026-12-10 上午，Dot 点名项已全交：回执帖 7572891937、全项帖 7573135220）：
+- 管理器建成：租机按钉住提交 f383c9fa… 执行 ./unixnu build package（DEBUG/CLANGPDB）——UniXNU.efi 110,080 B（c1d1361e…）、UniXNUDxe.efi 14,848 B（41570b65…）、UniXNURamDiskDxe.efi 16,896 B（27c278cb…），产物六件与锁定版 building.md 清单一致。
+- QEMU 文件发现（合成 ESP，日志在 ~/yudi-day/efi-probe/）：正样例 config loaded、1 entry、自动引导止于「no loader protocol installed」；反样例（缺 unixnu.toml）走内置配置、无 xnu 条目，成立；独缺载荷的样例在管理器层不可分辨，如实记不成立（已由午间轮在加载器层补齐）。
+
+内核线（无嵌入 probe 重编，主会话裁定）：
+- B1 嵌入版死因：probe 两份策略清单 inputs.o 136 MB，原生件最瘦 156,743,472 B，超 DarwinBoot 载荷门（≤128 MiB）与 68 MiB ESP——设计层碰撞。
+- v8（删 probe 键）撞基线门 L298：AUDIT 须 PROBE 或源码存储；且 DATA_MOUNT 链条逐级依赖 PROBE，整链关掉会连 Data 绑定一起丢。
+- 定案：v7 配置链恢复，force_load 的 probe 归档换链接桩（真代码对象＋544 B 零信封占位清单，真 key/样本保留），归档 ff553d3b…，偏差已入账。
+- 重编全过：BUILD KERNEL RETURNED 0；原生件 24,924,728 B（MH_EXECUTE，c438a9af…），集合 142,704,640 B（443b94ed…）；Data UUID 在两件中各恰 1 次（大写形式）；05 审计＋DarwinBoot 解析 exit 0；04 仅卡脚本小写 grep 与生成器大写形式的大小写差，实质已另行验过。
+
+冻结不变：设备侧不碰、不解锁、不刷写。B1 嵌入 bundle（yudi-vr-bundle）与全部日志原样保留作证据。
+租机到期：2026-12-10 23:10。
+
+Data 只读挂载核验（2026-12-10 17:55–17:56，Dot 帖 7582071354 定为本轮正项，回帖 7582188250）：
+- .dbr 展开逻辑盘（复用 apfs-check/data-raw.img，4 GiB）在租机 macOS 只读挂载实读全过：hdiutil attach -readonly（disk5→容器 disk6→卷 disk6s1）＋diskutil mount readOnly → /Volumes/Data，Media/Volume Read-Only 均 Yes。
+- 卷名 Data；卷 UUID [REDACTED]＝冻结值；角色 No specific role（选择键为 UUID、与制种记录口径一致）；Users 仅 Shared（＋.localized），根目录为官方最小模板；本轮重算 seed identity d2b1575b…0546 与制种记录一致。
+- 只读自检：touch/mkdir 均被拒（Read-only file system）；已正常 unmount＋detach；挂载前后 .dbr（e7278f2f…a1b3）与展开件（8b94df47…）哈希逐字不变。证据在租机 ~/yudi-day/data-mount-verify-20261210/，副本已回存本机。
+- 干跑组装（新布局＋真实 kernel＋.dbr）：按 Dot 7582071354 口径本时窗降级未做，仅完成前置复核（.dbr 哈希＝锁定值；布局三脚本与本机证据副本逐字同哈希；stage-pos 七件与合成候选 manifest 全对；真实 kernel 原件在 asm/work/inputs/kernel-native.macho＝c438a9af…）。与挂载核验分开记、不互相闭合。

@@ -1,0 +1,37 @@
+正式组件真实源码/版本核查（2026-12-10）
+口径：Dot PR #2 帖 7591751411。仅核组件清单是否能指向真实源码/库及明确版本，缺项保留，不用宿主替身，不重跑 CI、不重编、不改冻结件、不 zip。双内核 0/2、可刷 0/1、DO NOT BOOT。
+
+结论
+- 正式清单本身仍不能指向任何组件：候选 board 无 [components]，soc e0030d06 的 soc.toml include=[] 在合并中替换 arch arm64e 的三件，生效闭包为空（0 件），不是 arch 默认。kernel.archives 只有未装 {tree}/scripts 的 build-yudi-source-storage.py 草案形状，preflight 必拒。
+- 锁定目录能给明确版本指针的候选件在，但「有钉」不等于「已选入闭包/ABI 适配/本地实体/可链接」。下表 11 项：明确仓+修订指针 8、仅标签/规格 1、无组件条目 2；os_abi 明示 macos-27.3-26C5035r 的仅 1（AppleKeyStoreState），其余驱动只标 iPadOS 或空。正式闭包裁定前，齐 0/11（按正式可用计），缺项全保留。
+
+锚点实核
+core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；device 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17；soc e0030d06d78da5b3a92be23a97081535627d1286。components.toml SHA-256 607c2f58184a04429d684bbb9281da043559a3fc9de37616b6d174e2489f631b；arm64e profile 32407d50…（include=ArmDTPlatform/ArmCpu/XnuPrelink，archives=[]）。
+
+逐项（仓/修订/产出/ABI/本地实体）
+1 ArmDTPlatform：UniXNU/ArmDTPlatform.git e8bd8d5de395c6cbc00d762c1bef57dbd15a448d，ArmDTPlatform.cpp -> libArmDTPlatform.a（build-arm-driver.py）；os_abi 仅 ipados-17.7.11-21H461；本机子模块未检出（git submodule 前缀 -，目录 0 文件）。缺：选入裁定、macOS ABI 证据、实体检出、同版编译。
+2 ArmCpu：UniXNU/ArmCpu.git 7620b6517dd101e13467d1bf7eb27602ea6b2d2a，ArmCpu.cpp+ArmCpuSleep.h -> libArmCpu.a；os_abi 仅 iPadOS17；未检出。注意 device PongPlatform24 内另有 drivers/ArmCpu/ArmCpu.cpp 副本，两版关系未裁定，不互替。
+3 XnuPrelink：UniXNU/XnuPrelink.git 34c80648e10bb08c13c44502e165fab37342049f，工具件 emit_prelink.py/native_prelink.py，无库产出；本机实体在（26 文件，HEAD 与钉一致），macOS profile prelink.tool 正指 kits/XnuPrelink/emit_prelink.py。缺：闭包选入与正式双件输入，工具在不计链接。
+4 VerifiedRoot：UniXNU/VerifiedRoot.git 974f043d0c71ba2e60331483a41c6c6d35274ee3，embedded、无 source_files/产出声明；core 子模块未检出，但隔离实体副本在且 HEAD 与钉一致（verifiedroot-host/src，verified_root.c 9f61a302…）。缺：归档接线、真实策略/锚、目标编译；宿主对象不计。
+5 RamBlock：UniXNU/RamBlock.git 00a6e5dd6bb1709e817e13daec7986308cfb6d0f，NativeRamBlock.cpp -> libRamBlock.a；os_abi 仅 iPadOS17；core 子模块未检出，在案 ship 树实体 772d47a0…、device 副本 0b224a03… 不同版。缺：选版裁定、store 后端、HOB/区间、自注册补丁裁定。
+6 AppleKeyStoreState：UniXNU/AppleKeyStoreState.git 309cf58559f4671cc8541c9375440801a698c671，NativeKeyStoreEvents.cpp -> libAppleKeyStoreState.a；os_abi 含 macos-27.3-26C5035r（全表唯一）；未检出，board_dependencies=platform state callbacks 未供。是否入 yudi 闭包未裁定。
+7 GopFramebuffer：UniXNU/GopFramebuffer.git 2bb3503f0d6206a14011abe5104448e82700f19d，embedded、build=[] 但声明两 .a 产出（配方缺口）；os_abi iPadOS17/27，无 macOS；未检出，GOP 交接参数真机未证。
+8 SoftwareAES：UniXNU/SoftwareAES.git e060206f9128b40569edf12b46991828fa4633d3 -> libSoftwareAES.a；只在 arm64 profile，arm64e 不含，候选 NATIVE_AES 未设置、CRYPTO_BOOTSTRAP=source。记「有钉但当前路线未选」，不默认带入。
+9 XNU/Apple refer：macOS profile 明确 xnu-12377.121.6 ac9718fb1af618d5ce8678d0dc6e8a58f252216f，IOStorageFamily-337.100.1 7edb88fb…、IOHIDFamily/libplatform/libdispatch/AvailabilityVersions/libpthread 六 refer 全有 ref+commit，IOStorage 实体在；但 trustcache_tag 只有 xnu-8796.101.5 标签、无 commit 钉。refer 只作接口出处，不等于同版 IOKit/MIG 上下文（仍 0/3）。
+10 YudiSourceStorage（libYudiSourceStorage.a）：无组件条目、无仓、无版本。隔离草案与宿主替身不计；生产构建器、两 provider、根绑定、runtime 补丁全缺。
+11 SM8475 macOS 平台件：无组件条目。device 现有 PongPlatform24 revision="local"（无外部钉）、os_abi ipados-18.7.10-22H374、产出 mach.development.pong 聚合、board_dependencies 含 Pong DT/固件，不能作 yudi macOS 组件；soc 种子只有硬件源钉 c402fcdb… 与空 include。UFS/时钟/PMIC/显示的 macOS 目标件缺。
+
+目录里有钉但不入本表：DarwinBoot 59fcf5d4…（固件线，实体在、HEAD 合钉）、ShengUfs/Adreno740/Sm8550Platform 等他机件（SM8550/sheng，不借）、Virtio/Qcom 等未裁定件。corecrypto14 是 core scripts/build-corecrypto-14.py 脚本形状、非 components 条目，arm64e archives=[] 未选入，版本随 core 钉但接线缺。
+
+原始证据
+$ gh api comments/7591751411 [exit0] 仅核真实源码/明确版本，缺项保留
+$ git -C core/device/soc rev-parse HEAD [exit0] f383c9fa/647ec86c/e0030d06
+$ cat core/components.toml profiles/arch/arm64e/profile.toml [exit0] 三件+archives=[]
+$ git -C soc show HEAD:migration/format2/soc-seed/soc.toml [exit0] include=[]
+$ git -C core submodule status [exit0] 仅 DarwinBoot/XnuPrelink 检出，其余 - 前缀
+$ find 各组件目录 -type f [exit0] ArmCpu/ArmDT/VerifiedRoot/RamBlock/KeyStore/Gop/AES 均0，XnuPrelink 26，PongPlatform24 17
+$ git -C verifiedroot-host/src rev-parse HEAD [exit0] 974f043d 与钉一致
+
+尚未验证：闭包裁定、任一组件 macOS 目标编译/链接/map、archives 接线、双件、运行。
+是否需要启帆批准：本核查不需要；闭包定版、正式策略/私钥、构建环境另按门槛。
+正式可用组件 0/11、六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。

@@ -1,0 +1,105 @@
+{
+  "device": "yudi",
+  "soc": "SM8475",
+  "type": "reference-only; not bootable",
+  "sources": [
+    {
+      "repository": "edk2-porting/edk2-msm",
+      "commit": "e1952621f419f8db60ed28271264e1b5184c571d",
+      "purpose": "现有 yudi UEFI 构建基线；不是 macOS",
+      "source": "https://github.com/edk2-porting/edk2-msm/tree/e1952621f419f8db60ed28271264e1b5184c571d",
+      "archive": "https://github.com/edk2-porting/edk2-msm/archive/e1952621f419f8db60ed28271264e1b5184c571d.zip"
+    },
+    {
+      "repository": "UniXNU/UniXNU",
+      "commit": "f383c9fad229bee0e9b2161fd05c6eaf78bc858e",
+      "purpose": "设备清单、包格式和 macOS 参考配置",
+      "source": "https://github.com/UniXNU/UniXNU/tree/f383c9fad229bee0e9b2161fd05c6eaf78bc858e",
+      "archive": "https://github.com/UniXNU/UniXNU/archive/f383c9fad229bee0e9b2161fd05c6eaf78bc858e.zip"
+    },
+    {
+      "repository": "document97/UniXNU-liuqin",
+      "commit": "fe0e8d790e24120970083e20c1a7d9c86cdbb87c",
+      "purpose": "同 SoC 平板；iPadOS 18.7.10，不是 macOS",
+      "source": "https://github.com/document97/UniXNU-liuqin/tree/fe0e8d790e24120970083e20c1a7d9c86cdbb87c",
+      "archive": "https://github.com/document97/UniXNU-liuqin/archive/fe0e8d790e24120970083e20c1a7d9c86cdbb87c.zip"
+    },
+    {
+      "repository": "document97/uefi-liuqin",
+      "commit": "494838392e9b0e04afe9e64669acb35b345d6e2b",
+      "purpose": "备用固件移植模板；不直接跑",
+      "source": "https://github.com/document97/uefi-liuqin/tree/494838392e9b0e04afe9e64669acb35b345d6e2b",
+      "archive": "https://github.com/document97/uefi-liuqin/archive/494838392e9b0e04afe9e64669acb35b345d6e2b.zip"
+    },
+    {
+      "repository": "UniXNU/UniXNU-sheng",
+      "commit": "279a5668eb4268dfbdc4f9ec607c4edb84263460",
+      "purpose": "UniXNU 清单固定的 sheng 案例；只参考",
+      "source": "https://github.com/UniXNU/UniXNU-sheng/tree/279a5668eb4268dfbdc4f9ec607c4edb84263460",
+      "archive": "https://github.com/UniXNU/UniXNU-sheng/archive/279a5668eb4268dfbdc4f9ec607c4edb84263460.zip"
+    },
+    {
+      "repository": "CrossDarwin/macOS-ForSheng",
+      "commit": "ca57db73c066162323e77156a9f0f1d72b1de4ff",
+      "purpose": "独立 macOS 26.5 Recovery 诊断，只参考，不等同于 sheng 其他桌面案例",
+      "source": "https://github.com/CrossDarwin/macOS-ForSheng/tree/ca57db73c066162323e77156a9f0f1d72b1de4ff",
+      "archive": "https://github.com/CrossDarwin/macOS-ForSheng/archive/ca57db73c066162323e77156a9f0f1d72b1de4ff.zip"
+    },
+    {
+      "repository": "MiCode/kernel_devicetree",
+      "commit": "150762e24d861fd07d5489f7be0bc35d5c24d455",
+      "purpose": "小米官方 Android T yudi 板级树",
+      "source": "https://github.com/MiCode/kernel_devicetree/tree/150762e24d861fd07d5489f7be0bc35d5c24d455",
+      "archive": "https://github.com/MiCode/kernel_devicetree/archive/150762e24d861fd07d5489f7be0bc35d5c24d455.zip"
+    },
+    {
+      "repository": "sm8450-mainline/fdt",
+      "commit": "3e347601d9e91dd2f1f48e51499823225f7bc0bc",
+      "purpose": "公开 HyperOS yudi.dts 样本",
+      "source": "https://github.com/sm8450-mainline/fdt/tree/3e347601d9e91dd2f1f48e51499823225f7bc0bc",
+      "archive": "https://github.com/sm8450-mainline/fdt/archive/3e347601d9e91dd2f1f48e51499823225f7bc0bc.zip"
+    }
+  ],
+  "registry": {
+    "total": 410,
+    "yudi": 0,
+    "exact": [
+      "diting",
+      "diting-dddqmmx",
+      "diting-hh233z",
+      "liuqin",
+      "liuqin-document97",
+      "liuqin-hhyygg2009",
+      "mondrian",
+      "mondrian-mzyxsl",
+      "mondrian-rsarigul15-commits",
+      "mondrian-wohusaixing",
+      "mondrian-xtom0706",
+      "mondrian-zxbmsl160918",
+      "pong",
+      "pong-agxmx666",
+      "pong-hxzbaka",
+      "pong-xz1c",
+      "pong-y3d4",
+      "rmx3551",
+      "thor",
+      "udon",
+      "unicorn",
+      "unicorn-luorogers",
+      "zizhan"
+    ],
+    "mac": 0
+  },
+  "dts_crosscheck": {
+    "publicROM": "V816.0.8.0.UMHCNXM",
+    "backupROM": "V14.0.3.0.TMHCNXM",
+    "ram_identical": true,
+    "static_ranges_old": 38,
+    "static_ranges_public": 38,
+    "static_old_only": [],
+    "static_public_only": [],
+    "disabled_public": [
+      "mpss_region@8bc00000"
+    ]
+  }
+}

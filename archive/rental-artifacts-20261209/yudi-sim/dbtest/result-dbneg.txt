@@ -1,0 +1,4 @@
+dbneg reason=qemu-killed-after-evidence serial_bytes=4097
+PROMPT=YES
+LS_RESENT=YES
+DONE

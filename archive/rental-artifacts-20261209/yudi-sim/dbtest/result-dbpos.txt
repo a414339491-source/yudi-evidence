@@ -1,0 +1,3 @@
+dbpos reason=qemu-killed-after-evidence serial_bytes=3249
+PROMPT=YES
+DONE

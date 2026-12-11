@@ -1,0 +1,10 @@
+Formal DarwinBoot build — pinned recipe and usable inputs (verified 2026-12-08)
+- Build script: device repo scripts/build-darwinboot24-macos.py
+  SHA-256 1ea21f854f0464d46b4a4dbfa1be772419efcb1102fd8c4a1fb323c883cb944b (== locked value)
+  device repo pin: UniXNU-yudi @ 647ec86
+- EDK2: microsoft/mu_basecore @ cfb93724a06ff86ff5ba971413368a7809ee42a5 (core f383 feeds.toml)
+  + 5 submodules (libfdt, mipisyst, brotli x2, libspdm) — fetch-pinned.sh asserts
+- Package tree: UniXNU core @ f383c9fad229bee0e9b2161fd05c6eaf78bc858e, package/
+- Toolchain: CLANGPDB via LLVM 18 (clang/lld-link/llvm-lib/llvm-rc), AARCH64 RELEASE
+- Reproducibility: SOURCE_DATE_EPOCH=1792454400 fixed inside the build script
+- Local runner: build-darwinboot-local.sh (980fcaa1…); CI twin: claude-darwinboot-build.yml

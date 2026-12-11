@@ -1,0 +1,7 @@
+probe v2 parse: mode=host-test valid=True section_lines=21 page_lines=0 outside=1
+check: lines_before=19 computed=19 fnv1a32=0x27f1ba07 computed=0x27f1ba07
+MP: missing  TABLES: missing
+FDT[0]: present=True total=1058616 model=Yudi based on Qualcomm Technologies, Inc SM8475 mem_regs=6 walk={'nodes': 4264, 'cpu_nodes': 8, 'cpu_enable_method': 8, 'memory_nodes': 1, 'psci_nodes': 1, 'result': 'ok'} bounds=None
+FDT[1]: present=True total=4294967295 model=None mem_regs=0 walk=None bounds=FAIL, not walked
+evidence missing fields: F2_reserved_memory, F3_overlay_splash_rdump, F4_chosen_initrd, F5_fdt_base, F6_abl_load_range, F7_gop, F9_image_sha256, F9_time, E2_dynamic_pools, E3_x0_payload_fb, E4_reuse_protection, blockio_geometry
+errors: none

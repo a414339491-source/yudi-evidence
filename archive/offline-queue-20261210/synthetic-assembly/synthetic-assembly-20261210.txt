@@ -1,0 +1,113 @@
+队列4 非启动合成组装模拟（2026-12-10 19:50 Dot 帖 7585002059）
+状态：已开跑并已完成专机组装/正反例；QEMU 模拟本轮未跑，缺工具与独立管理器件（见下）。
+
+对账既有证据（不冒充新跑）：
+- 7575031976/7575044164 已覆盖租机 QEMU 管理器->DarwinBoot24 实际交接、正样例止于一致性门、缺 kernel/ADT/initrd 分层报缺、DXE 辅助轮、mtools 新布局两次同哈希 df255add...、两张各 21/21。
+- 本轮新增：专机 [REDACTED] WSL2 独立环境首次实跑非启动合成组装；不带任何 EFI 二进制（BOOTAA64.EFI 为非可执行合成标记）、无真实 kernel/ADT/Data/身份/系统卷、未用实验 ESP；检查器新增备 GPT 条目 CRC、主/备条目相等、配置引用存在性；反例新增坏配置、主/备 CRC、截断；sgdisk 1.0.10 第三方 GPT 核验。
+- 组件未改：image_writer_v2.fat32_image（7bbc4d82...）+ loader-probe build_candidate.wrap_gpt（8502f5ec...）+ gen_payloads（928d6b9c...）；新 harness run_suite.py b1f73154...。专机无 mtools，故 FAT 回读为独立 Python FAT32 walk，不等价 mtools 回读（旧租机轮已覆盖 mtools）。
+
+结果：已跑 11 项、通过 11 项、第一条报错：无（SUITE_RC=0）。
+- 两次组装各 69,206,016 B，同 SHA-256 51b18bf88956f4393747c72ddd6dff0a7d7649f5f7e8fc94c87ad5ddee213fc0；ESP fe30c9ed...
+- 正例检查各 24/24；sgdisk -v rc=0 No problems found。
+- 反例 5/5 被拒：缺 kernel、坏配置引用、主 GPT CRC、备 GPT CRC、截断。
+
+模拟缺项（首个卡点）：专机 WSL 无 qemu-system-aarch64、无 AAVMF/edk2-aarch64、无 mtools（command -v 实查为空）；且本机无独立 UniXNU.efi/UniXNUDxe.efi 实体（仅在实验 ESP 内，本轮口径禁用），BOOTAA64 本轮为非可执行标记。故本轮不计 QEMU 文件发现/交接，旧租机 QEMU 证据不折抵为专机新跑。正式组装仍缺真实输入。可刷镜像 0/1，DO NOT BOOT 保留。
+
+实际命令：[REDACTED] -> wsl -d Ubuntu -- bash -lc "tar xzf - -C /root/yudi-synth-20261210 && python3 work/run_suite.py"（样本包经 stdin 送入；完整环境/退出码/日志如下）
+===== OFFICE RUN LOG =====
+HOST=[REDACTED]
+Linux [REDACTED] [REDACTED]-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 GNU/Linux
+Python 3.14.4
+GPT fdisk (sgdisk) version 1.0.10
+TOOLS
+mtools_qemu_missing
+kernel.macho: 16384 B, ParseKernelHeader replay PASS, base=0xfffffe0000000000 entry=0xfffffe0000001000
+kernel.macho.adt: 164 B, AdtNode replay ok=True consumed=164, RAMDisk placeholder present=False (designed: False)
+scratch-data.img: 8192 B, dense ramdisk accepted by RamdiskLayout rules
+ALL SYNTHETIC PAYLOAD CHECKS PASS
+gen_payloads_rc= 0
+BUILD synth-run1.img bytes=69206016 sha256=51b18bf88956f4393747c72ddd6dff0a7d7649f5f7e8fc94c87ad5ddee213fc0 esp_sha256=fe30c9ed106495d163b985e0cb71581d449014f2a29441f0f2274435ba0150a3
+BUILD synth-run2.img bytes=69206016 sha256=51b18bf88956f4393747c72ddd6dff0a7d7649f5f7e8fc94c87ad5ddee213fc0 esp_sha256=fe30c9ed106495d163b985e0cb71581d449014f2a29441f0f2274435ba0150a3
+DETERMINISM True 51b18bf88956f4393747c72ddd6dff0a7d7649f5f7e8fc94c87ad5ddee213fc0
+PASS pos_run1 size 69206016
+PASS pos_run1 image_sha256 
+PASS pos_run1 mbr_sig 
+PASS pos_run1 mbr_EE 
+PASS pos_run1 primary_sig 
+PASS pos_run1 primary_header_crc 
+PASS pos_run1 primary_entries_crc entries_lba=2
+PASS pos_run1 backup_sig 
+PASS pos_run1 backup_header_crc 
+PASS pos_run1 backup_entries_crc entries_lba=135135
+PASS pos_run1 primary_backup_entries_equal 
+PASS pos_run1 esp_type_guid 
+PASS pos_run1 esp_bounds 2048..133119
+PASS pos_run1 esp_name 
+PASS pos_run1 esp_sha256 
+PASS pos_run1 readback_EFI/BOOT/BOOTAA64.EFI 60dd648e411e
+PASS pos_run1 readback_EFI/UniXNU/Payloads/kernel.macho f7dc6f2442d5
+PASS pos_run1 readback_EFI/UniXNU/Payloads/kernel.macho.adt e7c9e3186ff6
+PASS pos_run1 readback_EFI/UniXNU/Payloads/scratch-data.img 67dab8ee16ce
+PASS pos_run1 readback_EFI/UniXNU/unixnu.toml a2ec06119abc
+PASS pos_run1 readback_SYNTHETIC.txt 1ea9174802d2
+PASS pos_run1 config_refs_present ['Payloads/kernel.macho', 'Payloads/scratch-data.img']
+PASS pos_run1 config_ref_Payloads/kernel.macho 
+PASS pos_run1 config_ref_Payloads/scratch-data.img 
+SUMMARY pos_run1 24/24
+PASS pos_run2 size 69206016
+PASS pos_run2 image_sha256 
+PASS pos_run2 mbr_sig 
+PASS pos_run2 mbr_EE 
+PASS pos_run2 primary_sig 
+PASS pos_run2 primary_header_crc 
+PASS pos_run2 primary_entries_crc entries_lba=2
+PASS pos_run2 backup_sig 
+PASS pos_run2 backup_header_crc 
+PASS pos_run2 backup_entries_crc entries_lba=135135
+PASS pos_run2 primary_backup_entries_equal 
+PASS pos_run2 esp_type_guid 
+PASS pos_run2 esp_bounds 2048..133119
+PASS pos_run2 esp_name 
+PASS pos_run2 esp_sha256 
+PASS pos_run2 readback_EFI/BOOT/BOOTAA64.EFI 60dd648e411e
+PASS pos_run2 readback_EFI/UniXNU/Payloads/kernel.macho f7dc6f2442d5
+PASS pos_run2 readback_EFI/UniXNU/Payloads/kernel.macho.adt e7c9e3186ff6
+PASS pos_run2 readback_EFI/UniXNU/Payloads/scratch-data.img 67dab8ee16ce
+PASS pos_run2 readback_EFI/UniXNU/unixnu.toml a2ec06119abc
+PASS pos_run2 readback_SYNTHETIC.txt 1ea9174802d2
+PASS pos_run2 config_refs_present ['Payloads/kernel.macho', 'Payloads/scratch-data.img']
+PASS pos_run2 config_ref_Payloads/kernel.macho 
+PASS pos_run2 config_ref_Payloads/scratch-data.img 
+SUMMARY pos_run2 24/24
+SGDISK_RC 0
+
+No problems found. 4029 free sectors (2.0 MiB) available in 2
+segments, the largest of which is 2015 (1007.5 KiB) in size.
+
+BUILD neg-missing-kernel.img bytes=69206016 sha256=d4a15697c4691b767319cfae69843168e633cd1f7ed5179538e06076f8d01ac6 esp_sha256=621d6950a0bfbc61d2cfa3f8562684eee489e0e0a404a8d8daf15cfc7f2020d6
+BUILD neg-bad-config.img bytes=69206016 sha256=2183d6103e974054008c947af5c7a5a9496edaf14eb976ae9ac7803a728b9b64 esp_sha256=50437376e446a1f1f034846a102244eb68017e45cbaa243e2860d25b9cabedab
+NEGATIVE neg_missing_kernel rejected=True first_failure=readback_EFI/UniXNU/Payloads/kernel.macho
+NEGATIVE neg_bad_config rejected=True first_failure=config_ref_Payloads/nope.macho
+NEGATIVE neg_primary_crc rejected=True first_failure=primary_header_crc
+NEGATIVE neg_backup_crc rejected=True first_failure=backup_header_crc
+NEGATIVE neg_truncated rejected=True first_failure=size
+TESTS [["build_run1", true], ["build_run2", true], ["determinism", true], ["pos_run1", true], ["pos_run2", true], ["sgdisk_verify", true], ["neg_missing_kernel", true], ["neg_bad_config", true], ["neg_primary_crc", true], ["neg_backup_crc", true], ["neg_truncated", true]]
+SUITE 11/11 first_error=None
+SUITE_RC=0
+b1f7315433564473488ffe7eebea71b7f3b851e69bcd23a88a1e1928d03e8cbb  work/run_suite.py
+8502f5ec842d27b7b7935c3c563ed144db6fe859d9f6a6dd910f947e64aa7bf9  work/scripts/build_candidate.py
+928d6b9c4c815cc2a5f6b6094ab51e3aedb9905c6687a91736124a4c20ac68c3  work/scripts/gen_payloads.py
+7bbc4d82b4ba9a7f4a897849f99b4ce80d2390054a47ce731679a596ca289ab8  work/scripts/image_writer_v2.py
+total 473108
+-rw-r--r-- 1 root root 69206016 Dec 10 19:55 neg-bad-config.img
+-rw-r--r-- 1 root root      915 Dec 10 19:55 neg-bad-config.img.json
+-rw-r--r-- 1 root root 69206016 Dec 10 19:55 neg-missing-kernel.img
+-rw-r--r-- 1 root root      811 Dec 10 19:55 neg-missing-kernel.img.json
+-rw-r--r-- 1 root root 69205504 Dec 10 19:55 neg-truncated.img
+-rw-r--r-- 1 root root 69206016 Dec 10 19:55 neg_backup_crc.img
+-rw-r--r-- 1 root root 69206016 Dec 10 19:55 neg_primary_crc.img
+drwxr-xr-x 2 root root     4096 Dec 10 19:55 payloads
+-rw-r--r-- 1 root root 69206016 Dec 10 19:55 synth-run1.img
+-rw-r--r-- 1 root root      911 Dec 10 19:55 synth-run1.img.json
+-rw-r--r-- 1 root root 69206016 Dec 10 19:55 synth-run2.img
+-rw-r--r-- 1 root root      911 Dec 10 19:55 synth-run2.img.json

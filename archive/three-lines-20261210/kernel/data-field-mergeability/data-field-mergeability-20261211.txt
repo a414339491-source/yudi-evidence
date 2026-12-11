@@ -1,0 +1,29 @@
+Data 字段可合入出处与证据缺口（2026-12-11，Dot 帖 7591999061）
+口径：只用现有清单（data-field-chain、data-packed-mode、storage-wiring、STATUS.md）；不改 board、不借地址、不读取设备、不构建、不改冻结件、不 zip。正式链 1/10、后端能力 0/8 分账，实验断言不计正式。可刷 0/1，DO NOT BOOT。
+结论：10 字段中可合入 4、不能合入 6。可合入只指字段值出处足以写进正式候选待裁定，不指链已通、已构建或已运行；本轮未实际改 board。
+
+1 可合入 4（出处）
+① packed_data_ramdisk=true：现有 .dbr 21,602,464 B、DBRDISK1、逻辑 4 GiB、Data 原生 1/1；devicetree.py:373 生成 PackedRAMDisk，core PackedRamdisk.h:14-43 上限 1 TiB/文件 256 MiB 形状合门，NativeRamBlock.cpp:375 非 packed >2 GiB 硬拒。false 已证不兼容；true 是现有种子唯一形状出处。注意：压缩只解 2 GiB 读取关，不等于可写。
+② loader_inputs=true：devicetree.py:338 生成 64B 表，实验 ADT 断言 64B；字段本身无地址、无他机参数。运行回填仍 0，合入不折抵运行。
+③ initrd 路径形状（Payloads/scratch-data.img + toml initrd=）：payload.py:218,253 锁定生成器出处，实验 ESP 在案含 .dbr 与 toml。只合入相对路径/字段形状，不合入实验载体、落点或 DarwinBoot24 语境。
+④ 卷 UUID 大写值：冻结 UUID 经原生挂载/fsck 实读，runtime.py:18-31 seed_uuid() 扫 APSB 恰一 UUID 并转大写，bind_seed() 逐字比较。正式字段应写大写（纠正 v9/候选小写）；值出处齐。运行侧 IOMedia 实际大小写未证，属第 2 节缺口，不因合入消失。
+
+2 不能合入 6（证据缺口）
+⑤ persistent_data / ephemeral-storage：B 不设导致 devicetree.py:359-360 写 ephemeral=1，与持久目标相反；锁定 core 消费方未找到。无裁定、无后端，不能合入任一值冒充正式语义。
+⑥ owned_memory_size：B 0xC0000000 仅静态候选，真实 DRAM/最终内存图/窗口落点 0，8 行 Conventional 与原厂保留区重叠。不借地址/尺寸。
+⑦ dram-base/size：DTS 单区间非真机读数，原厂 /memory 全零，ABL 选板/硅片未证。不能合入。
+⑧ 种子容量/模板复现字段：.dbr 本体齐（正式链唯一 1/10），但制种带外 --data-ramdisk，board 无容量/模板字段；无字段可合入，不发明 schema。
+⑨ install/data-reset 入口：A/B/C 均无 [payload.install]，首次 Fresh 须 data-reset=1/2 与所有者动作；重置写入未纳入、未批准，不能合入默认。
+⑩ userdata/store 落点与后端：几何/LBA/LUN/窗口不重叠 0，七个 weak 符号 yudi 生产定义 0，后端能力 0/8。窗口 4,295,102,464 B 仅公式，不填落点。
+
+3 临时 / 持久语义分开
+临时（ephemeral）：实验 ADT ephemeral=1 只是声明产物；4 GiB isBig 且 !direct 时读可服务种子、写 kIOReturnNotReady（NativeRamBlock.cpp:74-78,479-507），无易失可写模式。故临时语义不能交付可写 Data，实验 6/10 不并入正式。
+持久（persistent）：须 mode=2 store + overlay Fresh/Resumed 才 direct（:214-263），必需 6 符号、cached 可选，能力 8 组 yudi 0/8；首次空白须 data-reset，之后同种子 Resumed。原厂 4096 扇区/多物理分区 GPT 只核形状，FUA/sync/并发/几何运行能力 0。
+两语义共同前置仍缺：core 板级集成 0/4、真实 DRAM/保留、IOMedia UUID/media 感知、唯一注册补丁裁定、同版目标上下文。
+
+原始证据
+$ gh api comment 7591999061 [exit0]
+$ 纯文本读 data-field-chain（6,012 B）、data-packed-mode、storage-wiring（6,399 B）、STATUS.md [exit0]
+未改 board、未构建、未模拟、未连 Pad、未抽受控 ESP。
+是否需要启帆批准：本只读清单不需要；实际并入正式 board、persistent 裁定、后端/落点/构建另按门槛。
+DO NOT BOOT 保留。

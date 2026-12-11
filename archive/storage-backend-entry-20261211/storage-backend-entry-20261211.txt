@@ -1,0 +1,56 @@
+yudi 存储真实后端入口：离线候选逐个判定（2026-12-11，Dot 帖 7604540915 ②）
+口径：只查本机离线锁定源码/归档/报告；不重跑宿主测试、不写新用例、不借其他机型参数、不搭新环境、不碰 Pad、不重编、不改正式配置。正式双件 0/2、存储目标件 0/6、可刷 0/1，DO NOT BOOT。
+
+结论：离线输入中没有可直接复用、也没有仅改参数即可复用的 yudi 真实存储后端入口（0 个）。最接近的是 SM8475 控制器代码（NativeUfs 前端 + PongUfsTransport 匿名命名空间内的 hostBringUp/hostScsi/hostRead4k），但它没有可调用的后端入口：内部函数全 static、无头文件、靠全局 gHost，对外唯一入口 pong_ufs_transport_start() 把 Pong 几何/SHNGROOT/发布写死在同一函数里。故判定为「仅形状参考/控制器代码来源」，yudi 后端须新写一个 provider 文件（确切缺项见末节），不是填参数。
+
+离线实体与版本（本轮实查）
+- core：archive/ship/core（UniXNU f383c9fad229bee0e9b2161fd05c6eaf78bc858e）；drivers/RamBlock 子模块 00a6e5dd6bb1709e817e13daec7986308cfb6d0f（2026-11-13），NativeRamBlock.cpp 39,516 B SHA-256 772d47a069c50c9bf92f6c9292668340e005a61d996651033d9af2b6474b897c。
+- device：archive/darwinboot-src/src/device（UniXNU-yudi 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17，2026-12-07，干净）；NativeUfs.cpp 25,417 B f86a0616…、PongUfsTransport.cpp 33,368 B 3452fd0b…、RootCommands.h 977965ef…、RootLayout.h eac48da0…。
+- sheng 1dea4c65…、soc e0030d06…（仅 migration）；VirtioMmioBlock/ShengUfs 均为 gitlink 且本机目录空。
+
+逐候选判定
+1. native_ufs_store_* 七个 weak 符号｜不可用（只有消费声明+失败桩）
+源码：core NativeRamBlock.cpp:41-48 weak_import 声明——unsigned native_ufs_store_mode(void); int native_ufs_store_open(uint64_t,uint64_t*,const char**); int native_ufs_store_read(uint64_t,uint32_t,void*); int native_ufs_store_write(uint64_t,uint32_t,const void*); int native_ufs_store_write_cached(同 write); int native_ufs_store_sync(void); unsigned native_ufs_store_gpt_check(void)。消费 attachStore():214-226（必需 mode/open/read/write/sync/gpt_check，cached 可选 :282）。
+生产定义：core/drivers+package、device、soc 全树检索 0（sheng 仅 BootLog.c weak 诊断引用）。本机唯一定义是 archive/ufs-store-stub.c（b9b7af33…）七个 weak 失败桩（mode=0、其余 -1/0），注释明示仅为 arm64e 链接、无 store 路径。4 GiB direct 无 store 请求失败（在案）。不是后端。
+
+2. NativeUfs 前端（SM8475 时钟/PHY/链路）｜仅形状参考/控制器代码来源，非入口
+入口：class NativeUfs:IOService，probe():501 / start():536。compatible():145 认 qcom,sm8475-ufshc|qcom,sm8450-ufshc；SoC 常量在文件内（HC 0x01d84000/0x3000、PHY 0x01d80000、GCC 0x00187000、clkref 0x0019c000，:40-85，注释引 sm8475.dtsi）。
+不能改参数复用的硬耦合：①validateDescription():457 要求 provider 带 pong,* 属性名（pong,ufs-hc-base/gcc-ufs-page/smmu-base/smmu-stream-id=0xe0/ufs-spi=265/smmu-context-banks=78/match-groups=120 等）且逐值相等——这些是 Pong 板级描述，yudi 侧无对应实证：device/dts/yudi.dts（6,235 B）grep ufs/1d84 零命中，pong,ufs-hc-base 全树仅 NativeUfs.cpp 与 scripts/make-pong-adt-ipados18.py 两处；不得把 Pong 值当 yudi 参数填入。②start() 末尾直接调 pong_ufs_transport_start(this) 并自己 registerService()，与 SourceStorage 唯一注册/先认证后发布契约冲突，无 prepare/只读探针分离点。③构建入口 scripts/build-pong-ufs-ipados18-macos.py 明示 Darwin 24 头、x86_64 宿主、iphoneos SDK、arm64-apple-ios18.0——非 macOS 目标上下文，同版 ABI 未证。
+可取部分：时钟/PHY/UIC 阶段代码本身（bringUpClocks/probePhy/requestLink，匿名命名空间 static）可作新 provider 的代码来源，须抽出+换 yudi 描述来源+解耦入口，属新写而非改参数。
+
+3. PongUfsTransport 对外入口｜不可用（yudi）
+入口：extern "C" bool pong_ufs_transport_start(IOService*):580、bool pong_ufs_ready(void):662、int native_pong_ufs_volume_device(...):342、native_pong_ufs_data_volume_device(...):458、class PongUfsBlock:IOBlockStorageDevice:260（doAsyncReadWrite:521）。
+证据：transport_start 在 hostBringUp() 后强制 findRootLayout + layout.userdataFirst==kPongUserdataFirst4k(0x413248) && userdataLast==0x75a40ea（:52-55 注释「captured from this phone in recovery」）、SHNGROOT 清单、OS/SystemOS(/Data) 窗口直接 attach/start 发布；写路径由 pong_ufs_readwrite boot-arg 开（hostBringUp:146-148），doAsyncReadWrite 含写/RMW。几何/清单/发布与传输同函数不可分，传参无窗口/策略入参。Pong 参数一律不借。
+
+4. 传输内部层 hostBringUp/hostScsi/hostRead4k/hostSyncCache｜仅形状参考/代码来源
+签名（全 static、匿名命名空间、无头）：bool hostBringUp()（PongUfsTransport.cpp:145）；IOReturn hostScsi(uint8_t lun,const uint8_t*cdb,unsigned cdbLength,bool toHost,uint32_t dataBytes,...)（RootCommands.h:246）；IOReturn hostRead4k(uint8_t lun,uint64_t lba,uint32_t blocks,void*dst)（:299，READ(10) 0x28、锁+bounce 复制、越界查 gHost.blocks）；hostWrite4kLocked:313（WRITE(10) FUA）；hostSyncCache:330（SYNCHRONIZE CACHE(10)）。
+限制：靠全局 gHost/gRootDiagnostic；hostBringUp 硬编码 mapPhys(0x01d84000,0x3000)、SMMU 0x15000000 且明示依赖「loader SMMU handover mapping left untouched / SID e0 firmware bank」（:190-215 注释）——这是 Pong loader 交接假设，yudi 固件交接是否成立无实证；固定 LUN0、READ CAPACITY 要求 blockSize==4096 否则拒（:249-252），容量虽实测读回（gHost.blocks=last+1）但 LUN/块长未参数化；writable 由 boot-arg 决定。抽成 yudi provider 须新写入参（描述/LUN/只读门）、去 boot-arg 写、接已认证窗口——新文件工作量，不计现成入口。
+
+5. core RamBlock 本体｜消费组件可复用（同钉），但不是存储后端
+00a6e5dd… NativeRamBlock.cpp 772d47a0… + Sparse/Seed/PersistOverlay/Direct 头：种子自 /chosen/memory-map 读、store 全 weak。边界在案不变：start() 自 registerService()+ready 与唯一注册草案冲突（最小补丁未写未应用）、os_abi 仅 ipados 在案、编译缺目标上下文 0/3、4 GiB direct 须真实 store。device 副本 drivers/NativeRamBlock/NativeRamBlock.cpp（25,809 B 0b224a03…，仅六个 weak 符号、无 write_cached）为旧版，不用。
+
+6. core 其他 store 后端｜离线无实体
+drivers/VirtioMmioBlock gitlink 4e1013eb8c45077b57f8d38d61b389fe899ea1c3、QcomGeniSpi eac47bae…，本机目录均空（ship 与 darwinboot-src 两处同）；且 virtio/SPI 不是 yudi UFS。core docs 设备记录里 native_ufs_store_* 命中仅他机文档文本，不借。
+
+7. ShengUfs / sheng SourceStorage｜仅形状参考
+sheng drivers/ShengUfs gitlink 8f7ea0f20edef952a62233275c2e1ac659f281e2 本机空；core scripts/build-sheng-source-storage.py:204 引 device/drivers/ShengUfs/NativeUfs.cpp（本地不存在）。sheng/package/SourceStorage.cpp 在，但属 sheng 板级消费方，他机不顶替。
+
+8. 隔离草案（只读窗口/设备适配/UFS 只读接口/yudi_window_source 等）｜非真实后端
+在案全部宿主/静态证据，本轮按 Dot 要求不重跑、不加用例；其 provider 均为合成/注入接口，真实 SM8475 读 0。
+
+确切缺项（无可复用入口，须新写/新证）
+A. yudi UFS provider 源文件 1 件（正式条目仍 0/2 之存储件内）：以第 2/4 项控制器代码为来源抽出，对外只暴露 (i) 只读探针+4KiB 精确读（供已认证窗口/.vroot 读验，LUN/容量/块长实测回读、不代填）与 (ii) native_ufs_store_* 强定义（必需 6：mode/open/read/write/sync/gpt_check，write_cached 可选），无 boot-arg 写门、不自注册不发布 media、窗口只收已认证声明。
+B. yudi 板级 UFS 描述实证：yudi.dts 现无 UFS 节点；HC/PHY/GCC/SMMU/SID/SPI 等须来自 yudi 自有 DT/真机只读采集（解锁后），Pong pong,* 值不得填入；SMMU 交接假设（SID 绑定/直通）须 yudi 固件侧实证。
+C. yudi 几何与载体：GPT/userdata 真实区间、LUN、块长、GPT vs SHNGROOT 载体裁定——全缺，解锁后真机只读测；在此之前 provider 只能写到「缺描述/几何明确失败」。
+D. 前置不变：目标上下文 0/3（生成头/合格 SDK/旗标）、正式构建器/登记/runtime 补丁/策略消费/根绑定五槽、唯一注册补丁裁定。无 arm64 Mac 正式构建。
+
+原始证据（命令/退出码）
+$ gh api comments/7604540915 [exit0] Dot ②原文
+$ git -C core/device/sheng/soc rev-parse HEAD; ls-tree drivers [exit0] 版本/gitlink 如上，VirtioMmioBlock/ShengUfs 空
+$ grep -rln native_ufs_store_ core/drivers core/package device soc sheng [exit0] 生产定义0（仅 RamBlock 声明/BootLog 诊断/docs 文本）
+$ sed NativeUfs.cpp:1-110,135-172,457-591; PongUfsTransport.cpp:1-66,145-260,580-662; RootCommands.h:246-340 [exit0] 签名/耦合如上
+$ grep -i ufs/1d84 device/dts/yudi.dts [零命中]; grep -rln pong,ufs-hc-base [exit0] 仅2处 Pong
+$ sha256sum/wc -c 三主文件+stub [exit0] 哈希字节如上
+未重跑宿主测试、未重编、未模拟、未连 Pad、未借 Pong/Sheng 参数。
+是否需要启帆批准：本只读判定不需要；新写 provider、解锁后真机只读采集、载体裁定另按门槛。
+DO NOT BOOT 保留。

@@ -1,0 +1,63 @@
+yudi 三线3：ADT 原厂硬件 A 类描述与 B/C 合法来源契约（2026-12-10）
+口径：Dot PR #2 帖 7585162477。只读；不等 BL、#360 或定时复核；不代填身份、不输出 unique chip id/种子/ADT 身份值、不改 ADT、不组包、不连 Pad、不上传二进制/DTB 本体/身份/系统卷、不 zip。可刷 0/1，DO NOT BOOT。
+
+结论
+- 权威 A/B/C 定义在 Dot 工作日志帖 7572663510「正式 ADT 静态裁决」：A=原厂 hardware 的 model/compatible 可独立核验描述字段，须同版原包、提取成员、选择证据，不能当政策字段或种子；B=外部 unique-chip-id 私有输入，来源未证实，required 只是开关；C=chip_id 来自板级配置，yudi 取值规则未证，供体及参考板不替代。
+- 计数：严格 A 2/2 静态已锁（model、compatible；以 entry 40 静态选择为限，不证样机运行时选板）；A 支撑硬件证据 8 组，其中静态闭合/部分闭合分账；B 1 项硬缺；C 1 项硬缺。生成器另有 DRAM/CPU/PSCI/导出节点等前置，不塞进 A/B/C 冒充身份闭合。
+- 正式 ADT 仍阻塞：B/C 合法来源均无书面契约；静态原厂包 /memory 全零，生成器要求一条连续 DRAM；ABL 选板、样机硅片、运行时 DRAM/GOP/x0 未证。不抄值、不造留空启动包。
+
+1. A 类与支撑硬件证据
+来源锚点：V14.0.3.0.TMHCNXM 完整线刷包 6,778,536,421 B，SHA-256 00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1；108 成员。vendor_boot.img 100,663,296 B df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7；dtbo.img 25,165,824 B d2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5；同版 OTA 两件逐字节同哈希。精确 tgz URL 未留档为来源链小缺口，不猜。原厂报告 116,804 B b8585ea3f3d0c124b712a7d900fe7152d04eb9abeae8e92a9f45b1cd429d3498。
+A1 model｜DTBO entry 40，offset 18,224,328，657,506 B，SHA-256 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca；50 条中唯一 Yudi/SM8475 model｜静态已锁。
+A2 compatible｜同条 qcom,cape-mtp / qcom,cape / qcom,mtp｜静态已锁。注意锁定生成器会把配置的 OS root compatible 放在硬件 compatible 前，OS 读首项为硬件型号；该配置首项属平台身份/裁定账，原厂 A2 不能自动批准它。
+支撑1 包级身份：misc device=yudi、build_number=V14.0.3.0.TMHCNXM，flash_all 要求 product yudi｜闭合。
+支撑2 选择属性：entry40 xiaomi,miboard-id=<0x0b 0x00> 在 50 条唯一；qcom,board-id=<0x10008 0x00>；qcom,msm-id 覆盖三值。仅 msm+board 有 8 条相同，不能单独选板｜部分闭合。
+支撑3 基 DTB 候选：vendor_boot 14 条；entry40 三值对应 idx2 CapeP、idx0 Cape LTE Only、idx1 Cape。静态包不证明样机硅片，idx1 不升级本机实证｜参考/未定。
+支撑4 保留区：基 DTB reserved-memory 52 子节点，36 固定 reg、16 动态/无固定 reg｜固定区静态闭合，动态落点未知。
+支撑5 entry40 三区：splash、ramoops、disp_rdump 原文在案；splash 包含 disp_rdump，不能当两块独立可用内存，splash 不证 GOP｜静态闭合、运行时所有权未知。
+支撑6 显示：DSI 控制器/PHY、面板节点/timing 有原厂原文；无 framebuffer 节点，实装面板、GOP base/stride/格式/方向未取得｜部分闭合。
+支撑7 引导清单：108 成员、abl/xbl/uefi/vendor_boot/dtbo/vbmeta/boot、rawprogram/partition/anti/misc 哈希在案｜闭合，不等于 ABL 算法已读。
+支撑8 社区 DTB：与 CapeP+entry40+运行时填充高度一致，但无来源链/可复现合并，含静态包没有的运行时值｜仅参考，不折抵 A。
+运行时未知 6：ABL 实际选板算法/优先级；样机硅片 msm-id；硬件 V1 与 subtype；实际 DRAM 段/动态池；GOP 参数与实装面板；x0/DTB/initrd 实址及保留。
+
+2. B/C 合法来源契约
+B unique-chip-id（1，硬缺）
+- 需要契约：可追溯书面规则同时写清来源类型（设备派生或所有者提供）、适用范围（单机/项目）、唯一性、生成/取得方法、持有人、传递、保留期/销毁、Data 生命周期与换机隔离、与 SoftwareAES/密钥派生依赖的一致性；再由所有者与 Dot 书面裁定。#360 只是旁证，不是唯一开工门，但无等价一手依据也不能放行。
+- 现有证据：锁定生成器 devicetree.py 只查外部输入存在性、非零 u64；config 本地输入优先级不是来源认证。XNU 平台 UUID、hwtrace/pe_init/panic 消费在案；SoftwareAES 测试显示缺值时部分派生不受支持。实验自生成种子、required 开关、脚本无外查均不算正式来源。
+- 缺口/下一证据：yudi 合法来源与治理书面契约 + 真实校验/密钥依赖核清。设备读取当前禁止，字段定义及三档批准后才另议；所有者自生成也须先有受支持规则。
+C chip_id（1，硬缺）
+- 需要契约：ADT 验收 v1（帖 7539881101）四件齐全——取值、裁定人、可追溯书面依据、适用范围；依据须说明它标识目标 Mac 还是物理 SoC、与 IPSW BuildIdentity/OS 兼容元数据关系、与锁定生成器及实际消费者一致。先例/SoC 名/别机值不能单独当依据。
+- 现有证据：生成器从生效板级 [payload.adt] 读 u32，且只在 B 存在时成对写入；供体 ipsw.py 的 chip/board 只用于 Apple IPSW 身份匹配，不能抄进 yudi ADT。sheng/Mac/他机仅参考，现有候选值不算正式（本报告不复述身份值）。
+- 缺口/下一证据：yudi 取值规则的一手目标配置或维护者/项目书面裁定，并核主机按 chip-id 查设备类、闭源运行边界。清单共享组件不代替兼容规则。
+
+3. 生成器前置（不属 A/B/C，但决定 ADT 能否生成）
+锁定 devicetree.py（本机直读 SHA-256 25281602036d0788ccfb6dafab316db9e12a66a348ab5c9677c2812fce3e5011）generate()：
+- 硬件 FDT 必须恰一条启用 memory 且一条连续 DRAM reg；原厂静态 /memory reg 全零，故原厂静态包 alone 不能作正式硬件输入。dram-base/dram-size 由此写 /chosen。
+- 必须 /cpus、启用 boot CPU、CPU compatible/timebase；多核必须 PSCI smc/hvc。原厂静态树可离线提取核对，但本轮既有报告未把 CPU/PSCI 做成 ADT 导出清单，记离线可补、未闭合。
+- arm-io 只导出带 unixnu,adt-name 的启用节点；原厂 DTB 不自带项目导出选择，节点集/名称/IO 窗口须板级设计与消费方对照，不能整树照抄。
+- random-seed、nvram proxy、memory-map 占位由生成器/载荷开关产生；owned memory/excluded/outside/inputs/root-matching 等依赖唯一 macOS board 配置。当前 board 仍 iPadOS/DarwinBoot24 账，正式配置未统一。
+
+4. 消费方对照（core DarwinBoot + 同钉 XNU）
+- ADT 二进制节点/属性格式：core 读、XNU device_tree 读，源码 ABI 已证；必需。
+- /chosen darwinboot-memory-size：core 读并验范围/对齐，XNU 只收 memSize；选用 core 窗口时必需，值须真实区间证据。
+- excluded/outside/kept/loader-inputs：core 填、profile patch 消费，源码已证；按内存设计条件必需，真实表缺。
+- memory-map RAMDisk/PackedRAMDisk：带 Data 时必需占位且与请求一致；Packed 驱动已链接但 board/store/4GiB 运行未闭合。
+- TrustCache：给文件时必需成对占位，XNU 外层消费已证、闭源模块内部未覆盖；RootPolicies：正式真实验根路线必需，yudi 消费方 0；GpuAddon：可选/条件，provider 未闭合。
+- B/C：DarwinBoot 未见针对两项拒绝分支不等于接受；XNU generatePlatformUUID 读两项，缺 UUID 可等待/超时，hwtrace 关策略、pe_init 不更新缓存，SoftwareAES 部分派生拒绝。正式口径仍不做留空/无身份启动变体。
+- model/compatible：生成器写根；OS 首项语义与闭源用户态匹配未运行。A 静态正确不证明桌面接受。
+证据：ABI 报告 23,140 B e4f4e0dc8b8040c5d7f1ccd24f448e908c789e4780faa86b0fe6f5981ea04508；消费方报告 17,265 B 58d1f6ba9f1c6d023b19e37c9fc625e278e78c8896b6bec03ce535fd85efa340；板级内存 19,551 B cadae10a5729157088197efa7c566a58d3e7d4f9dc077b538951ae5f186ac687。
+
+5. 三栏计数（14 项）
+解锁前可闭合 5：A model/compatible 静态追溯；固定保留区表；CPU/PSCI 静态导出清单；ADT 节点/消费方设计对照；ADT 到货验收程序。
+必须维护者/书面裁定 4：B 来源治理；C 取值规则；OS root compatible/model 首项；唯一 macOS board/内存与载荷配置。
+必须真机探针 5：ABL 选板/硅片/V1；实际 DRAM/动态池；GOP/实装面板；x0/DTB/initrd 实址保留；运行时内存图/所有权。
+硬阻塞：B/C 无合法来源契约；静态 DRAM 全零；正式 board/导出节点未定；RootPolicies 消费方 0；运行时区间未知。闭源运行边界 0/2，静态不替代启动。
+
+实际命令与退出码
+[A] gh api repos/a414339491-source/yudi-handoff/issues/comments/7585162477 --jq .body  rc=0
+[B] gh api .../comments/7571506554 7571647195 7571702242 7571736270 --jq .body  rc=0
+[C] grep -rnE 'A 类|B/C|合法来源契约|原厂硬件' [REDACTED_PATH] --include='*.txt' --include='*.md'  rc=0（命中 7572663510 工作日志本地副本 L236 权威定义）
+[D] sed -n '220,250p' pr-7572663510.txt; sed 原厂报告 L2822-2875; sed ABI/消费方/板级报告头部  rc=0
+[E] sed -n '260,470p' darwinboot-src/src/core/scripts/unixnu/devicetree.py; sha256sum 同文件  rc=0
+[F] wc -c + sha256sum 原厂/板级/ABI/消费方四报告  rc=0（字节与哈希见上）
+注：一次 PR 全量分页检索返回 HTTP 503，未据此下结论；改用已知帖号直读与本地工作日志副本定位定义。

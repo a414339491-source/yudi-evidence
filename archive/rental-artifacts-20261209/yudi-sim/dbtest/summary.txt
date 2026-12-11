@@ -1,0 +1,40 @@
+BUILD Wed Dec  9 10:33:18 CST 2026
+efi bytes 32256 sha256 6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10
+pos image 74465792 sha256 21beb1466d4b1d67ec3b57a34c6ba3529417e7305bc414a541f0d9f379557464
+esp first_lba 2048 bps 512 spc 1 rsvd 32 nfats 2 fatsz 1072 rootclus 2
+efi_dir cluster 3 boot_dir cluster 4
+found BOOTAA64.EFI entry off 2163776 first cluster 5 size 32256 lfn entries 0
+neg image 74465792 sha256 560ab6d6ee97e7cfc778eb3a4ab68f35c0c4147797fc04900f3d9657fdb56ec2 freed clusters 63
+BUILD_OK
+RUN Wed Dec  9 10:33:19 CST 2026
+dbpos reason=qemu-killed-after-evidence serial_bytes=3249
+PROMPT=YES
+DONE
+dbneg reason=qemu-killed-after-evidence serial_bytes=4097
+PROMPT=YES
+LS_RESENT=YES
+DONE
+ANALYZE Wed Dec  9 10:34:15 CST 2026
+--- img hashes after runs ---
+21beb1466d4b1d67ec3b57a34c6ba3529417e7305bc414a541f0d9f379557464  db-pos.img
+560ab6d6ee97e7cfc778eb3a4ab68f35c0c4147797fc04900f3d9657fdb56ec2  db-neg.img
+--- serial log hashes and sizes ---
+d3fe998a6a4e3a468a4285f7c186440b3c770f260eaf8a993d7057672ec9fe6e  serial-dbpos.log
+43b9e9f9bd512210ca9fc35707a7be24118269dd90a591b3c9628f033c1ef21d  serial-dbneg.log
+serial-dbpos.log 3249
+serial-dbneg.log 4097
+--- POS: BOOTAA64 lines ---
+01/01/2026  00:00              32,256  [1m[32m[40mBOOTAA64.EFI[0m[37m[40m
+--- POS: 32256 lines ---
+01/01/2026  00:00              32,256  [1m[32m[40mBOOTAA64.EFI[0m[37m[40m
+          1 File(s)      32,256 bytes
+NONE2
+--- NEG: BOOTAA64 lines ---
+NONE
+--- NEG: root files ---
+01/01/2026  00:00                  22  board.toml
+01/01/2026  00:00               2,176  kernel-collection.macho
+--- NEG: 0 File lines ---
+          0 File(s)           0 bytes
+          0 File(s)           0 bytes
+ANALYZE_END Wed Dec  9 10:34:16 CST 2026

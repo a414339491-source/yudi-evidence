@@ -1,0 +1,38 @@
+PASS  hash build-xnu-4k-baseline.sh
+PASS  hash kernel.py
+PASS  hash native-dt-panic-region.patch
+PASS  hash yudi_macos_defconfig.draft-v2
+PASS  8 gates all absent in effective draft
+PASS  SOURCE_STORAGE+RAM_BLOCK+DATA_MOUNT set
+PASS  CRYPTEX_FILES absent (baseline default 0)
+PASS  edge AUDIT<-SOURCE_STORAGE|PROBE
+PASS  edge TRUST<-AUDIT+storage
+PASS  edge CACHE_MOUNT<-TRUST
+PASS  edge CACHE_STARTUP<-MOUNT
+PASS  edge BOOT_MANIFEST<-STARTUP
+PASS  edge DATA_MOUNT<-BOOT_MANIFEST
+PASS  edge UNION<-STARTUP+!CRYPTEX
+PASS  edge DT_PANIC standalone 0/1
+PASS  current draft syntactically refused (DATA_MOUNT alone)
+PASS  no single chain gate beyond AUDIT passes alone
+PASS  chain is a total order to BOOT_MANIFEST, UNION branches at STARTUP
+PASS  arch series consumer native-dt-panic-region
+PASS  arch series consumer offline-owner-root-binding-audit
+PASS  arch series consumer offline-owner-boot-manifest
+PASS  arch series consumer offline-owner-systemos-mount
+PASS  os series has root authenticated-open consumer (name only)
+PASS  TABLES sole consumer other-board builder  ['scripts/build-sheng-source-storage.py']
+PASS  OS profile root UUID keys all present
+PASS  kernel.py exports all 3 UUID env vars
+PASS  baseline cache default is other-board (must not be relied on)
+PASS  BOOT_MANIFEST without root UUID hard-refused in baseline
+PASS  patch guards reg/size/overflow/chosen
+PASS  patch hunk does not show entry lookup (node name unproven here)
+PASS  panic validator synthetic accept
+PASS  panic validator rejects zero/short/overflow/oversize-chosen
+PASS  DT gate only suppresses fixed PLATFORM branch (sole macro use in patch)
+PASS  ADT reg/chosen guards carry no DT macro (lookup not created by gate)
+PASS  device_tree.source still MISSING in v2
+PASS  root policy rows58-60 still MISSING
+PASS  no policy material in this dir
+RESULT 37/37 PASS

@@ -1,0 +1,4 @@
+device=yudi
+build_number=V14.0.3.0.TMHCNXM
+userdata_version=20230804.0000.00
+custom_bulid_number=yudi.cn.1.1.0009

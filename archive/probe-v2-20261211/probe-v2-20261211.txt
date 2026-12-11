@@ -1,0 +1,138 @@
+yudi 线B 只读探针 v2：补齐采集件并模拟验（2026-12-11，Asia/Shanghai）
+正式账：可刷 0/1，DO NOT BOOT。本轮绝未碰 Pad（未接机/解锁/临时启动/刷写）；只离线写源码＋本机 QEMU 模拟。不构建真机镜像、不改 boot-yudi.img、不声称可上机；改镜像哈希须另批准。未做验根绕过。原件只读。本文无序列号等设备唯一标识。
+
+一、结论
+探针 v2 源码写成并在 QEMU/AAVMF 实跑到结束标记；FDT 解析因 AAVMF 无 FDT 表，另用同一源码的宿主测试对参考 DTB 实测。模拟只证探针逻辑（输出/分页/校验/协议枚举路径），不证真机任何一项。
+- 源码 yudi-probe-v2.c 18,505 B SHA-256 62a5af4f69d54ce28726bb0cf9a10e8b0253598fb95ac9e1423bdb514607cd30
+- v1 原文未取得：专机 [REDACTED] 只读取 FirstBoot/yudi-probe.c 一次，rc=255「proxy closed during CONNECT」，未反复撞；v2 按 unlock-prereq-20261211.txt 四、的 v1 规格独立写，明标未取 v1 原文，行格式（M/[map/end]/GOP/TABLE）按报告描述对齐但不保证与 v1 逐字同格式。
+
+二、覆盖表 v1 vs v2（v1 列据 unlock-prereq 报告，非本轮实读原文）
+项目 | v1 | v2
+内存图逐条+entries/conventional/largest | 有 | 有（静态 128KiB 缓冲，desc_sz/ver 明报；缓冲不够时 status 明报、[map/end] unavailable，不假装全图）
+GOP 宽高/stride/format/fb | 有 | 有
+FDT/ACPI2 present | 有 | 有
+CurrentEL/MPIDR_EL1/MIDR_EL1/CNTFRQ_EL0/CNTVCT | 缺 | 有（见三陷阱设计；CNTVCT 隔 100ms Stall 读两次报 delta）
+BlockIO 分区/容量 | 缺 | 几何枚举：每 handle 的 MediaId/Revision/present/removable/logical/readonly/BlockSize/LastBlock/bytes/IoAlign；不读 GPT 内容（裁定见四）
+FDT 内容 | 缺 | 界检摘要：表头、model、compatible[0]、#address/#size-cells、cpu@ 节点数、enable-method 数、psci compatible/method、memory reg（按 cells 解、最多 8 段）、chosen/bootargs 只报长度（内容可含设备唯一值，永不打印）、节点总数/截断标记
+CPU 核数/PSCI | 缺 | FDT cpu 节点数+psci；MpServices 若在只调 GetNumberOfProcessors（结构截断，无 AP 启动成员）
+分页停顿 | 无（滚屏漏行风险） | 每 22 行停：按键继续，10 秒无键自动继续（防无键盘挂死）；分页提示行不计入行数/校验
+录像转录核对 | 起止标记 | [probe-v2/start]、[probe-v2/check] lines_before+fnv1a32（内容行 "行+LF" 的 FNV-1a/32）、[probe-v2/end]；附 verify-log.py 独立复算转录
+
+三、MRS 安全设计（不声称不可能陷阱）
+UEFI AArch64 应用运行于 EL1 或 EL2（非 EL0），CurrentEL 可读，先读先报。EL1/EL2 下 MPIDR_EL1/MIDR_EL1/CNTFRQ_EL0/CNTVCT_EL0 架构上可读，但更高 EL 可陷阱其中部分（EL1 时 HCR_EL2.TID* 陷 ID 寄存器、CNTHCTL_EL2.EL1TVT 陷虚拟定时器）；被陷 EL 内无带内办法预检陷阱使能，故不声称「不陷阱」。降级设计：每个 MRS 前先输出独立「MRS try <名>」行，录像能定位卡在哪个读，而不是整轮静默丢失。无 MSR、无 SMC/HVC/PSCI 调用。真机 EL 与陷阱配置未验证。
+
+四、BlockIO 裁定：只报几何，不读 GPT/任何内容
+理由：第一关目标是确认固件视角的盘/分区几何与容量；UEFI 分区驱动若已绑定，logical handle 本身即给出分区个数与各自大小（无名）。ReadBlocks 读 GPT 能补分区名，但要对未知 UFS 驱动发内容读、且解析面更大；分区名已有离线模板可对照，不值得在首启探针里扩大接触面。故 BLOCK_IO 结构只声明到 Media——reset/read/write/flush 成员在本翻译单元根本不存在。代价明标：拿不到 GPT 分区名/类型 GUID/起始 LBA，logical handle 与模板的对应只能按大小推断；需要名时另批 v3 只读 ReadBlocks+界检。
+
+五、只读性证据（本轮 grep 原始结果）
+- grep -nE 'SetVariable|WriteBlocks|FlushBlocks|ReadBlocks|ExitBootServices\(|SimpleFileSystem|EFI_FILE|TCP|UDP|SMC|smc |hvc|msr ' yudi-probe-v2.c
+  唯一命中第 17 行注释「MRS reads only; no MSR, no SMC/HVC, no PSCI calls.」；无任何调用。
+- 全部协议/服务调用清单（grep bs-> 等，11 处）：ConOut OutputString、ConIn ReadKeyStroke、Stall×2、LocateProtocol×2（MP/GOP）、GetNumberOfProcessors、LocateHandleBuffer、HandleProtocol、FreePool（只放 LocateHandleBuffer 自己在 RAM 分配的 handle 缓冲，非持久）、GetMemoryMap。RuntimeServices 从不解引用。
+- BootServices 结构中未用成员为 void* 占位（仅为偏移正确），无类型化可调用声明；BlockIO/MP 结构截断如上。
+- 模拟侧旁证：256MiB 全零合成数据盘跑后 SHA-256 a6d72ac7690f53be6ae46ba88506bd97302a093f7108472bd9efc3cefda06484（=全零盘，探针未写它；固件亦未写此盘）。ESP/vars 是 QEMU 合成件，固件自身可能写 vars，与探针无关、不作真机 FD 零写入证据。
+
+六、模拟原始证据
+工具链：本机无 clang/lld/aarch64 gcc（which 实查）；pip 装 ziglang 0.17.1 到 ~/.cache（首次 /tmp 空间不足 rc=1，改 TMPDIR 后 rc=0），zig cc -target aarch64-uefi -std=c11 -Os -Wall -Wextra -ffreestanding -nostdlib，rc=0、无警告输出（build-efi.log 空）。产物 yudi-probe-v2.efi 9,728 B，SHA-256 76e22a7aed8c62fb49bf6cc6ea9435653824f15a699b40f6106af5c0908756dd，file=PE32+ executable (EFI application) Aarch64。此 EFI 是模拟件，不是真机镜像、未入任何 boot 镜像。
+QEMU：tools/bin/qemu-system-aarch64 8.2.2，virt/cortex-a72/smp 4/1GiB/AAVMF（no-secboot）/virtio-gpu/无网/合成 ESP(64MiB)+合成数据盘(256MiB)；每 2 秒喂一键验分页按键继续；run-qemu.sh 在案（SHA-256 b3a408de69555b43b16f76b5aad904589dd1dfb9c1227eb9746f58f948127ee9）。QEMU 本体 rc=124：探针打印 [probe-v2/end] 并返回固件后 VM 常驻，35 秒超时收 VM——不是探针失败。串口全日志 qemu-serial.log 14,752 B SHA-256 d0d7958880ec7a4adae94f5ccaee6e25ddc3562c2a7392181339f9d9cd4d2e91（含固件 UI 转义序列）；探针段 qemu-probe-section.txt 2,976 B/65 行 SHA-256 e3612e4be8f5739d93b0a469da467f89ea0131a66a9f861ac63c03f985d578e7。
+独立复算 verify-log.py：content_lines_before_check=61 fnv1a32=0xdff520d9，与屏显 check 行逐字一致。
+要点读数（QEMU 合成值，非 yudi）：EL=1、MPIDR=0x80000000、MIDR=0x410fd083、CNTFRQ=62500000、CNTVCT delta_100ms=6267174（与 62.5MHz×0.1s 相符量级）、MP absent、GOP 1280x800 stride 1280 format 3 BltOnly、FDT absent/ACPI2 present、BlockIO 2 盘（67108864/268435456 B 与合成尺寸逐字对）、内存图 37 条、分页提示 2 次。
+--- qemu-probe-section.txt 全文 ---
+[probe-v2/start] yudi read-only probe v2 (offline draft)
+firmware_rev=0x10000 config_tables=8
+MRS try CurrentEL
+CPU CurrentEL=0x4 EL=1
+MRS try MPIDR_EL1
+CPU MPIDR_EL1=0x80000000 aff0=0 aff1=0 aff2=0 aff3=0 MT=0 U=0
+MRS try MIDR_EL1
+CPU MIDR_EL1=0x410fd083 impl=0x41 part=0xd08 variant=0 rev=3
+MRS try CNTFRQ_EL0
+CPU CNTFRQ_EL0=62500000
+MRS try CNTVCT_EL0
+CPU CNTVCT t0=377719173 t1=383986347 delta_100ms=6267174
+MP protocol absent
+GOP 1280x800 stride_px=1280 format=3 BltOnly
+GOP fb_base=0x0 fb_bytes=0
+TABLE FDT absent ACPI2 present
+FDT absent
+BLOCKIO handles status=0x0 count=2 (geometry only, no content read)
+B 0 id=0 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+B 0 block=512 last=131071 bytes=67108864 ioalign=0
+B 1 id=0 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+B 1 block=512 last=524287 bytes=268435456 ioalign=0
+-- page: press any key (auto in 10s) --
+[map/start] status=0x0 bytes=1776 desc_sz=48 desc_ver=1
+M type=7 start=0x40000000 pages=16384 attr=0x8
+M type=4 start=0x44000000 pages=32 attr=0x8
+M type=7 start=0x44020000 pages=14293 attr=0x8
+M type=4 start=0x477f5000 pages=34 attr=0x8
+M type=3 start=0x47817000 pages=55 attr=0x8
+M type=4 start=0x4784e000 pages=1700 attr=0x8
+M type=3 start=0x47ef2000 pages=4 attr=0x8
+M type=4 start=0x47ef6000 pages=257 attr=0x8
+M type=3 start=0x47ff7000 pages=3 attr=0x8
+M type=4 start=0x47ffa000 pages=6 attr=0x8
+M type=7 start=0x48000000 pages=214843 attr=0x8
+M type=1 start=0x7c73b000 pages=37 attr=0x8
+M type=9 start=0x7c760000 pages=16 attr=0x8
+M type=5 start=0x7c770000 pages=128 attr=0x8000000000000008
+M type=6 start=0x7c7f0000 pages=368 attr=0x8000000000000008
+M type=5 start=0x7c960000 pages=80 attr=0x8000000000000008
+M type=6 start=0x7c9b0000 pages=160 attr=0x8000000000000008
+M type=5 start=0x7ca50000 pages=240 attr=0x8000000000000008
+M type=7 start=0x7cb40000 pages=7374 attr=0x8
+M type=4 start=0x7e80e000 pages=2154 attr=0x8
+M type=7 start=0x7f078000 pages=1 attr=0x8
+-- page: press any key (auto in 10s) --
+M type=4 start=0x7f079000 pages=1 attr=0x8
+M type=7 start=0x7f07a000 pages=8 attr=0x8
+M type=4 start=0x7f082000 pages=249 attr=0x8
+M type=7 start=0x7f17b000 pages=4 attr=0x8
+M type=4 start=0x7f17f000 pages=6 attr=0x8
+M type=7 start=0x7f185000 pages=1 attr=0x8
+M type=4 start=0x7f186000 pages=2226 attr=0x8
+M type=7 start=0x7fa38000 pages=112 attr=0x8
+M type=3 start=0x7faa8000 pages=888 attr=0x8
+M type=5 start=0x7fe20000 pages=144 attr=0x8000000000000008
+M type=7 start=0x7feb0000 pages=16 attr=0x8
+M type=6 start=0x7fec0000 pages=288 attr=0x8000000000000008
+M type=7 start=0x7ffe0000 pages=31 attr=0x8
+M type=4 start=0x7ffff000 pages=1 attr=0x8
+M type=11 start=0x4000000 pages=16384 attr=0x8000000000000001
+M type=11 start=0x9010000 pages=1 attr=0x8000000000000001
+[map/end] entries=37 conventional_pages=253067 largest_conventional_pages=214843
+[probe-v2/check] lines_before=61 fnv1a32=0xdff520d9
+[probe-v2/end]
+--- 段末 ---
+宿主 FDT 测试：gcc -DPROBE_HOST_TEST 同源码（仅 2 条 -Wmisleading-indentation 警告），对参考件 dtb-check-20261210/yudi.dtb（edk2 树参考级，非真机实物）rc=0；坏头（total=0xffffffff）界检拒绝不走。复算 19 行 FNV 0x27f1ba07 一致。host-test-output.txt 953 B SHA-256 5a524460b297c812c51fe7d03c4f1c0115329dbe319f71e8e77637c31acb53ff。注：参考 DTB 的 memory reg 段含重叠/占位式数值，只证解析器照表输出，不当 yudi 真实 DRAM 段。
+--- host-test-output.txt 全文 ---
+[probe-v2/start] HOST-TEST (FDT+checksum logic only)
+FDT total=1058616 ver=17 struct_off=56 struct_sz=995488 strings_off=995544 strings_sz=63072
+FDT model Yudi based on Qualcomm Technologies, Inc SM8475
+FDT compatible[0] qcom,cape-mtp
+FDT #address-cells=2
+FDT #size-cells=2
+FDT chosen/bootargs present len=1052 (content withheld)
+FDT memory reg_len=96
+FDT mem-reg base=0x80000000 size=0x6a000000
+FDT mem-reg base=0xf1400000 size=0xec00000
+FDT mem-reg base=0x800000000 size=0x39900000
+FDT mem-reg base=0x900000000 size=0x180000000
+FDT mem-reg base=0x840000000 size=0xc0000000
+FDT mem-reg base=0x839f00000 size=0x1e00000
+FDT psci/compatible[0] arm,psci-1.0
+FDT psci/method smc
+FDT walk nodes=4264 cpu_nodes=8 cpu_enable_method=8 memory_nodes=1 psci_nodes=1 ok
+FDT total=4294967295 ver=0 struct_off=0 struct_sz=0 strings_off=0 strings_sz=0
+FDT bounds FAIL, not walked
+[probe-v2/check] lines_before=19 fnv1a32=0x27f1ba07
+[probe-v2/end]
+--- 段末 ---
+
+七、尚未验证
+真机一切：实际 EL 与 MRS 陷阱、MPIDR/CNTFRQ 真值、原厂/自制 FD 下 BlockIO 是否枚举 UFS 与 logical 分区、FDT 实物内容、MpServices 是否存在（QEMU absent，该分支只编译未动态跑）、屏显字体/行宽（22 行分页是否合屏）、按键输入是否通（QEMU 串口按键已验；真机靠 10 秒超时兜底）、128KiB 内存图缓冲是否够、FD 本体零持久写入（探针只读不等于整镜像只读）、v1 逐字格式兼容。探针返回固件后的真机行为未验证。入真机镜像/改哈希/临时启动均须另批准。
+
+八、可粘贴 STATUS 段（同目录 STATUS-snippet.txt）
+## 2026-12-11 只读探针 v2 离线补齐＋QEMU 模拟验（线B，未碰 Pad）
+- 源码 archive/probe-v2-20261211/yudi-probe-v2.c（18,505 B，SHA-256 62a5af4f69d54ce28726bb0cf9a10e8b0253598fb95ac9e1423bdb514607cd30）：v1 项（内存图/GOP/FDT-ACPI present）＋MRS（CurrentEL/MPIDR_EL1/MIDR_EL1/CNTFRQ_EL0/CNTVCT_EL0×2，逐个 try 行先行）＋BlockIO 几何枚举（裁定不读 GPT/内容，结构只声明到 Media）＋FDT 界检摘要（model/cells/cpu/psci/memory reg；bootargs 只报长度）＋MpServices 核数（只 GetNumberOfProcessors）＋22 行分页（按键或 10 秒超时自动继续）＋行数/FNV-1a 校验行。严格只读：无文件/变量/网络/分区写入、无 BlockIO 函数成员、无 MSR/SMC/HVC。
+- 模拟：zig cc 0.17.1 aarch64-uefi 编成 yudi-probe-v2.efi（9,728 B，76e22a7aed8c62fb49bf6cc6ea9435653824f15a699b40f6106af5c0908756dd，rc=0）；QEMU 8.2.2 virt/cortex-a72/smp4/AAVMF 实跑到 [probe-v2/end]（EL=1、CNTFRQ=62500000、GOP 1280x800 BltOnly、BlockIO 2 盘几何对、内存图 37 条、分页 2 次；独立脚本复算 61 行 FNV 0xdff520d9 与屏显一致；QEMU 本体 rc=124 系探针返回固件后超时收 VM）。AAVMF 下 MP/FDT 均 absent；FDT 解析另以宿主对参考 yudi.dtb 实测（8 cpu 节点、psci smc、坏头界检拒绝、校验复算一致）。
+- 未验证：真机一切（EL/陷阱、UFS BlockIO 是否枚举、FDT 实物、MP 协议、屏显/按键、FD 零持久写入）；未构建真机镜像、未改 boot-yudi.img（改哈希须另批准）、未取 v1 原文（专机通道 proxy closed，rc=255，按报告规格独立写）。正式账不变：可刷 0/1，DO NOT BOOT；探针 v2 不声称可上机。

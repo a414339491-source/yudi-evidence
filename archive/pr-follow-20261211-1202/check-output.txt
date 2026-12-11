@@ -1,0 +1,38 @@
+official cape-reserved nodes=38 fixed_reg=36 no_reg=2
+stock V14 base nodes=52 fixed_reg=36 no_reg=16
+common=38 official_only=[] stock_only_count=14
+stock_only= ['adsp_heap_region', 'audio_cma_region', 'cdsp_eva_region', 'cnss_wlan_region', 'demura_heap_region', 'linux,cma', 'mem_dump_region', 'non_secure_display_region', 'qseecom_region', 'qseecom_ta_region', 'ramoops_region', 'sdsp_region', 'user_contig_region', 'va_md_mem_region']
+common differing reg/nomap=0
+official no-reg: [('trust_ui_vm_region@e0b00000', {'nomap': True, 'reg': None, 'size': None}), ('sp_region', {'nomap': False, 'reg': None, 'size': 16777216})]
+stock no-reg names: ['adsp_heap_region', 'audio_cma_region', 'cdsp_eva_region', 'cnss_wlan_region', 'demura_heap_region', 'linux,cma', 'mem_dump_region', 'non_secure_display_region', 'qseecom_region', 'qseecom_ta_region', 'ramoops_region', 'sdsp_region', 'sp_region', 'trust_ui_vm_region@e0b00000', 'user_contig_region', 'va_md_mem_region']
+
+OVERLAY:
+/dts-v1/;
+/plugin/;
+#include "yudi-sm8475.dtsi"
+#include "../xiaomi/yudi-modem-reserved.dtsi"
+//#include "yudi-wl2866d.dtsi"
+/ {
+	model = "Yudi based on Qualcomm Technologies, Inc SM8475";
+	compatible = "qcom,cape-mtp", "qcom,cape", "qcom,mtp";
+	qcom,msm-id = <530 0x10000>, <531 0x10000>, <540 0x10000>;
+	qcom,board-id = <0x10008 0>;
+	xiaomi,miboard-id = <0xB 0>;
+};
+
+
+msm official dec 530,531,540 = ['0x212', '0x213', '0x21c'] entry40 in record 0x213,0x21c,0x212 same_set= True
+cape ramoops body: compatible = "ramoops";
+		alloc-ranges = <0x0 0x00000000 0xffffffff 0xffffffff>;
+		mem-type = <2>;
+FD+collection uncompressed=176209920 boot192MiB=201326592 remainder=25116672 fits_arithmetic=True
+FD-bootshim+collection=176210064 boot192MiB=201326592 remainder=25116528 fits_arithmetic=True
+FD+collection+UniXNU.efi=176318464 boot192MiB=201326592 remainder=25008128 fits_arithmetic=True
+existing boot-yudi.img=6731776 boot192MiB=201326592 remainder=194594816 fits_arithmetic=True
+vendor_boot template=100663296 dtbo=25165824 recovery_template_unknown_here OS+SystemOS=[REDACTED] +4GiBData=21705523200 prior_total_with_ESP_GPT=21777891840
+product dir: ['out', 'archives.json', 'link-inputs']
+MISSING [REDACTED_PATH]
+33554432 dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31 [REDACTED_PATH]
+6731776 066d98ac53e7336b01debc379f308f9556d9ef1b71bc0ccc2b43f9ba7cef8924 [REDACTED_PATH]
+108544 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4 [REDACTED_PATH]
+table written 58

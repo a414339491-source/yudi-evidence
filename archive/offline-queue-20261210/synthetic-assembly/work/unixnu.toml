@@ -1,0 +1,19 @@
+version = 1
+
+[boot]
+timeout = 3
+default = "xnu"
+
+[kits]
+autoload = false
+
+[[driver]]
+path = "DarwinBoot24.efi"
+
+[[entry]]
+id = "xnu"
+title = "yudi-loader-synth"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "serial=3 cpus=1"

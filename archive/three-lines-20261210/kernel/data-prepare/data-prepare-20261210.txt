@@ -1,0 +1,37 @@
+yudi Data 准备入口隔离差异（2026-12-10）
+口径：Dot PR #2 帖 7590333468（Data 准备入口独立）/7590435273（存储宿主层停止，等待真实目标提供方；Data 准备另账）/7590558110（独立 UniXNU 1/1，授权不外推）。本件只做 Data 准备，不重跑 16/17/17 三套宿主样例，不重跑缺头命令，不接真实设备。正式六接口 0/6、双件 0/2、可刷 0/1；不续租、不连 Pad、不改冻结件、不 zip，DO NOT BOOT。本机隔离。
+
+在案事实（只读引用，未重跑）
+- Data 原生 1/1：macOS 只读挂载（写被拒、卸载后哈希不变）+ Apple fsck_apfs -n exit 0，Data 卷与 container 均 OK。.dbr 21,602,464 B、SHA-256 e7278f2f…a1b3，逻辑 4,294,967,296 B，卷 UUID [REDACTED]，DBRDISK1 8 extents。角色/卷组未建立的既有实读不改。
+- 同钉 NativeRamBlock：种子自 /chosen/memory-map 读，store 七符号 weak，4 GiB >2 GiB 走 direct 路、无持久 store 请求失败；start() 自 registerService()+ready=1 与唯一注册契约冲突，登记补丁未裁定未写。HOB 匹配发布方 0/1，真实 DRAM/种子落点/保留未证。
+
+结论
+- 新隔离层只准备不发布：不注册服务、不发布 media、不置就绪全局、不服务块，SourceStorage 仍唯一注册方。生成声明（种子 SHA-256/卷 UUID/逻辑容量，生产实例不存在）与启动链输入全部按值、在位标志与值分离；草案不硬编码在案 UUID 或哈希。
+- 缺任一明确失败：声明、HOB、真实区间、UUID 探针、目标上下文、store、任一 ops 缺失即 YUDI_DATA_MISSING，store 零打开；不代填、不弱桩、不恒成功。区间须已保留、页对齐、覆盖种子、不回绕。
+- 种子按同钉 SparseDisk.h ramPackedLayout 同门解析（DBRDISK1/版本1/页4096/逻辑页倍数≤1TiB/排序不重叠页对齐在界/恰 EOF）；逻辑容量、真实 SHA-256、探针 UUID 逐项对声明，任一不合 YUDI_DATA_IDENTITY。UUID 由可信探针给出，本层不解析 APFS、不发明；该探针生产为 0。
+- 全部校验通过后才打开 store；store 报告容量小于逻辑即关店失败，不降级（4 GiB direct 路无 store 本就请求失败）。种子缓冲借用只读、不保留指针，身份按值复制；prepared 只拥有一个已开 store，discard 至多关一次并清零，任一失败输出全零。
+- 实跑：新静态 14/14；新宿主已跑 20、通过 20、第一条报错无；ASan/UBSan 同 20/20。合成种子/UUID/区间只作夹具，不作 yudi 落点主张；SHA-256 为真实 OpenSSL。草案不计六接口。
+
+可检查文件（7 件，另本报告；宿主二进制不入 Git）
+- yudi_data_prepare_draft.h 3373 B SHA-256 90aa469c3bbe0eca743fec49c5d7f9fd2f96c2a4d7bfbee34b1b21ca1c98de99
+- yudi_data_prepare_draft.c 3403 B SHA-256 f36414348177ef729f8580f78cac18f56b46d2b4c6c32457dba1355ffa87bf3d
+- test_yudi_data_prepare.c 4250 B SHA-256 be81da0529585b72fabdf82e372a276a51e1b58d1c8196f9215594938a49ed5e
+- check_static.py 1287 B SHA-256 d8f8f3b4d9c8dd4dfacbe21f1ce69a041f57f19e3d5eaa0c0a6f85778a18846d
+- static-check.log 296 B SHA-256 bbc314332157b4bb8be5dfbe20b13f84f9beac182dd6670e3ee92d680017fd3f
+- test.log 445 B SHA-256 3b5519cb32057d7844d6059ff1863e4f7e574b55a0615a5e76ec2b5cfaf8b511
+- test-sanitized.log 445 B SHA-256 3b5519cb32057d7844d6059ff1863e4f7e574b55a0615a5e76ec2b5cfaf8b511
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7590333468 7590435273 7590558110 [exit0] Data 独立/宿主层停止/UniXNU 1/1
+$ 纯文本读 STATUS、Data 挂载/fsck/结构自检、device-read-adapter、ufs-readonly-interface、SourceStorage 头、唯一注册契约、SparseDisk.h [exit0]
+$ python3 check_static.py [exit0] TOTAL=14 FAILS=0
+$ gcc 13.3.0 -std=c11 -O2 -Wall -Wextra -Werror 草案+新测试 -lcrypto [exit0]
+$ ./test_yudi_data_prepare [exit0] TOTAL=20 PASS=20 FAIL=0
+$ gcc -fsanitize=address,undefined 同源重编并运行 [exit0] TOTAL=20 PASS=20 FAIL=0
+未重跑：16/17/17 宿主样例、缺头目标命令、Data 挂载/fsck。
+
+尚未验证/仍缺
+- HOB 发布方、真实保留区间与种子落点、yudi 持久 store、APFS UUID 探针、生成声明实例、RamBlock 自注册登记补丁裁定、同版目标上下文/编译/链接/运行、media 感知与根绑定，均为 0。store 缺时失败 vs 降级在契约里仍待裁定；本草案按失败写（不默认放行），裁定若改须另行登记。attach 可见性、并发与锁待真实件证据，不发明。
+- 正式六接口 0/6、双件 0/2、可刷 0/1 不因草案改数。
+是否需要启帆批准：本隔离草案不需要；补丁登记/生产落位/租机构建/真机另按门槛。
+DO NOT BOOT 保留。

@@ -1,0 +1,123 @@
+yudi 唯一 macOS board 草案逐键表（2026-12-10）
+口径：Dot PR #2 帖 7587114315。Linux bootstrap 本轮收口：不装、不改驱动，正式路线维持官方签名 Xcode，取得 Mac 前不空跑。只读加草案表；v9 内核片段不冒充 board，不抄 iPadOS/他机值（他机只取键名形状，值一律不入表）；不改冻结脚本/配置，不生成密钥/正式策略，不触设备。正式双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论
+- 分母 97 行 = 编译前必需 64（已齐 33／仍缺 31）+ 仅组包必需 33（已齐 4／仍缺 29）。“已齐”=有真实 yudi/锁定 profile 依据可归档草案，不等于已落 board、已定版或运行已证。
+- 首个卡点不变：yudi 源码存储构建件 + RootPolicies 消费方不存在，board 的 archives/components/root_policies 声明无处落；真实策略头/信任锚/verification 同为编译前阻塞。不为装环境单独租。
+- 分母定法：锁定解析器 config.py/profiles.py 必需键 + macOS profile 提供键 + 现 yudi board.toml 全段 + kernel/root_policies/userdata/payload/firmware/bootimg/runtime 实际消费键 + v9 17 键与片段 + 构建文件/组件。可选/第一版明确跳过项（GPU addon、音频/Wi-Fi/蓝牙 runtime 工具、install 确认页、text_fixups、description）不进分母，列在表后。
+- 重要分账：payload.root_policies 与策略头/锚/verification 是编译前（preflight 读、锚链入内核），不是组包才需；完整哈希表/.vroot、userdata 几何、HOB/GOP、正式身份是仅组包。固件 FD 段不卡内核编译，记仅组包。
+
+逐键表（键｜锁定出处｜编译前必需｜仅组包必需｜仍缺/注）
+1. schema_version｜config.py 只许1/2；现yudi board=2｜是｜-｜已齐；可直接归档
+2. board.name｜config.py 必需；现board yudi｜是｜-｜已齐
+3. board.soc｜现board SM8475；原厂entry40 SM8475｜是｜-｜已齐
+4. board.soc_source｜profiles.py 必需；soc-seed sm8475｜是｜-｜已齐；SoC种子仅3个CONFIG键
+5. board.os_profile｜锁定 macos-27.3-26C5035r profile c2b2b644…｜是｜-｜已齐；依据齐，未落board；基底还是os_overrides形态未裁定
+6. board.kit｜现board有iPadOS线kit｜是｜-｜仍缺：macOS是否沿用/新kit未裁定
+7. os.arch｜profile arm64e｜是｜-｜已齐；profile提供
+8. os.xnu_version/xnu_revision｜profile xnu-12377.121.6同钉｜是｜-｜已齐；非Apple原生13432
+9. os.target/ios_version｜profile macosx/27.0｜是｜-｜已齐；锁定配方仍用iphoneos SDK
+10. ipsw.url/product/version/build/device_class｜profile 26C5035r｜是｜-｜已齐；profile提供，不抄iPadOS ipsw段
+11. ipsw.chip_id/board_id｜profile，仅IPSW身份匹配｜是｜-｜已齐；绝不写进yudi ADT
+12. ipsw.fetch｜profile fetch清单｜是｜-｜已齐；OS/SystemOS卷输入暂存另缺，见下
+13. root.os/systemos/app UUID+SHA｜profile锚点｜是｜-｜已齐；App是否纳入未裁定
+14. userdata.windows｜profile OS/SystemOS/App顺序｜是｜-｜已齐；策略preflight按此顺序读；几何在组包账
+15. payload.root_policies｜root_policies.py:54 无此键静默跳过｜是｜-｜仍缺：声明+真实输入全缺，静默跳过不算通过
+16. kernel.defconfig｜config.py schema2必需｜是｜-｜仍缺：v9仅候选片段 NOT A BOARD，未定版
+17. kernel.config_fragments｜arch common+soc sm8475+os macos预期｜是｜-｜仍缺：未落board；漏arch片段则CORECRYPTO14缺、开编即死
+18. kernel.patch_series｜arch+os series profile默认｜是｜-｜仍缺：yudi runtime调用补丁与series落位缺
+19. kernel.archives｜现board=[]（iPadOS聚合线）｜是｜-｜仍缺：macOS归档构建器清单未裁定
+20. components.include｜arch ArmDTPlatform/ArmCpu/XnuPrelink｜是｜-｜仍缺：SM8475 macOS组件闭包未裁定，不抄他机清单
+21. kernel.prelink.tool/kernel｜profile XnuPrelink+BCM2837 noctf｜是｜-｜已齐
+22. kernel.prelink.roots｜profile roots清单｜是｜-｜已齐；同次闭包未实测
+23. kernel.prelink.kernelcache_sha256/early_security_init｜profile｜是｜-｜已齐
+24. device_tree.source｜现board device:dts/yudi.dts（iPadOS线）｜是｜-｜仍缺：macOS导出节点/timebase/DRAM未定
+25. device_tree.include_dirs｜现board soc:dts｜是｜-｜已齐；路径依据在，内容随上行
+26. arch:configs/common.config｜锁定core，8键含CORECRYPTO14｜是｜-｜已齐
+27. soc:configs/sm8475.config｜soc-seed，ARMCPU/DT/TIMER 3键｜是｜-｜已齐
+28. os:configs/macos.config｜锁定profile，CRYPTO_BOOTSTRAP=prelinked｜是｜-｜已齐；须被defconfig后写覆盖为source
+29. CONFIG_XNU_BUILD_ARCHIVES｜v9候选 4c11dd8e…（草案）｜是｜-｜已齐；arch片段同键
+30. CONFIG_XNU_CRYPTO_BOOTSTRAP="source"｜v9候选 4c11dd8e…（草案）｜是｜-｜已齐；baseline门L180-183
+31. CONFIG_XNU_DT_PANIC_REGION｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：仅他机/iPadOS参考，yudi ramoops依据未接
+32. CONFIG_XNU_KERNEL_CHAINED_FIXUPS｜v9候选 4c11dd8e…（草案）｜是｜-｜已齐；承v7
+33. CONFIG_XNU_SOURCE_STORAGE_TABLES="userdata"｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：yudi构建器缺，无消费方
+34. CONFIG_XNU_SOURCE_STORAGE｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：provider不存在
+35. CONFIG_XNU_OWNER_ROOT_AUDIT｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：RootPolicies消费方0
+36. CONFIG_XNU_OWNER_ROOT_TRUST｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：同上
+37. CONFIG_XNU_NATIVE_RAM_BLOCK｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：A路线归档未建，开关不产生驱动
+38. CONFIG_XNU_OWNER_CACHE_MOUNT｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：未裁定/运行0
+39. CONFIG_XNU_OWNER_CACHE_STARTUP｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：未裁定/运行0
+40. CONFIG_XNU_OWNER_BOOT_MANIFEST｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：未裁定
+41. CONFIG_XNU_OWNER_DATA_MOUNT｜v9候选 4c11dd8e…（草案）｜是｜-｜已齐；baseline L427-435+04断言
+42. CONFIG_XNU_OWNER_UNION_SYSTEMOS｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：未裁定
+43. CONFIG_XNU_OWNER_DATA_VOLUME_UUID｜v9候选 4c11dd8e…（草案）｜是｜-｜已齐；冻结键在位，值不复述
+44. CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP｜v9候选 4c11dd8e…（草案）｜是｜-｜已齐；承v7，固件挂起未验
+45. CONFIG_XNU_EXTRA_LD_ARCHIVES｜v9候选 4c11dd8e…（草案）｜是｜-｜仍缺：libYudiSourceStorage.a不存在
+46. CONFIG_XNU_SOURCE_CORECRYPTO14｜arch片段显式y｜是｜-｜已齐；v9文件本身未写，靠片段
+47. CONFIG_XNU_NATIVE_AES｜v9+片段均未设置，门默认0｜是｜-｜已齐；A路线必须保持关；SoftwareAES组件是否需要未覆盖
+48. yudi源码存储构建器｜参考形状在core，yudi件0｜是｜-｜仍缺：首个卡点之一
+49. SourceStorage启动/注册｜yudi 0｜是｜-｜仍缺
+50. RootPolicies消费方｜device检索0；隔离草案不计｜是｜-｜仍缺：阻塞保留
+51. SourceRootBinding｜yudi 0｜是｜-｜仍缺
+52. runtime调用补丁｜yudi 0｜是｜-｜仍缺
+53. UFS验根读+.vroot+macOS ABI适配｜现UFS为Darwin24线｜是｜-｜仍缺：含写路径/他机几何硬编码，不可直用
+54. VerifiedRoot源码｜974f043d… 10件验版｜是｜-｜已齐
+55. IOStorageFamily头｜337.100.1 19头验版｜是｜-｜已齐；同版编译/虚表未证
+56. core NativeRamBlock源码｜772d47a0…｜是｜-｜已齐；store/归档未建
+57. SM8475 NativeUfs源码｜f86a0616…/3452fd0b…｜是｜-｜已齐；仅控制器/传输形状
+58. 策略头 manifest.header.bin｜项目自有0｜是｜-｜仍缺：阻塞保留，不生成
+59. 信任锚 trusted-key.bin｜0｜是｜-｜仍缺：须链入编译
+60. verification.json｜0｜是｜-｜仍缺
+61. Apple签名Xcode 26.6环境｜规格在案，环境无｜是｜-｜仍缺：Linux路线本轮收口
+62. KernelCache/prelink输入复算｜本机未暂存｜是｜-｜仍缺
+63. 解开的OS/SystemOS构建输入｜AEA原包在专机，解封缺｜是｜-｜仍缺
+64. 完整04入口｜v2合成10/10｜是｜-｜已齐；正式04仍0/1，待同次双件
+65. payload.title/volume｜现board为iPadOS值｜-｜是｜仍缺：不抄
+66. payload.size_mib｜现96为PONGFAT1账｜-｜是｜仍缺：载体未裁定
+67. payload.kernel_args｜现为pong/iPadOS参数｜-｜是｜仍缺：macOS参数集未裁定，不抄他机
+68. payload.panic_screen｜现false有iPadOS实证｜-｜是｜仍缺：macOS内核填充未验
+69. payload.adt.owned_memory_size｜现值自述他机常数UNCONFIRMED｜-｜是｜仍缺：真实DRAM未知
+70. payload.adt.owned_memory_excluded_ranges｜core消费在案｜-｜是｜仍缺：真实表缺
+71. payload.adt.owned_memory_outside_ranges/reserved｜core消费在案｜-｜是｜仍缺：真实表缺
+72. payload.adt.loader_inputs｜core消费在案｜-｜是｜仍缺：未裁定
+73. payload.adt.packed_data_ramdisk｜现false（iPadOS）｜-｜是｜仍缺：core/Data载体未裁定
+74. payload.adt.unique_chip_id (B)｜required仅开关｜-｜是｜仍缺：合法来源契约硬缺
+75. payload.adt.chip_id (C)｜候选值不算正式｜-｜是｜仍缺：取值规则硬缺，不抄Mac/他机
+76. payload.adt.root_match_volume_uuid｜profile提供｜-｜是｜已齐
+77. adt.root/chosen/product｜profile提供Mac身份段｜-｜是｜仍缺：OS首项/model裁定未过，A类原厂描述不自动批准
+78. ADT A类 model/compatible｜原厂entry40静态2/2｜-｜是｜已齐；不证样机选板
+79. userdata.first_lba/last_lba｜现board明示无几何｜-｜是｜仍缺：Pad分区未采集
+80. userdata.lba_bytes｜userdata.py默认4096｜-｜是｜仍缺：本机实测无
+81. hashes.bin/userdata .vroot表｜尺寸在案，实体0｜-｜是｜仍缺：OS 113,229,824/SystemOS 22,790,144 B
+82. root-policies.bin VROOTB01束｜格式在案，实体0｜-｜是｜仍缺
+83. TrustCache载荷/组件｜外层消费已证｜-｜是｜仍缺：成对载荷缺
+84. Data .dbr种子｜21,602,464 B原生验收1/1｜-｜是｜已齐；现版不新制种
+85. payload.runtime.target/build｜消费键在runtime.py｜-｜是｜仍缺：yudi runtime工具缺
+86. payload.runtime.data_gib/skip_setup/data_seed_tool｜同上｜-｜是｜仍缺：不抄他机容量
+87. payload.runtime.trust_components/boot_shims｜同上｜-｜是｜仍缺：未裁定
+88. firmware.config/dsc/fd｜现Mu yudiPkg；iPadOS线｜-｜是｜仍缺：edk2-msm底座集成0/4，未裁定
+89. firmware.packages/preflight/patches｜现含DarwinBoot24｜-｜是｜仍缺：core四件/HOB/FdtLib未落
+90. firmware.defines｜现iPadOS定义｜-｜是｜仍缺
+91. bootimg.dtb｜现build/yudi/yudi.dtb｜-｜是｜仍缺：macOS DTB未定
+92. bootimg.image.header_version/pagesize｜现0/4096有注释依据｜-｜是｜仍缺：正式载体未裁定
+93. bootimg.ramdisk_compression/max_image_bytes｜消费键在bootimg.py｜-｜是｜仍缺：不抄他机
+94. package.unixnu｜现../UniXNU｜-｜是｜已齐；路径约定
+95. package.defconfig[macos-27.3-26C5035r]｜现只有iPadOS映射｜-｜是｜仍缺：随defconfig定版
+96. HOB发布/保留+GOP参数｜板级报告｜-｜是｜仍缺：真机探针/裁定缺
+97. core DarwinBoot入卷｜独立实体48,128 B｜-｜是｜仍缺：未切换、未集成
+
+不进分母（可选/第一版跳过，防凑数）：board.description、payload.timeout/install、payload.runtime.gpu_addon/audio/wifi/bluetooth 工具与目标、payload.text_fixups、wallpapers/appsync 类。第一版目标为稳定进桌面+一种输入，GPU/声音/网络不塞；若后续裁定必需，再进表。
+未定形态：唯一 board 是改基底 os_profile 还是加 os_overrides."macos-27.3-26C5035r"（profiles.py 两形都支持，override 可 remove 键），须裁定；本表按生效键列，不预选形态。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587114315 7587095821 7585368144  [exit0] Linux收口/四列口径/v9候选
+$ cat device/board.toml (92361040…, device 647ec86c…); core f383c9fa…  [exit0] 现iPadOS全段
+$ cat core scripts/unixnu/config.py profiles.py (d6fcb8f8…/89a04d5b…)  [exit0] schema2必需键/合并语义
+$ cat profiles/os/macos-27.3-26C5035r/profile.toml (c2b2b644…) arch/arm64e/profile.toml soc-seed/soc.toml+sm8475.config  [exit0]
+$ grep -R board.get/board[ core/scripts/unixnu/*.py  [exit0] 消费段 adt/board/bootimg/components/device_tree/firmware/ipsw/kernel/os/package/payload/root/userdata
+$ cat v9候选+三片段+就绪单+存储实现+ADT契约+板级最小差异+STATUS  [exit0]
+注：锁定源码只作纯文本读取，未运行其中任何代码。
+
+尚未验证：board 定版落盘、合并 .config、同次双件、正式04、集成、运行，均为0。
+是否需要启帆批准：本草案表不需要；board 定版形态、组件闭包、策略生成、租机/构建另按门槛。
+可刷镜像 0/1、DO NOT BOOT 保留。

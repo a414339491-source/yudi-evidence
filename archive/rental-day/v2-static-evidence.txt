@@ -1,0 +1,6 @@
+DTS memory node: @0x840000000 base=0x840000000 size=0xc0000000 (3 GiB), end=0x900000000
+v2 config:      base=0x840000000 size=0xc0000000 (3 GiB), end=0x900000000
+MATCH: v2 window == DTS single exposed range (exact)
+old 4 GiB value: end would be 0x940000000, exceeds DTS end by 0x40000000 (1 GiB)
+args clean (no native-ufs-root / data-persist): "keepsyms=1", "debug=0x14e", "serial=3", "cpus=1", "-no_slto_panic", "kt_fixed_zones=120"
+V2 STATIC EVIDENCE: PASS

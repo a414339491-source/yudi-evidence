@@ -1,0 +1,22 @@
+# yudi macOS simulator-package board config v2 (replaces deactivated v1 args file)
+# Status: DRAFT for Dot review; static evidence produced by assemble-candidate.sh gates.
+board = "yudi"
+os_profile = "macos-27.3-26C5035r"
+defconfig = "yudi_macos_probe_defconfig"
+
+[memory]
+# Aligned to the ONLY range the candidate DTS exposes (sm8475.dtsi memory@88000000
+# 0x2_0000_0000..0x2_C000_0000 exposed via the board binding as base+size below).
+owned_memory_base = 0x840000000
+owned_memory_size = 0xC0000000   # 3 GiB; the 4 GiB figure is a liuqin carryover, exceeds by 1 GiB
+
+[kernel_args]
+args = ["keepsyms=1", "debug=0x14e", "serial=3", "cpus=1", "-no_slto_panic", "kt_fixed_zones=120"]
+# native-ufs-root REMOVED: packaging precondition unmet (no pmgr=2, kernel lacks
+# _sheng_pmgr_run) and the allocation-only exercise refuses it. Root-mount args
+# return only with the UFS/PMGR integration line.
+# data-persist REMOVED: sheng-device arg, no yudi simulator meaning.
+
+[volumes]
+os_uuid = "[REDACTED]"
+systemos_role = "cryptex-systemos"

@@ -1,0 +1,28 @@
+test_broken_order_not_paired (test_parse_logs.T1C.test_broken_order_not_paired) ... ok
+test_comma_in_node_name (test_parse_logs.T1C.test_comma_in_node_name) ... ok
+test_count_mismatch_not_paired (test_parse_logs.T1C.test_count_mismatch_not_paired) ... ok
+test_empty_is_valid_negative (test_parse_logs.T1C.test_empty_is_valid_negative) ... ok
+test_fdt_crosscheck (test_parse_logs.T1C.test_fdt_crosscheck) ... ok
+test_mib_size_is_floor_not_exact (test_parse_logs.T1C.test_mib_size_is_floor_not_exact) ... ok
+test_non_cma_nodes_do_not_break_pairing (test_parse_logs.T1C.test_non_cma_nodes_do_not_break_pairing) ... ok
+test_overflow_no_wrap (test_parse_logs.T1C.test_overflow_no_wrap) ... ok
+test_overlap_detected (test_parse_logs.T1C.test_overlap_detected) ... ok
+test_pools_nodes_zones (test_parse_logs.T1C.test_pools_nodes_zones) ... ok
+test_rolled_buffer_flagged (test_parse_logs.T1C.test_rolled_buffer_flagged) ... ok
+test_strict_interleave_pairing_labelled (test_parse_logs.T1C.test_strict_interleave_pairing_labelled) ... ok
+test_zero_and_inverted (test_parse_logs.T1C.test_zero_and_inverted) ... ok
+test_add_base (test_parse_logs.T2B.test_add_base) ... ok
+test_excerpt_cap (test_parse_logs.T2B.test_excerpt_cap) ... ok
+test_no_ram_lines_valid_negative (test_parse_logs.T2B.test_no_ram_lines_valid_negative) ... ok
+test_ram_entry_and_prefix (test_parse_logs.T2B.test_ram_entry_and_prefix) ... ok
+test_sensitive_line_dropped_whole (test_parse_logs.T2B.test_sensitive_line_dropped_whole) ... ok
+test_f9_and_hash_in_output (test_parse_logs.TCLI.test_f9_and_hash_in_output) ... ok
+test_f9_mandatory (test_parse_logs.TCLI.test_f9_mandatory) ... ok
+test_oversize_input_fail_stop (test_parse_logs.TCLI.test_oversize_input_fail_stop) ... ok
+test_oversize_line_skipped_counted (test_parse_logs.TCLI.test_oversize_line_skipped_counted) ... ok
+test_no_device_or_network_code (test_parse_logs.TReadOnly.test_no_device_or_network_code) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.252s
+
+OK

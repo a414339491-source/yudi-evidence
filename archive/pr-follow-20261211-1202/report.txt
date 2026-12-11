@@ -1,0 +1,47 @@
+yudi C 线 PR 例行分派跟进（2026-12-11 12:02，未碰 Pad、未回 PR、未改 STATUS、未跑 CI）
+
+最新状态（本轮直拉）
+- GitHub 连接器 status=not_connected，故用本机在案 gh（a414339491-source）。仓 a414339491-source/yudi-handoff private=true。
+- PR #2 open，comments=868，updated_at=2026-12-11T03:14:28Z，最新帖仍 7608497440，之后无更新。正文未变（仅交接审查）；commits=1（b07fd70d83e5）；reviews=0、review_comments=0。Issue #1 最新 7456335064（2026-12-06T11:05:16Z），无新帖。
+- 本轮逐帖读 7608258917/7608265737/7608333857/7608344763/7608497440，未再触发安全检查。剔除重叠：7608344763 存储 UFS 对照归 UFS 线；显示/键盘旧帖归显示线，本线不重复。
+
+例行清单逐项
+
+1) 正式双件最小开编表（7608258917/7608265737-1）—核查办结，结论未齐
+- 实验双件本轮 sha256sum 复算在位：collection 142,655,488 B 91207097a61e050067bb63652bccda011655df2af3c73313c7512c1a971feee8；native 24,853,664 B cb29fcb7a124f943a6857d0099d9f5f79c810832371ce3877276c5c88ca0f7e6。实验账，不顶正式。
+- 正式存储：缺件（UFS 线在办，本线不重复；在案六接口 0/6、上下文 0/3）。
+- 加密：缺件。T 实验以 SOURCE_STORAGE 去 AES 实验门，NativeAES 字符串 0；公开源无 IOAESAccelerator 实现，需要 AES 的运行时路径未验证。责任 Muse 找合规公开/自有实现，今天无可核原件在案。
+- 同次配置/链接证明：实验级在位（T defconfig 7 CONFIG、board 4 组件、CI #7 严格预链接+link-inputs），正式级缺——唯一 macOS board/闭包未定版（候选闭包空、正式可用 0/9 在案）、正式同次日志/map 无。责任 Muse 施工、Dot 验收；今天只有实验原件。
+- 完整 04 入口/串联：缺件，未执行（K4/W 一致：完整 04、TrustCache 正式闭合、RamBlock HOB/真实区间、策略整组均缺）。
+- 第一缺件：定版 board/闭包与真实 UFS provider 并列在前（后者在 UFS 线）；其后 AES、正式 ADT（chip_id 依据/CTRR 待裁）、04。正式双件 0/2，今天不能开正式编，不混用实验件。
+
+2) 系统卷三账（7608265737-2/7608333857-1）—在案复核办结，无新件
+- 封存恢复原件：在案专机 OS AEA 11,408,506,880 B（L 报告今晨 certutil 哈希一致）、SystemOS AEA 2,483,027,968 B（只核大小）；本轮未再连专机、未下载、未解封，标在案非本轮复算。解封可挂载副本本机/专机/ECS 报缺（L 三处实查）；CI OS 步骤闭合 0 次（W）。
+- 同版已安装且保留原生校验的 Apple Silicon 对照：无合规可查来源在案，报缺；未请求付费/新环境，未复制任何票据/Data/身份。
+- yudi 目标验证：0。profile 26C5035r Sealed: No、无 snapshot、无 Apple auth-blob（X）；项目 owner 逐块验整组（策略头/锚/verification/哈希表/消费链）本机持久实体 0。参照即使有也不等于 yudi 通过。验根绕过不做；OS 解封被拦请求未重复。
+
+3) 板级固件/ADT 官方源对照（7608344763 固件半+7608497440）—本轮新施工办结
+- 直取小米官方 MiCode/kernel_devicetree 分支 yudi-t-oss（commit 150762e24d861fd07d5489f7be0bc35d5c24d455）6 文件落本目录并哈希（overlay 369 B 71b335c0…、cape-reserved 4,166 B 6a4146fd…、cape 79,463 B 52786847…、yudi-sm8475 179,120 B f49e5b1a…、yudi-modem-reserved 76 B 85736dee…、xiaomi-sm8475-common 4,289 B）。
+- 身份先对：overlay model/compatible/qcom,board-id=<0x10008 0>/xiaomi,miboard-id=<0xB 0> 与 V14 entry40 逐字一致；qcom,msm-id 官方 <530,531,540>=<0x212,0x213,0x21c>，entry40 <0x213,0x21c,0x212>，同集异序。ABL 选择算法/样机硅片仍未验证。
+- 脚本 check.py 直解析（check-output.txt）：官方 cape-reserved 38 节点（36 固定 reg+2 无 reg），与 V14 基树 52 节点（36 固定+16 无 reg）共同 38，reg/no-map 差异 0；官方该文件独有 0，基树另 14 个无 reg 动态节点（adsp_heap/audio_cma/cdsp_eva/cnss_wlan/demura/linux,cma/mem_dump/non_secure_display/qseecom/qseecom_ta/ramoops/sdsp/user_contig/va_md_mem，来源应在未取的 include 链，本轮不猜）。
+- 新证据两条：①ramoops 在官方 xiaomi-sm8475-common.dtsi（overlay 经 yudi-sm8475 引入）有固定 reg，与 entry40 逐字一致（基址/大小/console/pmsg），故 Dot 静态账少 4 MiB 是只看 cape 两文件所致，官方全链与包证据一致；cont_splash/disp_rdump 在本轮 6 文件中 0 命中，仍只包证据。②yudi-modem-reserved.dtsi 把 mpss_mem 与 modem_pas 置 disabled——只记状态，固定 reg 仍列禁止，disabled 不证明 ABL 未占/内存可用，不释放、不定替代地址。
+- 产出 forbidden-dynamic-table.txt（3,160 B，SHA-256 fdf51d17d1a884638bffe7a3fdae95884c0bdbfa52fa1e99668efcd53f556f6d）：固定禁止 36+ramoops+splash/rdump（后两者重叠）、动态无静态 reg 16 两栏；空白不等于可用。三冲突不变（E6 在案：pool 交 0x35C0000、SP 栈 100% camera、旧槽 cdsp；FD 零固定重叠只是筛除一项）。运行时占用证据仍 0，E6 2/10、集成 0/4。
+
+4) 组包/回退清单与分区预算（7608265737-4/7608333857-2）—算术与哈希办结，不出可刷标记
+- 模板依据（V14 partition_ext/rawprogram，不是本机读数）：boot_a/b 各 196,608 KiB=201,326,592 B，vendor_boot_a/b 各 98,304 KiB=100,663,296 B，dtbo 各 25,165,824 B，userdata 模板 size=0（patch 按真实容量改写，本机容量/LUN 未采集）。
+- 真实产物（本轮 sha256sum 与 Python hashlib 两法一致）：实验 collection 142,655,488 B（哈希见 1）；FD 33,554,432 B dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31；现 boot-yudi.img 6,731,776 B 066d98ac53e7336b01debc379f308f9556d9ef1b71bc0ccc2b43f9ba7cef8924（注：与 unlock-prereq 记的专机 FirstBoot 件 ad67e0b6… 不是同一哈希，勿混）；UniXNU.efi 108,544 B 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4。native 是 collection 中间件，不另计载荷。
+- 载体算术：FD+collection 未压缩 176,209,920 B，对 192 MiB boot 余 25,116,672 B（与 Dot 一致）；加 UniXNU.efi 余 25,008,128 B。未算 boot 头/DTB/ADT/策略束/对齐/压缩形态，且载体设计（kernel 进 boot 还是 userdata 窗）未裁定——只算术可容纳，不是尺寸结论、不是可刷。17,482,924,544 B 旧组装是带分区表实验件，不当 boot.img、不重做；OS+SystemOS 17,410,555,904 B，+4 GiB Data+ESP/GPT 量级 21,777,891,840 B（上一轮），userdata 真实尺寸未验证。
+- 回退：在案闭合离线部分（unlock-prereq：V14 包 6,778,536,421 B、108 成员、脚本无 persist/GPT、anti 包内 1；本机 anti 未知、回退可刷性未验证）。本轮未重算 6.7GB 包哈希。
+
+重大待 Tom 定（只列不执行）
+- 解锁分档书面批准与真机只读采集（anti/运行时 FDT/分区几何）；CTRR 正式值与正式 ADT 身份依据；验根姿态落地边界（owner 逐块验已定口径，但绕过类步骤不做）；载体/布局裁定（boot vs userdata、是否重分区）；任何碰 Pad/刷写/付费/新环境。
+
+账：正式双件 0/2、板级集成 0/4、可刷 0/1、DO NOT BOOT。未验证：运行时内存/DRAM/动态池落点、AES 运行时、OS 解封与挂载、本机分区/anti、真机一切。
+
+建议回帖要点（编排侧统一发）
+- 最新帖仍 7608497440，无新回帖/审阅/提交；C 线剔除 UFS/显示后四项核查办结。
+- 正式开编未齐：实验双件哈希复算在位，正式缺定版闭包/UFS/AES/ADT/完整 04，0/2。
+- 系统卷三账：AEA 原件在案、原生对照报缺、yudi 验证 0。
+- 官方源新证：overlay 身份与 entry40 一致（msm 同集异序）；36 固定区官方与 V14 零差异；ramoops 官方 common 文件与 entry40 逐字一致，补上 4 MiB 差；mpss overlay disabled 但不释放；禁止/动态两栏表已出。
+- 组包：FD+collection 对 192MiB 模板余 25,116,672 B 仅算术，载体未裁、本机分区未采；boot-yudi.img 本机件与专机 FirstBoot 件哈希不同明标。
+- DO NOT BOOT，未碰 Pad、未跑 CI。

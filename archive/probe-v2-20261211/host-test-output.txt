@@ -1,0 +1,21 @@
+[probe-v2/start] HOST-TEST (FDT+checksum logic only)
+FDT total=1058616 ver=17 struct_off=56 struct_sz=995488 strings_off=995544 strings_sz=63072
+FDT model Yudi based on Qualcomm Technologies, Inc SM8475
+FDT compatible[0] qcom,cape-mtp
+FDT #address-cells=2
+FDT #size-cells=2
+FDT chosen/bootargs present len=1052 (content withheld)
+FDT memory reg_len=96
+FDT mem-reg base=0x80000000 size=0x6a000000
+FDT mem-reg base=0xf1400000 size=0xec00000
+FDT mem-reg base=0x800000000 size=0x39900000
+FDT mem-reg base=0x900000000 size=0x180000000
+FDT mem-reg base=0x840000000 size=0xc0000000
+FDT mem-reg base=0x839f00000 size=0x1e00000
+FDT psci/compatible[0] arm,psci-1.0
+FDT psci/method smc
+FDT walk nodes=4264 cpu_nodes=8 cpu_enable_method=8 memory_nodes=1 psci_nodes=1 ok
+FDT total=4294967295 ver=0 struct_off=0 struct_sz=0 strings_off=0 strings_sz=0
+FDT bounds FAIL, not walked
+[probe-v2/check] lines_before=19 fnv1a32=0x27f1ba07
+[probe-v2/end]

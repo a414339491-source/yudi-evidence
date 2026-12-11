@@ -1,0 +1,40 @@
+4 GiB Data 打包模式与后端（2026-12-10，Dot 帖 7591747682）
+口径：只读锁定源码与已验证据；不改配置、不用他机参数、不重做宿主测试、不连接设备、不生成策略/种子、不改冻结件、不 zip。可刷 0/1，DO NOT BOOT。
+结论：现有 .dbr（21,602,464 B、DBRDISK1、逻辑 4,294,967,296 B、Data 原生 1/1）唯一可行模式是 core DarwinBoot + PackedRAMDisk + NativeRamBlock isBig/direct + 读写持久 store（mode=2）。board 现 packed=false 与它不兼容，不是两种都行。yudi 尚缺实现/输入 8 项，另配置纠正 2 项未应用。
+
+1 打包模式裁定
+- devicetree.py:373：packed_data_ramdisk 真→/chosen/memory-map/PackedRAMDisk，假→RAMDisk，均为 16B 零占位。payload.py:234 旧 schema 同义。yudi board.toml:207 packed_data_ramdisk=false（注释仍是 iPadOS/restore 语境）；实验 ADT 为 PackedRAMDisk。
+- core DarwinBoot PackedRamdisk.h:14-43：DBRDISK1 逻辑上限 1 TiB、文件≤256 MiB，4 GiB/21.6 MB 形状合门。DarwinBoot.c:1074 KeepPacked 必须载荷真 packed；:1137 RamdiskBytes=KeepPacked?文件长:展开长；:1225-1228 packed 原样复制并回填文件长，非 packed CopyRamdisk() 展开并回填展开长。
+- 故 false+本 .dbr：加载器试图在窗口展开整 4 GiB（窗口本身未裁定且还要容内核/ADT/其他载荷）；即使展开，NativeRamBlock.cpp:375 start() 硬拒 bytes>0x80000000（2 GiB），RAMDisk 4 GiB 必拒。true 时 ADT 长度=21,602,464 B，过该门，:384-395 logical>2 GiB 走 isBig/SeedDisk，只驻留非零页。
+- DarwinBoot24 PackedRamdisk.h:22 逻辑>SIZE_2GB 直接拒（实验 Bad Buffer Size 在案），不能承接本件；core 是必需候选，但板级集成仍 0/4、未切换裁定不因本表自动完成。
+
+2 direct/store 请求语义（纠正“无 store 全部失败”的粗口径）
+- NativeRamBlock.cpp:74-78,479-507：isBig 且 !direct 时，读可从种子单独服务（APFS 探 UUID 用），写返回 kIOReturnNotReady；无易失可写模式。可用 Data 必须 direct。
+- attachStore():214-219,245-263：direct 只在 store mode=2 且 overlay Fresh 或 Resumed 时置真。mode=0/符号缺/open 拒/Failed/Kept 均不 direct；mode=1 只读探针不 direct，且 Resumed 有已改页时 Loader 写 sparse.pages（isBig 时 sparse.pages 为空）——大盘 mode=1 未证安全，不列可用路线。
+- PersistOverlay.h:118-145：空白/异种子/损坏窗口无 data-reset 只 Kept 不动；首次可写必须 data-reset=1 或 2（Install and boot）才 Fresh，之后同种子 Resumed。重置入口与所有者动作是真前置，不是默认。
+- 窗口算术（仅公式，不填落点）：pages=1,048,576，bitmap=32 块，windowBlocks=1+32+1,048,576=1,048,609 块×4096=4,295,102,464 B。真实 userdata 几何/落点/与 OS/SystemOS 窗口不重叠证明均为 0。
+
+3 七个 weak 符号
+NativeRamBlock.cpp:41-48 声明 native_ufs_store_mode/open/read/write/write_cached/sync/gpt_check。attachStore():219-221 必需 6 个（mode 非零+open/read/write/sync/gpt_check 全在），write_cached 可选（有且无 data-fua=1 才 write-back，否则 write-through）。锁定 core+yudi device 源码除 RamBlock 声明外生产定义检索 0。现有 PongUfsTransport 固定 LUN0/Pong 几何/写发布混类，隔离只读/Data 准备草案均不是后端。后端须自证：盘号/容量探针、窗口边界与 GPT 检查、4096 块相对读写、FUA/sync 耐久语义、失败不假成功、无 close 符号下的一次性生命周期。
+
+4 UUID 大小写
+- runtime.py:18-31 seed_uuid() 扫 APSB 恰一 UUID 并转大写；bind_seed():34-48 与配置逐字比较，非内核构建不一致报错，内核构建改写配置为大写。v9/board-candidate 草案现为小写（值不复述），未应用纠正。
+- NativeRamBlock.cpp:632-670 selectVolumeSeed() 以 IOPropertyMatch+strcmp 精确匹配 IOMedia UUID，恰一匹配且祖先为 RamBlock 才 attachStore()。大小写不同即零匹配。运行侧 IOMedia UUID 生产方/实际大小写/发布时间同版未直证；宿主已验 UUID 不折抵。
+
+5 persistent 声明
+board 无 persistent_data；devicetree.py:359-360 有 Data 且非 persistent 即写 ephemeral-storage=1。锁定 core patches/drivers 内未找到该属性消费方（原生 XNU 消费未直证），不猜后果；正式 board 定版时须与 packed/store 一并裁定，不能留默认。
+
+尚缺清单
+配置纠正 2（未应用）：①packed_data_ramdisk=true 与 persistent_data 裁定；②UUID 大写统一。
+实现/输入 8：①core DarwinBoot 板级集成；②yudi UFS store 后端（必需6符号，cached可选）；③真实 userdata 几何与 4,295,102,464 B 窗口落点/不重叠；④真实 DRAM/最终内存图/种子保留区间；⑤同版 IOMedia UUID 生产与 media 感知；⑥唯一注册补丁裁定（start():432-433 自注册冲突）；⑦data-reset 首次安装入口与所有者动作；⑧同版目标上下文下 RamBlock+后端编译/链接/运行证据。
+
+原始证据
+$ gh api comment 7591747682 [exit0]
+$ 纯文本读 storage-wiring、data-prepare、STATUS.md [exit0]
+$ sed/grep devicetree.py payload.py runtime.py DarwinBoot.c PackedRamdisk.h NativeRamBlock.cpp PersistOverlay.h board.toml [exit0] 行号如上
+$ sha256sum NativeRamBlock.cpp [exit0] 772d47a069c50c9bf92f6c9292668340e005a61d996651033d9af2b6474b897c
+$ grep native_ufs_store_* core+device（除 RamBlock）[exit0] 生产定义 0
+$ python3 窗口算术 [exit0] 1048576 32 1048609 4295102464
+未跑宿主测试、未重编、未模拟、未连 Pad。
+是否需要启帆批准：本只读裁定不需要；改 board、后端落位、重置入口、构建/真机另按门槛。
+DO NOT BOOT 保留。

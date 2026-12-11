@@ -1,0 +1,50 @@
+PASS  locked hash scripts/unixnu/kernel.py
+PASS  locked hash scripts/unixnu/components.py
+PASS  locked hash scripts/unixnu/patches.py
+PASS  locked hash scripts/unixnu/profiles.py
+PASS  locked hash scripts/unixnu/config.py
+PASS  locked hash scripts/build-xnu-4k-baseline.sh
+PASS  locked hash patches/xnu-12377/native-aes-personality.patch
+PASS  locked hash components.toml
+effective components=['ArmDTPlatform', 'ArmCpu', 'XnuPrelink', 'RamBlock']
+archives=['build-corecrypto-14.py', 'build-corecrypto-14.py --namespace', 'component:ArmDTPlatform', 'component:ArmCpu', 'build-yudi-source-storage.py', 'build-libpthread-kernel.py']
+embedded={'RamBlock': 'build-yudi-source-storage.py'}
+patch_series=['arch:patches/xnu/series', 'os:patches/xnu/series', 'device:patches/xnu/series']
+PASS  components 4, soc [] overridden
+PASS  no SoftwareAES/UFS in closure
+PASS  selected resolves, deps none
+archive_plan= [('script', 'build-corecrypto-14.py'), ('script', 'build-corecrypto-14.py --namespace'), ('component', 'ArmDTPlatform'), ('component', 'ArmCpu'), ('script', 'build-yudi-source-storage.py'), ('script', 'build-libpthread-kernel.py')] required= ['ArmCpu', 'ArmDTPlatform', 'RamBlock']
+PASS  archive_plan no errors, required all visited  []
+PASS  XnuPrelink build=[] not required
+PASS  core script build-corecrypto-14.py
+PASS  core script build-libpthread-kernel.py
+PASS  core script build-arm-driver.py
+PASS  yudi storage script in install overlay
+PASS  archives order = T CI#7 board order
+PASS  components = T CI#7 board
+PASS  defconfig 9 keys, no within-file dup
+PASS  SOURCE_STORAGE=y
+PASS  NATIVE_RAM_BLOCK=y
+PASS  EXTRA_LD force_load storage only
+PASS  no link-stubs archive in config
+PASS  SOURCE_STORAGE_TABLES NOT set (no yudi consumer)
+PASS  NATIVE_AES unset
+PASS  baseline AES gate only when SOURCE_STORAGE!=1 (L222)
+PASS  baseline appends EXTRA_LD verbatim (L793)
+PASS  kernel.py expands {tree}
+PASS  yudi builder produces libYudiSourceStorage.a, reads no TABLES/policy
+TABLES consumers in locked scripts: ['scripts/build-sheng-source-storage.py']
+PASS  TABLES sole consumer is other-board builder
+PASS  pre-existing gate: DATA_MOUNT=1, BOOT_MANIFEST missing
+PASS  remaining CONFIG hard gates 8/11 (3 storage closed in draft)  ['XNU_DT_PANIC_REGION', 'XNU_OWNER_ROOT_AUDIT', 'XNU_OWNER_ROOT_TRUST', 'XNU_OWNER_CACHE_MOUNT', 'XNU_OWNER_CACHE_STARTUP', 'XNU_OWNER_BOOT_MANIFEST', 'XNU_OWNER_UNION_SYSTEMOS', 'XNU_SOURCE_STORAGE_TABLES']
+PASS  series arch+os files exist
+PASS  device series one patch, file exists
+PASS  only 2 locked patches touch KernelConfigTables (tail known)  ['armvirt-platform-personality.patch', 'native-aes-personality.patch']
+PASS  device patch git apply --check on post-arch tail
+PASS  starter entry exactly once, before closing
+PASS  class registered in starter source
+PASS  entry fields = T stage entry
+PASS  root_policies declaration unchanged from v1
+PASS  no policy material in draft dir
+PASS  forbidden/unrelated stage edits 0
+RESULT 43/43 PASS

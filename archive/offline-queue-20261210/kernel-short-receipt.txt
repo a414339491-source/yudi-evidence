@@ -1,0 +1,53 @@
+队列1 Xcode 26.6 正式同次双内核：Muse 只读短件＋两份小件（2026-12-10）
+口径：Dot 7585002059＋7585020863。未重跑 CI、未重编、未改认证、未代填身份、未连 Pad、未上传二进制/身份/系统卷、未 zip；v11 不代替正式件。
+
+结论
+- 已完成：本机实现/入口/记录短查、第04步入口草案合成自测3/3、资产清单。
+- 未开编：首个卡点是 Dot 待锁的唯一 yudi macOS board/逐键配置＋存储/AES 与 RootPolicies 消费闭环尚未形成可调用正式输入；同时无 Apple 签名验证 Xcode 26.6 环境。未达到租机/CI 开编条件；租机等真正可开编，不等 BL/复核时间。
+
+逐项（已开跑／已完成／缺哪份输入）
+1 唯一 board/组件：已完成只读查。core f383c9fa、device 647ec86c、soc e0030d06；device board.toml（92361040…）仍 iPadOS/DarwinBoot24、packed=false；v7 defconfig 独立文本 aa70591d…，未回写唯一 board。SM8475 macOS 组件/series/archives 闭包缺 Dot 裁定表。
+2 存储/AES：已完成只读查。v7 开 NATIVE_VIRTIO_BLOCK/NATIVE_RAM_BLOCK/NATIVE_AES、prelinked crypto；当前基线内核 NativeAES/virtio/NativeRamBlock 已链接（消费方报告58d1f6ba…）。device 只有 iPadOS storage 脚本与 drivers/NativeRamBlock/NativeRamBlock.cpp（0b224a03…）；RamBlock store 仍 weak stub，UFS/真实存储验证闭环缺 Dot 锁定配置与 yudi 实现。
+3 RootPolicies/VROOTB01：已完成只读查。生产工具 core scripts/make-root-policies.py（99497d30…）、payload/devicetree 接口在；yudi device 检索 RootPolicies/VROOTB01/root_policies=0，当前内核0。sheng SourceRootPolicies 仅参考。缺 yudi 消费方源码及存储读取闭环。
+4 TrustCache：已完成只读查。profile.toml c2b2b644… 声明 Static/System/App TrustCache fetch 与 trustcache_tag；XNU 外层消费已链接。缺同版成对载荷/占位实体与模块接受证据。
+5 RamBlock/HOB：已完成只读查。NativeRamBlock/DBRDISK1 源码与基线链接在；store weak stub。edk2-msm HOB 发布0/1，Mu 仅草稿；HOB 属集成出包，不作 Xcode 内核启动条件。
+6 正式入口：已完成只读查。可直接调用的锁定上游入口是 core ./unixnu defconfig NAME 后 ./unixnu build kernel（cli.py:59,65）；rental-day/build-kernel-local.sh c4dbfead… 是 CI 再生旧 probe 配方（内嵌 prototype board/source defconfig），cont-v11.sh 598b6fca… 是链接桩基线脚本，均不得作正式入口。缺唯一 board 落盘后的一条正式命令/参数锚点。
+7 构建日志/链接记录：已完成盘点。正式同次所需6类（合并.config、构建日志、链接命令、map、符号清单、严格预链接日志/哈希）本机0/6；v7/v11 同次集合、.config、日志、map 本机亦未覆盖。仅基线原生件在受控 ESP（c438a9af…）及旧集合 candidate-inputs/kernel-collection-26C5035r.macho 52d6e3af…，不折抵。
+8 Xcode 26.6：缺环境。门为 Darwin arm64、Build 17F113、iPhoneOS SDK26.5、clang-2100.1.1.101、Python>=3.11、cmake/ninja/unifdef、compression_tool；还须先验 Apple 签名/公证与版本，卖家精简版不顶替。本机 Linux 无此环境。
+9 第04步：已完成草案（下）。正式通过仍缺同次双件与真实合并.config。
+10 系统卷/策略：已完成清单（下）；真实策略实体缺。
+
+11项缺口分账
+同次双内核开编必需：(1a)唯一 macOS board/defconfig 逐键 (2)SM8475 组件/series/archives 闭包 (3)Apple 签名 Xcode 26.6 (4a)KernelCache/prelink 等构建输入在 Mac 就绪并复算 (7a)RootPolicies 消费方源码＋存储接口 (9a)RamBlock store/存储配置源码 (10)04入口与同次留存方案（草案已交，正式留存待开编）。
+集成出包才需：(1b)loader/载体裁定 (4b)解封 OS/SystemOS 组装暂存 (5)策略头/信任锚/verification (6)hashes.bin/.vroot 与 userdata 布局 (8)TrustCache 载荷/接受 (9b)HOB、真实内存/GOP 窗口 (11)core 入卷/同次固件链接；正式身份另账。以上不一概挡 Xcode 启动，也不豁免正式出包检查。若 Dot 裁定策略头须编译期嵌入，(5) 再升开编必需，现锁定 VROOTB01 为 loader 载荷。
+
+小件① 第04步入口草案
+- 新文件 offline-queue-20261210/step04-entry-draft.py，2,654 B，SHA-256 6d7d66c3ad468f901ea3fbf4d46de9a5cbd86751722f84a231bdff513b0392bc。保留原断言：defconfig UUID恰1且等冻结值、MOUNT/RAM_BLOCK/AES=y、无 OWNER_DATA_UFS；合并配置无不同 UUID、MOUNT/RAM_BLOCK 启用。随后原样调用冻结 step04-uuid-readback.py @0897b1d7（7071983f…6234）并传播退出码。
+- 合成自测3/3：positive exit0；merged RAM_BLOCK=n exit1；fileset UUID缺失 exit1。冻结件未改，不计正式通过。
+
+小件② 资产盘点（只清单，不传内容）
+- 专机 [REDACTED_PATH],408,506,880 B；入账 SHA-256 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434。解封 OS 14,493,417,472 B，SHA-256 40d8282e…e70；解封实体本机/专机缺（原租机件不保留）。
+- 专机同目录 141-22145-021.dmg.aea：实查2,483,027,968 B；入账 SHA-256 00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d。解封 SystemOS 2,917,138,432 B，SHA-256 14330ed9…1f3；解封实体缺。App 未纳入/无实体。
+- 真实策略：本机 manifest.header.bin/trusted-key.bin/verification.json/hashes.bin/*.vroot 检索0，明确报缺；B1 只在到期租机记录。预计表 OS 113,229,824 B、SystemOS 22,790,144 B。
+- 确实须进 Mac：锁定源码/配置（本机 src.tar.gz 107,691,198 B 量级）、Apple 签名 Xcode、profile fetch 的 KernelCache/TrustCache；策略生成/组装时才需两卷。Data .dbr 内核编译只用冻结 UUID，组装时才需21,602,464 B 实体。优先 Mac 直连 Apple CDN Range 取卷，速率未实测不估。
+- 已实测备用门 29,255,680 B/257s=113,835 B/s；仅按此估计：源码tar约0.26h、两卷AEA 13,891,534,848 B约33.90h、解封两卷约42.48h，故备用门传卷不可行。估计非承诺。
+
+现在能独立跑：配置逐键表/消费方源码审查/04草案维护/资产清单；不能开编。首个卡点如上。
+是否需要启帆批准：本短件不需要；租机/CI/集成改动另按门槛。
+未重编、可刷镜像0/1、DO NOT BOOT保留。
+
+原始证据（实际命令/退出码/关键输出）
+$ gh api .../comments/7585002059; gh api .../7585020863; gh api .../7584994024
+队列1与两份小件口径如上 [exit0]
+$ git -C ship/core rev-parse HEAD; git -C device rev-parse HEAD
+f383c9fad229bee0e9b2161fd05c6eaf78bc858e / 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17 [exit0]
+$ sha256sum v7 cont-v11 build-kernel-local board NativeRamBlock make-root profile old-collection
+aa70591d… 598b6fca… c4dbfead… 92361040… 0b224a03… 99497d30… c2b2b644… 52d6e3af… [exit0]
+$ find yudi-prep -maxdepth 3 -name manifest.header.bin/trusted-key.bin/hashes.bin/*.vroot/verification.json
+(no output) [exit0]
+$ office-ssh PowerShell Get-ChildItem [REDACTED_PATH]
+141-22145-021.dmg.aea 2483027968; 141-22233-021.dmg.aea 11408506880 [exit0]
+$ python3 /tmp/yudi-q1/selftest.py
+positive exit0; config-negative exit1; readback-negative exit1; SELFTEST 3/3 PASS [exit0]
+$ python3 transfer estimate (29255680/257)
+rate113835 B/s; AEA33.90h; 解封42.48h; src0.26h [exit0]

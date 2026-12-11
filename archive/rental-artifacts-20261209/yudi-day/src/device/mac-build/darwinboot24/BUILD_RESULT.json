@@ -1,0 +1,28 @@
+{
+  "command": [
+    "[REDACTED_PATH]",
+    "-p",
+    "[REDACTED_PATH]",
+    "-a",
+    "AARCH64",
+    "-b",
+    "RELEASE",
+    "-t",
+    "CLANGPDB",
+    "-n",
+    "2"
+  ],
+  "log": "[REDACTED_PATH]",
+  "source": "[REDACTED_PATH]",
+  "bytes": 32256,
+  "image_verification": "skipped by request",
+  "boot_args_bytes": "0x480",
+  "command_line_bytes": 1024,
+  "boot_flags_offset": "0x470",
+  "mem_size_actual_offset": "0x478",
+  "saved_firmware_modified": false,
+  "hardware_tested": false,
+  "owned_trampoline": true,
+  "handoff_status_display": true,
+  "loader_replacement": "volatile protocol replacement, restored on driver unload"
+}

@@ -1,0 +1,71 @@
+yudi storage 脚本离线装入件 storage-install-20261211（2026-12-11）
+承 board-config-draft-20261211/report.txt 首停判定。正式双件0/2、可刷0/1、DO NOT BOOT。
+不碰Pad、不推送、不跑CI、不试编、不回PR、不改STATUS；未改冻结脚本
+image_writer.py/image_writer_v2.py/fetch-pinned.sh/build-darwinboot-local.sh/
+assemble-candidate.sh，未改 ship/core 任何文件；无验根绕过/签名放宽项（扫描0命中）、
+未抽原厂地址表、未造任何策略材料。锁定源码仅纯文本读取，未导入/未运行其中代码。
+
+结论
+- 装入位置定案：device/scripts/，不是 core 上游。tree.py:86-92 组树按 root->soc->device
+  顺序 _copy_scripts（30-43，逐文件复制、内容比对），device 最后，故 device/scripts
+  两件落 {tree}/scripts/；soc seed 无 scripts/，core 无同名冲突。T 线 CI #7 亦是
+  device/scripts/ 布局（static-check.txt 在案），口径一致。
+- 隔离装入件 = T 两件逐字副本（零改动）+ 新文件差异：
+  device/scripts/build-yudi-source-storage.py 5,420 B
+    SHA-256 8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d
+  device/scripts/YudiStorageStart.cpp 5,461 B（脚本硬引用 scripts/YudiStorageStart.cpp，
+    只装 .py 会在构建期缺 starter，故两件同装）
+    SHA-256 e95c4360043d4ccdf0324447b1faf48357dd904f8a1e716e2c7876100349f925
+  storage-install-20261211.diff 11,503 B（2 新文件、相对 device 仓根 scripts/）
+    SHA-256 7baec73a72fe88ab042f39b43b7bd59b1796af52204bd09e93799c6114425dc3
+- preflight 首停已越过（宿主复刻实跑，见下）；下一确定性停点 = 真实根策略材料缺失，
+  与 board 草案预判一致。装入不翻转冻结97行任何一行：行19 archives 闭包仍不完整
+  （单条）、行15/58-60 策略仍 MISSING。
+
+已跑/通过/第一报错
+- check_preflight.py（自有代码，Python 3.12.3）实跑 rc=0，34/34 PASS，输出
+  check-output.txt 3,124 B SHA-256 6f51d5f0a8b4a3534e1801e35f93a927a2599534c5490a731c95894ded9e52fb
+  检查器 9,987 B SHA-256 5cdb31c6e11f8c8cb2f749268b1c4ff764f0bcf2b000429e3c186e4b0a639e4b
+  方法：锁定三件哈希钉死（kernel.py 591ab8f9…/root_policies.py ca1ff84c…/tree.py
+  4d06a44b…，漂移即 FAIL）+ 片段守卫，只复刻可达分支：tree _copy_scripts、
+  components.py:47-49 selected、kernel.py:112-164 archive_plan 与 196-222 preflight、
+  root_policies.py:52-81 prepare 至首个 validate 读。有效 board 实算
+  （arch->soc->os->device）：archives 单条 storage、components.include=[] 故
+  component_specs=[]、embedded 缺席、runtime 缺席、windows=[OS,SystemOS,App]、
+  root 六键在（值不复述）。core scripts 以名字集核（无冲突、archive 缺、
+  policies/ 只有 ipados-27.0.1-24A446，无 macos-27.3-26C5035r），临时树只复制 overlay。
+- 装入前第一报错（复刻实跑）：Build inputs missing:
+    {tree}/scripts/build-yudi-source-storage.py
+- 装入后：输入检查过（两件在树内逐字），第一报错：
+  Root policy preflight failed: [Errno 2] No such file or directory:
+  '{tree}/scripts/policies/macos-27.3-26C5035r/OS/verification.json'
+  分支实据：payload.root_policies 已声明+root+windows 齐，prepare 不走静默跳过；
+  干净树 use_local=False、build/verified-root-<build> 不存在，故取 shipped 路径，
+  validate():22 首读 verification.json 即缺（其后 trusted-key.bin/manifest.header.bin
+  同缺，未读到）。注：若 build/verified-root-{OS,SystemOS,App} 任一存在则改走 local
+  分支、首停变 verified-root-host/verified-root.dylib 缺失——干净树口径如上。
+- 差异应用实测：空目录 git apply --check + git apply rc=0，两件哈希与 T 原件全等。
+- 脚本语法 compile() 过（未执行脚本本体）。
+
+装入不等于接通（明标缺口，防误读）
+- T 脚本不产 root-policies.bin（全文无该词，只产 libYudiSourceStorage.a+report.json）；
+  board 草案 payload.root_policies={tree}/build/yudi-source-storage/root-policies.bin
+  的路径仍无人生产，策略生成/束装配是另一件，不在本批。
+- 草案 defconfig 仍缺4个 storage CONFIG：SOURCE_STORAGE/SOURCE_STORAGE_TABLES/
+  NATIVE_RAM_BLOCK/EXTRA_LD_ARCHIVES（实算）；components=[]、embedded_components
+  缺席、starter personality patch（T 线 stage-link-closure）未进正式 patch_series。
+  即策略门将来过了，archive 会跑（BUILD_ARCHIVES=y、kernel.py:288 build_archives）
+  但产物不链入、不注册——闭包/配置/personality 须另批裁定后同批落地。
+- 脚本构建期依赖（preflight 不查）：core 在位5件（build-sheng-source-drivers.py、
+  prepare-storage-headers.py、kernel_target.py、unixnu/util.py、
+  drivers/RamBlock/NativeRamBlock.cpp）；refer/IOStorageFamily 本地缺（fetch 件，
+  CI #7 有）；IOPlatformExpert.cpo.json/.cache/xnu-work 为 bootstrap 产物；
+  llvm-objcopy/xcrun ar/nm 为 macOS 工具链。Linux 宿主未证。
+
+未验证
+- 锁定入口实跑0次：cmd_build 在 preflight 前先 need_config+prepare（cli.py:170,176，
+  fetch/组树，网络与缓存依赖），可能更早停；本批只证「假设组树完成，preflight 段」
+  的首停越过与下一停点，复刻与锁定代码的一致性靠哈希+片段守卫、非同次执行。
+- 脚本本体本批未跑（CI #7 成功为 T 线实验在案证据，配置与正式草案不同，不替代）；
+  正式 board 未定版、device 仓未装入、双件0/2、运行0。
+是否需要启帆批准：本隔离装入件不需要；真正装入 device 仓/闭包配置/策略材料/构建另按门槛。

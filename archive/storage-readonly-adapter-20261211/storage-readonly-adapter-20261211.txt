@@ -1,0 +1,47 @@
+yudi 存储正式只读接口适配差异（2026-12-11，Dot PR #2 帖 7605564730 第3线）
+口径：隔离补件，不碰 Pad、不改认证、不应用冻结配置、不 zip、不刷宿主用例数（本轮零新用例、零重跑，只做语法检查）、不借别机几何/值、不加写、不自注册。正式双件 0/2、存储六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论
+- 补的是在案草案之间真实的绕过口：旧 YudiUfsReadonlyPrepare.h 声明 yudi_sm8475_ufs_probe_readonly() 直接回一个无限制 device-offset 的 yudi_read_source＋limits，绕开了已审 provider 能力（盘号/几何/目标上下文/传输限），且理论上能读全盘；window_source（2026-12-11 双范围件）根本没被 Prepare 用上。
+- 差异 1 份（新适配层 2 件＋Prepare 头/实现改版）：探针唯一入口改 yudi_ufs_readonly_adapter_open()，只回 yudi_ufs_provider；旧无限制探针声明删除、不并存。Prepare 逐窗开 yudi_window_source，信封只能经该窗双范围源取，成功后 sources[i] 是 windows[i] 唯一读路径。无写成员、无服务/media/registerService，SourceStorage 仍唯一注册方（其 yudi_ufs_storage_prepare 仍缺 IOBlockStorageDevice 子类，本件不冒充）。
+
+锁定来源
+- 控制器代码仅形状：device 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17，NativeUfs.cpp f86a0616daaf31a60645f90858d889a43eff37e14cf4ec40f96867ad6b591111（validateDescription 五窗四 cell、时钟/PHY/UIC）、PongUfsTransport.cpp 3452fd0bd03583b4bf32d0827834350d7da245dc9fd7c745c735132c6cddcebb（static hostBringUp/hostScsi/hostRead4k）。承 storage-backend-entry-20261211.txt（9,686 B，4c46753a…）判定：无可复用入口、须新写 provider；两文件的值一个未进差异（grep 0x01d8/0x1500/265/pong, 零命中）。
+- 消费草案原样：ufs-readonly-interface 头 ef4b69f5…、yudi_window_source.h 3422253c…/.c 067bb4c6…、device-read adapter、YudiRootPolicies。Prepare 原件 .h 4492780d…/.cpp 7824bfc0…，差异以其为 a 侧。
+
+调用与失败边界（顺序即门）
+1. 策略头先：窗数与已认证头逐名核对，缺一零硬件调用返回 false。
+2. 适配开：描述在位/自洽先验（缺=MISSING、不自洽=CAPABILITY，零硬件调用）→ 缺失硬件件 yudi_sm8475_ufs_hw_open_readonly() 至多调一次（只许时钟/PHY/链路/容量，不读窗数据、不写/擦/unmap/发布/注册、boot-arg 也不许开写）→ describe 一次，只读＋盘号/几何/目标上下文在位＋几何自洽，limits 只取探针值。任一失败关硬件、双输出清零；本层零数据读。
+3. 整集放置校验（yudi_validate_window_placements）在任何数据读之前；失败统一出口：先关全部 source、清窗、再关适配，零发布。
+4. 逐窗：bounce（一个 LBA）＋信封常驻分配 → yudi_window_source_open（镜像长取已认证头 image_bytes，信封范围保持未认证）→ 经该源 fetch → protect 只读 → 真实 vr_open 认证。跨界/间隙/短读行为承 window_source（零读/全清零），本轮不重证。失败分配保留不复用（承旧口径，一次尝试闩限成本）。
+
+哪里必须等本机可核参数（缺即明确失败，不代填）
+A. 板级描述全套：host/phy/gcc/clkref/smmu 五窗、SMMU stream id、SPI、context banks、match groups——yudi.dts 现无 UFS 节点，须 yudi 自有 DT 或解锁后只读采集；在位标志与值分离，未知永不变成 0。字段集本身按锁定代码消费面定，yudi DT 证据到前是评审点 R1。
+B. smmu_handover_proven：锁定传输假设 loader 留 UFS stream 映射（Pong 交接），yudi 固件侧无实证；未证=MISSING，硬件零调用。
+C. 探针回读：盘号/LUN、容量、LBA 长、传输限——yudi 全未知，锁定代码固定 LUN0/4096 明令不许抄入；describe 缺任一=MISSING 并关硬件。
+D. 窗放置/几何/载体（GPT/userdata 真实区间、GPT vs SHNGROOT 裁定）、真实策略头/锚、目标上下文 0/3、常驻内存件、IOBlockStorageDevice 子类、runtime 补丁/登记——全缺不变，差异不填。
+
+评审点
+R1 描述字段集是否等 yudi DT 再定（现按控制器消费面，banks/groups 可能是 Pong 描述冗余）。
+R2 describe 纯且稳定契约：适配与每窗 source 各调一次，硬件件不得重探针或漂移；是否改传已验 capability 待审。
+R3 platform 不透明 void*（去掉旧 IOKit include 使隔离件可查语法），目标件落位时恢复强类型。
+R4 bounce 用常驻分配、每窗一份；window_source 非线程安全，未来子类须串行化同窗请求。
+R5 头已认证=true 依赖 native_source_root_policies_load() 先成功之前置（旧头注释），无运行时闩实证。
+
+文件
+- storage-readonly-adapter-20261211.diff 16,784 B SHA-256 87839213cefbff44ecb1f6de6f1a92b3864df86a661fe116485689b49f59984d
+- yudi_ufs_readonly_adapter.h 4,694 B f12cc7cfbb8994219725180b049fca47523ae444df9340773b6874f5fa0d629d
+- yudi_ufs_readonly_adapter.c 3,465 B 74162b880f7254f4eb102296403f55132e9a83a73132bfb83d29c63aace49d03
+- YudiUfsReadonlyPrepare.h 2,210 B e294469678ba6f9c08a88f458704ed7de6697a1be3aab0412cce3ba91d3e00f2
+- YudiUfsReadonlyPrepare.cpp 4,742 B 1839869ce300cdea274f0c8cc8b32e1820086de32e9e70748133aef04caeb9dc
+
+原始证据
+$ gh api comments/7605564730 [exit0] 第3线原文：隔离补正式只读接口、可审适配差异、锁定来源/调用/失败边界、缺参数失败、不别机几何/写/自注册、不刷用例
+$ cat storage-backend-entry/ufs-readonly-interface/window_source/device-read-adapter/STATUS 尾 [exit0]
+$ sed NativeUfs.cpp:35-90,440-540 [exit0] 描述五窗四 cell、PHY/clkref 常量在文件内（值未取）
+$ gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only adapter.c [rc=0]; g++ -std=c++17 同旗标 Prepare.cpp [首错缺 include 路径，补路径后 rc=0]——仅语法，宿主结果不认目标件，未链接（硬件件/放置/常驻件未定义，按设计链不上）
+$ grep registerService/write_blocks/0x01d8/0x1500/265/pong, [零命中]
+
+尚未验证：目标编译/链接/map、真实 UFS 探针与读、策略、挂载、运行均为 0。
+是否需要启帆批准：隔离差异不需要；正式落位、解锁后真机只读采集、载体裁定另按门槛。
+六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。

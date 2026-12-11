@@ -1,0 +1,28 @@
+PASS OS record image_sha == ship profile 
+PASS OS record uuid == ship profile 
+PASS OS key 395B + record key_sha matches 
+PASS OS header 544B + embedded digest == profile 
+PASS OS blocks arithmetic image_bytes=[REDACTED] blocks=3538432 gen=1
+PASS OS flags real_c=T modified=F host_only/boot/hw as recorded host_only=True boot_auth=False qemu=False hw=False
+PASS SystemOS record image_sha == ship profile 
+PASS SystemOS record uuid == ship profile 
+PASS SystemOS key 395B + record key_sha matches 
+PASS SystemOS header 544B + embedded digest == profile 
+PASS SystemOS blocks arithmetic image_bytes=2917138432 blocks=712192 gen=1
+PASS SystemOS flags real_c=T modified=F host_only/boot/hw as recorded host_only=True boot_auth=False qemu=False hw=False
+PASS App record image_sha == ship profile 
+PASS App record uuid == ship profile 
+PASS App key 395B + record key_sha matches 
+PASS App header 544B + embedded digest == profile 
+PASS App blocks arithmetic image_bytes=54525952 blocks=13312 gen=1
+PASS App flags real_c=T modified=F host_only/boot/hw as recorded host_only=True boot_auth=False qemu=False hw=False
+PASS single anchor across 3 windows 
+PASS 9 files git-tracked in sheng tree 
+PASS sheng policies clean 
+PASS ship/core macos policy dir absent (not adopted) 
+PASS no root-policies.bin anywhere in yudi-prep 
+PASS no hashes.bin anywhere 
+image-size matches: none
+PASS yudi builder no bundle consumer 
+PASS draft root_policies declaration + MISSING 
+RESULT 26/26

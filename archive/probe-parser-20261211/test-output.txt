@@ -1,0 +1,43 @@
+PASS normal_qemu_section: rc=0 valid=True section_lines=65 errors=0
+PASS normal_qemu_serial: rc=0 valid=True section_lines=65 errors=0
+PASS normal_host_fdt: rc=0 valid=True section_lines=21 errors=0
+PASS truncated: rc=1 valid=False section_lines=40 errors=3
+     ERROR: truncated: no [probe-v2/end] line
+     ERROR: truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable
+     ERROR: missing section: [map/end]
+PASS fnv_mismatch: rc=1 valid=False section_lines=65 errors=1
+     ERROR: check: fnv1a32=0xdff520d9 != computed 0xca6387c1 (transcription error or altered line)
+PASS missing_gop: rc=1 valid=False section_lines=63 errors=1
+     ERROR: missing section: GOP
+PASS malformed: rc=1 valid=False section_lines=65 errors=3
+     ERROR: line 25: malformed/unknown line inside probe section: 'M type=7 start=0x40000000 pages=16x84 attr=0x8'
+     ERROR: memory map: entries=37 != 36 M lines
+     ERROR: memory map: conventional_pages=253067 != sum(type7)=236683
+PASS map_sum_lie: rc=1 valid=False section_lines=65 errors=1
+     ERROR: memory map: conventional_pages=253068 != sum(type7)=253067
+PASS mrs_hang: rc=1 valid=False section_lines=5 errors=13
+     ERROR: truncated: no [probe-v2/end] line
+     ERROR: truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable
+     ERROR: missing section: MP/MpServices
+     ERROR: missing section: GOP
+     ERROR: missing section: TABLE FDT/ACPI2
+     ERROR: missing section: BLOCKIO
+     ERROR: missing section: [map/start]
+     ERROR: missing section: [map/end]
+     ERROR: missing section: FDT summary/absent
+     ERROR: missing section: CPU MPIDR_EL1 (try line present: read may have trapped/hung)
+     ERROR: missing section: CPU MIDR_EL1
+     ERROR: missing section: CPU CNTFRQ_EL0
+     ERROR: missing section: CPU CNTVCT
+PASS assert: qemu check 61/0xdff520d9
+PASS assert: qemu cpu EL1/CNTFRQ
+PASS assert: qemu blockio 2 geometry
+PASS assert: qemu map 37
+PASS assert: qemu gop BltOnly fb missing in e6
+PASS assert: qemu F2/F5base/chip missing
+PASS assert: host fdt 8 cpu/psci smc/6 regs
+PASS assert: host second summary bounds FAIL kept
+PASS assert: host check 19/0x27f1ba07
+PASS assert: host bootargs len only
+
+19/19 passed

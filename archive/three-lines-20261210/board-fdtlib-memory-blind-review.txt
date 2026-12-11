@@ -1,0 +1,361 @@
+yudi 板级盲审证据：FdtLib 与四件传递依赖 + M1-M8 内存（2026-12-10）
+
+口径：Dot PR #2 帖 7585374243 两项只读盲审，接最小差异帖 7585357491。包路径、UniXNULib 与四件双侧行只计声明草案，未应用、未实编；基础实物仍 0/4，core DEBUG 独立件不能替代同次链接。载荷格式与 Decompress 依赖分别记，不靠改格式遮掉缺件。HOB/内存保护有可信证据前不合入。未试编、未改冻结基线、未猜地址、未引别机二进制、未改认证、未连 Pad、未上传二进制/DTB 本体/身份/系统卷、未 zip。可刷 0/1，DO NOT BOOT。
+
+合成结论
+- API 分母纠正：在案“14 个 Fdt*、Mu 头 14/14”是错账。FdtString 是测试件本地 STATIC 函数，旧正则漏 Fdt32ToCpu/Fdt64ToCpu；非测试真实分母 15 名（14 函数+1 宏）26 处，另依赖 FDT_HEADER 与 Guid/Fdt.h+gFdtTableGuid。
+- API 兼容计数：基线 CamelCase 声明/符号 0/15、无 Library/FdtLib.h、无 BaseFdtLib，文本层硬缺失；小写 libfdt 对应物 15/15 存在且同次 FdtLib.lib 有 12 个 fdt_* 定义符号，但版本不同，FdtCheckHeader 语义静态可证不同（Mu 强制 8 字节对齐+边界检查，基线无对齐检查且接受 SW magic），Strerror 19 vs 17，SetProp 长度 UINT32 vs int。头文件命中/对应物不算库兼容；全局换映射会同时换既有消费者 libfdt 版本，三条适配路线只列不选。
+- 四件：通用库映射文本齐、对应 .lib 同次实存；B/D 库协议无硬缺，缺项集中 UniXNULib 无映射、FdtLib 接口、Guid/Fdt.h 包可见性。四件对象/链接/FV/运行全 0。
+- Decompress 纠正：基线 DxeCore 文本上安装该协议（BaseUefiDecompressLib），UNXNFAT1 不需新增生产者 INF；但运行 0，载荷格式账单独未裁定。
+- M1-M8：8/8 静态冲突。M1/M3/M4/M5 整段 100% no-map 覆盖；M2 25.000%、M6 22.872%、M7 20.000%、M8 1.688%。固定槽 0x83300000 no-map 独立报阻，不猜替代址；HOB list 起点 0xA0000000 落 M6 adsp 交集。UEFI 复用/ABL 保护 8/8 未证。
+- 在案更正：全表零容量档行，不存在 12G 附加行未覆盖，45 DDR 行全量且大 RAM 无条件入 HOB、DRAM 上限无证据；WRITE_BACK_XN 宏实际等于 WRITE_BACK，不构成不可执行证据。
+- 硬阻塞：FdtLib 适配路线未裁定、UniXNULib/包可见性、HOB/保留、no-map 槽、M1-M8 所有权、真实 DRAM/GOP/x0、同次链接/FV/运行。认证/身份另账。
+
+以下两部分为本轮只读原始证据全文（命令、退出码、哈希在各部分内）。
+
+================================================================
+第一部分：FdtLib 与四件传递依赖
+================================================================
+yudi 板级盲审第1项：FdtLib 逐 API + 四件库/协议证据（2026-12-10，只读）
+
+口径：Dot PR#2 帖7585374243 第1项。实际基线=专机 WSL /root/fwbuild/edk2-msm 生效 yudi.dsc+sm8475.fdf，FD 四件 0/4；board-minimal-diff 声明草案未应用、未实编；core DarwinBoot DEBUG 独立件不替代同次链接。载荷格式与 Decompress 分别记，不靠改格式遮缺件。HOB/内存保护有可信证据前不合入（本项不审其设计）。本轮未试编、未改冻结基线、未猜地址、未引别机二进制、未改认证、未连 Pad、未上传二进制/DTB/身份/系统卷、未 zip、未发 PR、未改 STATUS。DO NOT BOOT。
+证据分层用词：文本（源码/INF/DSC/FDF 声明）≠ 对象（同次 .obj/.lib）≠ 链接（目标模块 map）≠ FV（同次 FD 内 FFS）≠ 运行。头文件命中不算库兼容。
+
+结论先行
+1. 在案“14 个 Fdt* 调用、Mu 头 14/14”是错账，本轮复核推翻（见第1节）：FdtString 不是库 API，是测试件 HelloPayload.c 内的 STATIC 本地函数，Mu FdtLib.h 精确词零命中（旧检查应为子串命中 FdtStringList*）；同时旧正则 Fdt[A-Z] 漏了真实调用 Fdt32ToCpu/Fdt64ToCpu。四件相关非测试源码真实分母=15 个名字（14 个函数 + 1 个宏 FdtTotalSize），另依赖类型 FDT_HEADER 与 gFdtTableGuid/Guid/Fdt.h。
+2. 基线 EmbeddedPkg FdtLib 与 Mu BaseFdtLib 不是同一接口的两个实现：基线根本没有 Library/FdtLib.h（MdePkg 与 EmbeddedPkg 均无）、没有 MdePkg/Library/BaseFdtLib 目录、CamelCase Fdt* 声明与符号 0/15；它只有旧 libfdt 小写接口 <libfdt.h>（fdt_*）。UniXNULib/RamDisk 源码 #include <Library/FdtLib.h> 在基线包可见性下第一步就无头可引——这是文本层硬缺失，不必等链接才知道。
+3. 小写对应物文本上 15/15 都存在（12 个 fdt_* 函数 + fdt_totalsize 宏 + fdt32_to_cpu/fdt64_to_cpu static inline），且同次构建 FdtLib.lib 对象实存、12 个 fdt_* 定义符号实查、4 个既有消费者 map 有拉入记录。但“有对应物”≠兼容：名字/头/类型名全不同、SetProp 长度参数符号性不同、两边 libfdt 版本不同且 FdtCheckHeader 错误语义静态可证不同（Mu 强制 8 字节对齐+边界检查，基线无对齐检查且接受 SW magic）、错误码表 19 vs 17。任何适配（引入 Mu BaseFdtLib 或自写包装层）都是待裁定的新补丁，本项不预选、不试编。
+4. Decompress 生产者基线文本上其实存在，纠正在案“未证”：DxeCore（sm8475.fdf:90）DxeMain.c:209-212,493-500 安装 gEfiDecompressProtocolGuid，DXE_CORE 的 UefiDecompressLib=BaseUefiDecompressLib（QcomCommonDsc.inc:283）；UNXNFAT1 制作端是 TianoCompress -e --uefi（core/scripts/unixnu/ramdisk.py），名义算法对口。但只到文本层：同次运行 Locate/解压 0 证据，载荷格式本身（原始 FAT vs UNXNFAT1、尺寸、区间保留）仍未裁定，两账分开。
+5. 四件通用库基线映射文本大部齐、对应 .lib 同次对象实存；缺项集中：UniXNULib 无映射、FdtLib 接口不兼容、Guid/Fdt.h+gFdtTableGuid 在基线只在 EmbeddedPkg（相关 INF 只声明 MdePkg.dec/UniXNUPkg.dec，包可见性不闭合）、四件本身声明/对象/链接/FV/运行全 0。
+
+0. 锚点
+- 基线同次 FD：workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd 33,554,432 B，SHA-256 dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31（本轮远程实算，与在案一致）。BuildOptions：Active Platform=Platform/Xiaomi/sm8475/yudi.dsc，FDF=Platform/Qualcomm/sm8475/sm8475.fdf，USE_UART=0、FD_BASE=0xCE000000、FD_SIZE=0x02000000、ARCH=AARCH64。
+- yudi.dsc 949898d7801be75abfe54bea3ff6f4b496b99b337691baf2b0f859de5e5ba858；sm8475.dsc d2b889c9325b4f937675b6f65bd37e1ce4b4a020fa7d50a995e39a76b6b0f0e3；QcomCommonDsc.inc 1e07d4b4694ef41a76e00bc7abdd6a892dea48c1e8453b83ba27b54ba9cac329；sm8475.fdf 831920587de22bfbddeb15df46c56ce37b6e6fe6c537dd1367fd859c02afa838。include 链：yudi.dsc:14→sm8475.dsc:23→QcomCommonDsc.inc:143 MdeLibs.dsc.inc、:144 SimpleInit.inc。
+- 基线 FdtLib：QcomCommonDsc.inc:181 FdtLib|EmbeddedPkg/Library/FdtLib/FdtLib.inf（[LibraryClasses.common]，全模块类型同一映射，无类型级覆盖）。FdtLib.inf 3d9a309f92eba51a1ae4b13800f92b9d87e0091a5105b23e678e9d0fdeab0fcd，LIBRARY_CLASS FdtLib、BASE，源清单=fdt.c/fdt_addresses.c/fdt_empty_tree.c/fdt_overlay.c/fdt_ro.c/fdt_rw.c/fdt_strerror.c/fdt_strtoul.c/fdt_sw.c/fdt_wip.c+libfdt_internal.h，Packages=MdePkg.dec+EmbeddedPkg.dec，LibraryClasses=BaseLib/DebugLib。头：EmbeddedPkg/Include/libfdt.h 8f27d9dd64bad1ca0f0c64661cf499efe5cc4b43334f9774605a06cd082646a5、fdt.h 6302e6748f24c10bf582a9c644e73836be76faa336481d231ce24d2c0825963b、libfdt_env.h 33cb34236b0beed492555b4a356331a87aeb476f65eddc460307ec42fcc43714。EmbeddedPkg.dec 未登记 FdtLib 库类头（:46 只有 FdtLoadLib），即该库类在基线无标准 Library 头。
+- 上游要求：core/docs/porting/uefi-firmware.md:41（5ab976d4f83bf5106d39eaa44da473a68635865722cd47fb0342e6ec6da2ada7）FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf，HobLib|DxeHobLib；core/package/UniXNUPkg/UniXNUPkg.dsc:26 同。Mu cfb93724：MdePkg/Include/Library/FdtLib.h 28,385 B 08d71cfb80c3aa35ff367abbaf0b7f874a92defacb1b683f9a7dd27da97a3c20（MdePkg.dec:294 登记 FdtLib|Include/Library/FdtLib.h，:634 gFdtTableGuid）；BaseFdtLib.inf adb4ba451a180af9c87b547a390f56ad33463660bf38718067de2394bfe099fe（LIBRARY_CLASS FdtLib、BASE、只 MdePkg.dec、LibraryClasses=BaseLib/BaseMemoryLib；源=FdtLib.c 包装层+LibFdtWrapper.c+libfdt/libfdt/{fdt,fdt_addresses,fdt_check,fdt_empty_tree,fdt_overlay,fdt_ro,fdt_rw,fdt_strerror,fdt_sw,fdt_wip}.c，注意比基线多 fdt_check.c、少 fdt_strtoul.c）；FdtLib.c 9197541c4554562027fde3a616cecea64f3f4a08116364649a3621232745a243。
+- 两边 libfdt 不是同版：同名源文件哈希逐个不同（如 fdt.c 基线 574eb665… vs Mu 3cbcd38b…；fdt_rw.c a876fc96… vs dd7c00cd…；fdt_overlay.c ad12d7ed… vs d09ea055…；libfdt.h 8f27d9dd… vs 4667c976…）。Mu libfdt.h FDT_ERR_MAX=19（含 BADFLAGS 18、ALIGNMENT 19），基线 FDT_ERR_MAX=17；1–17 号错误码同名同号。
+
+1. 调用清单复核（分母纠正）
+范围：core/package/UniXNUPkg/{Application,Driver,Library} + core/drivers/DarwinBoot/DarwinBootPkg 的 .c/.h（四件+UniXNULib 实际编译面），正则 \bFdt[0-9A-Z][A-Za-z0-9]*\s*\(。结果 15 名 26 处：
+  Fdt32ToCpu×4、Fdt64ToCpu×1、FdtAddSubnode×1、FdtCheckHeader×4、FdtDelNode×1、FdtDelProp×1、FdtGetProp×3、FdtOpenInto×1、FdtOverlayApply×1、FdtPack×1、FdtPathOffset×4、FdtSetProp×1、FdtStrerror×1、FdtSubnodeOffsetNameLen×1、FdtTotalSize×1。
+调用文件只有两个：UniXNURamDiskDxe.c（6f6432417d15d9ffa445796245609c9dea61f300ca027c17691064e6be42dd2a）与 UniXNULib/Inject.c（a0072e04b6ff233746aec973d38e288bdcc689481f660f043fbf8f3b8a9d4943）。UniXNU.c、UniXNUDxe.c、DarwinBoot 全部源码 Fdt* 调用 0（DarwinBoot 自带 FDT 解析，不依赖 FdtLib）。Config.c:12 只 #include <Library/FdtLib.h> 无调用——但 include 本身在基线同样无头。
+旧 14 清单两处错：(a) FdtString=HelloPayload.c:70-88 的 STATIC CONST CHAR8 *FdtString(VOID*,CONST CHAR8*,CONST CHAR8*) 本地辅助函数（内部调 FdtPathOffset+FdtGetProp），只在 Test/HelloPayload（:110,111,122），不进四件；Mu FdtLib.h/FdtLib.c 精确词 \bFdtString\b grep rc=1 零命中（头里只有 FdtStringListContains/Count/Search）。(b) 漏 Fdt32ToCpu（RamDisk:35、Inject:371,437,447）与 Fdt64ToCpu（RamDisk:32）。
+非函数依赖：FDT_HEADER 类型+TotalSize 字段（Inject:371,437,447）；gFdtTableGuid（Inject:201,365,427；Boot.c:137,214）与 #include <Guid/Fdt.h>（Inject.c:11、Boot.c:10）。基线对应：struct fdt_header+totalsize 字段（EmbeddedPkg/Include/fdt.h:58-74，名字不同）；gFdtTableGuid 只在 EmbeddedPkg.dec:55、Guid/Fdt.h 只在 EmbeddedPkg/Include，基线 MdePkg.dec grep fdt rc=1、MdePkg/Include/Guid/Fdt.h 不存在。UniXNULib.inf Packages=MdePkg.dec+UniXNUPkg.dec、RamDisk.inf 只 MdePkg.dec，故基线下头与 GUID 均不在声明包可见性内（文本缺失；GUID 值本身两边相同 [REDACTED]）。
+
+2. 逐 API 对照
+共通调用约定（静态可证部分）：Mu 头多数函数标 EFIAPI，但 AArch64 ProcessorBind.h Mu:178 与基线:171 均 #define EFIAPI 为空，故 AARCH64 上 EFIAPI 有无不改变调用约定（同为 AAPCS64 默认）；基线 libfdt.h EFIAPI 计数 0。Mu 例外：FdtDelProp、FdtStrerror 头与实现都漏标 EFIAPI（FdtLib.h:870,1056；FdtLib.c:788,1010）——AARCH64 无实际差，记为上游头不一致。宽度：Mu INT32=int、UINT32=unsigned int、CHAR8=char（ProcessorBind），与基线 libfdt 的 int/char 同宽；指针 64 位。const 标注两边逐参一致（见各行）。返回值：INT32 类均为 0 成功/负 -FDT_ERR_*（offset 类非负为偏移），GetProp NULL+*Length 负错误码，Strerror 返回静态串。语义差异只在能静态证处标注，其余“同名 libfdt 函数但版本不同，行为等价未证”。
+Mu 实现形态统一为 FdtLib.c 薄包装直转 fdt_*（下表给包装行号）；基线实现为 EmbeddedPkg/Library/FdtLib/*.c 小写本体。同次对象：基线 FdtLib.lib 160,754 B 9822119dfa5549ec4480f2d97c2ccb7bbfc49611c2016c3af91ea757a61f3347，10 个 .obj 实存，llvm-nm --defined-only 12 个相关 fdt_* 全 T 定义、CamelCase Fdt* 符号 0。既有消费者 map：KernelFdtDxe/PlatformSmbiosDxe/Sec 拉 fdt_ro.obj+fdt.obj（fdt_path_offset/fdt_check_header），SimpleInitMain 拉 fdt_strerror/fdt/fdt_empty_tree/fdt_overlay（fdt_overlay_apply）/fdt_ro/fdt_rw/fdt_sw/fdt_wip——证基线库在同次构建可编可链（对既有小写消费者），不证对 UniXNU 可用。
+
+[1] FdtAddSubnode — Inject.c:257
+  Mu: INT32 EFIAPI FdtAddSubnode(IN VOID *Fdt, IN INT32 ParentOffset, IN CONST CHAR8 *Name)（FdtLib.h:769-775；包装 FdtLib.c:670-676→fdt_add_subnode）
+  基线: CamelCase 缺失；对应 int fdt_add_subnode(void *fdt,int parentoffset,const char *name)（libfdt.h:2267；fdt_rw.c:534，fdt_rw.obj 在同次 lib）
+  判定: 不同名/不同头；签名同形（除名与类型拼写）；版本不同行为未证。
+[2] FdtCheckHeader — RamDisk.c:338；Inject.c:201,366,380
+  Mu: INT32 EFIAPI FdtCheckHeader(IN CONST VOID *Fdt)（h:304-308；包装 c:127-131→fdt_check_header）
+  基线: 缺失；对应 int fdt_check_header(const void *fdt)（libfdt.h:307；fdt.c:59）
+  语义静态可证不同：Mu libfdt fdt.c fdt_check_header 先查 (uintptr_t)fdt&7→-FDT_ERR_ALIGNMENT、只认 FDT_MAGIC、查版本与 totalsize/各块边界（-FDT_ERR_TRUNCATED 等）；基线 fdt.c:59-84 无对齐检查、无边界检查、且接受 FDT_SW_MAGIC 未完成树。后果具体：RamDisk.c:338 只预检 (Dtb&3)!=0，4 字节对齐但非 8 字节的 DTB 在 Mu 接口下会被拒、在基线小写实现下会放行——换库即换验收口径，盲审须明示选哪边语义，不许默认等价。
+  判定: 不同名 + 错误语义不同（已证）。
+[3] FdtDelNode — Inject.c:306
+  Mu: INT32 EFIAPI FdtDelNode(IN VOID *Fdt, IN INT32 NodeOffset)（h:786-791；c:690-695→fdt_del_node）
+  基线: 缺失；int fdt_del_node(void *fdt,int nodeoffset)（libfdt.h:2295；fdt_rw.c:544）
+  判定: 不同名；签名同形；行为未证。
+[4] FdtDelProp — Inject.c:296
+  Mu: INT32 FdtDelProp(IN OUT VOID *Fdt, IN INT32 NodeOffset, IN CONST CHAR8 *Name)（h:870-875，无 EFIAPI；c:789-795→fdt_delprop）
+  基线: 缺失；int fdt_delprop(void *fdt,int nodeoffset,const char *name)（libfdt.h:2206；fdt_rw.c:465）
+  判定: 不同名；签名同形；行为未证。
+[5] FdtGetProp — RamDisk.c:233,234；Inject.c:205
+  Mu: CONST VOID * EFIAPI FdtGetProp(IN CONST VOID *Fdt, IN INT32 NodeOffset, IN CONST CHAR8 *Name, IN INT32 *Length)（h:663-670；c:546-553→fdt_getprop。注 Length 实为出参，Mu 头标 IN）
+  基线: 缺失；const void *fdt_getprop(const void *fdt,int nodeoffset,const char *name,int *lenp)（libfdt.h:838；fdt_ro.c:488）
+  判定: 不同名；签名同形；行为未证（Mu 版 libfdt 读路径含更多边界检查的可能性未逐行证，不下结论）。
+[6] FdtOpenInto — Inject.c:412
+  Mu: INT32 EFIAPI FdtOpenInto(IN CONST VOID *Fdt, OUT VOID *Buffer, IN INT32 BufferSize)（h:320-326；c:165-171）
+  基线: 缺失；int fdt_open_into(const void *fdt,void *buf,int bufsize)（libfdt.h:1688；fdt_rw.c:597）
+  判定: 不同名；签名同形；行为未证。
+[7] FdtOverlayApply — Inject.c:320
+  Mu: INT32 EFIAPI FdtOverlayApply(IN OUT VOID *Fdt, IN VOID *Fdto)（h:1048-1053；c:1001-1006）
+  基线: 缺失；int fdt_overlay_apply(void *fdt,void *fdto)（libfdt.h:2330；fdt_overlay.c:1070）
+  判定: 不同名；签名同形；overlay 是两版 libfdt 差异高发区，行为明确未证。
+[8] FdtPack — Inject.c:426（返回值被丢弃）
+  Mu: INT32 EFIAPI FdtPack(IN OUT VOID *Fdt)（h:335-339；c:183-187）
+  基线: 缺失；int fdt_pack(void *fdt)（libfdt.h:1695；fdt_rw.c:672）
+  判定: 不同名；签名同形；行为未证。
+[9] FdtPathOffset — RamDisk.c:227；Inject.c:229,295,305
+  Mu: INT32 EFIAPI FdtPathOffset(IN CONST VOID *Fdt, IN CONST CHAR8 *Path)（h:902-907；c:828-833）
+  基线: 缺失；int fdt_path_offset(const void *fdt,const char *path)（libfdt.h:513；fdt_ro.c:298）
+  判定: 不同名；签名同形；行为未证。
+[10] FdtSetProp — Inject.c:291（实参 (UINT32)Patch->ValueSize）
+  Mu: INT32 EFIAPI FdtSetProp(IN VOID *Fdt, IN INT32 NodeOffset, IN CONST CHAR8 *Name, IN CONST VOID *Value, IN UINT32 Length)（h:805-813；包装 c:712-720 内 (int)Length 转 fdt_setprop）
+  基线: 缺失；int fdt_setprop(void *fdt,int nodeoffset,const char *name,const void *val,int len)（libfdt.h:1816；fdt_rw.c:400）
+  差异: 长度参 Mu UINT32 vs 基线 int——同宽 32 位、符号性不同；Mu 包装本身即截断转 int，>2GiB 长度两边都无定义保障，实际调用为属性值长度。判定: 不同名 + 参数符号性不同（宽度同）；行为未证。
+[11] FdtStrerror — Inject.c:334
+  Mu: CONST CHAR8 *FdtStrerror(IN INT32 ErrVal)（h:1056-1059，无 EFIAPI；c:1011-1015）
+  基线: 缺失；const char *fdt_strerror(int errval)（libfdt.h:2340；fdt_strerror.c:89）
+  差异: 错误表 Mu 到 19、基线到 17，-18/-19 在基线落未知错误串。判定: 不同名 + 错误表不同（已证）。
+[12] FdtString — 旧清单项，复核删除
+  四件调用 0；HelloPayload.c:72 STATIC 本地函数，Mu 与基线库均无此 API。判定: 不计入分母；在案“Mu 头 14/14”此项为子串误命中。
+[13] FdtSubnodeOffsetNameLen — Inject.c:250
+  Mu: INT32 EFIAPI FdtSubnodeOffsetNameLen(IN CONST VOID *Fdt, IN INT32 ParentOffset, IN CONST CHAR8 *Name, IN INT32 NameLength)（h:435-442；c:322-329）
+  基线: 缺失；int fdt_subnode_offset_namelen(const void *fdt,int parentoffset,const char *name,int namelen)（libfdt.h:430；fdt_ro.c:201）
+  判定: 不同名；签名同形；行为未证。
+[14] FdtTotalSize — RamDisk.c:343（DEBUG 行内，(UINT32) 强转）
+  Mu: 宏 FdtTotalSize(Fdt)=(FdtGetHeader((Fdt),TotalSize))，FdtGetHeader=Fdt32ToCpu(((const FDT_HEADER*)(Fdt))->Field)（h:183-186）——即宏展开后仍需 Fdt32ToCpu 符号与 FDT_HEADER 类型
+  基线: 缺失；宏 fdt_totalsize(fdt)=(fdt_get_header(fdt,totalsize))（libfdt.h:261-264，struct fdt_header）
+  判定: 不同名宏 + 依赖类型名不同；无独立符号。
+[15] Fdt32ToCpu（旧清单漏）— RamDisk.c:35；Inject.c:371,437,447；另 FdtTotalSize 宏展开依赖
+  Mu: UINT32 EFIAPI Fdt32ToCpu(IN UINT32 Value)（h:248-253；c:59-64→fdt32_to_cpu，真实链接符号）
+  基线: 缺失；static inline uint32_t fdt32_to_cpu(fdt32_t x)=SwapBytes32(x)（libfdt_env.h，无符号、头内联）
+  判定: 不同名 + 符号 vs 内联；语义同为大端转本机（AARCH64 小端下 SwapBytes，静态可证）。
+[16] Fdt64ToCpu（旧清单漏）— RamDisk.c:32
+  Mu: UINT64 EFIAPI Fdt64ToCpu(IN UINT64 Value)（h:276-281；c:93-98）
+  基线: 缺失；static inline uint64_t fdt64_to_cpu(fdt64_t x)=SwapBytes64(x)（libfdt_env.h）
+  判定: 同 [15]。
+
+计数（分母=非测试真实 15 名：14 函数+1 宏）
+- 基线 CamelCase 头声明 0/15、链接符号 0/14（宏无符号）、Library/FdtLib.h 不存在——文本同形兼容 0/15。
+- 小写对应物文本存在 15/15（12 函数同次 .lib 定义符号实查 + 1 宏 + 2 内联）；其中签名同形（除名/拼写）12、参数符号性不同 1（SetProp）、宏/内联形态不同 3 中含 TotalSize（与上类重叠计数从略，逐项判定为准）。
+- 错误语义已证不同 2（CheckHeader、Strerror 错误表）；其余行为等价全部未证（libfdt 版本不同、无同次链接、无运行对照）。
+- 适配路线（只列不选）：(a) 引入 Mu BaseFdtLib+Library/FdtLib.h+Guid/Fdt.h 并限定作用域——须审与旧 EDK2 MdePkg 的头/DEC 冲突、全局 FdtLib 映射覆盖对既有小写消费者（KernelFdt/SimpleInit/Sec/PlatformSmbios，均 #include 小写 libfdt 且链 fdt_* 符号）的影响：Mu BaseFdtLib 内含新版 libfdt fdt_* 符号，全局换映射会同时换掉既有消费者的 libfdt 版本，不是局部改动；(b) 板级包装层把 CamelCase 映射到基线小写——须自备 Library/FdtLib.h/FDT_HEADER/GUID 可见性并明示 CheckHeader 语义取基线旧版（无 8 字节对齐/边界检查）是否可接受；(c) 改 UniXNU 源码用小写——动上游源码，偏离锁定 core。任一路线闭合标准=获批后同次编译+目标模块 map 实读+FV GUID+受控运行，本项 0/4。
+
+3. 四件逐件：库（直接/传递）、协议、基线来源、缺项
+基线映射表（QcomCommonDsc.inc，[LibraryClasses.common] 除注明；对应 .lib 本轮同次 Build 实查全实存）：
+  BaseLib:159 MdePkg/Library/BaseLib/BaseLib.inf；BaseMemoryLib:160 …/BaseMemoryLib.inf；DevicePathLib:174 UefiDevicePathLib.inf；DebugLib:175 BaseDebugLibSerialPort.inf；DebugPrintErrorLevelLib:176 BaseDebugPrintErrorLevelLib.inf；FdtLib:181 EmbeddedPkg（不兼容，见上）；HobLib:183 DxeHobLib.inf（SEC :270 PrePiHobLib，四件均非 SEC）；PcdLib:191 DxePcdLib.inf；PrintLib:200 BasePrintLib.inf；UefiLib:205；UefiBootServicesTableLib:207；UefiRuntimeServicesTableLib:209；UefiDriverEntryPoint:210；UefiApplicationEntryPoint:211；MemoryAllocationLib 按类型 DXE_DRIVER:291/UEFI_APPLICATION:304/UEFI_DRIVER:321 均 UefiMemoryAllocationLib.inf；SerialPortLib USE_UART=0（同次 BuildOptions）→:261 FrameBufferSerialPortLib.inf；ArmLib:147 ArmBaseLib.inf；TimerLib:158 ArmArchTimerLib.inf；CacheMaintenanceLib:165；CompilerIntrinsicsLib:166；IoLib:185 BaseIoLibIntrinsic.inf。UniXNULib：无映射（yudi/sm8475/QcomCommon 全零）。
+传递闭包（按基线映射 INF 的 [LibraryClasses] 实读，AARCH64 面）：通用底座一旦含 DebugLib 即传递 SerialPortLib+DebugPrintErrorLevelLib，SerialPortLib(FrameBuffer) 再传递 ArmLib/IoLib/HobLib/CompilerIntrinsicsLib/CacheMaintenanceLib/TimerLib/PcdLib；BaseLib→Pcd/Debug/BaseMemory（RegisterFilterLib 仅 IA32/X64 段，AARCH64 不入）；UefiLib→Print/Pcd/MemoryAllocation/Debug/BaseMemory/Base/BootServicesTable/DevicePath/RuntimeServicesTable；DxeHobLib→BaseMemory/Debug/UefiLib；DxePcdLib→BaseMemory/BootServicesTable/Debug；EmbeddedPkg FdtLib→Base/Debug。以下逐件只列直接+关键传递，底座闭包同此不重复展开；闭包为文本推导，无同次 AutoGen 实证。
+注意 PcdLib 形态差：上游独立 DSC 用 BasePcdLibNull，基线 DxePcdLib；UniXNUPkg.dec 三 PCD 均 PcdsFixedAtBuild，基线 FDF:95 有 PcdDxe（gPcdProtocolGuid 生产者）——文本上不构成缺项，同次 AutoGen/运行未证。DebugLib 基线为 SerialPort(FrameBuffer)，上游 RELEASE 为 Null——日志去向差，非链接缺项，评审知悉即可。
+
+A. UniXNU（UEFI_APPLICATION，[REDACTED]）
+  直接库：BaseMemoryLib、UniXNULib、UefiApplicationEntryPoint、UefiBootServicesTableLib。
+  经 UniXNULib 传递：BaseLib/BaseMemoryLib/DebugLib/DevicePathLib/FdtLib/MemoryAllocationLib/PcdLib/PrintLib/UefiBootServicesTableLib/UefiLib/UefiRuntimeServicesTableLib（+底座闭包）。
+  协议：INF 仅 LoadedImage CONSUMES；UniXNULib INF 协议面=消费 DevicePath，sometimes 消费 AcpiTable/BlockIo/PartitionInfo/FV2/LoadedImage/SerialIo/SFS/TextIn/UniXNULoader/UniXNUMenuPlugin，sometimes 生产 BlockIo/LoadFile2；GUID：FileInfo 消费、gFdtTableGuid sometimes 消费+生产、gLinuxEfiInitrdMediaGuid sometimes 生产（基线 MdePkg.dec:847 实存）、gUniXNUBlockSliceGuid sometimes 生产。Depex：应用无。
+  基线来源：通用库映射齐（上表）；SFS 链 FDF:150-153 DiskIo/Partition/Fat/English、:133 SimpleFbDxe(GOP 候选)、:120-122 ConSplitter/GraphicsConsole/Terminal、:192 DevicePathDxe、FV2 由 DxeCore FwVolDriverInit 文本生产；Loader 协议生产者=D 件本身（缺）；MenuPlugin/AcpiTable/SerialIo 生产者本项未逐一实查，sometimes 不作硬缺。
+  缺项：UniXNULib 映射、FdtLib 接口、Guid/Fdt.h+gFdtTableGuid 包可见性、四件声明本身。层级：文本部分齐；对象/链接/FV/运行 0（独立 EFI 在案不折抵）。
+
+B. UniXNUDxe（DXE_DRIVER，[REDACTED]）
+  直接库 11：Base/BaseMemory/Debug/DevicePath/MemoryAllocation/Pcd/Print/UefiBootServicesTable/UefiDriverEntryPoint/UefiLib/UefiRuntimeServicesTable（+底座闭包）。无 FdtLib/UniXNULib。
+  协议：消费 FV2、LoadedImage；Depex=gEfiVariableArchProtocolGuid AND gEfiVariableWriteArchProtocolGuid；GUID gEfiGlobalVariableGuid sometimes 生产（Boot####/BootOrder）；PCD PcdUniXNUApplicationFile（FixedAtBuild 默认=A GUID）。
+  基线来源：库映射文本全齐；FDF:155 VariableRuntimeDxe（变量 arch 候选生产者，文本层）、:196 BdsDxe、FV2 同上。
+  缺项：仅四件声明与 A 同卷/调度/变量持久性运行证据；库/协议文本无硬缺。对象/链接/FV/运行 0。
+
+C. UniXNURamDiskDxe（DXE_DRIVER，[REDACTED]）
+  直接库 8：Base/BaseMemory/Debug/FdtLib/HobLib/MemoryAllocation/UefiBootServicesTable/UefiDriverEntryPoint（+底座闭包；DxeHobLib 再传递 UefiLib 等）。Packages 只 MdePkg.dec。
+  协议：生产 BlockIo/DevicePath；消费 Decompress（INF 标 CONSUMES，实际仅 UNXNFAT1 分支 .c:263 LocateProtocol）；Depex TRUE（无协议门，入口即查 DAEE82E6 HOB，无 HOB 返回 EFI_SUCCESS——调度时点与 HOB/保留属第2/3项，本项只记接口）。
+  基线来源：HobLib:183 DxeHobLib 与上游要求同；Decompress 生产者 DxeCore 文本实存（下节）；FdtLib 不兼容为唯一库硬缺。
+  缺项：FdtLib 接口（5 名：CheckHeader/PathOffset/GetProp/TotalSize 宏/32+64ToCpu，实为 6 名）、声明、HOB 发布方（另项）。对象/链接/FV/运行 0。
+
+D. core DarwinBoot（UEFI_DRIVER，[REDACTED]）
+  直接库 8 全通用：Base/BaseMemory/Debug/MemoryAllocation/Print/UefiBootServicesTable/UefiDriverEntryPoint/UefiLib（+底座闭包）。无 FdtLib/UniXNULib，源码 Fdt* 调用 0。
+  协议：生产 gUniXNULoaderProtocolGuid；消费 SFS/LoadedImage/GOP；sometimes 消费 BlockIo/Decompress；GUID FileInfo、gEfiHobListGuid sometimes 消费。无 Depex 段（UEFI_DRIVER）。
+  基线来源：库映射文本全齐；GOP/SFS/BlockIo 来源同 A（BlockIo 实际载体=C 件，缺）；Decompress 同下。
+  缺项：声明、core 切换批准（另账）、同次构建。DEBUG 独立件（CLANGPDB，与基线 RELEASE_CLANG38 不同工具链/目标）不折抵对象/链接/FV/运行，仍 0。
+
+4. Decompress 与载荷格式（分账）
+- Decompress 协议账：基线 DxeMain.c:209-212 gEfiDecompress={DxeMainUefiDecompressGetInfo,DxeMainUefiDecompress}，:493-500 CoreInstallMultipleProtocolInterfaces(&gEfiDecompressProtocolGuid)；DxeMain.inf:78 库 UefiDecompressLib，DXE_CORE 映射 QcomCommonDsc.inc:283 BaseUefiDecompressLib.inf（EFI 压缩）；sm8475.fdf:90 DxeMain 在卷。消费者：C 仅 UNXNFAT1 分支 Locate（失败即放弃发布），D sometimes（packed 验证）。判定：生产者文本+FV 实物（DxeCore 在同次 FD）成立，纠正在案“生产者未证”；但 Locate 时点（C Depex TRUE，DxeCore 协议在 DXE 早期已装，文本上先于驱动调度）、GetInfo/Decompress 对真实 chunk 的运行结果均未验。
+- 载荷格式账（不因 Decompress 存在而闭合）：原始 FAT（512B 只读、非对齐向上取整假设尾部在保留区内，RamDisk.c:285-300）vs UNXNFAT1（24B 头、1MiB chunk、logical≤1GiB 且 512 对齐、chunk 表，.c:252-283；制作端 ramdisk.py TianoCompress -e --uefi，与 BaseUefiDecompressLib 名义对口）仍未裁定；yudi 实际 initrd 尺寸/区间/保留、ABL 交接、FAT 内容均另项/未证。选原始 FAT 则 Decompress 不被调用，但这不消除 FdtLib/HOB/保留缺项；选 UNXNFAT1 也不需新增生产者 INF（与在案草案“须另加生产者”不同，以本轮实查为准），只需运行验证。
+
+5. 硬阻塞与层级总表
+- 硬阻塞（本项范围）：(1) FdtLib 接口 0/15 同形，路线未裁定，且全局换映射会波及 4 个既有小写消费者的 libfdt 版本；(2) UniXNULib 无映射+Guid/Fdt.h/gFdtTableGuid 包可见性；(3) 四件声明草案未应用，同次对象/链接/FV/运行全 0。HOB 发布、FDT/initrd 保留、no-map 槽、8 行 Conventional、内存保护按分工属其他项，本项结论不为其放行。
+- 层级：文本=通用库映射齐、FdtLib 缺、Decompress 生产者有；对象=基线通用 .lib 与 EmbeddedPkg FdtLib.lib 实存，四件/UniXNULib 0；链接=既有消费者 map 有，四件 0；FV=基础服务在卷，四件 0/4；运行=0。
+
+实际命令与退出码（本轮，专机经 [REDACTED_PATH] 'wsl -u root -- bash -s' 喂只读脚本，stderr 仅 WSL localhost 提示与 CONNECT 200）
+[L1] grep -RInE '\bFdt[0-9A-Z][A-Za-z0-9]*[[:space:]]*\(' core/package/UniXNUPkg/{Application,Driver,Library} core/drivers/DarwinBoot/DarwinBootPkg --include='*.c' --include='*.h'；uniq -c  rc=0（15 名 26 处）
+[L2] grep -RIn FdtString core/package core/drivers；sed HelloPayload.c:60-130；grep -nE '\bFdtString\b' mu FdtLib.h FdtLib.c  rc=1（零命中，预期）
+[L3] python3 按名抽 Mu FdtLib.h 声明块；sed FdtLib.h:135-215,240-303；cat BaseFdtLib.inf；grep 包装行号 FdtLib.c  rc=0
+[L4] cat 四件+UniXNULib INF、UniXNUPkg.dec/.dsc、docs/porting/uefi-firmware.md:1-80、ramdisk.py:1-90；sha256sum 相关文件  rc=0
+[R1] find EmbeddedPkg -iname '*fdt*'；cat FdtLib.inf；grep CamelCase Fdt* EmbeddedPkg  camel_rc=1；ls Library/FdtLib.h×2+BaseFdtLib  rc=2（三者均不存在）
+[R2] python3 抽 libfdt.h 与 FdtLib/*.c 12 函数声明/定义块；grep FDT_ERR；cat libfdt_env.h  rc=0
+[R3] find Build FdtLib 对象；llvm-nm --defined-only FdtLib.lib  nm_rc=0（12 fdt_* T）；grep 4 消费者 map  rc=0
+[R4] grep DSC 映射/include/段；python3 读映射 INF [LibraryClasses]；grep FDF 服务行；sed DxeMain.c:470-525  rc=0
+[R5] stat/sha256sum FD 与 DSC/FDF/头；cat BuildOptions；find 通用 .lib；ls Guid/Fdt.h 等（MdePkg 缺、EmbeddedPkg 有）  rc=0/个别 ls 缺失如实记
+必读在案：board-minimal-diff.txt 全文；board-integration-memory/sources、route-dependency-diff、unixnu-hob-memory-review 四报告相关段（FdtLib/Decompress 命中行复核）；rental-day/STATUS.md 相关段（:214-353 命中行）。目录实际在 archive/ 下而非 three-lines-20261210/ 下，如实记。
+
+未试编，未改基线，可刷镜像 0/1，DO NOT BOOT 保留。
+
+================================================================
+第二部分：M1-M8 内存
+================================================================
+yudi 板级盲审第2项：M1-M8 Conventional 逐段内存证据（2026-12-10）
+
+口径：Dot PR #2 帖 7585374243 第2项。基础实物 0/4，声明草案未应用。本件只读：未试编、未改冻结基线、未猜地址/替代地址、未引别机二进制、未改认证、未连 Pad、未上传二进制/DTB 本体/身份/系统卷、未 zip、未发 PR、未改 STATUS。可刷 0/1，DO NOT BOOT。
+区间一律半开 [start,end)。交集由脚本复算（解析 board-integration-memory 附录39固定区原文行 + PlatformMemoryMapLib.c 原行 base/length），非手抄；脚本与命令见第6节，逐段计算输出原样嵌在各段。
+
+结论
+- 8/8 段静态冲突成立：M1/M3/M4/M5 整段100%被原厂 no-map 固定保留区覆盖；M2 25.000%、M6 22.872%、M7 20.000%、M8 1.688% 局部覆盖。冲突=静态配置冲突/待裁定，不等于真机必崩；UEFI 阶段复用与 ABL 保护 8/8 未证。
+- 两处无条件使用（非分配概率）：入口向 M3 内 no-map 槽 0x83300000 写8B；HOB list 起点=pool 基址 0xA0000000，落在 M6 的 adsp 交集内。
+- 本轮专机只读全文件更正两点在案口径：(1) PlatformMemoryMapLib.c 全表零 Mem4G/6G/8G/10G/12G 行（grep -c=0, rc=1），不存在“12G 附加行未覆盖”——45 DDR 行（:10-40,:46-57,:60-61）已是全量，MemoryPeim 的容量档选择对本表无任何门控作用，:60/:61 两行大 RAM 与 M1-M8 一样 AddMem 无条件入 HOB；(2) WRITE_BACK_XN 宏实际 = ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK（PlatformMemoryMapLib.h:59），与 WRITE_BACK 同值，行内 XN 字样不构成不可执行证据。
+- FD [0xCE000000,0xD0000000) 与39固定区 0 交集复算成立，只作底座正证据，边界见第4节。16动态池、/memory 全零、真实 DRAM/DTB/initrd 落点仍使静态防撞不完备。
+
+1. 共同机制与证据边界（8段共用，不逐段复读）
+- 基线原文件：专机 WSL /root/fwbuild/edk2-msm Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c，104行(文件尾105)/8,869 B，SHA-256 9c4f247ccf769c2bbecce418c382ee431226d538cc46fedefb5cf1880045f34d，与在案 HOB 报告哈希一致；头文件 PlatformMemoryMapLib.h SHA-256 7437fe1e31280cf52eb66b4b96090fc5de5f17c37a6f32ee1076a1d2577e8e72。8段类型全同：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN。SYS_MEM_CAP=SYSTEM_MEMORY_RESOURCE_ATTR_CAPABILITIES（.h:13-19：PRESENT|INITIALIZED|TESTED|UNCACHEABLE|WRITE_COMBINEABLE|WRITE_THROUGH_CACHEABLE|WRITE_BACK_CACHEABLE|EXECUTION_PROTECTABLE）。
+- MemoryPeim（MemoryInitPeiLib.c 6e11bffa…，在案原文 :55-66,:86-185）：:102-123 只读 FDT memory 总量选4/6/8/10/12档；:126-165 遍历静态表，MemxG 行才按档跳过（本表零此类行，故档位无作用），AddMem 一律 AddHob 并入 MMU 描述符；AddHob 对 SYS_MEM 建 resource HOB+allocation HOB(MemoryType=Conv)。未见读 reserved-memory、未见扣 DTB/initrd/动态池、未见与 FDT memory 段求交或按 DRAM 上限裁剪。:176 InitMmu。运行时页表/HOB list 未测。
+- 原厂侧：V[REDACTED] entry40 唯一 Yudi/miboard <0xb 0>；基 DTB idx1 reserved 52子节点=36固定（全 no-map）+16动态/无固定 reg，另 entry40 splash/ramoops/disp_rdump（均无 no-map），共39固定区（脚本解析 fixed=39 nomap=36 non_nomap=3）。基候选 idx0/1/2 非根差异仅 IPA status，样机硅片未定。/memory 原文 device_type="memory", reg=["0x0","0x0","0x0","0x0"]（stock:2829-2843），实际 DRAM 不在静态包内。Linux no-map/reserved 不自动等于 UEFI 阶段不可复用；反之基线 Conv 命名也不构成所有权证据（SoC 继承表，yudi.dsc 仅覆盖2880x1800）。
+- 每段“UEFI阶段复用未证 / ABL保护未证”统一含义：无 ABL 内存图、无子系统启动时点、无 XPU/NS 映射属性、无运行时 FDT、无真机日志；在案材料（board-minimal-diff/board-memory/stock-dtb/hob-review/route-diff/sources/STATUS）均明示此二项未知，本轮无新增运行时证据。探针项一律只读描述符/日志元数据，不读安全区/转储内容、不试探性覆写。
+
+2. M1-M8 逐段
+
+[M1]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:19 {"HLOS 1", 0x808C0000, 0x00030000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M1 L19 HLOS 1 [0x808C0000,0x808F0000) size=0x30000=196608B (0.1875MiB) hits=3 union_overlap=0x30000=196608B 100.000% nonoverlap=0x0=0B 0.000%
+  /reserved-memory/tme_crash_dump_region@808a0000 full=[0x808A0000,0x808E0000) size=0x40000 no-map=yes inter=[0x808C0000,0x808E0000) size=0x20000=131072B seg%=66.667 region%=50.000
+  /reserved-memory/tme_log_region@808e0000 full=[0x808E0000,0x808E4000) size=0x4000 no-map=yes inter=[0x808E0000,0x808E4000) size=0x4000=16384B seg%=8.333 region%=100.000
+  /reserved-memory/uefi_log_region@808e4000 full=[0x808E4000,0x808F4000) size=0x10000 no-map=yes inter=[0x808E4000,0x808F0000) size=0xC000=49152B seg%=25.000 region%=75.000
+  union_intervals=[0x808C0000,0x808F0000)
+所有权证据：原厂三节点原文（stock报告:2922-2948）只有 no-map+reg：tme_crash_dump reg=<0x0 0x808a0000 0x0 0x40000>、tme_log reg=<0x0 0x808e0000 0x0 0x4000>、uefi_log reg=<0x0 0x808e4000 0x0 0x10000>；无 compatible、无 status、无所有者/生命周期字段。基线命名 HLOS 1 与相邻行 USB HLOS Shared(:17,Reserv)/XBL LOGS(:18,Reserv)显示静态表把同一 tme_crash_dump 后段改判 Conv，但无注释说明交接。MemoryPeim 未扣（见共同机制）。除节点名外，TME/UEFI 日志在 ABL 后仍写/仍需保留的证据：无。
+静态冲突结论：整段100%落三块 no-map 固定保留区并集，无一字节静态空隙；静态冲突成立且为全覆盖型。不能靠收缩本行救回任何子区间（静态口径下只能整行裁定）。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：ABL/UEFI 交接内存图与 HOB list 中 0x808A0000-0x80900000 的描述符类型/属性；运行时 FDT reserved-memory 三节点是否原样保留；固件日志中 TME/XBL/UEFI log 缓冲地址与是否在 ABL 阶段仍启用（只读描述符/日志元数据，不读崩溃转储内容）；NS 页表对该页的映射属性。
+
+[M2]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:20 {"RAM Partition", 0x808F0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M2 L20 RAM Partition [0x808F0000,0x80900000) size=0x10000=65536B (0.0625MiB) hits=1 union_overlap=0x4000=16384B 25.000% nonoverlap=0xC000=49152B 75.000%
+  /reserved-memory/uefi_log_region@808e4000 full=[0x808E4000,0x808F4000) size=0x10000 no-map=yes inter=[0x808F0000,0x808F4000) size=0x4000=16384B seg%=25.000 region%=25.000
+  union_intervals=[0x808F0000,0x808F4000)
+所有权证据：原厂 uefi_log_region@808e4000 原文仅 no-map+reg=<0x0 0x808e4000 0x0 0x10000>（stock:2940-2948），无 compatible/status。基线通用名 RAM Partition，无所有权注释；下邻 SMEM(:21,0x80900000,Reserv)与原厂 smem 边界吻合，唯本行起点切进 uefi_log 0x4000，呈边界错位。MemoryPeim 未扣。日志区 UEFI 阶段是否仍活：无证据。
+静态冲突结论：静态冲突成立，局部型：前25%撞 no-map，后75%（0xC000）与39固定区无交集。后段“无固定交集”不等于可用——动态池/运行时 DRAM/ABL 占用未覆盖。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：同 M1 的日志缓冲实际起止/启用状态；ABL 内存图 0x808E4000-0x80900000 描述符；运行时 FDT uefi_log reg 是否被 ABL 改写；后段 0x808F4000-0x80900000 在 ABL 图中的类型。
+
+[M3]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:23 {"HLOS 2", 0x80C00000, 0x02F00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M3 L23 HLOS 2 [0x80C00000,0x83B00000) size=0x2F00000=49283072B (47.0000MiB) hits=1 union_overlap=0x2F00000=49283072B 100.000% nonoverlap=0x0=0B 0.000%
+  /reserved-memory/cdsp_secure_heap_region@80c00000 full=[0x80C00000,0x85200000) size=0x4600000 no-map=yes inter=[0x80C00000,0x83B00000) size=0x2F00000=49283072B seg%=100.000 region%=67.143
+  union_intervals=[0x80C00000,0x83B00000)
+所有权证据：原厂 cdsp_secure_heap_region@80c00000 原文仅 no-map+reg=<0x0 0x80c00000 0x0 0x4600000>（stock:2967-2975），无 compatible/status。基线把该保留区切三行：HLOS 2 Conv(:23)+LPASS_NPU Reserv(:24,0x83B00000+0xF00000)+ADSP RPC Reserv(:25,0x84A00000+0x800000)，三行并集恰等于 cdsp_secure_heap 全区——即静态表知其边界却把前47MiB判 Conv，无注释依据。本段另含 0x83300000 x0 固定槽（第3节独立阻）。CDSP 安全堆启用时点/NS 可达性：无证据。
+静态冲突结论：整段100%在单块 no-map 安全堆内，全覆盖型静态冲突；且入口代码在 MemoryPeim 之前就向段内 0x83300000 写8B（不是“可能被分配”，是无条件写）。八段中与 M6 并列最高风险。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：ABL 阶段 CDSP 子系统是否已加载/启动（PIL/子系统日志元数据）、secure heap 的 XPU/保护描述与 NS 映射属性（不读安全堆内容）；ABL 内存图与运行时 FDT 对 0x80C00000-0x85200000 的描述；x0 槽地址在 ABL 图中的类型；若探针环境允许，记录写入前该页是否 NS 可写（只报属性/异常类型，不试探性覆写安全区）。
+
+[M4]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:27 {"HLOS 3", 0x8E400000, 0x10C00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M4 L27 HLOS 3 [0x8E400000,0x9F000000) size=0x10C00000=281018368B (268.0000MiB) hits=2 union_overlap=0x10C00000=281018368B 100.000% nonoverlap=0x0=0B 0.000%
+  /reserved-memory/mpss_region@8bc00000 full=[0x8BC00000,0x9EE00000) size=0x13200000 no-map=yes inter=[0x8E400000,0x9EE00000) size=0x10A00000=278921216B seg%=99.254 region%=86.928
+  /reserved-memory/cvp_region@9ee00000 full=[0x9EE00000,0x9F500000) size=0x700000 no-map=yes inter=[0x9EE00000,0x9F000000) size=0x200000=2097152B seg%=0.746 region%=28.571
+  union_intervals=[0x8E400000,0x9F000000)
+所有权证据：原厂 mpss_region@8bc00000 仅 no-map+reg=<0x0 0x8bc00000 0x0 0x13200000>、cvp_region@9ee00000 仅 no-map+reg=<0x0 0x9ee00000 0x0 0x700000>（stock:3057-3074），均无 compatible/status。基线 PIL Reserved(:26,0x85200000+0x9200000,Reserv)止于0x8E400000，恰把 mpss 前段划保留、后段改名 HLOS 3 Conv，无注释说明 modem 镜像实际占用小于保留区。modem/CVP 在 ABL 阶段启动状态：无证据。
+静态冲突结论：整段100%被 mpss+cvp 两块 no-map 无缝覆盖，全覆盖型；268MiB 是八段中全覆盖面积最大者。静态口径无可救子区间。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：ABL/XBL 日志中 MPSS、CVP 的 PIL 加载/启动时点与镜像实际占用范围（段表元数据）；ABL 内存图 0x8BC00000-0x9F500000 描述符；运行时 FDT 两节点 reg 是否缩减；子系统重启/关机状态寄存器或固件状态接口的只读值。
+
+[M5]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:33 {"RAM Partition", 0x9F5D0000, 0x00027000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M5 L33 RAM Partition [0x9F5D0000,0x9F5F7000) size=0x27000=159744B (0.1523MiB) hits=1 union_overlap=0x27000=159744B 100.000% nonoverlap=0x0=0B 0.000%
+  /reserved-memory/camera_region@9f500000 full=[0x9F500000,0x9FD00000) size=0x800000 no-map=yes inter=[0x9F5D0000,0x9F5F7000) size=0x27000=159744B seg%=100.000 region%=1.904
+  union_intervals=[0x9F5D0000,0x9F5F7000)
+所有权证据：原厂 camera_region@9f500000 仅 no-map+reg=<0x0 0x9f500000 0x0 0x800000>（stock:3075-3083），无 compatible/status。基线语境更重：UEFI FD2(:28,BsData,WRITE_BACK)全在 cvp 内，SEC Heap/CPU Vectors/MMU PageTables/UEFI Stack(:29-32,BsData)、本行、Log Buffer/Info Blk/Sched Resv Bckup(:34-36)全在 camera 内，Sched Heap(:37)跨 camera/adsp，FV Region(:38)在 adsp 内（在案45行求交原文）。即整个 UEFI 早期区 0x9F000000-0xA0000000 都压在原厂 no-map 上，本行只是其中唯一 Conv。camera 区 UEFI 阶段可复用证据：无（相机子系统通常晚启动只是常识推测，不作证据）。
+静态冲突结论：整段100%在 camera no-map 内，全覆盖型；但裁定不能只看本行0x27000——若 camera/cvp 不可复用，栈/页表/SEC heap/FD2 一并失去落点，是底座级问题而非一行问题。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：ABL 内存图 0x9EE00000-0xA0000000 全部描述符；CVP/camera 子系统在 ABL 阶段启动状态与 PIL 日志；ABL 自身 UEFI 栈/堆/页表实际地址（固件日志/HOB）；运行时 FDT camera/cvp reg；帧缓冲/splash 是否与该段有关（静态 splash 在0xB8000000，不在此段，须运行时确认）。
+
+[M6]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:39 {"DXE Heap", 0xA0000000, 0x0EB00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M6 L39 DXE Heap [0xA0000000,0xAEB00000) size=0xEB00000=246415360B (235.0000MiB) hits=5 union_overlap=0x35C0000=56360960B 22.872% nonoverlap=0xB540000=190054400B 77.128%
+  /reserved-memory/adsp_region@9fd00000 full=[0x9FD00000,0xA2E00000) size=0x3100000 no-map=yes inter=[0xA0000000,0xA2E00000) size=0x2E00000=48234496B seg%=19.574 region%=93.878
+  /reserved-memory/xbl_ramdump_region@a6b80000 full=[0xA6B80000,0xA6E00000) size=0x280000 no-map=yes inter=[0xA6B80000,0xA6E00000) size=0x280000=2621440B seg%=1.064 region%=100.000
+  /reserved-memory/xbl_sc_region@a6e00000 full=[0xA6E00000,0xA6E40000) size=0x40000 no-map=yes inter=[0xA6E00000,0xA6E40000) size=0x40000=262144B seg%=0.106 region%=100.000
+  /reserved-memory/global_sync_region@a6f00000 full=[0xA6F00000,0xA7000000) size=0x100000 no-map=yes inter=[0xA6F00000,0xA7000000) size=0x100000=1048576B seg%=0.426 region%=100.000
+  entry40/ramoops full=[0xA7000000,0xA7400000) size=0x400000 no-map=no inter=[0xA7000000,0xA7400000) size=0x400000=4194304B seg%=1.702 region%=100.000
+  union_intervals=[0xA0000000,0xA2E00000) [0xA6B80000,0xA6E40000) [0xA6F00000,0xA7400000)
+所有权证据：原厂 adsp/xbl_ramdump/xbl_sc/global_sync 四节点均仅 no-map+reg（stock:3084-3110、2883-2891），无 compatible/status；entry40 ramoops 原文 /fragment@27/__overlay__/ramoops@0xa7000000 { compatible="ramoops"; reg=<0x00 0xa7000000 0x00 0x400000>; console-size=<0x200000>; pmsg-size=<0x200000>; }（stock:3495），无 no-map，基 DTB 另有动态 ramoops_region compatible="ramoops" mem-type=<0x2>（stock:3458-3471）。基线 PcdUefiMemPoolBase=0xA0000000/Size=0x0EB00000（sm8475.dsc:41-42）与本行同源；Pi.c:61-76 UefiMemoryBase=pool 基址、HobConstructor((VOID*)UefiMemoryBase,...)、StackBase=base+size-StackSize——HOB list 起点 0xA0000000 本身就在 adsp 交集 [0xA0000000,0xA2E00000) 内，属无条件使用而非分配概率问题。ADSP 启动时点、xbl ramdump/sc、global_sync、ramoops 在 UEFI 阶段所有权：均无证据。
+静态冲突结论：静态冲突成立，局部但要害型：并集22.872%，且含 pool/HOB 起点与五块区（四 no-map+ramoops）；77.128% 无固定交集不等于 pool 可用（动态池/ABL 占用未覆盖，且 pool 连续性被三段交集切断）。禁止猜新 pool 基址/大小。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：ABL 内存图/HOB list 中 0x9FD00000-0xAEB00000 描述符与 ABL 自身堆/HOB 实际地址；ADSP PIL 加载时点/占用；xbl_ramdump/xbl_sc/global_sync 在 ABL 图中的类型与保护属性；ramoops 是否已被 ABL/XBL 写入或登记（只读元数据/日志，不读 pmsg 内容）；动态池运行时落点（运行时 FDT reserved-memory 全表）。
+
+[M7]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:54 {"RAM Partition", 0xDD900000, 0x03700000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M7 L54 RAM Partition [0xDD900000,0xE1000000) size=0x3700000=57671680B (55.0000MiB) hits=3 union_overlap=0xB00000=11534336B 20.000% nonoverlap=0x2C00000=46137344B 80.000%
+  /reserved-memory/qheebsp_reserved_region@e0000000 full=[0xE0000000,0xE0600000) size=0x600000 no-map=yes inter=[0xE0000000,0xE0600000) size=0x600000=6291456B seg%=10.909 region%=100.000
+  /reserved-memory/cpusys_vm_region@e0600000 full=[0xE0600000,0xE0A00000) size=0x400000 no-map=yes inter=[0xE0600000,0xE0A00000) size=0x400000=4194304B seg%=7.273 region%=100.000
+  /reserved-memory/hyp_reserved_region@e0a00000 full=[0xE0A00000,0xE0B00000) size=0x100000 no-map=yes inter=[0xE0A00000,0xE0B00000) size=0x100000=1048576B seg%=1.818 region%=100.000
+  union_intervals=[0xE0000000,0xE0B00000)
+所有权证据：原厂 qheebsp_reserved/cpusys_vm/hyp_reserved 三节点均仅 no-map+reg（stock:3111-3137），无 compatible/status；紧邻 trust_ui_vm_region@e0b00000 只有 no-map、无 reg（16动态/无固定 reg 之一，stock:3138-3140），其运行时落点可能再压本段尾/邻区，静态不可求交。基线 TZApps Reserved(:53,HobOnlyNoCacheSetting)止于0xDD900000、Display Reserved(:55)始于0xE1000000，中间整行 Conv 无注释。hypervisor/QHEE 驻留证据：节点名之外无；但 hyp_region@80000000 等多处 hyp 命名与基线 Hypervisor/HYP RESERVED 行显示两边都承认 hyp 存在，唯本段三区未被基线承认。
+静态冲突结论：静态冲突成立，局部型：尾部20.000%（0xE0000000-0xE0B00000）三块 no-map 无缝；前80% 无固定交集不等于可用（trust_ui_vm 无 reg 节点+动态池未覆盖）。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：ABL 内存图 0xDD900000-0xE1000000 描述符与保护属性；运行时 FDT trust_ui_vm_region 是否被填充 reg 及三节点 reg；hypervisor 驻留/VM 状态的固件日志元数据；NS 页表对 0xE0000000-0xE0B00000 的映射（不读 hyp/VM 内容）。
+
+[M8]
+原覆盖范围（原行）：PlatformMemoryMapLib.c:57 {"RAM Partition", 0xE3401000, 0x5CBFF000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN}
+类型/属性：AddMem / SYS_MEM(=EFI_RESOURCE_SYSTEM_MEMORY) / SYS_MEM_CAP / Conv(=EfiConventionalMemory) / WRITE_BACK_XN（WRITE_BACK_XN 宏=WRITE_BACK，见第1节）
+脚本复算（原样输出）：
+M8 L57 RAM Partition [0xE3401000,0x140000000) size=0x5CBFF000=1556082688B (1483.9961MiB) hits=6 union_overlap=0x190D000=26267648B 1.688% nonoverlap=0x5B2F2000=1529815040B 98.312%
+  /reserved-memory/trust_ui_vm_qrtr@e55f3000 full=[0xE55F3000,0xE55FC000) size=0x9000 no-map=yes inter=[0xE55F3000,0xE55FC000) size=0x9000=36864B seg%=0.002 region%=100.000
+  /reserved-memory/trust_ui_vm_vblk0_ring@e55fc000 full=[0xE55FC000,0xE5600000) size=0x4000 no-map=yes inter=[0xE55FC000,0xE5600000) size=0x4000=16384B seg%=0.001 region%=100.000
+  /reserved-memory/trust_ui_vm_swiotlb@e5600000 full=[0xE5600000,0xE5700000) size=0x100000 no-map=yes inter=[0xE5600000,0xE5700000) size=0x100000=1048576B seg%=0.067 region%=100.000
+  /reserved-memory/tz_stat_region@e8800000 full=[0xE8800000,0xE8900000) size=0x100000 no-map=yes inter=[0xE8800000,0xE8900000) size=0x100000=1048576B seg%=0.067 region%=100.000
+  /reserved-memory/tags_region@e8900000 full=[0xE8900000,0xE9B00000) size=0x1200000 no-map=yes inter=[0xE8900000,0xE9B00000) size=0x1200000=18874368B seg%=1.213 region%=100.000
+  /reserved-memory/qtee_region@e9b00000 full=[0xE9B00000,0xEA000000) size=0x500000 no-map=yes inter=[0xE9B00000,0xEA000000) size=0x500000=5242880B seg%=0.337 region%=100.000
+  union_intervals=[0xE55F3000,0xE5700000) [0xE8800000,0xEA000000)
+所有权证据：原厂六节点：trust_ui_vm_qrtr/vblk0_ring/swiotlb、tz_stat、tags、qtee 均 no-map+reg（stock:3141-3200）；其中 vblk0_ring 另有 gunyah-label=<0x11>、swiotlb gunyah-label=<0x12>（在案原文），是 VM 所有权的直接文本证据；其余无 compatible/status。基线 Apps Hob(:56,0xE3400000+0x1000,Reserv)后整行 Conv 至0x140000000，无注释。TZ/QTEE 驻留与 NS 可达性：节点名/gunyah-label 之外无运行时证据。
+静态冲突结论：静态冲突成立，散布型：并集仅1.688% 但六块全 no-map 且含 TZ/QTEE/TrustUI VM，比例小不等于风险小——Conv 分配器可把页分到任一子区间。本行跨4GiB 边界（见下），98.312% 无固定交集更不等于可用：真实 DRAM 上限未知（/memory 全零）、动态池 alloc-ranges 多区可落此段。
+UEFI阶段复用：未证。ABL保护/搬移：未证。
+真机探针项：只读探针：运行时 /memory 全部 reg 段与 DRAM 总量/上限；ABL 内存图 0xE3401000-0x140000000 描述符（尤其0x100000000上下是否连续 DRAM）；运行时 FDT 六节点+动态池实际 reg；TZ/QTEE/TrustUI VM 保护属性与 NS 映射（不读安全内容）；DTB/initrd/kernel 实际落点是否在此段。
+
+M8 超4GB 核原行（单列）：:57 base 0xE3401000 + length 0x5CBFF000 = 0x140000000，脚本验算 below4G=0x1CBFF000、above4G=0x40000000（即4GiB 边界0x100000000 以上整1GiB）。:60 [0x140000000,0x180000000) 与 :61 [0x180000000,0x280000000) 与 M8 无缝相接（contiguous=True），三行并集 [0xE3401000,0x280000000) 全 AddMem Conv、无容量门控；表尾0x280000000 亦超出 PcdSystemMemory [0x80000000,0x17DFA0000)（sm8475.dsc:26-27，0x80000000+0xFDFA0000），MemoryPeim 在案源码未见按 PCD/DRAM 裁剪。:60/:61 与39固定区 0 交集（脚本输出见第4节），但真实 DRAM 是否到0x140000000/0x180000000/0x280000000 静态全无证据——这是比固定区交集更大的未证项，盲审须与 M8 一并裁。
+
+3. 固定槽 0x83300000 独立阻（不猜替代地址）
+- 原行：ModuleEntryPoint.S:30-31 mov x10, FixedPcdGet64 (PcdDeviceTreeStore); str x0, [x10] // oh my fdt（b8aa5b0e…，本轮专机复核）；sm8475.dsc:51 gSimpleInitTokenSpaceGuid.PcdDeviceTreeStore|0x83300000（d2b889c9…）。随即清 x0/x1；FdtParserLib.h:46 再从槽读。
+- 脚本复算：
+SLOT L0 PcdDeviceTreeStore 8B [0x83300000,0x83300008) size=0x8=8B (0.0000MiB) hits=1 union_overlap=0x8=8B 100.000% nonoverlap=0x0=0B 0.000%
+  /reserved-memory/cdsp_secure_heap_region@80c00000 full=[0x80C00000,0x85200000) size=0x4600000 no-map=yes inter=[0x83300000,0x83300008) size=0x8=8B seg%=100.000 region%=0.000
+  union_intervals=[0x83300000,0x83300008)
+  槽在 cdsp_secure_heap 与 M3 内偏移同为0x2700000，距 M3 尾0x800000。
+- 定性：MemoryPeim/HOB 之前无条件8B 写 no-map 安全堆，且该页同时被 M3 标 Conv（DXE 分配可再覆写槽值）。NS 可写性、CDSP 是否已占用、ABL 是否保护均未证。硬阻塞独立成立：最小补丁不得沿用、不得猜替代地址；替代保存位置只能由原厂/ABL/真机证据裁定（board-minimal-diff U08）。
+
+4. 边界项
+- FD 0 交集（脚本原样）：
+FD L50 UEFI FD [0xCE000000,0xD0000000) size=0x2000000=33554432B (32.0000MiB) hits=0 union_overlap=0x0=0B 0.000% nonoverlap=0x2000000=33554432B 100.000%
+  基线 :50 {"UEFI FD", 0xCE000000, 0x02000000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK}。正证据范围仅限：静态39固定区不撞。不证明动态池不撞、ABL 实际装载地址相同、FD 扩容后仍安全、该段真实 DRAM 存在或 NS 可用。
+- :60/:61（脚本原样）：
+L60 L60 RAM Partition [0x140000000,0x180000000) size=0x40000000=1073741824B (1024.0000MiB) hits=0 union_overlap=0x0=0B 0.000% nonoverlap=0x40000000=1073741824B 100.000%
+L61 L61 RAM Partition [0x180000000,0x280000000) size=0x100000000=4294967296B (4096.0000MiB) hits=0 union_overlap=0x0=0B 0.000% nonoverlap=0x100000000=4294967296B 100.000%
+- 16动态池未覆盖：trust_ui_vm_region@e0b00000（仅 no-map）+15 shared-dma-pool/ramoops 类（sp/linux,cma/va_md/user_contig/qseecom/non_secure_display/demura_heap/qseecom_ta/cnss_wlan/audio_cma/adsp_heap/sdsp/cdsp_eva/ramoops_region/mem_dump，附录 DYNAMIC 原文），多区 alloc-ranges 覆盖低4GiB 或0x100000000 以上、size 0x400000-0xA400000；运行时落点可压 M1-M8/:60/:61/FD 任一处，静态不可求交。
+- “12G附加行”更正：不存在（见结论）。在案 board-memory/STATUS 的“12G 附加行未覆盖”应由盲审按本件全文件证据改判为“无容量门控行、45 DDR 行全量、:60/:61 无条件大 RAM 未裁定”；本件不改 STATUS。
+- /memory 全零：见第1节；真实 DRAM 段/总量/上限、DTB/initrd/kernel/GOP 实际落点、MMU/MAT/最终图全未知。splash [0xB8000000,0xBAB00000) 含 disp_rdump、基线 HYP RESERVED 覆盖，不在 M1-M8 内，GOP 另账。
+- 非 Conv 邻区提醒：FD2/SEC heap/栈/页表/Sched/FV 等 BsData/RtData 压 cvp/camera/adsp（M5/M6 语境），LPASS_NPU/ADSP RPC 在 cdsp_secure_heap 内但标 Reserv——盲审裁 M3/M5/M6 时须连带看，不可只删 Conv 行就宣称内存图干净。
+
+5. 逐段结论表
+段 | 原行 | 大小 | 固定区并集交集 | 占段 | 形态 | 裁定状态
+M1 HLOS 1 | :19 | 0x30000 | 0x30000 (3区) | 100.000% | 全覆盖 | 未裁定，UEFI复用/ABL保护未证
+M2 RAM | :20 | 0x10000 | 0x4000 (1区) | 25.000% | 边界错位 | 未裁定，同上
+M3 HLOS 2 | :23 | 0x2F00000 | 0x2F00000 (1区) | 100.000% | 全覆盖+no-map槽无条件写 | 未裁定，同上；槽独立阻
+M4 HLOS 3 | :27 | 0x10C00000 | 0x10C00000 (2区) | 100.000% | 全覆盖 | 未裁定，同上
+M5 RAM | :33 | 0x27000 | 0x27000 (1区) | 100.000% | 全覆盖+早期区连带 | 未裁定，同上
+M6 DXE Heap | :39 | 0xEB00000 | 0x35C0000 (5区) | 22.872% | 局部要害，HOB起点在adsp内 | 未裁定，同上
+M7 RAM | :54 | 0x3700000 | 0xB00000 (3区) | 20.000% | 尾部无缝 | 未裁定，同上
+M8 RAM | :57 | 0x5CBFF000 | 0x190D000 (6区) | 1.688% | 散布+跨4GiB+DRAM上限未知 | 未裁定，同上
+（表内数均出自第2节脚本输出。）
+硬阻塞：M1-M8 逐段所有权（U09-U16）、0x83300000 槽（U08）、:60/:61 无条件大 RAM 与真实 DRAM 上限、16动态池运行时落点、FDT/initrd 保留（MemoryPeim 未扣）。任一未裁定前，内存图不得宣称安全、不得以删行/缩行猜测值试编成集成结论。认证/身份/真实验根另账。
+
+6. 实际命令、退出码、关键哈希
+[A] ls/find/wc 定位必读文件；read board-minimal-diff.txt、board-integration-memory-20261210.txt 全文  rc=0
+[B] grep -n PlatformMemoryMapLib/MemoryPeim/PrePi/... unixnu-hob-memory-review-20261210.txt; sed -n '1,70p;200,430p;500,575p;645,665p' 同文件  rc=0
+[C] grep/sed stock-dtb-source-evidence-20261210.txt:2827-3201,3458-3510（/memory、reserved 原文、entry40）；grep route-dependency-diff/board-integration-sources/STATUS.md 内存相关段  rc=0
+[D] [REDACTED_PATH] 'wsl.exe -e bash -s'（stdin 只读脚本：cd /root/fwbuild/edk2-msm; sha256sum+wc+nl -ba PlatformMemoryMapLib.c 全文件; grep 宏）rc=0；第二轮同法 sha256sum .h/MemoryInitPeiLib.c/ModuleEntryPoint.S/sm8475.dsc + nl -ba .h + grep PCD + sed 入口 + grep -c MemxG  rc=0（其中 grep -c -E 'Mem(4|6|8|10|12)G' 输出0、grep_rc=1；grep -c AddMem=42）
+[E] python3 /tmp/yudi-m1m8/calc.py  rc=0（解析附录39固定区、断言 end-start=size、M1-M8/:60/:61/FD/槽求交+并集+比例；checks 原样：
+M8 end-4GiB(0x100000000)=0x40000000 below4G=0x1CBFF000 above4G=0x40000000
+L60=[0x140000000,0x180000000) L61=[0x180000000,0x280000000) contiguous_M8_L60_L61=True
+DDR rows lines10-40,46-57,60-61 = 45; PcdSystemMemory [0x80000000,0x17DFA0000)
+slot offset in cdsp_secure_heap=0x2700000 in M3=0x2700000 M3end-slot=0x800000
+pool Pcd 0xA0000000+0xEB00000 end=0xAEB00000 ==M6 True）
+[F] sha256sum 七份在案输入  rc=0
+    board-minimal-diff 6d7f8bb0067e4c40ff9b7e273aa88e33f657b70c9e7a51e8a2a614beae34073f
+    board-integration-memory cadae10a5729157088197efa7c566a58d3e7d4f9dc077b538951ae5f186ac687
+    stock-dtb-source b8585ea3f3d0c124b712a7d900fe7152d04eb9abeae8e92a9f45b1cd429d3498
+    unixnu-hob-memory-review e2e2a82a46551cd8761e29cacbdcb5b2358e39b0d2403d30e147cba79716cc17
+    route-dependency-diff b24d16afe2d540ff47ea90b80ea8743839dec58fa4443c20e8780d0274b4d1fd
+    board-integration-sources 698fce87ae2f672c3a808a6bd48e2bd7a7d9608a0bdb61f709b96c6323f5eb14
+    rental-day/STATUS.md 82e621b6a38c8c8a4aa0f4738efe05e8c667ad0b7909dd5e0c7ae7231b64ffcb（只读，未改）
+    专机原文件 PlatformMemoryMapLib.c 9c4f247ccf769c2bbecce418c382ee431226d538cc46fedefb5cf1880045f34d / .h 7437fe1e31280cf52eb66b4b96090fc5de5f17c37a6f32ee1076a1d2577e8e72 / MemoryInitPeiLib.c 6e11bffaefb25a38e7a83463c85b096e1c051fb5228f5d278cb04e8e5af5f5a2 / ModuleEntryPoint.S b8aa5b0e1a3995ce50b32705e5bbbd4104499900cd8ee41b9fb931aa21612c63 / sm8475.dsc d2b889c9325b4f937675b6f65bd37e1ce4b4a020fa7d50a995e39a76b6b0f0e3
+
+未试编，未改基线/STATUS，未发 PR，可刷镜像 0/1，DO NOT BOOT 保留。

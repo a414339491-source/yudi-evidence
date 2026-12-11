@@ -1,0 +1,53 @@
+唯一 yudi macOS board 候选、加载链与最小停点（2026-12-10）
+口径：Dot PR #2 帖 7587671908（承 7587652964：准备材料12、现场10、待裁定9，上下文仍0/3，不记构建实跑，不扩表）。隔离草案加只读追踪：锁定源码只作纯文本读取，未运行锁定入口或其中任何代码；静态检查为自有脚本。不生成密钥/正式策略，不改冻结脚本/配置，不代填策略/身份/他机板级值，不上传二进制/身份/系统卷/DTB 本体，不 zip，不续租、不连 Pad。正式双件0/2、六接口0/6、可刷0/1，DO NOT BOOT。
+
+结论
+- 隔离候选已落：board 本地12键 + defconfig 6键，结构静态检查12/12，默认模式 fail-closed rc=2。97行冻结、不重算完成率；候选只落形状，不定版、不入 device 仓、不可构建。
+- 停点分两账：解析停点有（status --json 最小；defconfig 与 release --no-deps --check 次之，均不生成正式产物）；bootstrap 上下文停点没有——锁定入口无只-bootstrap 开关，bootstrap 内嵌 kernel.build 后无条件继续归档+完整构建+prelink。把跑完整 build kernel 说成纯准备不成立。
+- 更硬一层：候选声明 root_policies 后，cmd_build 的 kernel.preflight 在 bootstrap 之前就查真实策略；缺头/锚/verification 时连上下文都到不了。真实验根前置与目标头/API 证明要独立，须裁定证明做法，不许靠删声明或另造第二块 board 绕。
+
+一、候选已填/缺件
+已填 board 本地12键：schema_version=2；board.name/soc/soc_source/os_profile=macos-27.3-26C5035r（基底形态供评审，T1 基底 vs os_overrides 仍待裁定）；device_tree.include_dirs；kernel.defconfig=yudi_macos_defconfig；config_fragments 三件（arch common/soc sm8475/os macos，列表替换 arch 默认故全名，文件纯 stat 在位）；kernel.archives 单一草案入口形状（不完整，见下）；payload.root_policies 声明形状；package.unixnu；package.defconfig 映射。
+profile 提供键不重复抄：os arch/xnu/target、ipsw、root UUID/SHA、userdata.windows 顺序、prelink、adt profile 段由 profiles.py 合并（arch->soc->os->device，dict 深合并、list/标量后写替换）。
+defconfig 6键（97行有依据者）：BUILD_ARCHIVES、CRYPTO_BOOTSTRAP="source"（defconfig 最后读，后写覆盖 macos prelinked）、KERNEL_CHAINED_FIXUPS、OWNER_DATA_MOUNT、OWNER_DATA_VOLUME_UUID（冻结键，值不复述）、ARMCPU_NO_PLATFORM_SLEEP。片段另给 CORECRYPTO14 等；NATIVE_AES 保持未设置。
+缺件 fail-closed 明示（注释+检查器 rc=2）：kit；components 闭包——注意 soc.toml include=[] 在合并中替换 arch 的 ArmDTPlatform/ArmCpu/XnuPrelink，board 不填等于空闭包、不是 arch 默认；patch_series yudi runtime 系列（只继承 arch+os 不完整）；device_tree.source；archives 全部闭包（现单条草案脚本未装 {tree}/scripts，preflight 必拒）；provider 类 CONFIG（SOURCE_STORAGE/TABLES、OWNER_ROOT_*、NATIVE_RAM_BLOCK、EXTRA_LD_ARCHIVES、DT_PANIC_REGION、OWNER_CACHE_*、BOOT_MANIFEST、UNION_SYSTEMOS 不默认带入）；真实策略头/锚/verification/窗口集；SourceStorage/Binding/UFS验根/RamBlock store/runtime补丁/TrustCache；Xcode 环境、卷输入；仅组包账 payload/ADT身份B-C/userdata几何/表/runtime/firmware/bootimg/HOB-GOP/core入卷全未填。
+
+二、可追踪链 13 跳（锁定 core f383c9fa，纯文本行号）
+1 入口 unixnu 脚本 -> scripts/unixnu/cli.py main():362；parser():55，common() -D/--os/--out 等:17-51。
+2 Context(args) config.py:118-143：device/board.toml 必需:128-130，schema2 -> profiles.load(allow_fetch 仅 fetch/tree/build/defconfig/release):143。
+3 profiles.load profiles.py:38-72：soc_source/os_profile 必需:41-45，resolve_soc（feeds.py:275，未缓存且不许 fetch 即拒:295-296），arch/soc/os/device 四文件 merge:56-59，os_overrides/remove:62-71。
+4 defconfig 选定 config.py:151-172：CLI名/package.defconfig/记忆/kernel.defconfig，缺即拒:164-165；work=out/yudi/<os>/<defconfig去后缀>。
+5 cmd_defconfig cli.py:116-140：config_fragments 逐件 resolve_path+parse_config，device defconfig 最后，写 .config+state；片段缺即拒。
+6 cmd_fetch/prepare cli.py:142-156/106-114：submodules、feeds.resolve、git fetch 钉住源、tree.assemble。
+7 cmd_build cli.py:159-178：need_config -> prepare(steps) -> kernel.preflight（kernel 步）。
+8 kernel.preflight kernel.py:196-222：archive_plan 脚本与 component source_files 在位检查，缺即 Error；后 root_policies.prepare:220-221。
+9 root_policies.prepare root_policies.py:52起：root_policies+[root]+windows 齐时逐窗 validate（544B头/395B锚/verification/同锚），缺/不符即拒；无声明才静默跳过:53-54（候选已声明，不走静默）。
+10 kernel.build kernel.py:239-265：工具链门、xnu_env:17（CONFIG_XNU_*，{tree}展开）、version_env:29（profile xnu/target/root）、patches.prepare:258（plan+clone+apply，patches.py:14/37）。
+11 bootstrap kernel.py:266-280：startup.o.json 或 Kernel.framework 头缺时 XNU_BOOTSTRAP=1 跑 baseline 脚本，停链接也只要求记录。
+12 无条件续跑 kernel.py:282-289：prepare-storage-headers（若 refer 在）、build_archives:288（167起，读同次记录）、完整 baseline:289。
+13 cli.py:194-195：kernel.build 返回后立即 kernel.prelink。正式双件在此之后才谈，本件未跑。
+
+三、最小停点判定
+有（解析账，不生成正式产物）：
+- 最小 status --json（cli.py:85-86/255-285）：Context allow_fetch=False、command=status 不写 state（config.py:175-176），feeds.resolve+patches.plan（只读文件存在性）后打印 JSON 返回。前置：soc 已缓存、patch series 文件齐；候选当前 patch_series 只继承 arch+os，实跑资格未证、本件未运行锁定入口。
+- defconfig（cli.py:116-140）：只写 .config+state，不 fetch 构建源（soc 未缓存时 Context 可 fetch soc，allow_fetch=True）。
+- release --no-deps --check（cli.py:316-341）：defconfig+resolve+plan 后 return:339-341，在任何 build 步之前；默认无 --no-deps 会先 fetch+IPSW，不作最小停点推荐。
+没有（上下文账）：cli.py 无 bootstrap/only/stop 开关（--check 只在 release 解析段，--dry-run 只管 userdata:47）；kernel.py:272-289 bootstrap 后无返回分支。且 preflight（第8-9跳）在 bootstrap 前：候选缺 archive 脚本先拒，补齐脚本后缺真实策略再拒。故「不生成正式产物又拿到同次记录/生成头」的锁定入口停点不存在；做法须裁定（改驱动不在本件权限、冻结脚本不动、完整构建不冒充准备、无锚证明口径 T4/T3 合并裁定）。
+
+文件
+- board.toml.candidate 2578 B SHA-256 7c612e6eeaabb2ce7e9fa8dced5b729c8bbf700b100202c663fe4dbb18c1da9f
+- configs/yudi_macos_defconfig 798 B SHA-256 b96ad5b4e518e4ea4cf711057b302217bb8ad91805db70b462d87fc122bd3239
+- check_board_candidate.py 2352 B SHA-256 59f4f59f7fc2c02b2e6d7798e2311d1bb62a31c4d8afd8fcece8808592af04ea
+- static-check.log 467 B 2649aacf…；fail-closed.log 629 B 2d300c51…
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587652964 7587671908 [exit0] 12/10/9、0/3、先锁board与停点
+$ cat Mac准备单/97行/存储入口消费方/目标上下文/STATUS [exit0]
+$ 纯文本读 cli.py/config.py/profiles.py/kernel.py/root_policies.py/patches.py/feeds.py/profile.toml/arch+soc+os片段/device board.toml [exit0] 行号见链；未运行其中代码
+$ python3 check_board_candidate.py --structural [exit0] STRUCTURAL=12/12
+$ python3 check_board_candidate.py [exit2] FIRST_ERROR fail-closed missing
+$ sha256sum 候选五件 [exit0] 见上
+
+尚未验证：锁定入口实跑（status/defconfig/check 均未跑）、soc 缓存形态下解析、合并 .config 实物、bootstrap/同次记录/生成头、独立编译、正式策略、双件、运行，均为0。
+是否需要启帆批准：本隔离候选不需要；board 形态/定版、闭包、停点做法与无锚证明、窗口集、正式策略、租机/构建另按门槛。
+正式双件0/2、六接口0/6、可刷镜像0/1，DO NOT BOOT 保留。

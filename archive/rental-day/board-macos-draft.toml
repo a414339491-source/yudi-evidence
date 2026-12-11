@@ -1,0 +1,157 @@
+# ============================================================================
+# yudi macOS 板级配置草稿（board-macos-draft.toml）
+# 状态：草稿 / DRAFT —— 不是可运行的 board.toml，不得改名后直接喂生成器，
+# 不可直接用于生成 ADT。缺项保持未填写，未填项一律不许以猜测值补齐。
+# 口径：Dot 帖 7535081411（PR #2）——离线整理字段与证据出处，已证实部分列入，
+# 缺项保持未填写；不把 Mac/iPad 目标身份或高通 SoC 型号当作 chip_id 值，
+# 不借用、编造或披露设备种子。
+# 整理日期：2026-12-09。整理方：Muse（离线，只读核查，未生成任何 ADT）。
+#
+# 证据源缩写：
+# [core] UniXNU core f383 快照 archive/stage/zips/UniXNU.zip
+# （SHA-256 407b5c9319352bb7cab4de53f3c43d7e8336cabc4b57b58f865f4b0b51f7c42e）
+# [dev] 设备仓 [REDACTED_PATH] @ 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17
+# [sim] archive/rental-day/board-sim-v2.toml（写入器/模拟包配置，非 board.toml）
+# 每个字段按「用途 / 状态 / 值或缺的依据 / 出处」四项注释。
+# ============================================================================
+
+# --- 顶层 -------------------------------------------------------------------
+# schema_version
+# 用途：生成器格式选择；==2 时 payload 步走 devicetree.generate() 的 DTS 路径。
+# 状态：已证实。
+# 出处：[core] scripts/unixnu/payload.py L172、L219（schema_version == 2 分支）；
+# [dev] board.toml L1 同为 2（结构参照）。
+schema_version = 2
+
+[board]
+# name
+# 用途：板标识。状态：已证实。
+# 出处：[dev] board.toml L4 name = "yudi"；rental-day 既有材料一致。
+name = "yudi"
+# soc / soc_source
+# 用途：SoC 平台标识（board 元数据，供 soc: 前缀解析等使用）。
+# 状态：已证实（值照 [dev] 现行记录）。注意：这是 SoC 型号标识，
+# 与 [payload.adt] chip_id 是两个字段，绝不互填（Dot 帖明示）。
+# 出处：[dev] board.toml L5–L6。
+soc = "SM8475"
+soc_source = "sm8475"
+# os_profile
+# 用途：指向合并的 OS profile；顶层 [adt] 平台表与 [payload.adt]
+# root_match_volume_uuid 由该 profile 供（见文末说明段）。
+# 状态：已证实（profile 实体在 core 快照内）。
+# 出处：[core] profiles/os/macos-27.3-26C5035r/profile.toml（整文件）；
+# [sim] L3 同名。
+os_profile = "macos-27.3-26C5035r"
+# description
+# 用途：人读说明，非功能字段。状态：已证实可填（措辞照 [dev] L9 的候选标注惯例）。
+description = "Xiaomi Pad 6 Max 14 (yudi): UniXNU macOS-line board config. DRAFT / CANDIDATE / DO NOT BOOT."
+
+[kernel]
+# defconfig ——
+# 该填什么：macOS 线内核 defconfig 名（内核步用，非 payload/ADT 步，但板级
+# 配置整体待建时此名必须有实体对应）。
+# 缺的依据：[sim] L4 写的 yudi_macos_probe_defconfig 在 [dev] configs/ 中
+# 不存在（2026-12-09 实测 ls：只有 yudi_ipados18_defconfig、
+# pong_ipados18_defconfig、pong_ipados18_ci_defconfig 等，无任何 macOS 名）；
+# [dev] board.toml L43 的 yudi_ipados18_defconfig 是 iPadOS 线的值，不搬用。
+# 补齐条件：macOS 线 defconfig 在设备仓实际建立，或维护者给出可核实出处。
+# defconfig = "???" # 未填写，勿猜
+
+[device_tree]
+# source
+# 用途：generate() 的硬件 DTS 输入（compile_hardware 编它取 DTB）。
+# 状态：已证实。
+# 出处：[dev] board.toml L39–L40 同写法；实体 [dev] dts/yudi.dts
+# SHA-256 8a3f6c24ee95a79e484fa618d56455a3242cd988ef6dc646531bfd256357b233（实测）。
+source = "device:dts/yudi.dts"
+# include_dirs
+# 用途：DTS include 搜索路径。状态：已证实（结构照 [dev] L41）。
+include_dirs = ["soc:dts"]
+
+[payload]
+# dram_size
+# 用途：与硬件 DTS 的内存区间交叉核对；不一致生成器直接报错。
+# 状态：已证实——DTS 唯一 memory 节点 reg 的 size 元即 0xC0000000（3 GiB），
+# 填同值即通过核对（不填也可，generate() 仅在填了时核对）。
+# 出处：[core] scripts/unixnu/devicetree.py L305–L307；
+# [dev] dts/yudi.dts L18：reg = <0x8 0x40000000 0x0 0xc0000000>
+# （基址 0x840000000、窗口 0xC0000000）。
+dram_size = "0xC0000000"
+# title / volume ——
+# 该填什么：payload 启动菜单标题与卷标（[dev] L119–L120 是 iPadOS 线的值）。
+# 缺的依据：macOS 线无既定命名，属命名决定，待维护者/所有者定名；
+# 非 ADT 生成必需字段，不影响缺件定性。
+# title = "???" # 未填写
+# volume = "???" # 未填写
+
+[payload.adt]
+# --- 以下三项为 Dot 定性的缺件，一律未填写 ---
+#
+# chip_id ——
+# 该填什么：写入 ADT /chosen/chip-id 的 u32（非零）。供种时生成器直接下标
+# 读取此键，缺键即崩（[core] devicetree.py L311–L316）。
+# 缺的依据类型：适用于 yudi 板级路径的权威取值依据（适用本项目的上游说明
+# 或维护者可核实资料）——目前不存在。
+# 明示禁止搬用：24656 是 Mac17,11 的目标机型身份（[core] profile.toml
+# L22–L28 的 [ipsw] 段）；0x8010 是 J171 的 BuildIdentity 身份（[dev]
+# board.toml L213–L214 自注）；SM8475 是 SoC 型号（Dot 帖明示不当作该字段值）。
+# 旁证：[core] profile.toml L90–L91 注释明说 chip-id 由板级 [payload.adt] 供。
+# chip_id = "???" # 未填写，勿猜、勿搬
+#
+# unique_chip_id ——
+# 该填什么：本行只能写 "required"，其语义是「平台种子必须带外提供」，
+# 不是种子值本身。种子经 --unique-chip-id 或环境变量
+# UNIXNU_UNIQUE_CHIP_ID 在生成时带外传入，不存任何仓库。
+# 缺的依据类型：经批准的带外输入（本机设备种子）——不得借用、编造或披露。
+# 出处：[core] payload.py L183–L185（="required" 且无种子即报错）、
+# devicetree.py L317–L318；[dev] board.toml L210–L212 同口径注释。
+unique_chip_id = "required"
+# ↑ 占位声明，非值。来源说明栏：种子来源＝设备所有者批准的带外通道，
+# 具体来源与批准记录待 Dot/所有者落账后补记于此，草稿阶段留空。
+#
+# owned_memory_size ——
+# 该填什么：请 DarwinBoot 分配的连续窗口大小，写入 /chosen/
+# darwinboot-memory-size；给了须 256 MiB–16 GiB、2 MiB 步进
+# （[core] devicetree.py L319–L323）。
+# 缺的依据类型：yudi macOS 线的权威窗口取值依据。
+# 已知边界（只是边界，不是取值）：DTS 唯一 DRAM 区间为 3 GiB
+# （0xC0000000，dts/yudi.dts L18），窗口不得超之；iPadOS 的 0x100000000
+# （4 GiB）文件内自标 UNCONFIRMED、系 liuqin 沿用且超界 1 GiB
+# （[dev] board.toml [payload.adt] 注释 L192–L204），不采用；
+# [sim] L9–L10 的 [memory] owned_memory_size 是写入器侧配置，不互通。
+# 另一待裁口径：不填时 generate() 不写该属性、DarwinBoot 用固件内置默认
+# 窗口（[dev] drivers/DarwinBoot24/.../DarwinBoot.c L716）——是否接受
+# 默认属待 Dot 裁定事项，草稿不代填、不代裁。
+# owned_memory_size = "???" # 未填写
+#
+# packed_data_ramdisk ——
+# 该填什么：有 Data 种子时选 PackedRAMDisk 命名（[core] devicetree.py
+# generate() 以.get 读取，不填即跳过）。
+# 缺的依据：macOS 线的 Data 种子方案未定；iPadOS 的 false 及其理由是
+# iPadOS 恢复镜像语境（[dev] board.toml L206–L208），不搬用。
+# packed_data_ramdisk =??? # 未填写
+#
+# 其余可选键 ——
+# owned_memory_excluded_ranges / loader_inputs /
+# owned_memory_outside_ranges / owned_memory_outside_reserved /
+# persistent_data /（[payload] text_fixups）
+# 出处：[core] devicetree.py generate() 各.get 读取点（如 L325 起）。
+
+# ============================================================================
+# 不在板级填写的项（说明段，勿在本文件另立同名段以免与 profile 合并冲突）
+# ----------------------------------------------------------------------------
+# [payload.adt] root_match_volume_uuid —— 由 OS profile 供，板级不填。
+# 值：[REDACTED]（与 OS 卷 UUID 实读一致；
+# profile 内 ["adt"."chosen"] 的 boot-uuid 同值）。
+# 出处：[core] profile.toml L217–L218。
+# 顶层 [adt] 平台表（root/chosen/product 等）—— 由 OS profile 供，板级不填。
+# 出处：[core] profile.toml L63–L155；合并机制见 [core]
+# scripts/make-adt.py 的 unixnu.profiles.merge()。
+# [ipsw] 段 —— macOS 线的目标恢复包身份在 profile 侧（L22 起），其 chip_id
+# 24656 是目标机型身份，与板级 [payload.adt] chip_id 无关（见上）。
+# ============================================================================
+# 草稿完。缺件汇总：① 板级配置整体待建（本草稿即其字段底稿）；
+# ② [payload.adt] chip_id 无权威取值；③ unique_chip_id 缺经批准的带外输入。
+# 另未决：defconfig 名无实体、owned_memory_size 无权威依据、
+# packed_data_ramdisk 待 Data 种子方案。三项缺件任一未补齐，不得生成 ADT。
+# ============================================================================

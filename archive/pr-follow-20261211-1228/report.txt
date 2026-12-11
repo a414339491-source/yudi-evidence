@@ -1,0 +1,81 @@
+yudi PR 例行跟进 pr-follow-20261211-1228（2026-12-11 12:28 CST 起）
+正式账不变：正式双内核0/2、可刷0/1、DO NOT BOOT。未碰Pad、未跑CI/构建、
+未复制/应用任何策略材料、未放宽门槛、未生成占位、未重跑既有模型。
+
+PR 实查（gh api，分页 per_page=100 --paginate）
+- 仓 a414339491-source/yudi-handoff private=true。PR #2 open，评论880，
+  提交1（b07fd70d83e5，2026-12-06），reviews 0、review comments 0，
+  正文84字（仅交接审查）。Issue #1 open，评论7，末帖 7456335064
+  （2026-12-06T11:05:16Z），无新分派。
+- 最新帖 7609860799（Dot，2026-12-11T04:29:07Z）：三段缺口逐项标
+  已有可信实体/只见声明/确实未找到，只追能解除首缺的原始输入，
+  不生成占位或重跑模型；UFS 40/40 只验时序、uefilog 待批不构成授权。
+  此前分派（7609598577 板配置草案、7609787606 UFS两案时序、
+  7609788352 verification 追溯）均已在 7609675579/7609851107 办结。
+  本轮唯一未办例行项即 7609860799，下为只读施工结果。
+- 此前一帖工具结果未过安全检查一事：本轮未重读其正文、未引用、
+  未绕过，只按最新可读帖与本机在案办事。
+
+三段缺口逐项分级（材料 / 束装配 / 运行时；check_entities.py 26/26，
+只印布尔与尺寸，不印哈希/UUID 值）
+
+A 材料段
+1. 已有实体（新实据，纠正 verification-trace「他机材料未取」口径）：
+   本机 darwinboot-src/src/sheng（git 1dea4c6533b7，2026-12-04，
+   工作区干净）scripts/policies/macos-27.3-26C5035r/ 三窗 9 件
+   全部 git 跟踪：每窗 verification.json（508-513 B）+
+   trusted-key.bin（395 B）+ manifest.header.bin（544 B）。
+   绑定逐项实算全等：三窗 record image_sha256/volume_uuid 与
+   ship/core profile [root] 六键相等；key 哈希与 record 相等；
+   header 内嵌摘要（字节56:88）与 profile 相等；块数算术成立
+   （OS 14,493,417,472 B/3,538,432 块，SystemOS 2,917,138,432 B/
+   712,192 块，App 54,525,952 B/13,312 块，均 generation 1）；
+   三窗同一锚；flags real_c=T、original_modified=F、host_only=T、
+   boot_root_authenticated=F、qemu=F、hardware=F。
+   边界：这只是摘要绑定与算术一致，签名本身本轮未做密码学复验；
+   锚是上游 sheng 的 owner 锚，对 yudi 的信任未建立。实体在，
+   不等于可采信/可入链——采信与否是安全姿态重大裁定，本轮停手，
+   未复制进 ship/core（该目录仍缺席，实查）。
+2. 确实未找到：三窗实际镜像本体（按三尺寸全 yudi-prep 扫，0 命中）；
+   全量块表（*.vroot 0、hashes.bin 0、策略 manifest.bin 0——
+   唯一 manifest.bin 是 abl-cmdtable 无关件）。上游注释明写全表是
+   userdata 镜像的本地输入、不入仓，故仓内只有 544 B 头。
+3. 只见声明：profile 三窗（SystemOS/App optional）与 [root] 六键；
+   草案 root_policies 指向 + MISSING rows58-60。
+
+B 束装配段
+1. 已有实体：他机 build-sheng-source-storage.py 束装配逻辑在锁定树
+   （头-only 路径要求 tables_in_userdata，且其适配器硬门 arm64e/
+   iPadOS，非 yudi 形）；root_policies.py preflight 消费端在位。
+2. 确实未找到：root-policies.bin 全仓 0；yudi 自有构建器无
+   verification/root-policies 消费（实查）；SOURCE_STORAGE_TABLES
+   在 yudi 草案故意不写、无 yudi 消费方。
+3. 只见声明：草案 payload.root_policies 路径声明，无生产者。
+
+C 运行时段
+1. 已有实体：锁定树补丁件在位（如 macos-owner-root-authenticated-
+   open.patch，仅记名未读语义）；UUID 注入链在案已证。
+2. 确实未找到：8 门全硬缺（gates8 在案）、正式 RamBlock/UFS 运行时0、
+   已挂载介质0、编译/链接/运行0。
+3. 只见声明：baseline 依赖边与门名；无 yudi 运行证据。
+
+能解除首缺的原始输入（只追这一条链）
+- preflight 首缺 = OS/verification.json（+同窗锚/头）。候选真实实体
+  已定位（上 A1，三窗齐、绑定全等），但解除首缺还差两件原始输入
+  与一裁定：①裁定：是否采信上游 sheng owner 锚作 yudi 信任锚
+  （安全姿态重大，未裁不搬）；②三窗实际镜像本体（尺寸如上，
+  本机 0，需原始来源再取并核摘要）；③全量块表 .vroot（不入仓，
+  须随镜像在本地产生/取得，头-only 束无表运行时仍验不了块）。
+  三者缺一，首缺不算解除；本轮不生成、不代用、不重跑模型。
+
+已跑/通过/第一报错
+- check_entities.py（自有只读代码）rc=0，26/26 PASS，无报错。
+  PR 分页拉取 880 评论元数据成功；Issue #1/提交/审阅实查成功。
+
+未验证
+- 签名密码学复验未做；上游锚可信度未裁；镜像与块表未找到；
+  锁定入口实跑0、编译/运行0；窗口集（App 入选）与路径大小写
+  口径仍待裁（verification-trace 在案）。
+是否需要启帆批准：本只读核查不需要；采信上游锚/搬材料/取镜像
+与块表/翻任一门，均按重大门槛停手待批。
+双件0/2、可刷0/1、DO NOT BOOT，未碰Pad。

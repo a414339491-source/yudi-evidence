@@ -1,0 +1,41 @@
+PASS  locked hash scripts/unixnu/kernel.py  591ab8f97bacbc44...
+PASS  locked hash scripts/unixnu/root_policies.py  ca1ff84c601fa785...
+PASS  locked hash scripts/unixnu/tree.py  4d06a44b5f195e05...
+PASS  kernel preflight raises missing before root_policies
+PASS  tree copies device scripts last
+PASS  root_policies validate reads verification.json first
+PASS  overlay verbatim build-yudi-source-storage.py  5420 B sha256=8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d
+PASS  no core collision build-yudi-source-storage.py
+PASS  overlay verbatim YudiStorageStart.cpp  5461 B sha256=e95c4360043d4ccdf0324447b1faf48357dd904f8a1e716e2c7876100349f925
+PASS  no core collision YudiStorageStart.cpp
+PASS  soc seed has no scripts/ (nothing between core and device)
+PASS  script py syntax (compile, not executed)
+PASS  script expects starter beside it in {tree}/scripts
+PASS  script does NOT produce root-policies.bin (draft payload path unmet)
+PASS  forbidden relaxation markers 0
+effective: archives=['build-yudi-source-storage.py'] components.include=[] embedded=None windows=['OS', 'SystemOS', 'App'] root keys=['app_image_sha256', 'app_volume_uuid', 'os_image_sha256', 'os_volume_uuid', 'systemos_image_sha256', 'systemos_volume_uuid'] runtime=False
+PASS  archives single storage entry
+PASS  components [] => component_specs [] (components.py:47-49)
+PASS  root_policies declared + root + windows => prepare does not skip
+PASS  core has no scripts/policies/macos-27.3-26C5035r  present: ipados-27.0.1-24A446
+BEFORE first error: Build inputs missing:
+  {tree}/scripts/build-yudi-source-storage.py
+PASS  before: first stop = Build inputs missing storage script
+PASS  assembled tree has both files verbatim
+  prepare: use_local=False destination_is_dir=False first_source={tree}/scripts/policies/macos-27.3-26C5035r/OS
+AFTER first error: Root policy preflight failed: [Errno 2] No such file or directory: '{tree}/scripts/policies/macos-27.3-26C5035r/OS/verification.json'
+PASS  after: input stop crossed, next = root policy verification.json absent
+PASS  dep in core scripts/build-sheng-source-drivers.py
+PASS  dep in core scripts/prepare-storage-headers.py
+PASS  dep in core scripts/kernel_target.py
+PASS  dep in core scripts/unixnu/util.py
+PASS  dep in core drivers/RamBlock/NativeRamBlock.cpp
+PASS  dep refer/IOStorageFamily absent locally (fetched refer; CI #7 had it)
+PASS  script build-time need named: refer/IOStorageFamily
+PASS  script build-time need named: IOPlatformExpert.cpo.json
+PASS  script build-time need named: .cache/xnu-work/osfmk
+PASS  script build-time need named: tool('llvm-objcopy')
+PASS  script build-time need named: 'xcrun', 'ar'
+draft defconfig set=['CONFIG_XNU_BUILD_ARCHIVES', 'CONFIG_XNU_CRYPTO_BOOTSTRAP', 'CONFIG_XNU_KERNEL_CHAINED_FIXUPS', 'CONFIG_XNU_OWNER_DATA_MOUNT', 'CONFIG_XNU_OWNER_DATA_VOLUME_UUID', 'CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP'] storage gaps=['CONFIG_XNU_SOURCE_STORAGE', 'CONFIG_XNU_SOURCE_STORAGE_TABLES', 'CONFIG_XNU_NATIVE_RAM_BLOCK', 'CONFIG_XNU_EXTRA_LD_ARCHIVES']
+PASS  draft still lacks 4 storage CONFIGs (install alone does not link it)
+RESULT 34/34 PASS

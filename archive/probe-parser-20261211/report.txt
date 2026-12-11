@@ -1,0 +1,29 @@
+yudi 例行线 C：探针 v2 输出解析器联调（2026-12-11，Asia/Shanghai）
+正式账：可刷 0/1，DO NOT BOOT。绝未碰 Pad；探针保持严格只读、未改其源码；键盘 ROM id 项未编入、未施工；未构建真机镜像、未改 boot-yudi.img。宿主侧纯 Python 标准库，只读日志。
+
+一、做了什么
+probe_parser.py：按 yudi-probe-v2.c（18,505 B，62a5af4f…）全部 emitf 分支逐条锚定正则（41 种行型），解析内存图/GOP/FDT 摘要/ACPI present/MRS 五寄存器+try 行/BlockIO 几何/MpServices/分页/校验行，输出结构化 JSON（schema yudi-probe-v2-parsed/1）+人读摘要。从含固件噪声/ANSI 的全日志中定位 [probe-v2/start]..[probe-v2/end] 段，段外只计数不解析；段内未知/畸形行、缺段、重复单例行、截断一律显式报错（valid=false、退出 1、errors 同时进 JSON 与 stderr），不静默跳过。多个 start 行拒绝猜选。
+校验不止 FNV：lines_before 与 FNV-1a/32 复算（分页行按探针口径不计）；交叉复算 EL/MPIDR/MIDR 位域、CNTVCT delta、GOP BltOnly 与 format=3 一致、TABLE FDT 与摘要一致、BlockIO count/索引/(last+1)*block=bytes、内存图 entries=M 行数=bytes/desc_sz、conventional 与 largest 求和复算、FDT walk 非 ok 报错。MRS try 行在而值行缺时明标「读可能陷阱/挂死」。
+
+二、联调原始证据（run_tests.py，test-output.txt 全文在案；19/19 过，rc=0）
+正常路 3（真在案输出，非合成）：
+- QEMU 探针段 qemu-probe-section.txt：65 行段（61 内容+2 分页+check+end），FNV 0xdff520d9 复算一致，EL=1、MPIDR 0x80000000、MIDR 0x410fd083、CNTFRQ 62500000、delta_100ms 6267174、MP absent、GOP 1280x800 BltOnly、BlockIO 2 盘 67108864/268435456 B、内存图 37 条 conventional 253067，errors 0。JSON 顶层 22 键、319 叶字段。
+- QEMU 串口全日志 qemu-serial.log（含固件 UI 转义）：同段 65 行、段外 6 行，valid，证明噪声中提取成立。未重跑 QEMU——在案原始输出齐全，重跑无增量。
+- 宿主 FDT host-test-output.txt：21 行段、19 内容、FNV 0x27f1ba07 一致；两份 FDT 摘要都保留（参考 DTB：8 cpu 节点、psci smc、6 条 mem-reg、bootargs 仅 len=1052；坏头 bounds FAIL 不丢弃），178 叶字段。
+坏样本 6（合成明标；缺段/畸形/求和谎三例重算 check 隔离缺陷，确认不靠 FNV 误报过关）：
+- 截断（40 行止于内存图）：rc=1，3 错（无 end、无 check 校验不可验、缺 [map/end]）。
+- 校验错（CNTFRQ 转录改 1 位）：rc=1，恰 1 错 fnv 0xdff520d9 != 0xca6387c1。
+- 缺段（删 GOP 两行、check 重算）：rc=1，恰 1 错 missing section: GOP。
+- 畸形行（pages=16x84）：rc=1，畸形行点名行号+entries/求和连带 3 错。
+- 内存图求和谎（+1 页）：rc=1，恰 1 错 conventional 复算不符。
+- MRS 挂死形（try MPIDR 后无下文）：rc=1，13 错含「try line present: read may have trapped/hung」。
+字段断言 10/10（校验值、几何、37 条、BltOnly 时 e6 framebuffer=missing、F2/F5 基址/chip_id=missing 等）。
+
+三、证据包对接（如实收窄，不夸大）
+JSON 三块直喂：evidence（F1–F9 按 board-e6-official、E1–E7 按 board-entry-build，共 25 键）、e6_runtime_contract_v1（字段名对齐 board-e6 e6_check.py --runtime 契约 v1：source/dram/reserved/payload/framebuffer/fd/proposed/conventional_rows）、adt_backfill。探针 v2 设计上供不了的一律字符串 "missing"+理由，零猜值：F2 reserved-memory 全节点（探针不走该树）、F3 splash/rdump、F4 initrd cells（bootargs 只报长度）、F5 FDT 基址/x0（只 totalsize）、F6 ABL 装载区、E2 动态池、E4 复用保护、ADT chip_id/unique_chip_id/owned_memory_size（验收 v1 须取值+裁定人+书面依据+范围，探针一件不供；MPIDR 也只有启动核、无逐核表）。F1 只是部分（每 memory 节点最多 8 条 reg、无 ddr 属性）；GetMemoryMap 明注自制 FD 下是自家静态表自证循环、不作 E1/E2；BltOnly/fb_bytes=0 时 framebuffer=missing 不填 0 区间。F9 采集环境/镜像哈希/时间由 CLI 参数显式给，不给即 missing——QEMU/宿主样本在测试中明标模拟/参考件，不得入真机账。e6_check 对 missing 本就 FAIL，解析器不绕。
+
+四、尚未验证
+真机一切未采（EL/陷阱、UFS BlockIO logical 分区、FDT 实物、MpServices present 分支——QEMU absent，该行型只按源码格式解析、未动态见过真行；GOP 非 BltOnly、map unavailable、FDT bad-magic/mem-reg unparsed、no-media 同为源码格式覆盖、无实跑样本）；录像转录/OCR 真实误差形态未测（解析器对转录错只会报错、不会纠错）；v1 逐字格式未取原文、不保证兼容；屏显行宽截断（探针 256 B 行缓冲 vs 真机列宽）未验证，折行会以畸形行报错而非静默拼行。
+
+五、是否需要启帆批准
+本线离线解析器不需要。探针入真机镜像/临时启动/键盘 ROM id 项上机仍须另批准，未动。

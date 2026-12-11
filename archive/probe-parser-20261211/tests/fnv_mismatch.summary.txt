@@ -1,0 +1,10 @@
+probe v2 parse: mode=uefi valid=False section_lines=65 page_lines=2 outside=1
+check: lines_before=61 computed=61 fnv1a32=0xdff520d9 computed=0xca6387c1
+CPU: EL=1 MPIDR_EL1=0x80000000 MIDR_EL1=0x410fd083 CNTFRQ_EL0=62500008 CNTVCT delta_100ms=6267174
+MP: {'present': False}  TABLES: {'FDT': 'absent', 'ACPI2': 'present'}
+GOP: {'present': True, 'width': 1280, 'height': 800, 'stride_px': 1280, 'format': 3, 'blt_only': True, 'fb_base': 0, 'fb_bytes': 0}
+FDT[0]: present=False total=None model=None mem_regs=0 walk=None bounds=None
+BlockIO: count=2 #0 67108864B logical=0, #1 268435456B logical=0
+memory_map: entries=37 conventional_pages=253067 largest=214843 unavailable=False
+evidence missing fields: F1_memory_reg, F2_reserved_memory, F3_overlay_splash_rdump, F4_chosen_initrd, F4_bootargs_len_only, F5_fdt_base, F5_fdt_totalsize, F6_abl_load_range, F9_collection_environment, F9_image_sha256, F9_time, E1_dram_abl_map, E2_dynamic_pools, E4_reuse_protection
+ERROR: check: fnv1a32=0xdff520d9 != computed 0xca6387c1 (transcription error or altered line)

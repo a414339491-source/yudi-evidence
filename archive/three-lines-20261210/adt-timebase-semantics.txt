@@ -1,0 +1,66 @@
+yudi ADT 时基语义三处消费（2026-12-10）
+口径：Dot PR #2 帖 7585517720，接 CPU/PSCI 静态底稿 7585501871。只读标注生成器、同钉 XNU、macOS profile 缩放各消费什么；不填值、不生成 ADT、不改 ADT、不连 Pad、不扩大到外设。28 路径零差异不裁样机选板，intc 静态匹配不证明运行时所有权；B/C、DRAM、正式出包门禁无变化。不代填身份、不抄他机值、不上传二进制/DTB 本体/身份/系统卷、不 zip。可刷 0/1，DO NOT BOOT。
+
+结论
+- 三处不是同一个槽：ADT timebase-frequency 是“硬件架构计数器频率声明”；XNU 先把它当真实 timebase Hz；profile 的 timebase-hz boot arg 是“希望内核/用户空间看到的虚拟 timebase 目标”，只在两者不同且参数实际传入时缩放计数器读数。原厂 19.2 MHz 与文档目标 24 MHz 不能互换，也不能把 24 MHz 写进 ADT 冒充硬件频率。
+- 条件算术（不是填值或裁定）：若正式 board 经裁定以 19,200,000 Hz 声明硬件计数器，且 payload 实际传 timebase-hz=24000000，则补丁约分得 num/den=5/4；若不传参数则不缩放；若 ADT 也声明 24,000,000，则 target==hardware，补丁直接返回、不缩放，静态上会把未证的硬件速率当真。
+- 生成器对缺失是硬失败；XNU 本体对缺失却有 24 MHz 默认。两者不能混账：正式生成路径到不了 XNU 默认分支，XNU 默认也不能补生成器输入。
+- 当前硬阻塞仍在：yudi 原厂 /cpus 字段缺失、正式 board 映射与 boot args 未裁定、CNTFRQ_EL0/CNTVCT 实际速率未探针、最终同次内核是否含补丁及运行均未验。存储消费者回内核线，不在本件扩大。
+
+锁定锚点
+- CPU/PSCI 底稿 10,363 B，SHA-256 2e7b853b09d150317297be8523180a46ae7d2950b24c1140f98599bdc8a3e7c0；A/B/C 9,774 B，55e3b95475a843e955171490202da6767a6aa565e93d5125b237c9e68b7b460f。
+- 生成器 ship/core/scripts/unixnu/devicetree.py，SHA-256 25281602036d0788ccfb6dafab316db9e12a66a348ab5c9677c2812fce3e5011。
+- profile macOS 27.3/26C5035r 钉 xnu-12377.121.6，revision ac9718fb1af618d5ce8678d0dc6e8a58f252216f；Apple 自有 xnu-13432.60.57 无同版源码，本件不覆盖。直读同钉 pe_identify_machine.c SHA-256 f7a7bbd1d9102b538abf548715f7bd5f86c1ac90ef6473fb4f09c2659cd8a74d。
+- profile patches/xnu/series SHA-256 c25fd73b4b33ffaf864b072badce4dfd4751b5d4aeb35a9dcbb9c1263669dc58；顺序含 macos-droidvm-k27-parity.patch（8e8dec3152a44eddcdcf2a83959e66c03684b274fc9d100b37a8a8a0b826e037）、其后 kperf-timebase-scale-no-division.patch（370fc00a276422d1af727f54e248d03d6bd58a320e29cc86d379afe0852de771）与 timebase-user-scaled-read.patch（15e12fbef76af69ec2db486d471d9bc2e87c4f2469b4f4132795cadc3c9e154b）。入 series 只证 profile 文本选择，不证 yudi 最终同次集合已链接/运行。
+
+1. 三处逐处消费
+
+1.1 生成器：输入 /cpus 的单值，复制到每个启用 CPU
+- 路径/字段：devicetree.py:378-391 只找硬件 FDT 根的直接子节点 cpus；遍历启用 CPU 子节点时读 cpus.scalar('timebase-frequency')，不是读 /soc/timer/clock-frequency，也不是读每核自己的字段。
+- 格式/单位：FdtNode.cells() :64-68 按 FDT 大端 32 位 cell 解；scalar() :70-76 要求恰一 cell。生成器不校验单位字符串、非零或合理范围；Hz 语义来自字段名与下游 XNU，不由生成器证明。输出 :391 为小端 u32，写进每个 /cpus/cpuN/timebase-frequency；首个启用 CPU state=running，余 waiting（:388-390）。
+- 缺失后果：yudi 有启用 CPU 而 /cpus 无此字段时，scalar 无 default，抛 Error“cpus: timebase-frequency requires one cell”，生成中止；不会自动搬 timer 的 19.2 MHz，也不会填 24 MHz。字段为多 cell 同样失败。零值静态上生成器不拒绝，但本件不建议、不填值；下游会形成无效频率账，须验收门另挡。
+- 白名单旁证：:206 把 timebase-frequency 列 U32，但 CPU 节点是 :388-391 显式构造；不能据白名单说 timer 节点会被自动导出或消费。
+
+1.2 同钉 XNU 本体：只认 running CPU 的 ADT 声明，不读 CNTFRQ 校准
+- 入口：xnu@ac9718fb pexpert/arm/pe_identify_machine.c:35-58。arm-io SoC base 为 0 时 :45-47 直接返回；否则清结构并先设默认 timebase_frequency_hz=24,000,000（:49-55），再 SecureDTLookupEntry('/cpus')。
+- 选择：:60-67 遍历 /cpus 子节点，只处理 state 精确为 running 者。生成器正常只产一个 running；若手工 ADT 有多个，源码会逐个继续处理、后者可覆盖先者，本件不把该形态当受支持输入。
+- 读取：:69-81 读 running CPU 的 timebase-frequency；size==8 按本机 u64、否则按 u32 直接解引用，写入 gPEClockFrequencyInfo.timebase_frequency_hz。生成器产 4 B 小端，与 arm64 XNU 读取相合。XNU 此处不校验非零/范围，也不读 /soc/timer 或 CNTFRQ_EL0 来纠正声明。
+- 缺失后果：有 running CPU 但无字段时保留默认 24,000,000，并由 :82 令 dec_clock_rate_hz=同值；这只是 XNU 单边默认，不是 yudi 硬件证据，且正式生成器已先硬失败。若无 running CPU，dec_clock_rate_hz 仍为清零值，:157-159 还以它作除数，属不受支持形态，不能当回退路线。
+- 换算下游：pexpert/arm/pe_init.c:593-603 把最终 timebase_frequency_hz 作 timebase_num、den=1 交回调；osfmk/arm/rtclock.c:85-87 注册，:105-142 以 numer=NSEC_PER_SEC、denom=Hz 约分得 mach timebase 的 ns/tick 常量，并设秒/微秒除数。故 ADT 声明直接决定 tick 到时间的解释；声明错，内核不会靠 CNTFRQ 自愈。
+- ArmCpu 分账：项目 ArmCpu.cpp:590 自行 mrs CNTFRQ_EL0 供其睡眠/统计/看门狗区间（:98、:1140-1194 等），不回写 gPEClockFrequencyInfo，也不证明 XNU 主时基已校准。真机探针可读它作证据，但本轮未读。
+
+1.3 profile 缩放：boot arg 目标 over ADT 硬件声明
+- 代码选择与参数选择分开：macos-droidvm-k27-parity.patch 已入 profile series；但 profile.toml 与 configs/macos.config 未写 timebase-hz。docs/porting/macos.md:89、:105-112 明示 payload.kernel_args 是 board 完整列表，并列 timebase-hz=24000000 的作用。故 24 MHz 不是 profile 自动注入值，必须正式 yudi board 明确传参；本机三线配置/草案/STATUS 检索未见 yudi 已传该参数（仅底稿讨论）。
+- 插入点：parity patch:822-872 在 pe_identify_machine 读完 running CPU 字段后、dec_clock_rate_hz 赋值前调用 native_virtual_timebase()。hardware=当前 gPEClockFrequencyInfo.timebase_frequency_hz（正常为 ADT 声明；手工缺字段时则可能是 XNU 默认），target=PE_parse_boot_argn('timebase-hz') 的 u32 Hz（patch:838-846）。
+- 不缩放条件：参数缺失、target=0、hardware=0、target==hardware，或约分后任一侧 >0xffff，均直接返回（patch:844-856）。没有报错或回退到 CNTFRQ。
+- 公式：g=gcd(target,hardware)，num=target/g，den=hardware/g；随后 gPEClockFrequencyInfo.timebase_frequency_hz=target（patch:847-860），dec_clock_rate_hz 随之取 target。条件例 24,000,000/19,200,000=5/4。
+- 计数器读：machine_routines.c 的 timebase_from_counter(counter)=counter/den*num + counter%den*num/den，即 floor(counter*num/den)（patch:710-732）；speculative/nonspeculative CNTVCT/CNTVCTSS 读都过它（patch:763-780）。kperf 后续补丁改无除法实现并在头注称逐位同果，本轮未独立运行其宿主测试，只记文本主张。
+- 定时器写/读：ml_set_decrementer 把虚拟 timebase ticks 以 ceil(dec*den/num) 换回硬件 counter ticks并钳到 0x7fffffff（patch:737-760）；正的 decrementer 读数再缩放回虚拟 ticks（patch:781-791）。这证明设计意图闭环，不证明 yudi PPI27、CNTV 或中断所有权运行。
+- 用户空间：parity 基础形态在缩放时 user_timebase_type=NONE，mach_absolute_time 走 trap，但 EL0 计数器仍可被直读者看到未缩放值（patch:695-703、:793-801）。后续 timebase-user-scaled-read.patch 只有另传 timebase-user=1 且比例恰 5/4 才发布 USER_TIMEBASE_SPEC 并修 libsystem 路径（patch:1-8、:33-35、:74-78）；yudi 未见传参，补丁头注亦称未上硬件。闭源用户态实际接受性未覆盖。
+
+2. 19.2 MHz 证据与 /cpus 缺失分账
+- 原厂静态已锁：idx0/1/2 三基树 /soc/timer arm,armv8-timer clock-frequency=0x124f800=19,200,000，PPI 13/14/11/12；/soc/timer@17420000 arm,armv7-timer-mem 同频；entry40 不改 CPU/PSCI/timer。28 路径零差异只证三候选静态一致，不裁样机选板。
+- 字段缺失已锁：三基树 /cpus 只有 #address-cells/#size-cells，全树 timebase-frequency 命中 0。timer clock-frequency 与生成器要求的 /cpus timebase-frequency 是不同路径/字段；前者可作 board 裁定的原厂依据，后者仍须显式映射，不能说原厂 DTB 已自带。
+- 项目 seed 旁证：锁定 soc/migration/format2/soc-seed/dts/sm8475.dtsi:5-20（SHA-256 9eb956e088fe6ebd52ac1cc8f441a265905aec144590e3be4bbfee2d7de12a99）写 /cpus timebase-frequency=<19200000>、根 /psci SMC 与 timer 19.2 MHz。它是 SM8475 项目 seed，不是 yudi 原厂成员、正式 board 或裁定记录；只说明生成器预期形态，不折抵原厂证据、不据此填值。
+- 静态可证明：生成器输入槽、XNU 读取槽、boot arg 目标槽三者语义；缺失/相等/不传参的源码分支；条件 19.2+24 的 5/4 算术；timer 静态频率与 PPI27 文本对齐。
+- 静态不能证明：CNTFRQ_EL0 实值、CNTVCT_EL0 实际递增率与虚拟偏移、固件是否改写 timer、PPI27 是否送达、boot CPU 是否亲和 0、最终 kernel_args 是否送达、补丁是否在 yudi 同次集合、闭源用户态时钟是否正确。
+- 必须裁定：正式 board DTS 是否以原厂 timer 为依据显式映射 /cpus 字段；是否传 timebase-hz 目标；是否另开 timebase-user=1；验收门是否拒绝零值/目标冒充硬件值。裁定须写来源、适用范围与参数成对关系。
+- 必须真机探针：CNTFRQ_EL0；已知墙钟区间内 CNTVCT 差；boot MPIDR；PPI27 到达与 decrementer 实际周期。探针前运行实证 0。
+
+3. 适配差项表（仅差项，不扩大外设）
+D1 /psci vs /soc/psci｜原厂 /soc/psci arm,psci-1.0 + method=smc，含 cpu-pd/cluster-pd；生成器 devicetree.py:402-406 只找根直接子节点 psci，多核要求 method 恰 smc/hvc，导出只过硬件白名单；ArmCpu.cpp:705-719 只读 ADT /psci method、无默认 conduit。差项：正式 board 须显式把原厂 compatible/method 映射到根并裁定 smp 策略；cpu-pd 不随行，PSCI_VERSION/CPU_ON 应答仍探针项。
+D2 unixnu,adt-name｜原厂基树+entry40 均为 0；生成器 :407-414 只导出带 unixnu,adt-name 的启用节点，名称须唯一，reg 转 arm-io 窗口偏移，属性/引用过白名单。差项：节点集、名称、窗口与消费者须逐项裁定；底稿 14 组仅 cpus/psci/intc 有同钉消费者，11 组未覆盖，不能因原厂有节点就先编名称。timer 无已定位 ADT 消费者，时基不靠导出 timer 解决。
+D3 cluster-type（附带在案）｜原厂三簇 4+3+1 无 unixnu,cluster-type；生成器 :392-397 可选且只接受 E/P。seed 的 4E+4P 不替代 yudi 裁定；本件不展开。
+
+4. 硬阻塞与下一证据
+- 硬阻塞 5：正式 board /cpus 映射未裁定；kernel_args 成对选择未裁定；CNTFRQ/CNTVCT 探针 0；yudi 同次内核补丁/链接/运行未验；B/C、静态 DRAM 全零与正式出包门禁不变。
+- 下一份离线证据应是 board 时基裁定单：原厂 timer 出处、拟映射路径、boot args 成对表、零值/互换反例验收；仍不生成 ADT。真机阶段再以 CNTFRQ+CNTVCT 差闭合硬件速率。
+
+实际命令与退出码
+[A] gh api repos/a414339491-source/yudi-handoff/issues/comments/7585517720 --jq .body；直读 7585501871 首行  rc=0
+[B] 文本查看 devicetree.py:58-79、205-240、370-426；grep timebase/psci/adt-name  rc=0（未运行锁定源码）
+[C] gh api apple-oss-distributions/xnu contents/pexpert/arm/pe_identify_machine.c?ref=ac9718fb... 并文本查看 :30-210  rc=0
+[D] gh api 同钉 pe_init.c、machine_routines.c、rtclock.c 指定行段  rc=0
+[E] 文本查看 parity patch:680-872、kperf/user patch 头注与锚点、series、docs/porting/macos.md:70-118  rc=0
+[F] grep -rnE 'timebase-hz|timebase-user' 三线/草案/stage/STATUS  rc=0（仅底稿讨论命中）；grep profile.toml+macos.config 无参数
+[G] 文本查看 sm8475.dtsi:1-40、ArmCpu.cpp CNTFRQ/PSCI 锚点；sha256sum 生成器/补丁/series/seed/ArmCpu/XNU 文件  rc=0

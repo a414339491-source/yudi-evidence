@@ -1,0 +1,41 @@
+yudi 队列2 core DarwinBoot 独立构建（2026-12-10）
+
+口径：Dot PR #2 帖 7585002059 队列第 2 项。Tom 2026-12-10 19:54 在侧聊明确放行“放行，隔离构建一件”（主会话已明说锁定源码未通过执行风险检查、构建可能运行其中的代码）。不改锁定配置、不接入 yudi 固件或真实载荷、不切加载器、不重编基础 FD、不改认证、不连 Pad、不上传二进制/身份/系统卷、不 zip。租机 23:10 到期不续租，到期前用现有环境。
+
+结论
+- 已开跑：是。已完成：是，core DarwinBoot 独立构建退出 0。缺哪份输入：本件构建无缺项；正式集成仍缺同次集成/HOB/真实区间等（见尚未验证），不属本件输入。
+- 产物 DarwinBoot.efi 48,128 B，SHA-256 9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c。PE32+ EFI boot service driver，Machine 0xAA64，5 节，Subsystem 11；字节内无 DarwinBoot24。不是 DarwinBoot24（32,256 B 6336e05d…）顶替。
+- 锁定 DSC 同次还产出其声明的 Test/Validation 件 DarwinBootValidation.efi 14,336 B，SHA-256 a98abcf770bd3a93b13724c79ad69cbcff63d9332931450ac5282864be8c9d9b；只记配方附带产物，未运行。
+
+配方与锁定锚点
+- 配方：core/scripts/build-darwinboot.sh（SHA-256 98055a3fea7386e357cabcba4cf6c9fdbc49c3b733b658810ca8f956628a88e5），内部 build -p DarwinBootPkg/DarwinBoot.dsc -a AARCH64 -b ${TARGET:-DEBUG} -t CLANGPDB -n ${JOBS:-4}。本轮未设 TARGET/JOBS，即配方默认 DEBUG/4。
+- DSC DarwinBootPkg/DarwinBoot.dsc SHA-256 7dcdf998c45dcd9e37c98fc3bcc0992ee2dcb5dd0b2b50bc1c52e71b11ec2993；Components 仅 DarwinBootPkg/Driver/DarwinBoot.inf 与 Test/Validation.inf；库全为 MdePkg 映射，PcdDebugPropertyMask 0x07。
+- INF DarwinBoot.inf SHA-256 3ae1feded485d67fc1c03b0da2ffb732cfbddbe0ad67944e5b352d5c922e411d；BASE_NAME DarwinBoot，FILE_GUID [REDACTED]，UEFI_DRIVER，DarwinBootEntry；Packages 仅 MdePkg 与 UniXNUPkg.dec，LibraryClasses 8 件全 MdePkg，无 FdtLib/UniXNULib 依赖。
+- 提交锚点（本机锁定树 git 实读）：core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；drivers/DarwinBoot 59fcf5d493a579d1a8a81b758a06686ff23f3910；Mu_Basecore cfb93724a06ff86ff5ba971413368a7809ee42a5。租机 src 树无 .git（tar 重建树），但脚本/DSC/INF 三件 SHA-256 与本机锁定树逐字一致（上列值双端同算）。
+- 环境变量仅用配方自带入口：UNIXNU_EDK2 指向租机既有 src/mu，CONF_PATH 指向隔离 Conf（target/tools_def/build_rule 三件由 Mu BaseTools/Conf 模板原样复制，未改内容），CLANG_BIN 指向既有 llvm-tools（软链至 Homebrew llvm@18）。
+
+环境与隔离
+- 租机 Mac mini M1 Pro，macOS 27.2.1 arm64；Homebrew clang 18.1.8；python3 3.9.6；Mu BaseTools C 工具为既有已编译 13 件（含 GenFw），本轮未新装、未重编 BaseTools。
+- 隔离目录 ~/yudi-day/core-independent-20261210/：只复制 core/scripts/build-darwinboot.sh、core/drivers/DarwinBoot（328K）、core/package（532K）与 Conf 三模板；无真实 kernel/ADT/Data/身份/系统卷，无 yudi 固件树。PACKAGES_PATH=隔离 drivers/DarwinBoot:隔离 package:src/mu（build.log 原文）。
+- SOURCE_DATE_EPOCH 未设（日志原文：SOURCE_DATE_EPOCH not set - using 1796903785），产物哈希不宣称可复现。
+
+原始命令与结果
+$ UNIXNU_EDK2=$HOME/yudi-day/src/mu CONF_PATH=$W/Conf CLANG_BIN=$HOME/yudi-day/llvm-tools/ bash $W/core/scripts/build-darwinboot.sh > $W/build.log 2>&1
+BUILD_EXIT=0
+日志要点（全文 build.log 225,202 B，SHA-256 f33bd6a6a2dc592df2d0b6eeff55261bcf6c3e9afdf7cc0ec8e370bf04f93358）：
+Build environment: macOS-27.2.1-arm64-arm-64bit
+Architecture(s) = AARCH64 / Build target = DEBUG / Toolchain = CLANGPDB
+Active Platform = .../core/drivers/DarwinBoot/DarwinBootPkg/DarwinBoot.dsc
+Building ... Test/Validation.inf [AARCH64]
+Building ... DarwinBootPkg/Driver/DarwinBoot.inf [AARCH64]
+- Done -
+Build total time: 00:00:07
+产物回存本机 archive/offline-queue-20261210/core-independent-build/（DarwinBoot.efi、DarwinBootValidation.efi、build.log、preflight.txt、build.exit），双端 SHA-256 一致；二进制不进 Git。
+
+尚未验证
+- 未运行/未模拟：协议注册、kernel/ADT 解析、PackedRAMDisk、HOB、XNU 交接全未测；DEBUG 独立实体不等于正式集成、不同次 FD、不入卷。
+- 板级实际集成仍 0/4；HOB 发布、真实 DRAM/GOP/窗口、RootPolicies 消费方、正式身份与真实验根另账。core 仍候选，未批准切换加载器。
+- 可刷镜像 0/1，DO NOT BOOT 保留。
+
+是否需要启帆批准
+- 本件已由 Tom 19:54 放行并完成；后续模拟/集成/切换另行裁定。

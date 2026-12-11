@@ -1,0 +1,8 @@
+date: 2026-12-10T11:56:25Z
+host: M1Pro-32G-X05.lan macOS 27.2.1 arm64
+clang: Homebrew clang version 18.1.8
+python3: Python 3.9.6
+98055a3fea7386e357cabcba4cf6c9fdbc49c3b733b658810ca8f956628a88e5  [REDACTED_PATH]
+7dcdf998c45dcd9e37c98fc3bcc0992ee2dcb5dd0b2b50bc1c52e71b11ec2993  [REDACTED_PATH]
+3ae1feded485d67fc1c03b0da2ffb732cfbddbe0ad67944e5b352d5c922e411d  [REDACTED_PATH]
+command: UNIXNU_EDK2=$HOME/yudi-day/src/mu CONF_PATH=$W/Conf CLANG_BIN=$HOME/yudi-day/llvm-tools/ bash $W/core/scripts/build-darwinboot.sh

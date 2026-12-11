@@ -1,0 +1,40 @@
+[probe-v2/start] yudi read-only probe v2 (offline draft)
+firmware_rev=0x10000 config_tables=8
+MRS try CurrentEL
+CPU CurrentEL=0x4 EL=1
+MRS try MPIDR_EL1
+CPU MPIDR_EL1=0x80000000 aff0=0 aff1=0 aff2=0 aff3=0 MT=0 U=0
+MRS try MIDR_EL1
+CPU MIDR_EL1=0x410fd083 impl=0x41 part=0xd08 variant=0 rev=3
+MRS try CNTFRQ_EL0
+CPU CNTFRQ_EL0=62500000
+MRS try CNTVCT_EL0
+CPU CNTVCT t0=377719173 t1=383986347 delta_100ms=6267174
+MP protocol absent
+GOP 1280x800 stride_px=1280 format=3 BltOnly
+GOP fb_base=0x0 fb_bytes=0
+TABLE FDT absent ACPI2 present
+FDT absent
+BLOCKIO handles status=0x0 count=2 (geometry only, no content read)
+B 0 id=0 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+B 0 block=512 last=131071 bytes=67108864 ioalign=0
+B 1 id=0 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+B 1 block=512 last=524287 bytes=268435456 ioalign=0
+-- page: press any key (auto in 10s) --
+[map/start] status=0x0 bytes=1776 desc_sz=48 desc_ver=1
+M type=7 start=0x40000000 pages=16384 attr=0x8
+M type=4 start=0x44000000 pages=32 attr=0x8
+M type=7 start=0x44020000 pages=14293 attr=0x8
+M type=4 start=0x477f5000 pages=34 attr=0x8
+M type=3 start=0x47817000 pages=55 attr=0x8
+M type=4 start=0x4784e000 pages=1700 attr=0x8
+M type=3 start=0x47ef2000 pages=4 attr=0x8
+M type=4 start=0x47ef6000 pages=257 attr=0x8
+M type=3 start=0x47ff7000 pages=3 attr=0x8
+M type=4 start=0x47ffa000 pages=6 attr=0x8
+M type=7 start=0x48000000 pages=214843 attr=0x8
+M type=1 start=0x7c73b000 pages=37 attr=0x8
+M type=9 start=0x7c760000 pages=16 attr=0x8
+M type=5 start=0x7c770000 pages=128 attr=0x8000000000000008
+M type=6 start=0x7c7f0000 pages=368 attr=0x8000000000000008
+M type=5 start=0x7c960000 pages=80 attr=0x8000000000000008

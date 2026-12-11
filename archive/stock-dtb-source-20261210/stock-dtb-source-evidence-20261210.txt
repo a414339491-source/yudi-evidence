@@ -1,0 +1,4024 @@
+yudi V14.0.3.0.TMHCNXM 原厂 DTB 来源只读复核
+日期：2026-12-10（Asia/Shanghai）
+范围：现存专机完整线刷包 + 本机既有 OTA 分段提取件 + 社区 yudi.dtb 结构对照。未碰 Pad、未刷写/解锁/临时启动、未改认证、未重编、未组包、未上传二进制、未 zip、未新下载。
+
+结论分账
+1. 原厂源包与提取成员哈希：闭合（包身份、完整包哈希、成员路径/偏移/大小/哈希、DTB/DTBO 条目均实证）；精确 tgz 下载 URL 当时未留档，是来源链小缺口。既有记录写明来源 cdnorg.d.miui.com、MD5 与官方值一致；同版本 OTA 精确 URL 在案，且 vendor_boot/dtbo 与 tgz 成员逐字节同哈希。
+2. 选中 yudi 的正式依据：部分闭合。包内 misc/product、DTBO entry 40 的 model/compatible/msm-id/board-id/xiaomi,miboard-id 原文齐全，miboard-id <0xb 0x0> 在 50 条中唯一；但 ABL 实际选择代码/算法、样机硅片 msm-id、硬件 V1 与 subtype 对应未实证。仅 qcom,msm-id+qcom,board-id 有 8 条相同（1,5,20,21,25,30,40,49），不能单独选板。
+3. 内存/保留区/帧缓冲原厂原文：部分闭合。保留区、splash、DSI 控制器/PHY、面板节点有原厂 DTB/DTBO 原文；基 DTB /memory reg 为全零占位，实际 DRAM 段不在静态包内；无 framebuffer 节点，GOP 宽高/stride/像素格式未取得。splash_region 不能冒充已证 GOP 帧缓冲参数。
+4. 原厂包内引导清单：闭合。108 个 tar 成员已枚举，flash_all.sh、rawprogram/partition_ext、crclist、anti/misc 与引导成员哈希在下。
+社区 yudi.dtb：不能正式证明同源，继续参考级。结构与原厂 CapeP 候选 + DTBO entry 40 + 运行时填充高度一致，但无社区件来源链、无可复现合并过程/哈希，且含运行时 memory/initrd/bootargs 等静态包没有的值。
+
+实际命令与退出码
+[A] 专机 PowerShell（经 [REDACTED_PATH] 'powershell -NoProfile -Command -'，stdin）退出码 0：
+$p='[REDACTED_PATH]'
+if(Test-Path -LiteralPath $p){$i=Get-Item -LiteralPath $p; "PATH=$($i.FullName)"; "LENGTH=$($i.Length)"; "LASTWRITE=$($i.LastWriteTime.ToString('s'))"; "SHA256=$((Get-FileHash -Algorithm SHA256 -LiteralPath $p).Hash.ToLower())"; "MD5=$((Get-FileHash -Algorithm MD5 -LiteralPath $p).Hash.ToLower())"}else{'MISSING'}
+Get-ChildItem -LiteralPath '[REDACTED_PATH]' -Force | ForEach-Object {"ENTRY`t$($_.FullName)`t$($_.Length)`t$($_.LastWriteTime.ToString('s'))"}
+关键原始输出：
+PATH=[REDACTED_PATH]
+LENGTH=6778536421
+LASTWRITE=2026-12-07T22:26:58
+SHA256=00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1
+MD5=e44fe9dc5b90e94742411302fce37d78
+
+[B] [REDACTED_PATH] 'wsl.exe -e python3 -' < /tmp/yudi_tgz_probe.py > /tmp/yudi_tgz_probe.json
+退出码 0。脚本以 tarfile r|gz 单遍只读枚举 108 成员，对选定成员流式 SHA-256，文本成员只读捕获；未落二进制。完整脚本见附录 A。
+[C] sha256sum archive/stock-v14/*.img archive/stock-v14/*.dtb archive/dtb-check-20261210/yudi.dtb
+退出码 0；输出：
+d2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5  dtbo.img
+2aaff2ad231748039f8bed29d9ff78f85835eb49d287ee1b394cd152bc16e150  uefi.img
+df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7  vendor_boot.img
+b6b6091d917bdd70ef626e071b477f3831721d236d4947aa57172084fa3d7c64  liuqin-cape.dtb
+999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca  yudi-board.dtb
+4a3938b5865e8375c8bb77b32359072df27be98a0223a945999ce7650563cbd5  community yudi.dtb
+[D] python3 /tmp/yudi_fdt_probe.py > /tmp/yudi_fdt_probe.json
+退出码 0。只读解析 vendor_boot v4 头、连续 FDT、Android DTBO 表和 FDT 节点/属性；完整脚本见附录 B。补充结构查询复用同一 parser，退出码 0（Cape 三候选差异、miboard 唯一性、面板 timing、ramoops/disp_rdump）。
+
+1. 源包身份与来源链（实证/记录分开）
+- 现存完整线刷包：yudi_images_V14.0.3.0.TMHCNXM_20230804.0000.00_13.0_cn_e44fe9dc5b.tgz，6,778,536,421 B，SHA-256 00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1，MD5 e44fe9dc5b90e94742411302fce37d78。
+- 既有记录 archive/flash-prep-README.txt:25-27：MD5 与官方值逐字一致；来源为小米官方镜像 cdnorg.d.miui.com（主站 bigota 对专机出口 403）。精确 tgz URL 未在现存记录中找到（未知，不猜）。
+- 同版本 OTA 既有 manifest 精确 URL：https://cdnorg.d.miui.com/V14.0.3.0.TMHCNXM/miui_YUDI_V14.0.3.0.TMHCNXM_791c025ae6_13.0.zip；既有回报记 MD5 791c025ae6fdb9834cf8635647fef174、HTTP Range 提取 payload.bin，未下整包。本轮未联网复核该 URL。
+- 跨包实证：本机 OTA vendor_boot/dtbo 哈希与 tgz 成员完全相同。OTA uefi.img 2,760,704 B；前 2,760,024 B SHA-256 9eed9405985cf7639435da1356f7dedc57871a8d5f2353e2262252b60210064a，与 tgz uefi.elf 相同，尾部 680 B 全零。
+- 包内 misc.txt 原文：
+device=yudi
+build_number=V14.0.3.0.TMHCNXM
+userdata_version=20230804.0000.00
+custom_bulid_number=yudi.cn.1.1.0009
+
+- anti_version.txt 原文：'1\n'
+
+2. tar 成员与引导清单
+成员总数：108。全部成员名/大小/tar 未压缩流偏移：
+yudi_images_V14.0.3.0.TMHCNXM_13.0	size=0	tar_offset=0	data_offset=512	mtime=1691151215
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all_lock.sh	size=6210	tar_offset=512	data_offset=1024	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_gen_crc_list.py	size=8504	tar_offset=7680	data_offset=8192	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all_except_storage.bat	size=4890	tar_offset=16896	data_offset=17408	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_gen_md5_list.py	size=1954	tar_offset=22528	data_offset=23040	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all.sh	size=6207	tar_offset=25088	data_offset=25600	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images	size=0	tar_offset=32256	data_offset=32768	mtime=1691151215
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/featenabler.mbn	size=94384	tar_offset=32768	data_offset=33280	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vm-bootsys.img	size=252035460	tar_offset=128000	data_offset=128512	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/dummy.img	size=8192	tar_offset=252164096	data_offset=252164608	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/multi_image_qti.mbn	size=12088	tar_offset=252172800	data_offset=252173312	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/userdata.img	size=3670340	tar_offset=252185600	data_offset=252186112	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_both3.bin	size=45056	tar_offset=255856640	data_offset=255857152	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram1.xml	size=2472	tar_offset=255902208	data_offset=255902720	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_empty0.bin	size=24576	tar_offset=255905280	data_offset=255905792	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_both2.bin	size=45056	tar_offset=255930368	data_offset=255930880	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_main3.bin	size=24576	tar_offset=255975936	data_offset=255976448	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_empty5.bin	size=24576	tar_offset=256001024	data_offset=256001536	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/keymint.mbn	size=368248	tar_offset=256026112	data_offset=256026624	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/misc.img	size=8192	tar_offset=256395264	data_offset=256395776	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY6.xml	size=1091	tar_offset=256403968	data_offset=256404480	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/elf_path.txt	size=220	tar_offset=256406016	data_offset=256406528	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/tools.fv	size=393216	tar_offset=256407040	data_offset=256407552	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/devcfg.mbn	size=56712	tar_offset=256800768	data_offset=256801280	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_main5.bin	size=24576	tar_offset=256858112	data_offset=256858624	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/uefi.elf	size=2760024	tar_offset=256883200	data_offset=256883712	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/dspso.bin	size=67108864	tar_offset=259643904	data_offset=259644416	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vbmeta.img	size=8192	tar_offset=326753280	data_offset=326753792	mtime=1199116800
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY2.xml	size=1091	tar_offset=326761984	data_offset=326762496	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rescue.img	size=41036	tar_offset=326764032	data_offset=326764544	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/anti_version.txt	size=2	tar_offset=326806016	data_offset=326806528	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_both5.bin	size=45056	tar_offset=326807040	data_offset=326807552	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_backup4.bin	size=20480	tar_offset=326852608	data_offset=326853120	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/XblRamdump.elf	size=851384	tar_offset=326873600	data_offset=326874112	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram2.xml	size=2415	tar_offset=327725568	data_offset=327726080	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vendor_boot.img	size=100663296	tar_offset=327728640	data_offset=327729152	mtime=1199116800
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/apdp.mbn	size=262144	tar_offset=428392448	data_offset=428392960	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/uefi_sec.mbn	size=171640	tar_offset=428655104	data_offset=428655616	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/frp_erase.mbn	size=524288	tar_offset=428827648	data_offset=428828160	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/logfs_ufs_8mb.bin	size=16384	tar_offset=429352448	data_offset=429352960	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_main0.bin	size=24576	tar_offset=429369344	data_offset=429369856	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram0.xml	size=10694	tar_offset=429394432	data_offset=429394944	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_main1.bin	size=24576	tar_offset=429405696	data_offset=429406208	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/aop_devcfg.mbn	size=15752	tar_offset=429430784	data_offset=429431296	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/BTFM.bin	size=2076672	tar_offset=429447168	data_offset=429447680	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/xbl_config.elf	size=114200	tar_offset=431524352	data_offset=431524864	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/boot.img	size=201326592	tar_offset=431639552	data_offset=431640064	mtime=1199116800
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/partition_ext.xml	size=23127	tar_offset=632966656	data_offset=632967168	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/qweslicstore.bin	size=262144	tar_offset=632990720	data_offset=632991232	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/patch5.xml	size=6263	tar_offset=633253376	data_offset=633253888	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY7.xml	size=1091	tar_offset=633260544	data_offset=633261056	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY4.xml	size=1091	tar_offset=633262592	data_offset=633263104	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/recovery.img	size=104857600	tar_offset=633264640	data_offset=633265152	mtime=1199116800
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/cpucp.elf	size=159744	tar_offset=738122752	data_offset=738123264	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_backup5.bin	size=20480	tar_offset=738283008	data_offset=738283520	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/metadata.img	size=45132	tar_offset=738304000	data_offset=738304512	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/tz.mbn	size=3903680	tar_offset=738350080	data_offset=738350592	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_both4.bin	size=45056	tar_offset=742254592	data_offset=742255104	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/hypvmperformance.mbn	size=1256416	tar_offset=742300160	data_offset=742300672	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY0.xml	size=1091	tar_offset=743557120	data_offset=743557632	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/zeros_5sectors.bin	size=20480	tar_offset=743559168	data_offset=743559680	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_backup2.bin	size=20480	tar_offset=743580160	data_offset=743580672	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/aop.mbn	size=236512	tar_offset=743601152	data_offset=743601664	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY5.xml	size=1091	tar_offset=743838208	data_offset=743838720	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_both1.bin	size=45056	tar_offset=743840256	data_offset=743840768	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/about.html	size=15817	tar_offset=743885824	data_offset=743886336	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/patch4.xml	size=6275	tar_offset=743902208	data_offset=743902720	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_empty1.bin	size=24576	tar_offset=743909376	data_offset=743909888	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/super.img	size=7478769472	tar_offset=743934464	data_offset=743934976	mtime=1691151211
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/xbl_s.melf	size=1092420	tar_offset=8222704640	data_offset=8222705152	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/abl.elf	size=204120	tar_offset=8223797760	data_offset=8223798272	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_empty2.bin	size=24576	tar_offset=8224002560	data_offset=8224003072	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/wipe_rawprogram_PHY1.xml	size=1091	tar_offset=8224027648	data_offset=8224028160	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/qupv3fw.elf	size=51132	tar_offset=8224029696	data_offset=8224030208	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/patch2.xml	size=6263	tar_offset=8224081408	data_offset=8224081920	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_empty4.bin	size=24576	tar_offset=8224088576	data_offset=8224089088	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_backup3.bin	size=20480	tar_offset=8224113664	data_offset=8224114176	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/hypvm.mbn	size=1387488	tar_offset=8224134656	data_offset=8224135168	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/dtbo.img	size=25165824	tar_offset=8225522688	data_offset=8225523200	mtime=1199116800
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_backup1.bin	size=20480	tar_offset=8250689024	data_offset=8250689536	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/imagefv.elf	size=6298968	tar_offset=8250710016	data_offset=8250710528	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/xbl_s_devprg_ns.melf	size=1595252	tar_offset=8257009664	data_offset=8257010176	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/xbl_sc_test_mode.bin	size=65536	tar_offset=8258605568	data_offset=8258606080	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_main2.bin	size=24576	tar_offset=8258671616	data_offset=8258672128	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/crclist.txt	size=641	tar_offset=8258696704	data_offset=8258697216	mtime=1691151263
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/patch0.xml	size=6259	tar_offset=8258698240	data_offset=8258698752	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_backup0.bin	size=20480	tar_offset=8258705408	data_offset=8258705920	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram5.xml	size=2690	tar_offset=8258726400	data_offset=8258726912	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/sparsecrclist.txt	size=242	tar_offset=8258729984	data_offset=8258730496	mtime=1691151263
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/patch1.xml	size=6263	tar_offset=8258731008	data_offset=8258731520	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rtice.mbn	size=348336	tar_offset=8258738176	data_offset=8258738688	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/shrm.elf	size=64288	tar_offset=8259087360	data_offset=8259087872	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram3.xml	size=2412	tar_offset=8259152384	data_offset=8259152896	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_main4.bin	size=24576	tar_offset=8259155456	data_offset=8259155968	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vbmeta_system.img	size=4096	tar_offset=8259180544	data_offset=8259181056	mtime=1199116800
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_empty3.bin	size=24576	tar_offset=8259185152	data_offset=8259185664	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/storsec.mbn	size=32376	tar_offset=8259210240	data_offset=8259210752	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/persist.img	size=67108864	tar_offset=8259243520	data_offset=8259244032	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/cust.img	size=378191972	tar_offset=8326352896	data_offset=8326353408	mtime=1691151215
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/patch3.xml	size=6263	tar_offset=8704545792	data_offset=8704546304	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram4.xml	size=23001	tar_offset=8704552960	data_offset=8704553472	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/NON-HLOS.bin	size=94523392	tar_offset=8704576512	data_offset=8704577024	mtime=1691151214
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/multi_image.mbn	size=32768	tar_offset=8799100416	data_offset=8799100928	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/gpt_both0.bin	size=45056	tar_offset=8799133696	data_offset=8799134208	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all_lock.bat	size=5154	tar_offset=8799179264	data_offset=8799179776	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all.bat	size=5147	tar_offset=8799185408	data_offset=8799185920	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all_except_storage.sh	size=5872	tar_offset=8799191552	data_offset=8799192064	mtime=1691151213
+yudi_images_V14.0.3.0.TMHCNXM_13.0/misc.txt	size=114	tar_offset=8799198208	data_offset=8799198720	mtime=1691151215
+
+选定引导/清单成员流式哈希（read_bytes 均等于 size）：
+[
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/flash_all.sh",
+    "size": 6207,
+    "read_bytes": 6207,
+    "sha256": "14364253a7fd7414e2e3181dbf63be61c94fecc971c64ff885ed7efa1769ce4a",
+    "tar_offset": 25088,
+    "data_offset": 25600,
+    "mtime": 1691151213
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/anti_version.txt",
+    "size": 2,
+    "read_bytes": 2,
+    "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "tar_offset": 326806016,
+    "data_offset": 326806528,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/misc.txt",
+    "size": 114,
+    "read_bytes": 114,
+    "sha256": "82548dc7dd2ab86fc450aa8d092a7bd066836acb66d80ceecd6c282c78a1e651",
+    "tar_offset": 8799198208,
+    "data_offset": 8799198720,
+    "mtime": 1691151215
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vendor_boot.img",
+    "size": 100663296,
+    "read_bytes": 100663296,
+    "sha256": "df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7",
+    "tar_offset": 327728640,
+    "data_offset": 327729152,
+    "mtime": 1199116800
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/dtbo.img",
+    "size": 25165824,
+    "read_bytes": 25165824,
+    "sha256": "d2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5",
+    "tar_offset": 8225522688,
+    "data_offset": 8225523200,
+    "mtime": 1199116800
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/uefi.elf",
+    "size": 2760024,
+    "read_bytes": 2760024,
+    "sha256": "9eed9405985cf7639435da1356f7dedc57871a8d5f2353e2262252b60210064a",
+    "tar_offset": 256883200,
+    "data_offset": 256883712,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/abl.elf",
+    "size": 204120,
+    "read_bytes": 204120,
+    "sha256": "12772ea26743760a32fed14ce1b766a9a61e486332aaa79cd39f8f579a93f790",
+    "tar_offset": 8223797760,
+    "data_offset": 8223798272,
+    "mtime": 1691151213
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/boot.img",
+    "size": 201326592,
+    "read_bytes": 201326592,
+    "sha256": "be25da6ae01c974b8fde0c2115ff4a9dabc15e91bcff3ba6c8b8896bedce1d3c",
+    "tar_offset": 431639552,
+    "data_offset": 431640064,
+    "mtime": 1199116800
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vbmeta.img",
+    "size": 8192,
+    "read_bytes": 8192,
+    "sha256": "69ff5904e0050bdef03ee11083d6f526d31cd78c340e5781f669947d6910e326",
+    "tar_offset": 326753280,
+    "data_offset": 326753792,
+    "mtime": 1199116800
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/vbmeta_system.img",
+    "size": 4096,
+    "read_bytes": 4096,
+    "sha256": "a37e7cf96e95b16b870c8981991062fbc48eb983ff22708c741a5fb5fd2bb0bb",
+    "tar_offset": 8259180544,
+    "data_offset": 8259181056,
+    "mtime": 1199116800
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/xbl_s.melf",
+    "size": 1092420,
+    "read_bytes": 1092420,
+    "sha256": "cd2052d56dbf9cec4a32c559e105d0ec1eba8a0138cc91bc5bc1b350a7c030d7",
+    "tar_offset": 8222704640,
+    "data_offset": 8222705152,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/xbl_config.elf",
+    "size": 114200,
+    "read_bytes": 114200,
+    "sha256": "3821d9f3d7b36b273e0b5f1cc116eec46d319dd32e4af6d6edcf3bf49a064b63",
+    "tar_offset": 431524352,
+    "data_offset": 431524864,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/imagefv.elf",
+    "size": 6298968,
+    "read_bytes": 6298968,
+    "sha256": "afd4ddb9f76d3ae14d296474eb74692031a176ceac1b54ac6fdbcae3c8586767",
+    "tar_offset": 8250710016,
+    "data_offset": 8250710528,
+    "mtime": 1691151213
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/tools.fv",
+    "size": 393216,
+    "read_bytes": 393216,
+    "sha256": "1d0ca489d75b6803fdbb8d6a17bf1a9cd77dfadd65d25aaf19bfd4c6381fa08e",
+    "tar_offset": 256407040,
+    "data_offset": 256407552,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/recovery.img",
+    "size": 104857600,
+    "read_bytes": 104857600,
+    "sha256": "8a675683fda8078476b7da0c3155cdf26c0493110481b5636de6bfb3d4dbc4ae",
+    "tar_offset": 633264640,
+    "data_offset": 633265152,
+    "mtime": 1199116800
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/crclist.txt",
+    "size": 641,
+    "read_bytes": 641,
+    "sha256": "d2109bbc328d7227ea4dd72f670996b5ca41e4c58ff44045766ed3c53a638399",
+    "tar_offset": 8258696704,
+    "data_offset": 8258697216,
+    "mtime": 1691151263
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/sparsecrclist.txt",
+    "size": 242,
+    "read_bytes": 242,
+    "sha256": "5f9745e1b8496d173be2dc29873d50491704857fc71d9ea6ccb806c49d296bcb",
+    "tar_offset": 8258729984,
+    "data_offset": 8258730496,
+    "mtime": 1691151263
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram0.xml",
+    "size": 10694,
+    "read_bytes": 10694,
+    "sha256": "d6c0e6e3ee771117c21a11de1927333975671e36f4cdbce0e789f5f5fde3d763",
+    "tar_offset": 429394432,
+    "data_offset": 429394944,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram1.xml",
+    "size": 2472,
+    "read_bytes": 2472,
+    "sha256": "1715ed34476ba824e059978c1354df863367a7ac52017950792b0671c664d6e5",
+    "tar_offset": 255902208,
+    "data_offset": 255902720,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram2.xml",
+    "size": 2415,
+    "read_bytes": 2415,
+    "sha256": "b96835cb12bd6ee2d8747868e4383870ce6429ecc03101d90274eee749cf1e0c",
+    "tar_offset": 327725568,
+    "data_offset": 327726080,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram3.xml",
+    "size": 2412,
+    "read_bytes": 2412,
+    "sha256": "4d69e068bb47d9e0e66e4ed9bf936d539af5a250d2f8550823f211cfc7125073",
+    "tar_offset": 8259152384,
+    "data_offset": 8259152896,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram4.xml",
+    "size": 23001,
+    "read_bytes": 23001,
+    "sha256": "3c92785fa8b685d8cca207a0c54f3af5dfb9ae0e8bcc8e5d794120ada04b064e",
+    "tar_offset": 8704552960,
+    "data_offset": 8704553472,
+    "mtime": 1691151214
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram5.xml",
+    "size": 2690,
+    "read_bytes": 2690,
+    "sha256": "bf7683cc3150c1b8638bfc2fd9e6ebf86572bddd5c74765be7fb46167f495143",
+    "tar_offset": 8258726400,
+    "data_offset": 8258726912,
+    "mtime": 1691151213
+  },
+  {
+    "name": "yudi_images_V14.0.3.0.TMHCNXM_13.0/images/partition_ext.xml",
+    "size": 23127,
+    "read_bytes": 23127,
+    "sha256": "eb3f6053bb6fae73818f057935a0c7e2f902ce9b8c92b2e1076a31099ea5483e",
+    "tar_offset": 632966656,
+    "data_offset": 632967168,
+    "mtime": 1691151213
+  }
+]
+
+flash_all.sh 关键原文行：
+1:fastboot $* getvar product 2>&1 | grep "^product: *yudi"
+2:if [ $? -ne 0  ] ; then echo "Missmatching image and device"; exit 1; fi
+3:
+4:#check anti_version
+5:if [ -e $(dirname $0)/images/anti_version.txt ]; then
+6:CURRENT_ANTI_VER=`cat $(dirname $0)/images/anti_version.txt`
+7:fi
+8:if [ -z "$CURRENT_ANTI_VER" ]; then CURRENT_ANTI_VER=0; fi
+9:ver=`fastboot $* getvar anti 2>&1 | grep -oP "anti: \K[0-9]+"`
+10:if [ -z "$ver" ]; then ver=0; fi
+11:if [ $ver -gt $CURRENT_ANTI_VER ]; then echo "Current device antirollback version is greater than this pakcage"; exit 1; fi
+12:
+13:fastboot $* getvar crc 2>&1 | grep "^crc: 1"
+14:if [ $? -eq 0 ]; then
+15:fastboot $* flash crclist       `dirname $0`/images/crclist.txt
+16:if [ $? -ne 0 ] ; then echo "Flash crclist error"; exit 1; fi
+17:fastboot $* flash sparsecrclist `dirname $0`/images/sparsecrclist.txt
+18:if [ $? -ne 0 ] ; then echo "Flash sparsecrclist error"; exit 1; fi
+22:fastboot $* flash abl_ab `dirname $0`/images/abl.elf
+24:fastboot $* flash xbl_ab `dirname $0`/images/xbl_s.melf
+26:fastboot $* flash xbl_config_ab `dirname $0`/images/xbl_config.elf
+42:fastboot $* flash uefi_ab `dirname $0`/images/uefi.elf
+44:fastboot $* flash uefisecapp_ab `dirname $0`/images/uefi_sec.mbn
+72:fastboot $* flash xbl_ramdump_ab `dirname $0`/images/XblRamdump.elf
+74:fastboot $* flash xbl_sc_test_mode `dirname $0`/images/xbl_sc_test_mode.bin
+78:fastboot $* flash imagefv_ab `dirname $0`/images/imagefv.elf
+82:fastboot $* flash vendor_boot_ab `dirname $0`/images/vendor_boot.img
+84:fastboot $* flash dtbo_ab `dirname $0`/images/dtbo.img
+86:fastboot $* flash vbmeta_ab `dirname $0`/images/vbmeta.img
+88:fastboot $* flash vbmeta_system_ab `dirname $0`/images/vbmeta_system.img
+102:fastboot $* flash boot_ab `dirname $0`/images/boot.img
+
+crclist.txt 原文：
+CRC-LIST
+modem_ab 0xa4c6f342
+storsec 0xd3c589ef
+vbmeta_system_ab 0xbe141267
+aop_config_ab 0xdcc5d1e
+xbl_ab 0x7ad69ed5
+recovery_ab 0x5dc9c5e4
+multiimgoem_ab 0x11ffca6
+dtbo_ab 0x974eb6b4
+tz_ab 0xb367451d
+logfs 0x62f52b13
+boot_ab 0x29e24009
+devcfg_ab 0x97240323
+shrm_ab 0xfb7d0348
+abl_ab 0xa763c1fe
+imagefv_ab 0x9707830e
+vbmeta_ab 0x3e1f7861
+qupfw_ab 0x415811eb
+aop_ab 0x7bdcebd7
+xbl_ramdump 0xaca184d
+cpucp_ab 0x67499e23
+xbl_config_ab 0xa2c84869
+uefi_ab 0x488b9577
+keymaster_ab 0xe805eb1c
+rtice 0x93a5985c
+vendor_boot_ab 0x3e7b2658
+uefisecapp_ab 0xfe223cf3
+dsp_ab 0x9f9cee86
+bluetooth_ab 0xe245bfaa
+hyp_ab 0x2d739512
+featenabler_ab 0x75b46b40
+
+sparsecrclist.txt 原文：
+SPARSECRC-LIST
+super 10 0x1ad463b 0x1998a1fe 0xa8736c5b 0x4b03e764 0xb5cd5646 0xecd44027 0x8a5518e2 0x38dcad31 0xa6a8430d 0x1b677fac
+userdata 1 0x45d272b6
+cust 1 0x60e8c981
+rescue 1 0xaf9515cb
+vm-bootsys_ab 1 0x563caf3e
+metadata 1 0xda993e37
+
+rawprogram/partition_ext 相关原文行：
+
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram1.xml
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="xbl_s.melf" label="xbl_a" num_partition_sectors="2048" partofsingleimage="false" physical_partition_number="1" readbackverify="false" size_in_KB="8192.0" sparse="false" start_byte_hex="0x6000" start_sector="6"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="xbl_config.elf" label="xbl_config_a" num_partition_sectors="128" partofsingleimage="false" physical_partition_number="1" readbackverify="false" size_in_KB="512.0" sparse="false" start_byte_hex="0x806000" start_sector="2054"/>
+
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram2.xml
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="xbl_b" num_partition_sectors="2048" partofsingleimage="false" physical_partition_number="2" readbackverify="false" size_in_KB="8192.0" sparse="false" start_byte_hex="0x6000" start_sector="6"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="xbl_config_b" num_partition_sectors="128" partofsingleimage="false" physical_partition_number="2" readbackverify="false" size_in_KB="512.0" sparse="false" start_byte_hex="0x806000" start_sector="2054"/>
+
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram0.xml
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="vbmeta_system.img" label="vbmeta_system_a" num_partition_sectors="32" partofsingleimage="false" physical_partition_number="0" readbackverify="false" size_in_KB="128.0" sparse="false" start_byte_hex="0x335600000" start_sector="3364352"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="vbmeta_system_b" num_partition_sectors="32" partofsingleimage="false" physical_partition_number="0" readbackverify="false" size_in_KB="128.0" sparse="false" start_byte_hex="0x335620000" start_sector="3364384"/>
+
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/partition_ext.xml
+<partition label="vbmeta_system_a" size_in_kb="128" type="[REDACTED]" bootable="false" readonly="true" filename="vbmeta_system.img"/>
+<partition label="vbmeta_system_b" size_in_kb="128" type="[REDACTED]" bootable="false" readonly="true" filename=""/>
+<partition label="xbl_a" size_in_kb="8192" type="[REDACTED]" bootable="false" readonly="true" filename="xbl_s.melf"/>
+<partition label="xbl_config_a" size_in_kb="512" type="[REDACTED]" bootable="false" readonly="false" filename="xbl_config.elf"/>
+<partition label="xbl_b" size_in_kb="8192" type="[REDACTED]" bootable="false" readonly="true" filename=""/>
+<partition label="xbl_config_b" size_in_kb="512" type="[REDACTED]" bootable="false" readonly="false" filename=""/>
+<partition label="uefi_a" size_in_kb="5120" type="[REDACTED]" bootable="false" readonly="true" filename="uefi.elf"/>
+<partition label="abl_a" size_in_kb="8192" type="[REDACTED]" bootable="false" readonly="true" filename="abl.elf"/>
+<partition label="boot_a" size_in_kb="196608" type="[REDACTED]" bootable="false" readonly="false" filename="boot.img" />
+<partition label="vbmeta_a" size_in_kb="128" type="[REDACTED]" bootable="false" readonly="true" filename="vbmeta.img"/>
+<partition label="dtbo_a" size_in_kb="24576" type="[REDACTED]" bootable="false" readonly="false" filename="dtbo.img"/>
+<partition label="uefisecapp_a" size_in_kb="2048" type="[REDACTED]" bootable="false" readonly="false" filename="uefi_sec.mbn"/>
+<partition label="imagefv_a" size_in_kb="49152" type="[REDACTED]" bootable="false" readonly="false" system="true" filename="imagefv.elf"/>
+<partition label="vendor_boot_a" size_in_kb="98304" type="[REDACTED]" bootable="false" readonly="false" filename="vendor_boot.img"/>
+<partition label="xbl_ramdump_a" size_in_kb="2048" type="[REDACTED]" readonly="false" bootable="false" filename="XblRamdump.elf"/>
+<partition label="uefi_b" size_in_kb="5120" type="[REDACTED]" bootable="false" readonly="true" filename=""/>
+<partition label="abl_b" size_in_kb="8192" type="[REDACTED]" bootable="false" readonly="true" filename=""/>
+<partition label="boot_b" size_in_kb="196608" type="[REDACTED]" bootable="false" readonly="false" filename=""/>
+<partition label="vbmeta_b" size_in_kb="128" type="[REDACTED]" bootable="false" readonly="true" filename=""/>
+<partition label="dtbo_b" size_in_kb="24576" type="[REDACTED]" bootable="false" readonly="false" filename="" />
+<partition label="uefisecapp_b" size_in_kb="2048" type="[REDACTED]" bootable="false" readonly="false" filename=""/>
+<partition label="imagefv_b" size_in_kb="49152" type="[REDACTED]" bootable="false" readonly="false" system="true" filename=""/>
+<partition label="vendor_boot_b" size_in_kb="98304" type="[REDACTED]" bootable="false" readonly="false" filename=""/>
+<partition label="xbl_ramdump_b" size_in_kb="2048" type="[REDACTED]" readonly="false" bootable="false" filename=""/>
+<partition label="uefivarstore" size_in_kb="512" type="[REDACTED]" bootable="false" readonly="true" filename=""/>
+<partition label="xbl_sc_test_mode" size_in_kb="64" type="[REDACTED]" bootable="false" readonly="false" filename="xbl_sc_test_mode.bin"/>
+<partition label="xbl_sc_logs" size_in_kb="128" type="[REDACTED]" bootable="false" readonly=" false" filename=""/>
+
+yudi_images_V14.0.3.0.TMHCNXM_13.0/images/rawprogram4.xml
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="uefi.elf" label="uefi_a" num_partition_sectors="1280" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="5120.0" sparse="false" start_byte_hex="0x6000" start_sector="6"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="abl.elf" label="abl_a" num_partition_sectors="2048" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="8192.0" sparse="false" start_byte_hex="0xdc06000" start_sector="56326"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="boot.img" label="boot_a" num_partition_sectors="49152" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="196608.0" sparse="false" start_byte_hex="0x12506000" start_sector="75014"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="vbmeta.img" label="vbmeta_a" num_partition_sectors="32" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="128.0" sparse="false" start_byte_hex="0x1e566000" start_sector="124262"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="dtbo.img" label="dtbo_a" num_partition_sectors="6144" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="24576.0" sparse="false" start_byte_hex="0x1e586000" start_sector="124294"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="uefi_sec.mbn" label="uefisecapp_a" num_partition_sectors="512" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="2048.0" sparse="false" start_byte_hex="0x1fd86000" start_sector="130438"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="imagefv.elf" label="imagefv_a" num_partition_sectors="12288" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="49152.0" sparse="false" start_byte_hex="0x1ff86000" start_sector="130950"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="vendor_boot.img" label="vendor_boot_a" num_partition_sectors="24576" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="98304.0" sparse="false" start_byte_hex="0x336eb000" start_sector="210667"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="XblRamdump.elf" label="xbl_ramdump_a" num_partition_sectors="512" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="2048.0" sparse="false" start_byte_hex="0x4192b000" start_sector="268587"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="uefi_b" num_partition_sectors="1280" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="5120.0" sparse="false" start_byte_hex="0x41b2b000" start_sector="269099"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="abl_b" num_partition_sectors="2048" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="8192.0" sparse="false" start_byte_hex="0x4f72b000" start_sector="325419"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="boot_b" num_partition_sectors="49152" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="196608.0" sparse="false" start_byte_hex="0x5402b000" start_sector="344107"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="vbmeta_b" num_partition_sectors="32" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="128.0" sparse="false" start_byte_hex="0x6008b000" start_sector="393355"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="dtbo_b" num_partition_sectors="6144" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="24576.0" sparse="false" start_byte_hex="0x600ab000" start_sector="393387"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="uefisecapp_b" num_partition_sectors="512" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="2048.0" sparse="false" start_byte_hex="0x618ab000" start_sector="399531"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="imagefv_b" num_partition_sectors="12288" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="49152.0" sparse="false" start_byte_hex="0x61aab000" start_sector="400043"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="vendor_boot_b" num_partition_sectors="24576" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="98304.0" sparse="false" start_byte_hex="0x75210000" start_sector="479760"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="xbl_ramdump_b" num_partition_sectors="512" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="2048.0" sparse="false" start_byte_hex="0x81650000" start_sector="530000"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="uefivarstore" num_partition_sectors="128" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="512.0" sparse="false" start_byte_hex="0x86ba4000" start_sector="551844"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="xbl_sc_test_mode.bin" label="xbl_sc_test_mode" num_partition_sectors="16" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="64.0" sparse="false" start_byte_hex="0x8c190000" start_sector="573840"/>
+<program SECTOR_SIZE_IN_BYTES="4096" file_sector_offset="0" filename="" label="xbl_sc_logs" num_partition_sectors="32" partofsingleimage="false" physical_partition_number="4" readbackverify="false" size_in_KB="128.0" sparse="false" start_byte_hex="0x8c1a0000" start_sector="573856"/>
+
+3. vendor_boot 提取链与 14 个基 DTB
+头与计算偏移：
+{
+  "magic": "VNDRBOOT",
+  "header_version": 4,
+  "page_size": 4096,
+  "kernel_addr": "0x8000",
+  "ramdisk_addr": "0x1000000",
+  "vendor_ramdisk_size": 21957472,
+  "cmdline": "video=vfb:640x400,bpp=32,memsize=3072000 disable_dma32=on swinfo.fingerprint=yudi:13/V14.0.3.0.TMHCNXM:user mtdoops.fingerprint=yudi:13/V14.0.3.0.TMHCNXM:user bootconfig",
+  "tags_addr": "0x100",
+  "name": "",
+  "header_size": 2128,
+  "dtb_size": 6443529,
+  "dtb_addr": "0x1f00000",
+  "computed_dtb_offset": 21962752
+}
+尾部：{
+  "end": 28406281,
+  "limit": 28406281,
+  "remaining": 0,
+  "remaining_nonzero": 0
+}
+候选逐个（offset 为 vendor_boot.img 内绝对偏移）：
+[
+  {
+    "index": 0,
+    "offset": 21962752,
+    "offset_hex": "0x14f2000",
+    "size": 480788,
+    "sha256": "06e16991cf5029fd7cf05e34b47bbc7c88b4f61af24fa54f77a7550722afb767",
+    "model": [
+      "Qualcomm Technologies, Inc. Cape LTE Only SoC"
+    ],
+    "compatible": [
+      "qcom,cape-v2"
+    ],
+    "qcom,msm-id": [
+      "0x21c",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3034
+  },
+  {
+    "index": 1,
+    "offset": 22443540,
+    "offset_hex": "0x1567614",
+    "size": 480776,
+    "sha256": "b6b6091d917bdd70ef626e071b477f3831721d236d4947aa57172084fa3d7c64",
+    "model": [
+      "Qualcomm Technologies, Inc. Cape SoC"
+    ],
+    "compatible": [
+      "qcom,cape"
+    ],
+    "qcom,msm-id": [
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3034
+  },
+  {
+    "index": 2,
+    "offset": 22924316,
+    "offset_hex": "0x15dcc1c",
+    "size": 480824,
+    "sha256": "606df4bfebc6e354d4b01dd772d5fd5dfb7ffef1dc52d8d28fb04da481f162c8",
+    "model": [
+      "Qualcomm Technologies, Inc. CapeP SoC"
+    ],
+    "compatible": [
+      "qcom,capep"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3034
+  },
+  {
+    "index": 3,
+    "offset": 23405140,
+    "offset_hex": "0x1652254",
+    "size": 392795,
+    "sha256": "1ea6cb4c919ea4a46cc19908c3cf9d83d27417a16e128630b0aace28a4e7eda9",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali HSP SoC"
+    ],
+    "compatible": [
+      "qcom,diwali"
+    ],
+    "qcom,msm-id": [
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x2"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2584
+  },
+  {
+    "index": 4,
+    "offset": 23797935,
+    "offset_hex": "0x16b20af",
+    "size": 392758,
+    "sha256": "d8effc599cf6d799cf18634fd304941eb74318bf57525d23d6b7b203ac92d566",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali LTE"
+    ],
+    "compatible": [
+      "qcom,diwali-lte"
+    ],
+    "qcom,msm-id": [
+      "0x234",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2584
+  },
+  {
+    "index": 5,
+    "offset": 24190693,
+    "offset_hex": "0x1711ee5",
+    "size": 392891,
+    "sha256": "957bd319c62bb7f7ae55d014ed75bb815e57d97dd02496d5c247c84767d572ed",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali SoC"
+    ],
+    "compatible": [
+      "qcom,diwali"
+    ],
+    "qcom,msm-id": [
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2585
+  },
+  {
+    "index": 6,
+    "offset": 24583584,
+    "offset_hex": "0x1771da0",
+    "size": 392782,
+    "sha256": "9516d61204d396179ebe8d607ae400b4cdda7291c8eb5f790ef4143531d51196",
+    "model": [
+      "Qualcomm Technologies, Inc. DiwaliP SoC"
+    ],
+    "compatible": [
+      "qcom,diwalip"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2584
+  },
+  {
+    "index": 7,
+    "offset": 24976366,
+    "offset_hex": "0x17d1bee",
+    "size": 426704,
+    "sha256": "f5a5fe39690a34d8f9263e0d4b881e99604656f10ac0a767c7efff7755202ef8",
+    "model": [
+      "Qualcomm Technologies, Inc. Ukee SoC"
+    ],
+    "compatible": [
+      "qcom,ukee"
+    ],
+    "qcom,msm-id": [
+      "0x24f",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2794
+  },
+  {
+    "index": 8,
+    "offset": 25403070,
+    "offset_hex": "0x1839ebe",
+    "size": 502085,
+    "sha256": "b4221b871fbdb970b68bb3b43f21a07bf2e00ea013cf8b0a185685a7091abf44",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio LE"
+    ],
+    "compatible": [
+      "qcom,waipio"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3165
+  },
+  {
+    "index": 9,
+    "offset": 25905155,
+    "offset_hex": "0x18b4803",
+    "size": 498914,
+    "sha256": "e2dcb7809384e513aad10d4b7e18e558c0ac2d6e56f7bec8cb47b65d0cbdedda",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio LTE SoC"
+    ],
+    "compatible": [
+      "qcom,waipio"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3156
+  },
+  {
+    "index": 10,
+    "offset": 26404069,
+    "offset_hex": "0x192e4e5",
+    "size": 500747,
+    "sha256": "e732b88024a311986ec9931155b19d36f775672251429212d9bb8ad8c53a68c9",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio v2 SoC"
+    ],
+    "compatible": [
+      "qcom,waipio"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3163
+  },
+  {
+    "index": 11,
+    "offset": 26904816,
+    "offset_hex": "0x19a88f0",
+    "size": 500331,
+    "sha256": "1f77dc7d5a62d1c03625d903f1c91782546c11a56b5bba063ad7406c265c7270",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio SoC"
+    ],
+    "compatible": [
+      "qcom,waipio"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3160
+  },
+  {
+    "index": 12,
+    "offset": 27405147,
+    "offset_hex": "0x1a22b5b",
+    "size": 500775,
+    "sha256": "f040d0e9ed0a893f641eddb6d36769f6eed26cdf0258fc526ace4caf3b061a1a",
+    "model": [
+      "Qualcomm Technologies, Inc. WaipioP v2 SoC"
+    ],
+    "compatible": [
+      "qcom,waipiop"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3163
+  },
+  {
+    "index": 13,
+    "offset": 27905922,
+    "offset_hex": "0x1a9cf82",
+    "size": 500359,
+    "sha256": "abe15f7039e04419cb754e41b19829c9aec0c1eab72cc0887ca0d2517bb103bd",
+    "model": [
+      "Qualcomm Technologies, Inc. WaipioP SoC"
+    ],
+    "compatible": [
+      "qcom,waipiop"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3160
+  }
+]
+
+4. DTBO 提取链与 50 条
+头：{
+  "magic": "0xd7b7ab1e",
+  "total_size": 21714244,
+  "header_size": 32,
+  "dt_entry_size": 32,
+  "dt_entry_count": 50,
+  "dt_entries_offset": 32,
+  "page_size": 4096,
+  "version": 0
+}
+条目逐个（dt_offset 为 dtbo.img 内绝对偏移；id/rev/custom 原值）：
+[
+  {
+    "index": 0,
+    "entry_offset": 32,
+    "dt_offset": 1632,
+    "dt_offset_hex": "0x660",
+    "dt_size": 488722,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "97c5d3a16b29d174d5b6db2bda435fce42b30cf7a046f65905f70dbfdb71cc7b",
+    "model": [
+      "Qualcomm Technologies, Inc. Cape MTP + 120fps with PM8008"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1464
+  },
+  {
+    "index": 1,
+    "entry_offset": 64,
+    "dt_offset": 490354,
+    "dt_offset_hex": "0x77b72",
+    "dt_size": 3730571,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "1d18c12fd9818b451a488d6bc7e7726b264f09380cba909abf257e41efe0087d",
+    "model": [
+      "Qualcomm Technologies, Inc. Cape MTP with PM8008"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 9396
+  },
+  {
+    "index": 2,
+    "entry_offset": 96,
+    "dt_offset": 4220925,
+    "dt_offset_hex": "0x4067fd",
+    "dt_size": 491048,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "696bccc752e7c00d67db98d0bb5636fba16a4663f7ba6c6197a5eb7f70d6fdcf",
+    "model": [
+      "Qualcomm Technologies, Inc. Cape QRD with PM8008"
+    ],
+    "compatible": [
+      "qcom,cape-qrd",
+      "qcom,cape",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1487
+  },
+  {
+    "index": 3,
+    "entry_offset": 128,
+    "dt_offset": 4711973,
+    "dt_offset_hex": "0x47e625",
+    "dt_size": 480214,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "4ee852ff363d244be311fc5511ac2ae3330eb19daaaf9366f9db682221aa5296",
+    "model": [
+      "Cupid based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x2",
+      "0x0"
+    ],
+    "node_count": 1758
+  },
+  {
+    "index": 4,
+    "entry_offset": 160,
+    "dt_offset": 5192187,
+    "dt_offset_hex": "0x4f39fb",
+    "dt_size": 415631,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "59913a0e426dba37fa733d42f098799fc01895f961d86899ea38040bd5405079",
+    "model": [
+      "Cupid based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x2",
+      "0x0"
+    ],
+    "node_count": 1168
+  },
+  {
+    "index": 5,
+    "entry_offset": 192,
+    "dt_offset": 5607818,
+    "dt_offset_hex": "0x55918a",
+    "dt_size": 521404,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "cc4d4dba70d3db9efe00a27cfb6eaaa533e4ccd97bd6c17dc48ad73199ccb6f0",
+    "model": [
+      "Diting based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0xa",
+      "0x0"
+    ],
+    "node_count": 1668
+  },
+  {
+    "index": 6,
+    "entry_offset": 224,
+    "dt_offset": 6129222,
+    "dt_offset_hex": "0x5d8646",
+    "dt_size": 274439,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "cc5fac28cee7461dded62f77a0eb7857971c2fe7ab36855cef6ab11f0a04436f",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP AMOLED"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x234",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1379
+  },
+  {
+    "index": 7,
+    "entry_offset": 256,
+    "dt_offset": 6403661,
+    "dt_offset_hex": "0x61b64d",
+    "dt_size": 281114,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "a122c4a44020ca18125eb38c2fcc0785cba5c9982e68bbefd3ce24cd75314e83",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP + HSP"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x234",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x2"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1413
+  },
+  {
+    "index": 8,
+    "entry_offset": 288,
+    "dt_offset": 6684775,
+    "dt_offset_hex": "0x660067",
+    "dt_size": 257037,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "57df1aa687dd9454b2be728c436ebd563a39edf4632f70a78838d838de0e3047",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP NOPMI"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x234",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1178
+  },
+  {
+    "index": 9,
+    "entry_offset": 320,
+    "dt_offset": 6941812,
+    "dt_offset_hex": "0x69ec74",
+    "dt_size": 533682,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "2921e5ae6d55dd42a93cfb6cc4b4fb13a36d633b5f2daa5fed7f737fd3773aa5",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP NOPMI"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2812
+  },
+  {
+    "index": 10,
+    "entry_offset": 352,
+    "dt_offset": 7475494,
+    "dt_offset_hex": "0x721126",
+    "dt_size": 276773,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "57edb6533a6ae7678e2123216cb8d2c0f0cd911f6d154850563296a8324f7034",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x234",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1393
+  },
+  {
+    "index": 11,
+    "entry_offset": 384,
+    "dt_offset": 7752267,
+    "dt_offset_hex": "0x764a4b",
+    "dt_size": 553782,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "2355747be43aa1d9132b493bd5c77999520e284aecea55098b19620596fc7180",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 3027
+  },
+  {
+    "index": 12,
+    "entry_offset": 416,
+    "dt_offset": 8306049,
+    "dt_offset_hex": "0x7ebd81",
+    "dt_size": 276881,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "b8f562fb9768f17082b143c1899db6574a98cb6e8517d431123b7f1ce94f5c71",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali IDP USBC audio"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x234",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x1"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1395
+  },
+  {
+    "index": 13,
+    "entry_offset": 448,
+    "dt_offset": 8582930,
+    "dt_offset_hex": "0x82f712",
+    "dt_size": 258109,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "f8b002eb34eb886a4a2467d8d5fb346ae0b8f47da75eb2aafa444371553aaf86",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali QRD NOPMI"
+    ],
+    "compatible": [
+      "qcom,diwali-qrd",
+      "qcom,diwali",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x234",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1181
+  },
+  {
+    "index": 14,
+    "entry_offset": 480,
+    "dt_offset": 8841039,
+    "dt_offset_hex": "0x86e74f",
+    "dt_size": 272783,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "306f8bc7b2a3a9776da59775af35b7fa739b5ccd70c0f7fea92445ed3e0f9ca2",
+    "model": [
+      "Qualcomm Technologies, Inc. Diwali QRD"
+    ],
+    "compatible": [
+      "qcom,diwali-qrd",
+      "qcom,diwali",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x234",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1327
+  },
+  {
+    "index": 15,
+    "entry_offset": 512,
+    "dt_offset": 9113822,
+    "dt_offset_hex": "0x8b10de",
+    "dt_size": 483954,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "8154aab45bdc3a0f94867029f1ade8e5c12a41a46af363f9b21ac8012f89acf7",
+    "model": [
+      "Ingres based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x4",
+      "0x0"
+    ],
+    "node_count": 1721
+  },
+  {
+    "index": 16,
+    "entry_offset": 544,
+    "dt_offset": 9597776,
+    "dt_offset_hex": "0x927350",
+    "dt_size": 419302,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "2ae9f35fb32c1ab230cff0160b3a4225660fca7a79aa8facc20048e46e957db7",
+    "model": [
+      "Ingres based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x4",
+      "0x0"
+    ],
+    "node_count": 1131
+  },
+  {
+    "index": 17,
+    "entry_offset": 576,
+    "dt_offset": 10017078,
+    "dt_offset_hex": "0x98d936",
+    "dt_size": 73000,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "d2a11ac0e01b9b74e6a08b5bf152b547bb45ca4769c8c0270b2c2f32a2ebc520",
+    "model": [
+      "Ingres based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1c9",
+      "0x20000",
+      "0x228",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x3010008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": [
+      "0x4",
+      "0x0"
+    ],
+    "node_count": 649
+  },
+  {
+    "index": 18,
+    "entry_offset": 608,
+    "dt_offset": 10090078,
+    "dt_offset_hex": "0x99f65e",
+    "dt_size": 498560,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "10275df394144c78b2cb0db32ff4beb96e3deb010051939fedc95f127ed2430a",
+    "model": [
+      "Loki based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x7",
+      "0x0"
+    ],
+    "node_count": 1852
+  },
+  {
+    "index": 19,
+    "entry_offset": 640,
+    "dt_offset": 10588638,
+    "dt_offset_hex": "0xa191de",
+    "dt_size": 472471,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "3d6255b7ab50e82698fba23a53f6604a10d584ea43e84d11fec420fcd2b38cde",
+    "model": [
+      "Marble based on Qualcomm Technologies, Inc SM7475"
+    ],
+    "compatible": [
+      "qcom,ukee-mtp",
+      "qcom,ukee",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x24f",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0xf",
+      "0x0"
+    ],
+    "node_count": 1567
+  },
+  {
+    "index": 20,
+    "entry_offset": 672,
+    "dt_offset": 11061109,
+    "dt_offset_hex": "0xa8c775",
+    "dt_size": 494230,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "b358a7f6cc031ae3045bce4f50cb5b810263391a041ac5b77f3bb075f4e3749c",
+    "model": [
+      "Mayfly based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0xc",
+      "0x0"
+    ],
+    "node_count": 1674
+  },
+  {
+    "index": 21,
+    "entry_offset": 704,
+    "dt_offset": 11555339,
+    "dt_offset_hex": "0xb0520b",
+    "dt_size": 507020,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "faab64f26cc642a7158ab32ca6d3ef31ee61931f16aed37daa317e7dbd66937b",
+    "model": [
+      "Mondrian based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0xe",
+      "0x0"
+    ],
+    "node_count": 1660
+  },
+  {
+    "index": 22,
+    "entry_offset": 736,
+    "dt_offset": 12062359,
+    "dt_offset_hex": "0xb80e97",
+    "dt_size": 510700,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "18db2b0350ef387864e629e7a658940373c0a292d61a9313da626a7cd0d08b4c",
+    "model": [
+      "Thor based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x6",
+      "0x0"
+    ],
+    "node_count": 1953
+  },
+  {
+    "index": 23,
+    "entry_offset": 768,
+    "dt_offset": 12573059,
+    "dt_offset_hex": "0xbfd983",
+    "dt_size": 446119,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "a5caecc239b08b7d546fb57b96337911a24e2735ec1583c297aa4fc9bf7f2de6",
+    "model": [
+      "Thor based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x6",
+      "0x0"
+    ],
+    "node_count": 1363
+  },
+  {
+    "index": 24,
+    "entry_offset": 800,
+    "dt_offset": 13019178,
+    "dt_offset_hex": "0xc6a82a",
+    "dt_size": 102195,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "1a711aeca3e1c1536111d235734a139e0dac388ddcade99ffe65265f4e216e92",
+    "model": [
+      "Thor based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1c9",
+      "0x20000",
+      "0x228",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x3010008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": [
+      "0x6",
+      "0x0"
+    ],
+    "node_count": 815
+  },
+  {
+    "index": 25,
+    "entry_offset": 832,
+    "dt_offset": 13121373,
+    "dt_offset_hex": "0xc8375d",
+    "dt_size": 507514,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "6f0605866af9e998f11ad5ebccadab9f5bcfed4c53fc34b17e020ef18eb5e1a4",
+    "model": [
+      "thor based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x6",
+      "0x0"
+    ],
+    "node_count": 1768
+  },
+  {
+    "index": 26,
+    "entry_offset": 864,
+    "dt_offset": 13628887,
+    "dt_offset_hex": "0xcff5d7",
+    "dt_size": 459204,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "7c09f08de1c41d4511ee0f31f398a191dcc5ed53fbf91f2d930cc58a9921350f",
+    "model": [
+      "Qualcomm Technologies, Inc. Ukee MTP + 120fps with PM8008"
+    ],
+    "compatible": [
+      "qcom,ukee-mtp",
+      "qcom,ukee",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x24f",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1407
+  },
+  {
+    "index": 27,
+    "entry_offset": 896,
+    "dt_offset": 14088091,
+    "dt_offset_hex": "0xd6f79b",
+    "dt_size": 457786,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "4898b11cb2e1c4e18918d6cf2446b7e5f9d8243096048afb54719f8de1938de9",
+    "model": [
+      "Qualcomm Technologies, Inc. Ukee MTP + nodisplay with PM8008"
+    ],
+    "compatible": [
+      "qcom,ukee-mtp",
+      "qcom,ukee",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x24f",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x2"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1395
+  },
+  {
+    "index": 28,
+    "entry_offset": 928,
+    "dt_offset": 14545877,
+    "dt_offset_hex": "0xddf3d5",
+    "dt_size": 842920,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "cac042758fb2631c438d9842e99b936c71d4c12fcd718a2370c14e91c50a0789",
+    "model": [
+      "Qualcomm Technologies, Inc. Ukee MTP with PM8008"
+    ],
+    "compatible": [
+      "qcom,ukee-mtp",
+      "qcom,ukee",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x24f",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 2354
+  },
+  {
+    "index": 29,
+    "entry_offset": 960,
+    "dt_offset": 15388797,
+    "dt_offset_hex": "0xead07d",
+    "dt_size": 461606,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "4a0691b89542fa428ef65179a7e5871d34806087e656f30f24e63a82ca0a3391",
+    "model": [
+      "Qualcomm Technologies, Inc. Ukee QRD with PM8008"
+    ],
+    "compatible": [
+      "qcom,ukee-qrd",
+      "qcom,ukee",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x24f",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1430
+  },
+  {
+    "index": 30,
+    "entry_offset": 992,
+    "dt_offset": 15850403,
+    "dt_offset_hex": "0xf1dba3",
+    "dt_size": 498498,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "ec90dbcb8e483e06769f999e4739a4401bd01882c1488b7238d064915921bdd3",
+    "model": [
+      "Unicorn based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x8",
+      "0x0"
+    ],
+    "node_count": 1711
+  },
+  {
+    "index": 31,
+    "entry_offset": 1024,
+    "dt_offset": 16348901,
+    "dt_offset_hex": "0xf976e5",
+    "dt_size": 51230,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "217c508d2bec09944f3466cb3e2879984fd5793d602d92569a644b92f506f09d",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio CDP with XR"
+    ],
+    "compatible": [
+      "qcom,waipio-cdp",
+      "qcom,waipio",
+      "qcom,cdp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10001",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 428
+  },
+  {
+    "index": 32,
+    "entry_offset": 1056,
+    "dt_offset": 16400131,
+    "dt_offset_hex": "0xfa3f03",
+    "dt_size": 51739,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "8c9aff757d40f29b8ee0b086bf6a1a9b41544d36fcc98a3ad6134ae9d06f767a",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio CDP XR with PCIE"
+    ],
+    "compatible": [
+      "qcom,waipio-cdp",
+      "qcom,waipio",
+      "qcom,cdp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10001",
+      "0x4"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 435
+  },
+  {
+    "index": 33,
+    "entry_offset": 1088,
+    "dt_offset": 16451870,
+    "dt_offset_hex": "0xfb091e",
+    "dt_size": 149439,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "785590cf0e377ae2e1d316021e319b4c82de9b61dd8bb2ea784283d431750d96",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio MTP with PM8008"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1c9",
+      "0x20000",
+      "0x228",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0",
+      "0x3010008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": [
+      "0x1000",
+      "0x0"
+    ],
+    "node_count": 1121
+  },
+  {
+    "index": 34,
+    "entry_offset": 1120,
+    "dt_offset": 16601309,
+    "dt_offset_hex": "0xfd50dd",
+    "dt_size": 55175,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "6b58bd9d32063237e257737264190491d571b194c232ee8241a24ddbfc680312",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio MTP with XR"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x6"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 475
+  },
+  {
+    "index": 35,
+    "entry_offset": 1152,
+    "dt_offset": 16656484,
+    "dt_offset_hex": "0xfe2864",
+    "dt_size": 48495,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "25f7876379f571fbdbf69d588135d926a9cacd0a259b6c52e6c70f43c2ac086a",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio MTP XR with PCIE"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x7"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 434
+  },
+  {
+    "index": 36,
+    "entry_offset": 1184,
+    "dt_offset": 16704979,
+    "dt_offset_hex": "0xfee5d3",
+    "dt_size": 494924,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "e308b5b0317f9198b54705973a488fa5956fc04dcaadea7667f07d80fcde59b7",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio QRD with PM8008"
+    ],
+    "compatible": [
+      "qcom,waipio-qrd",
+      "qcom,waipio",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1c9",
+      "0x20000",
+      "0x228",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1704
+  },
+  {
+    "index": 37,
+    "entry_offset": 1216,
+    "dt_offset": 17199903,
+    "dt_offset_hex": "0x106731f",
+    "dt_size": 494502,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "4d5ed442bde47ad2298c2f2c6eace259280a892e19919a6b53b84fdfe01e55c7",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio QRD with PM8010 + 2S"
+    ],
+    "compatible": [
+      "qcom,waipio-qrd",
+      "qcom,waipio",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x2000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1718
+  },
+  {
+    "index": 38,
+    "entry_offset": 1248,
+    "dt_offset": 17694405,
+    "dt_offset_hex": "0x10dfec5",
+    "dt_size": 494306,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "9139a05f1b8f3e79cf7df68849cc89144493190a0d773a6bc1f19f4cb17a5aa8",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio QRD with PM8010"
+    ],
+    "compatible": [
+      "qcom,waipio-qrd",
+      "qcom,waipio",
+      "qcom,qrd"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1c9",
+      "0x20000",
+      "0x228",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000b",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 1716
+  },
+  {
+    "index": 39,
+    "entry_offset": 1280,
+    "dt_offset": 18188711,
+    "dt_offset_hex": "0x11589a7",
+    "dt_size": 35617,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "0e12155a3d4fc0ec70b48b970f165398c2ad9c71a95998b0e2478416ebb4be45",
+    "model": [
+      "Qualcomm Technologies, Inc. Waipio RUMI"
+    ],
+    "compatible": [
+      "qcom,waipio-rumi",
+      "qcom,waipio",
+      "qcom,rumi"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x1000f",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "node_count": 296
+  },
+  {
+    "index": 40,
+    "entry_offset": 1312,
+    "dt_offset": 18224328,
+    "dt_offset_hex": "0x11614c8",
+    "dt_size": 657506,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca",
+    "model": [
+      "Yudi based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0xb",
+      "0x0"
+    ],
+    "node_count": 1806
+  },
+  {
+    "index": 41,
+    "entry_offset": 1344,
+    "dt_offset": 18881834,
+    "dt_offset_hex": "0x1201d2a",
+    "dt_size": 482010,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "a99af76c5b97b8fff6d865999aa0706d3957e5a6f5a023ebe4b7c8be683c7a7f",
+    "model": [
+      "Zeus based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x1",
+      "0x0"
+    ],
+    "node_count": 1761
+  },
+  {
+    "index": 42,
+    "entry_offset": 1376,
+    "dt_offset": 19363844,
+    "dt_offset_hex": "0x1277804",
+    "dt_size": 417429,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "15cb17b96cfd76de79bb27ac08bc2399cc0783a6239eb37662bd31c1929d1c1c",
+    "model": [
+      "Zeus based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x1",
+      "0x0"
+    ],
+    "node_count": 1171
+  },
+  {
+    "index": 43,
+    "entry_offset": 1408,
+    "dt_offset": 19781273,
+    "dt_offset_hex": "0x12dd699",
+    "dt_size": 73726,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "35d29fcb94095f70b56477bd9663273bf588a4c70e1d9e674d21ee46563dd4ab",
+    "model": [
+      "Zeus based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1c9",
+      "0x20000",
+      "0x228",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x3010008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": [
+      "0x1",
+      "0x0"
+    ],
+    "node_count": 623
+  },
+  {
+    "index": 44,
+    "entry_offset": 1440,
+    "dt_offset": 19854999,
+    "dt_offset_hex": "0x12ef697",
+    "dt_size": 294311,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "5352d14a0bb31e12e5149b15b2bb885a720fa50ff603f15514b7dec04e85b411",
+    "model": [
+      "Ziyi based on Qualcomm Technologies, Inc. Diwali IDP"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x223",
+      "0x10000",
+      "0x1fa",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x9",
+      "0x0"
+    ],
+    "node_count": 1459
+  },
+  {
+    "index": 45,
+    "entry_offset": 1472,
+    "dt_offset": 20149310,
+    "dt_offset_hex": "0x133743e",
+    "dt_size": 60223,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "81e7cd3c3793a5011851d74a582121aa6e2ebf2b8779ce9641c41d5d6384b238",
+    "model": [
+      "Ziyi based on Qualcomm Technologies, Inc. Diwali IDP"
+    ],
+    "compatible": [
+      "qcom,diwali-idp",
+      "qcom,diwali",
+      "qcom,idp"
+    ],
+    "qcom,msm-id": [
+      "0x234",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x22",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x9",
+      "0x0"
+    ],
+    "node_count": 471
+  },
+  {
+    "index": 46,
+    "entry_offset": 1504,
+    "dt_offset": 20209533,
+    "dt_offset_hex": "0x1345f7d",
+    "dt_size": 506971,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "4bce68b9de0fe758b27a18d7fe52a1142f9e770d2522c444bf415ab0209c0506",
+    "model": [
+      "Zizhan based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x1c9",
+      "0x20000",
+      "0x1e2",
+      "0x20000",
+      "0x1c9",
+      "0x10000",
+      "0x1e2",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x5",
+      "0x0"
+    ],
+    "node_count": 1924
+  },
+  {
+    "index": 47,
+    "entry_offset": 1536,
+    "dt_offset": 20716504,
+    "dt_offset_hex": "0x13c1bd8",
+    "dt_size": 418771,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "333da4c3b9a4783b91d7f945fd611c0926e154a5d34356499d99342bf2062784",
+    "model": [
+      "Zizhan based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x5",
+      "0x0"
+    ],
+    "node_count": 1192
+  },
+  {
+    "index": 48,
+    "entry_offset": 1568,
+    "dt_offset": 21135275,
+    "dt_offset_hex": "0x1427fab",
+    "dt_size": 74152,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "05f8e02c9b70aadaa7c83e6c46fa72c5c79556a565e5ee4757ded631569980e8",
+    "model": [
+      "Zizhan based on Qualcomm Technologies, Inc SM8450"
+    ],
+    "compatible": [
+      "qcom,waipio-mtp",
+      "qcom,waipio",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x228",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x3010008",
+      "0x3"
+    ],
+    "xiaomi,miboard-id": [
+      "0x5",
+      "0x0"
+    ],
+    "node_count": 632
+  },
+  {
+    "index": 49,
+    "entry_offset": 1600,
+    "dt_offset": 21209427,
+    "dt_offset_hex": "0x143a153",
+    "dt_size": 504817,
+    "id": "0x0",
+    "rev": "0x0",
+    "custom": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ],
+    "sha256": "c72257dab290a3b609e01fde126881175fd2a2d1aa4e15b8fe03632281870d29",
+    "model": [
+      "Zizhan based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0x5",
+      "0x0"
+    ],
+    "node_count": 1750
+  }
+]
+
+5. 选中 yudi 的依据
+- 包级：misc.txt device=yudi、build_number=V14.0.3.0.TMHCNXM；flash_all.sh 第 1 行要求 product: yudi。
+- DTBO entry 40 是 50 条中唯一 model="Yudi based on Qualcomm Technologies, Inc SM8475"，且 xiaomi,miboard-id=<0x0b 0x00> 唯一；compatible=<"qcom,cape-mtp","qcom,cape","qcom,mtp">，qcom,msm-id=<0x213 0x10000 0x21c 0x10000 0x212 0x10000>，qcom,board-id=<0x10008 0x00>。
+- 反证/边界：entry 1,5,20,21,25,30,40,49 的 qcom,msm-id+qcom,board-id 相同，故这两个属性 alone 不足以选 yudi；DTBO 表 id/rev/custom 对 entry 40 全零。ABL 是否以 miboard-id/project 及何种优先级选择，本轮未反汇编/未取得代码，标未知。
+- 基 DTB：entry 40 覆盖 0x213/0x21c/0x212，分别对应 vendor_boot idx2 CapeP、idx0 Cape LTE Only、idx1 Cape。静态包不能证明样机实际硅片；此前“SM8475 -> idx1”不能升级为本机实证。硬件 V1 与 board-id subtype/miboard subtype 对应未知。
+
+6. 原厂内存/保留区/显示原文
+基 DTB idx1 /memory（idx0/1/2 的非根差异仅 IPA status，见第 7 节；memory 均为静态占位口径）：
+{
+  "/memory": {
+    "device_type": [
+      "memory"
+    ],
+    "reg": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0"
+    ]
+  }
+}
+基 DTB chosen：
+{
+  "/chosen": {
+    "bootargs": [
+      "console=ttyMSM0,115200n8 loglevel=6 kpti=0 kernel.panic_on_rcu_stall=1 swiotlb=noforce loop.max_part=7 cgroup.memory=nokmem,nosocket pcie_ports=compat msm_rtb.filter=0x237 allow_mismatched_32bit_el0 kasan=off rcupdate.rcu_expedited=1 rcu_nocbs=0-7 ftrace_dump_on_oops pstore.compress=none cpufreq.default_governor=performance can.stats_timer=0 fsa4480_i2c.async_probe=1 slub_debug=- disable_dma32=on"
+    ],
+    "stdout-path": [
+      "/soc/qcom,qup_uart@99c000:115200n8"
+    ]
+  }
+}
+基 DTB reserved-memory 全节点（父节点 + 52 子节点）：
+{
+  "/reserved-memory": {
+    "#address-cells": [
+      "0x2"
+    ],
+    "#size-cells": [
+      "0x2"
+    ],
+    "ranges": []
+  },
+  "/reserved-memory/hyp_region@80000000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80000000",
+      "0x0",
+      "0x600000"
+    ]
+  },
+  "/reserved-memory/xbl_dtlog_region@80600000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80600000",
+      "0x0",
+      "0x40000"
+    ]
+  },
+  "/reserved-memory/xbl_ramdump_region@a6b80000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xa6b80000",
+      "0x0",
+      "0x280000"
+    ]
+  },
+  "/reserved-memory/aop_image_region@80800000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80800000",
+      "0x0",
+      "0x60000"
+    ]
+  },
+  "/reserved-memory/aop_cmd_db_region@80860000": {
+    "compatible": [
+      "qcom,cmd-db"
+    ],
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80860000",
+      "0x0",
+      "0x20000"
+    ]
+  },
+  "/reserved-memory/aop_config_region@80880000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80880000",
+      "0x0",
+      "0x20000"
+    ]
+  },
+  "/reserved-memory/tme_crash_dump_region@808a0000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x808a0000",
+      "0x0",
+      "0x40000"
+    ]
+  },
+  "/reserved-memory/tme_log_region@808e0000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x808e0000",
+      "0x0",
+      "0x4000"
+    ]
+  },
+  "/reserved-memory/uefi_log_region@808e4000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x808e4000",
+      "0x0",
+      "0x10000"
+    ]
+  },
+  "/reserved-memory/smem_region@80900000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80900000",
+      "0x0",
+      "0x200000"
+    ]
+  },
+  "/reserved-memory/cpucp_fw_region@80b00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80b00000",
+      "0x0",
+      "0x100000"
+    ]
+  },
+  "/reserved-memory/cdsp_secure_heap_region@80c00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x80c00000",
+      "0x0",
+      "0x4600000"
+    ]
+  },
+  "/reserved-memory/video_region@85700000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x85700000",
+      "0x0",
+      "0x700000"
+    ]
+  },
+  "/reserved-memory/slpi_region@88000000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x88000000",
+      "0x0",
+      "0x1900000"
+    ]
+  },
+  "/reserved-memory/cdsp_region@89900000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x89900000",
+      "0x0",
+      "0x2000000"
+    ]
+  },
+  "/reserved-memory/ipa_fw_region@8b900000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8b900000",
+      "0x0",
+      "0x10000"
+    ]
+  },
+  "/reserved-memory/ipa_gsi_region@8b910000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8b910000",
+      "0x0",
+      "0xa000"
+    ]
+  },
+  "/reserved-memory/gpu_microcode_region@8b91a000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8b91a000",
+      "0x0",
+      "0x2000"
+    ]
+  },
+  "/reserved-memory/spss_region_region@8ba00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8ba00000",
+      "0x0",
+      "0x180000"
+    ]
+  },
+  "/reserved-memory/spu_tz_shared_mem@8bb80000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8bb80000",
+      "0x0",
+      "0x60000"
+    ]
+  },
+  "/reserved-memory/spu_modem_shared_mem@8bbe0000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8bbe0000",
+      "0x0",
+      "0x20000"
+    ]
+  },
+  "/reserved-memory/mpss_region@8bc00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x8bc00000",
+      "0x0",
+      "0x13200000"
+    ]
+  },
+  "/reserved-memory/cvp_region@9ee00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x9ee00000",
+      "0x0",
+      "0x700000"
+    ]
+  },
+  "/reserved-memory/camera_region@9f500000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x9f500000",
+      "0x0",
+      "0x800000"
+    ]
+  },
+  "/reserved-memory/adsp_region@9fd00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0x9fd00000",
+      "0x0",
+      "0x3100000"
+    ]
+  },
+  "/reserved-memory/xbl_sc_region@a6e00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xa6e00000",
+      "0x0",
+      "0x40000"
+    ]
+  },
+  "/reserved-memory/global_sync_region@a6f00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xa6f00000",
+      "0x0",
+      "0x100000"
+    ]
+  },
+  "/reserved-memory/qheebsp_reserved_region@e0000000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe0000000",
+      "0x0",
+      "0x600000"
+    ]
+  },
+  "/reserved-memory/cpusys_vm_region@e0600000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe0600000",
+      "0x0",
+      "0x400000"
+    ]
+  },
+  "/reserved-memory/hyp_reserved_region@e0a00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe0a00000",
+      "0x0",
+      "0x100000"
+    ]
+  },
+  "/reserved-memory/trust_ui_vm_region@e0b00000": {
+    "no-map": []
+  },
+  "/reserved-memory/trust_ui_vm_qrtr@e55f3000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe55f3000",
+      "0x0",
+      "0x9000"
+    ]
+  },
+  "/reserved-memory/trust_ui_vm_vblk0_ring@e55fc000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe55fc000",
+      "0x0",
+      "0x4000"
+    ],
+    "gunyah-label": [
+      "0x11"
+    ]
+  },
+  "/reserved-memory/trust_ui_vm_swiotlb@e5600000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe5600000",
+      "0x0",
+      "0x100000"
+    ],
+    "gunyah-label": [
+      "0x12"
+    ]
+  },
+  "/reserved-memory/tz_stat_region@e8800000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe8800000",
+      "0x0",
+      "0x100000"
+    ]
+  },
+  "/reserved-memory/tags_region@e8900000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe8900000",
+      "0x0",
+      "0x1200000"
+    ]
+  },
+  "/reserved-memory/qtee_region@e9b00000": {
+    "no-map": [],
+    "reg": [
+      "0x0",
+      "0xe9b00000",
+      "0x0",
+      "0x500000"
+    ]
+  },
+  "/reserved-memory/sp_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x1000000"
+    ]
+  },
+  "/reserved-memory/linux,cma": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x2000000"
+    ],
+    "linux,cma-default": []
+  },
+  "/reserved-memory/va_md_mem_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x1",
+      "0x0",
+      "0xfffffffe",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "size": [
+      "0x0",
+      "0x1000000"
+    ]
+  },
+  "/reserved-memory/user_contig_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x1000000"
+    ]
+  },
+  "/reserved-memory/qseecom_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x1400000"
+    ]
+  },
+  "/reserved-memory/non_secure_display_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "reusable": [],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "size": [
+      "0x0",
+      "0xa400000"
+    ],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ]
+  },
+  "/reserved-memory/demura_heap_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "reusable": [],
+    "alloc-ranges": [
+      "0x1",
+      "0x0",
+      "0xfffffffe",
+      "0xffffffff"
+    ],
+    "size": [
+      "0x0",
+      "0x2800000"
+    ],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ]
+  },
+  "/reserved-memory/qseecom_ta_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x1000000"
+    ]
+  },
+  "/reserved-memory/cnss_wlan_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x2000000"
+    ]
+  },
+  "/reserved-memory/audio_cma_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x1c00000"
+    ]
+  },
+  "/reserved-memory/adsp_heap_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0xc00000"
+    ]
+  },
+  "/reserved-memory/sdsp_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x800000"
+    ]
+  },
+  "/reserved-memory/cdsp_eva_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0x0",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x400000"
+    ]
+  },
+  "/reserved-memory/ramoops_region": {
+    "compatible": [
+      "ramoops"
+    ],
+    "alloc-ranges": [
+      "0x0",
+      "0x0",
+      "0xffffffff",
+      "0xffffffff"
+    ],
+    "mem-type": [
+      "0x2"
+    ]
+  },
+  "/reserved-memory/mem_dump_region": {
+    "compatible": [
+      "shared-dma-pool"
+    ],
+    "alloc-ranges": [
+      "0x1",
+      "0x0",
+      "0xfffffffe",
+      "0xffffffff"
+    ],
+    "reusable": [],
+    "alignment": [
+      "0x0",
+      "0x400000"
+    ],
+    "size": [
+      "0x0",
+      "0x3000000"
+    ]
+  }
+}
+DTBO entry 40 关键补充原文：
+- /fragment@91/__overlay__/splash_region { label="cont_splash_region"; reg=<0x00 0xb8000000 0x00 0x2b00000>; }
+- /fragment@27/__overlay__/ramoops@0xa7000000 { compatible="ramoops"; reg=<0x00 0xa7000000 0x00 0x400000>; console-size=<0x200000>; pmsg-size=<0x200000>; }
+- /fragment@90/__overlay__/disp_rdump_region@b8000000 { label="disp_rdump_region"; reg=<0xb8000000 0x1400000>; }（注意该节点 reg 是 2 cells，不与 splash 的 4 cells 混写）
+- framebuffer 路径检索：基 DTB []，entry 40 []，社区 []。
+DSI 控制器/PHY 原厂基 DTB 关键节点：
+{
+  "/soc/qcom,mdss_dsi_ctrl0@ae94000": {
+    "clock-names": [
+      "byte_clk",
+      "byte_clk_rcg",
+      "byte_intf_clk",
+      "pixel_clk",
+      "pixel_clk_rcg",
+      "esc_clk",
+      "xo"
+    ],
+    "clocks": [
+      "0x26",
+      "0x3",
+      "0x26",
+      "0x4",
+      "0x26",
+      "0x6",
+      "0x26",
+      "0x41",
+      "0x26",
+      "0x42",
+      "0x26",
+      "0x37",
+      "0x20",
+      "0x0"
+    ],
+    "vdda-1p2-supply": [
+      "0x233"
+    ],
+    "qcom,split-link-supported": [],
+    "interrupts": [
+      "0x4",
+      "0x0"
+    ],
+    "interrupt-parent": [
+      "0x4cd"
+    ],
+    "reg-names": [
+      "dsi_ctrl",
+      "disp_cc_base",
+      "mdp_intf_base"
+    ],
+    "reg": [
+      "0xae94000",
+      "0x400",
+      "0xaf0f000",
+      "0x4",
+      "0xae36000",
+      "0x300"
+    ],
+    "frame-threshold-time-us": [
+      "0x320"
+    ],
+    "cell-index": [
+      "0x0"
+    ],
+    "label": [
+      "dsi-ctrl-0"
+    ],
+    "compatible": [
+      "qcom,dsi-ctrl-hw-v2.6"
+    ]
+  },
+  "/soc/qcom,mdss_dsi_ctrl1@ae96000": {
+    "clock-names": [
+      "byte_clk",
+      "byte_clk_rcg",
+      "byte_intf_clk",
+      "pixel_clk",
+      "pixel_clk_rcg",
+      "esc_clk",
+      "xo"
+    ],
+    "clocks": [
+      "0x26",
+      "0x7",
+      "0x26",
+      "0x8",
+      "0x26",
+      "0xa",
+      "0x26",
+      "0x43",
+      "0x26",
+      "0x44",
+      "0x26",
+      "0x39",
+      "0x20",
+      "0x0"
+    ],
+    "vdda-1p2-supply": [
+      "0x233"
+    ],
+    "qcom,split-link-supported": [],
+    "interrupts": [
+      "0x5",
+      "0x0"
+    ],
+    "interrupt-parent": [
+      "0x4cd"
+    ],
+    "reg-names": [
+      "dsi_ctrl",
+      "disp_cc_base",
+      "mdp_intf_base"
+    ],
+    "reg": [
+      "0xae96000",
+      "0x400",
+      "0xaf0f000",
+      "0x4",
+      "0xae37000",
+      "0x300"
+    ],
+    "frame-threshold-time-us": [
+      "0x320"
+    ],
+    "cell-index": [
+      "0x1"
+    ],
+    "label": [
+      "dsi-ctrl-1"
+    ],
+    "compatible": [
+      "qcom,dsi-ctrl-hw-v2.6"
+    ]
+  },
+  "/soc/qcom,mdss_dsi_phy0@ae94900": {
+    "pll_codes_region": [
+      "0x4ce"
+    ],
+    "qcom,dsi-pll-ssc-mode": [
+      "down-spread"
+    ],
+    "qcom,dsi-pll-ssc-en": [],
+    "vdda-0p9-supply": [
+      "0x232"
+    ],
+    "qcom,platform-regulator-settings": {
+      "bytes": 5,
+      "sha256": "f8233c46a19eb174988ddc9561bd3b86150571d4dba0219bdfbfdf711d785101",
+      "hex_prefix": "1d1d1d1d1d"
+    },
+    "qcom,platform-lane-config": [
+      "0xa0a",
+      "0xa0a",
+      "0xa0a",
+      "0xa0a",
+      "0x8a8a"
+    ],
+    "qcom,platform-strength-ctrl": {
+      "bytes": 10,
+      "sha256": "010176e65b9a7e28f3e6ca325336c5a92cf5d5c4e85b9dc2f9e19487c993e78b",
+      "hex_prefix": "55035503550355035500"
+    },
+    "pll-label": [
+      "dsi_pll_5nm"
+    ],
+    "reg-names": [
+      "dsi_phy",
+      "pll_base",
+      "dyn_refresh_base"
+    ],
+    "reg": [
+      "0xae94400",
+      "0xa00",
+      "0xae94900",
+      "0x400",
+      "0xae94200",
+      "0xa0"
+    ],
+    "#clock-cells": [
+      "0x1"
+    ],
+    "cell-index": [
+      "0x0"
+    ],
+    "label": [
+      "dsi-phy-0"
+    ],
+    "compatible": [
+      "qcom,dsi-phy-v4.3.2"
+    ]
+  },
+  "/soc/qcom,mdss_dsi_phy1@ae96900": {
+    "qcom,dsi-pll-ssc-mode": [
+      "down-spread"
+    ],
+    "qcom,dsi-pll-ssc-en": [],
+    "vdda-0p9-supply": [
+      "0x232"
+    ],
+    "qcom,platform-lane-config": [
+      "0xa0a",
+      "0xa0a",
+      "0xa0a",
+      "0xa0a",
+      "0x8a8a"
+    ],
+    "qcom,platform-regulator-settings": {
+      "bytes": 5,
+      "sha256": "f8233c46a19eb174988ddc9561bd3b86150571d4dba0219bdfbfdf711d785101",
+      "hex_prefix": "1d1d1d1d1d"
+    },
+    "qcom,platform-strength-ctrl": {
+      "bytes": 10,
+      "sha256": "010176e65b9a7e28f3e6ca325336c5a92cf5d5c4e85b9dc2f9e19487c993e78b",
+      "hex_prefix": "55035503550355035500"
+    },
+    "pll-label": [
+      "dsi_pll_5nm"
+    ],
+    "reg-names": [
+      "dsi_phy",
+      "pll_base",
+      "dyn_refresh_base"
+    ],
+    "reg": [
+      "0xae96400",
+      "0xa00",
+      "0xae96900",
+      "0x400",
+      "0xae96200",
+      "0xa0"
+    ],
+    "#clock-cells": [
+      "0x1"
+    ],
+    "cell-index": [
+      "0x1"
+    ],
+    "label": [
+      "dsi-phy-1"
+    ],
+    "compatible": [
+      "qcom,dsi-phy-v4.3.2"
+    ]
+  }
+}
+entry 40 面板关键原文（不推断实装面板）：
+- fragment@93 m11a_42_02_0a_dsc_cmd：panel-name="xiaomi 42 02 0a cmd mode dsc dsi panel"，type=dsi_cmd_mode，bpp=0x18；timing@0/1/2 width=0x5a0 (1440), height=0xc80 (3200), framerate=0x3c/0x5a/0x78，DSC slice-width=0x2d0, slice-height=0x20。
+- fragment@94 m80_42_02_0a_dsc_video：panel-name="xiaomi m80 42 02 0a video mode dual dsi dphy panel"，type=dsi_video_mode，bpp=0x18，broadcast-mode 存在；timing@0 width=0x5a0 (1440), height=0x708 (1800), framerate=0x78 (120), DSC slice-width=0x2d0, slice-height=0x14。dual DSI 的整屏合成方式/GOP stride 未由本轮实证。
+- entry 40 还含 Sharp/Visionox/sim 等多面板节点；静态包不能证明样机实装面板。社区 bootargs 指向 m80 仅为社区运行时参考。
+
+7. 与社区 yudi.dtb 的关系
+{
+  "hash_equal_base": false,
+  "hash_equal_overlay": false,
+  "base_nodes": 3034,
+  "overlay_nodes": 1806,
+  "community_nodes": 4264,
+  "base_exact_path_property_value_total": 12853,
+  "base_exact_in_community": 12777,
+  "community_root": {
+    "header": {
+      "magic": 3490578157,
+      "totalsize": 1058616,
+      "off_dt_struct": 56,
+      "off_dt_strings": 995544,
+      "off_mem_rsvmap": 40,
+      "version": 17,
+      "last_comp_version": 16,
+      "boot_cpuid_phys": 0,
+      "size_dt_strings": 63072,
+      "size_dt_struct": 995488
+    },
+    "mem_rsvmap": [],
+    "model": [
+      "Yudi based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "root_properties": [
+      "#address-cells",
+      "#size-cells",
+      "compatible",
+      "interrupt-parent",
+      "model",
+      "qcom,board-id",
+      "qcom,msm-id"
+    ],
+    "node_count": 4264
+  },
+  "base_root": {
+    "header": {
+      "magic": 3490578157,
+      "totalsize": 480776,
+      "off_dt_struct": 56,
+      "off_dt_strings": 437488,
+      "off_mem_rsvmap": 40,
+      "version": 17,
+      "last_comp_version": 16,
+      "boot_cpuid_phys": 0,
+      "size_dt_strings": 43288,
+      "size_dt_struct": 437432
+    },
+    "mem_rsvmap": [],
+    "model": [
+      "Qualcomm Technologies, Inc. Cape SoC"
+    ],
+    "compatible": [
+      "qcom,cape"
+    ],
+    "qcom,msm-id": [
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x0",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": null,
+    "root_properties": [
+      "#address-cells",
+      "#size-cells",
+      "compatible",
+      "interrupt-parent",
+      "model",
+      "qcom,board-id",
+      "qcom,msm-id"
+    ],
+    "node_count": 3034
+  },
+  "overlay_root": {
+    "header": {
+      "magic": 3490578157,
+      "totalsize": 657506,
+      "off_dt_struct": 56,
+      "off_dt_strings": 628388,
+      "off_mem_rsvmap": 40,
+      "version": 17,
+      "last_comp_version": 16,
+      "boot_cpuid_phys": 0,
+      "size_dt_strings": 29118,
+      "size_dt_struct": 628332
+    },
+    "mem_rsvmap": [],
+    "model": [
+      "Yudi based on Qualcomm Technologies, Inc SM8475"
+    ],
+    "compatible": [
+      "qcom,cape-mtp",
+      "qcom,cape",
+      "qcom,mtp"
+    ],
+    "qcom,msm-id": [
+      "0x213",
+      "0x10000",
+      "0x21c",
+      "0x10000",
+      "0x212",
+      "0x10000"
+    ],
+    "qcom,board-id": [
+      "0x10008",
+      "0x0"
+    ],
+    "xiaomi,miboard-id": [
+      "0xb",
+      "0x0"
+    ],
+    "root_properties": [
+      "compatible",
+      "model",
+      "qcom,board-id",
+      "qcom,msm-id",
+      "xiaomi,miboard-id"
+    ],
+    "node_count": 1806
+  },
+  "community_contains_stock_base_as_contiguous_bytes": false,
+  "community_contains_stock_overlay_as_contiguous_bytes": false,
+  "stock_base_contains_community": false,
+  "stock_overlay_contains_community": false
+}
+Cape 三基候选与社区精确 path+property+bytes 对照：
+- idx0 Cape LTE Only：节点 3034，属性三元组 12853，社区内精确存在 12777，差异 76。
+- idx1 Cape：节点 3034，12853，精确存在 12777，差异 76。
+- idx2 CapeP：节点 3034，12855，精确存在 12779，差异 76。
+三候选彼此仅 5 个属性键不同：根 compatible/model/msm-id，以及 idx2 独有 /soc/qcom,ipa@3e00000 status="disabled"、/soc/qcom,rmnet-ipa status="disabled"；社区两项均为 disabled，entry 40 无 IPA 节点。社区根 model/compatible/msm/board 与 entry 40 相同，但无 xiaomi,miboard-id；bootargs 含 V14.0.3.0.TMHCNXM 指纹、hwid.project=11、m80 面板及 initrd 地址，/memory 有 6 段运行时 reg 与 ddr_size=0xc 等。社区 reserved-memory = 基 DTB 52 子节点 + splash_region + ramoops@0xa7000000。
+判定：参考级高度一致，最像 CapeP 基树 + entry 40 overlay + 引导时填充/改写的合并树；但哈希不等于任一原厂条目、不含任一原厂条目连续字节，且无社区来源链和可复现合并记录，不能正式证明同源，也不能反推样机硅片或实装面板。
+
+尚未验证
+- 精确 tgz URL/下载响应元数据；OTA URL 本轮未联网复核。
+- ABL 选板算法、样机 msm-id、硬件 V1 subtype、实装面板。
+- 实际 DRAM 段的原厂静态依据、GOP 帧缓冲地址/宽高/stride/像素格式。
+- 社区 DTB 的生成者、生成过程与同源性。
+
+附录 A：/tmp/yudi_tgz_probe.py
+import tarfile, hashlib, json, re, sys
+TGZ='/mnt/d/yudi-flash-prep/stock-recovery/yudi_images_V14.0.3.0.TMHCNXM_20230804.0000.00_13.0_cn_e44fe9dc5b.tgz'
+relevant={'vendor_boot.img','dtbo.img','uefi.elf','boot.img','abl.elf','vbmeta.img','vbmeta_system.img','xbl_s.melf','xbl_config.elf','imagefv.elf','tools.fv','recovery.img','anti_version.txt','elf_path.txt','crclist.txt','sparsecrclist.txt','misc.txt','about.html','flash_all.sh','flash_all.bat','flash_all_except_storage.sh','flash_all_lock.sh','partition_ext.xml'}
+members=[]; selected=[]; texts={}
+with tarfile.open(TGZ,'r|gz') as tf:
+    for m in tf:
+        members.append({'name':m.name,'size':m.size,'type':m.type.decode('ascii','replace'),'tar_offset':m.offset,'data_offset':m.offset_data,'mtime':m.mtime})
+        base=m.name.rsplit('/',1)[-1]
+        is_raw=bool(re.fullmatch(r'(rawprogram|patch|wipe_rawprogram_PHY)\d*\.xml',base))
+        if m.isfile() and (base in relevant or is_raw):
+            f=tf.extractfile(m); h=hashlib.sha256(); data=bytearray(); total=0
+            keep=(base.endswith(('.txt','.sh','.bat','.xml','.html')) and m.size<3000000)
+            while True:
+                b=f.read(1024*1024)
+                if not b: break
+                total+=len(b); h.update(b)
+                if keep: data.extend(b)
+            rec={'name':m.name,'size':m.size,'read_bytes':total,'sha256':h.hexdigest(),'tar_offset':m.offset,'data_offset':m.offset_data,'mtime':m.mtime}
+            selected.append(rec)
+            if keep: texts[m.name]=bytes(data).decode('utf-8','replace')
+print(json.dumps({'archive':TGZ,'member_count':len(members),'members':members,'selected':selected,'texts':texts},ensure_ascii=False,indent=2))
+
+附录 B：/tmp/yudi_fdt_probe.py
+import struct,hashlib,json,re
+from pathlib import Path
+BASE=Path.home()/'workspace/yudi-prep/stock-v14'; COMM=Path.home()/'workspace/yudi-prep/dtb-check-20261210/yudi.dtb'
+
+def parse_fdt(data):
+    if data[:4]!=bytes.fromhex('d00dfeed'): raise ValueError('bad FDT magic '+data[:4].hex())
+    vals=struct.unpack_from('>10I',data,0)
+    keys=['magic','totalsize','off_dt_struct','off_dt_strings','off_mem_rsvmap','version','last_comp_version','boot_cpuid_phys','size_dt_strings','size_dt_struct']
+    hdr=dict(zip(keys,vals)); pos=hdr['off_dt_struct']; end=pos+hdr['size_dt_struct']; stack=[]; nodes={}
+    def path(): return '/'+'/'.join(x for x in stack if x) if any(stack) else '/'
+    while pos<end:
+        tok=struct.unpack_from('>I',data,pos)[0]; pos+=4
+        if tok==1:
+            e=data.index(b'\0',pos); name=data[pos:e].decode('utf-8','replace'); pos=(e+4)&~3; stack.append(name); nodes.setdefault(path(),{})
+        elif tok==2:
+            if stack: stack.pop()
+        elif tok==3:
+            ln,no=struct.unpack_from('>II',data,pos); pos+=8; so=hdr['off_dt_strings']+no; e=data.index(b'\0',so); name=data[so:e].decode('utf-8','replace'); val=data[pos:pos+ln]; pos=(pos+ln+3)&~3; nodes.setdefault(path(),{})[name]=val
+        elif tok==4: pass
+        elif tok==9: break
+        else: raise ValueError(f'bad token {tok} at {pos-4}')
+    rsv=[]; p=hdr['off_mem_rsvmap']
+    while p+16<=len(data):
+        a,s=struct.unpack_from('>QQ',data,p); p+=16
+        if a==0 and s==0: break
+        rsv.append([a,s])
+    return hdr,nodes,rsv
+
+def strings(v):
+    if v is None:return None
+    return [x.decode('utf-8','replace') for x in v.rstrip(b'\0').split(b'\0') if x]
+def cells(v):
+    if v is None:return None
+    return [hex(x) for x in struct.unpack('>'+str(len(v)//4)+'I',v[:len(v)//4*4])]
+def rootinfo(data):
+    h,n,r=parse_fdt(data); p=n.get('/',{})
+    return {'header':h,'mem_rsvmap':[[hex(a),hex(s)] for a,s in r],'model':strings(p.get('model')),'compatible':strings(p.get('compatible')),'qcom,msm-id':cells(p.get('qcom,msm-id')),'qcom,board-id':cells(p.get('qcom,board-id')),'xiaomi,miboard-id':cells(p.get('xiaomi,miboard-id')),'root_properties':sorted(p),'node_count':len(n)}
+def sha(b):return hashlib.sha256(b).hexdigest()
+out={}
+vb=(BASE/'vendor_boot.img').read_bytes()
+version,page,kaddr,raddr,rsize=struct.unpack_from('<IIIII',vb,8); tags=struct.unpack_from('<I',vb,28+2048)[0]; name=vb[28+2048+4:28+2048+20].rstrip(b'\0').decode('utf-8','replace'); hsize,dsize,daddr=struct.unpack_from('<III',vb,28+2048+4+16)
+align=lambda x:((x+page-1)//page)*page; doff=align(hsize)+align(rsize)
+out['vendor_boot_header']={'magic':vb[:8].decode(),'header_version':version,'page_size':page,'kernel_addr':hex(kaddr),'ramdisk_addr':hex(raddr),'vendor_ramdisk_size':rsize,'cmdline':vb[28:28+2048].split(b'\0')[0].decode('utf-8','replace'),'tags_addr':hex(tags),'name':name,'header_size':hsize,'dtb_size':dsize,'dtb_addr':hex(daddr),'computed_dtb_offset':doff}
+cands=[]; pos=doff; limit=doff+dsize
+while pos+8<=limit and vb[pos:pos+4]==bytes.fromhex('d00dfeed'):
+    size=struct.unpack_from('>I',vb,pos+4)[0]; d=vb[pos:pos+size]; info=rootinfo(d); cands.append({'index':len(cands),'offset':pos,'offset_hex':hex(pos),'size':size,'sha256':sha(d),**{k:info[k] for k in ['model','compatible','qcom,msm-id','qcom,board-id','xiaomi,miboard-id','node_count']}}); pos+=size
+out['vendor_boot_dtbs']=cands; out['vendor_boot_dtb_tail']={'end':pos,'limit':limit,'remaining':limit-pos,'remaining_nonzero':sum(1 for x in vb[pos:limit] if x)}
+dtbo=(BASE/'dtbo.img').read_bytes(); fields=struct.unpack_from('>8I',dtbo,0); keys=['magic','total_size','header_size','dt_entry_size','dt_entry_count','dt_entries_offset','page_size','version']; dh=dict(zip(keys,fields)); dh['magic']=hex(dh['magic']); out['dtbo_header']=dh
+entries=[]
+for i in range(dh['dt_entry_count']):
+    o=dh['dt_entries_offset']+i*dh['dt_entry_size']; size,off,id_,rev=struct.unpack_from('>4I',dtbo,o); custom=list(struct.unpack_from('>4I',dtbo,o+16)); d=dtbo[off:off+size]
+    rec={'index':i,'entry_offset':o,'dt_offset':off,'dt_offset_hex':hex(off),'dt_size':size,'id':hex(id_),'rev':hex(rev),'custom':[hex(x) for x in custom],'sha256':sha(d)}
+    try:
+        info=rootinfo(d); rec.update({k:info[k] for k in ['model','compatible','qcom,msm-id','qcom,board-id','xiaomi,miboard-id','node_count']})
+    except Exception as e: rec['parse_error']=str(e)
+    entries.append(rec)
+out['dtbo_entries']=entries
+
+def prop_repr(k,v):
+    if k in {'model','compatible','device_type','status','label','target-path','bootargs','stdout-path','qcom,mdss-dsi-panel-name','qcom,mdss-dsi-panel-type','qcom,mdss-dsi-panel-orientation'} or (v and 32<=v[0]<127 and v.endswith(b'\0') and all(32<=x<127 or x==0 for x in v)):
+        return strings(v)
+    if len(v)%4==0 and len(v)<=128:return cells(v)
+    return {'bytes':len(v),'sha256':sha(v),'hex_prefix':v[:32].hex()}
+def selected_nodes(data,patterns):
+    h,n,r=parse_fdt(data); res={}
+    for p,props in n.items():
+        if any(re.search(x,p,re.I) for x in patterns):
+            res[p]={k:prop_repr(k,v) for k,v in props.items() if k not in {'linux,phandle','phandle'}}
+    return res
+base=(BASE/'liuqin-cape.dtb').read_bytes(); over=(BASE/'yudi-board.dtb').read_bytes(); comm=COMM.read_bytes()
+for label,data in [('stock_base_idx1',base),('stock_dtbo_entry40',over),('community',comm)]:
+    h,n,r=parse_fdt(data)
+    out[label]={'size':len(data),'sha256':sha(data),'root':rootinfo(data),
+      'memory_nodes':selected_nodes(data,[r'^/memory(@.*)?$',r'/memory(@[^/]*)?$']),
+      'reserved_memory_nodes':selected_nodes(data,[r'^/reserved-memory(/[^/]+)?$',r'splash',r'cont_splash']),
+      'chosen':selected_nodes(data,[r'^/chosen$']),
+      'framebuffer_paths':[p for p in n if 'framebuffer' in p.lower() or 'fb@' in p.lower()],
+      'display_key_nodes':selected_nodes(data,[r'mdss_dsi_(ctrl|phy)[01]@',r'qcom,mdss_dsi_[^/]*$',r'splash',r'display-subsystem$',r'mdss@'])}
+# Overlay fragment target index and relevant fragment full-ish key props
+h,n,r=parse_fdt(over); frags=[]
+for p in sorted(n):
+    if re.fullmatch(r'/fragment@\d+',p):
+        props=n[p]; frags.append({'path':p,'target-path':strings(props.get('target-path')),'target':cells(props.get('target')),'overlay_children':sorted(x[len(p+'/__overlay__/'):] for x in n if x.startswith(p+'/__overlay__/') and '/' not in x[len(p+'/__overlay__/'):])})
+out['stock_dtbo_entry40']['fragments']=frags
+# Structural overlap exact path+property+bytes, and overlay child names in community
+_,bn,_=parse_fdt(base); _,on,_=parse_fdt(over); _,cn,_=parse_fdt(comm)
+def flat(nodes):return {(p,k,v) for p,ps in nodes.items() for k,v in ps.items()}
+bf,cf=flat(bn),flat(cn)
+out['community_relation']={
+ 'hash_equal_base':sha(comm)==sha(base),'hash_equal_overlay':sha(comm)==sha(over),
+ 'base_nodes':len(bn),'overlay_nodes':len(on),'community_nodes':len(cn),
+ 'base_exact_path_property_value_total':len(bf),'base_exact_in_community':len(bf&cf),
+ 'community_root':rootinfo(comm),'base_root':rootinfo(base),'overlay_root':rootinfo(over),
+ 'community_contains_stock_base_as_contiguous_bytes':base in comm,
+ 'community_contains_stock_overlay_as_contiguous_bytes':over in comm,
+ 'stock_base_contains_community':comm in base,'stock_overlay_contains_community':comm in over}
+print(json.dumps(out,ensure_ascii=False,indent=2))
+
