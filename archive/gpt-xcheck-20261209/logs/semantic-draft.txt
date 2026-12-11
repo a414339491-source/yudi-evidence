@@ -1,0 +1,14 @@
+=== draft semantic check on baseline ===
+SEMANTIC CHECK PASSED
+exit_code=0
+
+=== draft semantic check on variant-a-typeguid ===
+TYPE GUID MISMATCH 'SystemOS': got [REDACTED] want [REDACTED]
+SEMANTIC CHECK FAILED (1 mismatch(es))
+exit_code=1
+
+=== draft semantic check on variant-b-attrs ===
+ATTRIBUTES MISMATCH 'SystemOS': got 0x0000000000000001 want 0x0000000000000000
+SEMANTIC CHECK FAILED (1 mismatch(es))
+exit_code=1
+

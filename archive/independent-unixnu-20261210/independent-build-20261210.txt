@@ -1,0 +1,23 @@
+yudi 独立 UniXNU 隔离构建（2026-12-10 23:03-23:05，专机 [REDACTED] WSL）
+
+口径与时序
+- Dot 帖 7589042252/7589139219 挂起在前；Tom 本人 22:24 放行隔离构建独立 UniXNU 一件，22:27/22:51/22:53/23:01 在主会话明说锁定内容未通过执行风险检查、处理它可能运行其中代码后逐次知情确认。按所有者命令执行。
+- 范围：专机隔离目录 /root/yudi-unixnu-20261210/ 续完三子模块，只按锁定配方构建独立 UniXNU 启动管理器；无真实 kernel/ADT/Data/身份，不入 yudi 固件、不改锁定配置、实体不进 Git、不连 Pad、不装全局工具、不续租。BaseTools 由配方在隔离 Mu 树内生成。QEMU/AAVMF 缺失在案，未模拟。DO NOT BOOT、可刷 0/1，不 zip。
+
+结论
+- 构建成功，退出码 0。UniXNU.efi 108,544 B，SHA-256 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4（专机/本机双端一致）。
+- PE 形状：PE32+ EFI application，Machine 0xAA64，Magic 0x20b，Subsystem 10，5 节（.text/.rdata/.data/.pdata/.reloc）。
+- 与在案实验 ESP 内件 110,080 B c1d1361e…360c9 对照：同锁定源码/配方，字节与哈希不同（差 1,536 B）。工具链不同（本轮专机 Ubuntu clang 21.1.8 WSL x86_64 交叉；在案件为租机 macOS 环境构建），SOURCE_DATE_EPOCH 未设（日志原文 using 1796915136），不宣称可复现、不冒充同一实体。DSC 附带五件同次产出只记哈希、未运行、未回存顶替既有保全件：HelloPayload 19,968 B 6953c0a5…、SampleDriver 9,216 B 6f039bcc…、UniXNUDxe 14,336 B 6c2c8a1e…、UniXNURamDiskDxe 16,896 B fd9c6c09…、XnuTest 14,336 B c1c009c0…。
+
+原始证据
+- 断点续跑脚本 /root/yudi-unixnu-20261210/run.sh（systemd-run --unit=yudi-unixnu，START 2026-12-10T23:03:33+08:00，EXIT 0 23:05:42）：三配方 sha256 全合锁定（build-unixnu.sh 3cca74bc…a3f44、package/build.sh 77ee3762…b54c、UniXNUPkg.dsc 6b2f5bbf…df89）；Mu HEAD cfb93724a06ff86ff5ba971413368a7809ee42a5，CHECKOUT_RC=0。
+- git submodule update --init --depth 1 三件 rc=0：brotli e230f474b87134e8c6c85b630084c612057f253e、libfdt cfff805481bdea27f900c32698171286542b8d3c、mipisyst 370b5944c046bab043dd8b133727b2135af7747a。
+- 构建命令：UNIXNU_EDK2=/root/yudi-unixnu-20261210/mu bash /root/yudi-unixnu-20261210/core/scripts/build-unixnu.sh > build.log 2>&1；BUILD_RC=0，Build total time 00:00:06，AARCH64/DEBUG/CLANGPDB，GenFw -e UEFI_APPLICATION 产 UniXNU.efi。
+- build.log 297,888 B SHA-256 8c71b1b83300877a74920dee1e33c994ed054d11409ba1d767906e900c948623（双端一致）；run.log 7,125 B 7508b998…；build.exit=0。实体与日志回存本机 archive/independent-unixnu-20261210/，二进制不进 Git。
+- 专机负载 0.07、可用内存 6.9 GiB 时单线构建；未撞重活。
+
+尚未验证
+- 未运行/未模拟：QEMU/AAVMF 仍缺，合成发现正反例 0；配置读取、菜单、交接全未测。DEBUG 独立实体不等于板级集成（仍 0/4）、正式合包或可刷。可刷 0/1，DO NOT BOOT 保留。
+
+是否需要启帆批准
+- 本件已按 Tom 放行完成；QEMU 工具新装/模拟/集成另行裁定。

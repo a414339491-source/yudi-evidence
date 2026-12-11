@@ -1,0 +1,257 @@
+{
+ "date": "2026-12-11",
+ "scope": "local pinned public sources only; no collection, fixture values, closed binary, device, CI or PR",
+ "sources": [
+  {
+   "id": "xnu-12377.121.6 tar",
+   "sha256": "3898466e5f4ba16c6e2ea291987e097792349a0b34dda89191c4b5e8da29118c",
+   "files_scanned": 6113,
+   "hits": {
+    "IOMobileFramebufferLegacy": 0,
+    "IOMobileGraphicsFamily": 0,
+    "IOAVVideoTimingElement": 0,
+    "cancelSwapsAfterTimeout": 0,
+    "IOMobileFramebuffer": "1 comment only (IOPMrootDomain.cpp:8420)",
+    "IOFramebuffer": "1 comment only (pexpert/protos.h:90)",
+    "OSKextLoadKextWithIdentifier": "declaration OSKextLib.h:710"
+   }
+  },
+  {
+   "id": "xnu-8796.101.5 tar",
+   "sha256": "3c292f043f20fdfaaa0793dd13f5ff1799772a8ed039928a2d181c3a31e479f1",
+   "files_scanned": 4995,
+   "hits": {
+    "IOMobileFramebufferLegacy": 0,
+    "IOMobileGraphicsFamily": 0,
+    "IOAVVideoTimingElement": 0,
+    "cancelSwapsAfterTimeout": 0
+   }
+  },
+  {
+   "id": "UniXNU GopFramebuffer NativeLegacyDisplay.cpp (pinned, D1 report)",
+   "sha256": "59b4473102808d2ccf8e946d35e813e251f94c0de42fba6de97859c4b9641643",
+   "note": "BSD-2-Clause-Patent; line 7 includes missing OriginalLegacyFramebufferABI.h; constant names used, values not supplied. Binary-derived-looking private element constants elsewhere in that file were excluded, not copied or counted."
+  }
+ ],
+ "offsets": [
+  {
+   "group": "display",
+   "field": "current",
+   "public_determinable": false,
+   "upstream_constant_name": "kLegacyCurrentSwap (name only; identity with fixture field not asserted)",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "head",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "tail",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "vsync_clients",
+   "public_determinable": false,
+   "upstream_constant_name": "kLegacyVsyncClients",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "width",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "height",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "default_surface",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "surface_root",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "swap_info_time",
+   "public_determinable": false,
+   "upstream_constant_name": "kLegacySwapInfoTime",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "display",
+   "field": "swap_info_held",
+   "public_determinable": false,
+   "upstream_constant_name": "kLegacySwapInfoHeld",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "rect0",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestRect0",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "rect1",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestRect1",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "masks",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestMasks",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "options",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestOptions",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "dims",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestDims",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "surfaces",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestSurfaces",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "next",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "prev",
+   "public_determinable": false,
+   "upstream_constant_name": null,
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "drop_reasons",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestDropReasons",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "swap_info_a",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestSwapInfoA",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "request",
+   "field": "swap_info_b",
+   "public_determinable": false,
+   "upstream_constant_name": "kRequestSwapInfoB",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "notify",
+   "field": "async_reference",
+   "public_determinable": false,
+   "upstream_constant_name": "kNotifyAsyncReference",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "notify",
+   "field": "mask",
+   "public_determinable": false,
+   "upstream_constant_name": "kNotifyMask",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  },
+  {
+   "group": "notify",
+   "field": "last_time",
+   "public_determinable": false,
+   "upstream_constant_name": "kNotifyLastTime",
+   "reason": "private class/request layout absent from public XNU tars in hand; upstream includes missing generated OriginalLegacyFramebufferABI.h and supplies no value"
+  }
+ ],
+ "offsets_determinable": 0,
+ "offsets_total": 24,
+ "also_unsupplied": [
+  "instance_size",
+  "483 slot targets",
+  "diversity incl. slots 318/320/361/362",
+  "cancelSwapsAfterTimeout prototype/pure marking",
+  "prototype type check"
+ ],
+ "bindings": {
+  "iosurface_declared": [
+   "native_legacy_surface_descriptor",
+   "native_legacy_surface_create",
+   "native_legacy_surface_allocate",
+   "native_legacy_surface_width",
+   "native_legacy_surface_height",
+   "native_legacy_surface_stride",
+   "native_legacy_surface_format",
+   "native_legacy_surface_planes"
+  ],
+  "family_declared": [
+   "native_legacy_vsync_notify",
+   "native_legacy_set_refresh_properties",
+   "native_legacy_swap_info_dispatch",
+   "native_legacy_relbufinfo_notify_dispatch",
+   "native_legacy_hotplug_notify"
+  ],
+  "ioav_declared": [
+   "native_legacy_ioav_timing",
+   "native_legacy_ioav_timing_colors",
+   "native_legacy_ioav_color"
+  ],
+  "legacy_body_not_declared": [
+   "constructor",
+   "destructor",
+   "metaclass",
+   "vtable"
+  ],
+  "declared_total": 16,
+  "total": 20,
+  "supplied": 0,
+  "route": "declarations only from public upstream contract/glue; no public definition, licensed stub, or SDK supply in hand; address embedding and closed-binary binding excluded"
+ },
+ "gate_open": false,
+ "kernel_compiled": false,
+ "run": false,
+ "undelivered_audit": {
+  "YudiDisplayBindings.h": "usable as declarations only: no address/offset/size/mangled symbol; 16 signatures text-checked against upstream/glue",
+  "ledger.json": "NOT adopted as evidence: two uncited claims (IOSurface userspace keys supplied=true; upstream docs require prelinked candidate/audit inputs) not in local sources read; grades otherwise consistent but re-derived here",
+  "tests": "not adopted; weak checks (e.g. word presence), replaced by tests in this directory"
+ }
+}

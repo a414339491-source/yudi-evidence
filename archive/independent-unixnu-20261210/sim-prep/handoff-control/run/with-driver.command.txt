@@ -1,0 +1,1 @@
+timeout 60s [REDACTED_PATH] -M virt,gic-version=3 -cpu max -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=[REDACTED_PATH] -drive if=pflash,format=raw,file=[REDACTED_PATH] -drive if=none,format=raw,file=[REDACTED_PATH],id=hd0 -device virtio-blk-pci,drive=hd0,romfile= -device ramfb -display none -serial file:[REDACTED_PATH] -nic none -monitor none -no-reboot

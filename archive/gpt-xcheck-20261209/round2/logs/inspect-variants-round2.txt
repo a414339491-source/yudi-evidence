@@ -1,0 +1,10 @@
+== round2/images/variant-a-typeguid.img
+== round2/images/variant-a-typeguid.img (74465792 bytes, 145441 sectors)
+[primary] header_crc_ok=True entries_crc_ok=True my_lba=1 alt_lba=145440 entries_lba=2
+[backup] header_crc_ok=True entries_crc_ok=True my_lba=145440 alt_lba=1 entries_lba=145408
+primary/backup entry arrays byte-identical: True
+== round2/images/variant-b-attrs.img
+== round2/images/variant-b-attrs.img (74465792 bytes, 145441 sectors)
+[primary] header_crc_ok=True entries_crc_ok=True my_lba=1 alt_lba=145440 entries_lba=2
+[backup] header_crc_ok=True entries_crc_ok=True my_lba=145440 alt_lba=1 entries_lba=145408
+primary/backup entry arrays byte-identical: True

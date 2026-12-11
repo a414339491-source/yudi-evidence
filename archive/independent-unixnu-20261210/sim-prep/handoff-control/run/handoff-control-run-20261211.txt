@@ -1,0 +1,39 @@
+yudi UniXNU→DarwinBoot 交接对照模拟（2026-12-11，Tom 00:03「运行交接对照模拟」）
+
+结论
+- 已跑 2、按 Dot 7591978630/7592023821 判据通过 2。无驱动停在找不到加载接口；有驱动注册、发起交接、DarwinBoot 自己明确拒绝三件同时出现，证回调进过。固件为 EL1，DarwinBoot 自报 Not Found，按判据记读盘步骤（尝试打开固定不存在的内核文件）。
+- 第一条报错：无判据外报错。QEMU 两跑各有一行既有警告 Could not open option rom 'vgabios-ramfb.bin'，但 UniXNU 实报 graphics 800x600。Unsupported 与 Not Found 均为设计预期拒绝。
+- 两跑条目返回后菜单以 timeout -1 ms 等待输入，均由明确的 60 秒止损结束，rc=124；不记正常退出，也不记交接失败。无 inputs validated、ExitBootServices、Compromised Data 或跳转。
+
+对象与条件
+- handoff-control 已备介质的运行副本，跑前副本哈希与源介质一致：无驱动 69,206,016 B SHA-256 71152dc9995c01a2cf32d43ecce412face74657de3acba499853fe225cd708da；有驱动 69,206,016 B SHA-256 204112405cdd69f1358c55c8e2a9f486317fe8685f23a6a0b4c0a6d49dbdfb65。
+- 共同独立 UniXNU 108,544 B 0a4a17d5…ebc4；有驱动另含 core DarwinBoot 48,128 B 9626c588…58a3c。共同引用不存在的 Payloads/nonexistent-kernel.macho，无 ADT/ramdisk/身份/系统卷/签名材料，不造合成 Mach-O。
+- 同条件：本机 QEMU 8.2.2、AAVMF_CODE.no-secboot.fd + 各自 VARS 副本、virt gic-version=3、cpu max、2048 MiB、2 vCPU、virtio-blk-pci romfile=、ramfb、display none、serial file、nic none、monitor none、no-reboot、每跑 timeout 60s。完整命令、退出码、QEMU 日志与串口原日志在 handoff-control/run/。
+
+原始证据（串口关键行）
+无驱动 serial 1,022 B SHA-256 f74c1441642911452aceae8ec55add812490d3e93fdaedce3396ded7fb867789，rc=124、60.1s：
+  UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+  UNIXNU: config: 1 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+  UNIXNU: menu: timeout, booting default 0
+  UNIXNU: boot: entry 'xnu-missing' (Synthetic missing kernel)
+  UNIXNU: xnu: no loader protocol installed; UniXNU does not provide one
+  UNIXNU: menu: entry 0 returned Unsupported
+  UNIXNU: menu: shown 1 entries, default 0 'xnu-missing', timeout -1 ms, input yes, rotate 0 ms
+  DARWINBOOT: 行数 0，无 handing off。
+有驱动 serial 1,155 B SHA-256 da8a3aaab80f60dfd8b08d36c07e313875726333954cf5d90df5cd0e788d4805，rc=124、60.0s：
+  UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+  UNIXNU: config: 1 entries, 1 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+  DARWINBOOT: loader v2 installed EL1
+  UNIXNU: driver \EFI\UniXNU\DarwinBoot.efi (config): started
+  UNIXNU: menu: timeout, booting default 0
+  UNIXNU: boot: entry 'xnu-missing' (Synthetic missing kernel)
+  UNIXNU: xnu: handing off 0 staged kext(s) to loader
+  DARWINBOOT: boot refused: Not Found; firmware retained
+  UNIXNU: menu: entry 0 returned Not Found
+  UNIXNU: menu: shown 1 entries, default 0 'xnu-missing', timeout -1 ms, input yes, rotate 0 ms
+
+尚未验证
+- 只证通用 AAVMF EL1 下 core DarwinBoot 注册、UniXNU 回调交接及缺内核文件拒绝。未读到任何内核内容，ADT/ramdisk/验根/ExitBootServices/XNU/板级固件/真机全未测。集成 0/4、可刷 0/1，DO NOT BOOT 保留，不抵集成或可刷。未重编、未碰 Pad、未 zip。
+
+是否需要启帆批准
+- 本单已完成；下一件模拟范围另定。

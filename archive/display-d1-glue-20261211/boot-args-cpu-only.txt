@@ -1,0 +1,8 @@
+# yudi D1 first-version CPU-only set (from d1-report.txt §2; enforced by
+# yudi_d1::cpuOnlyConfigValid). Not a boot instruction: ABI gate and real
+# GOP BGR evidence are still missing. DO NOT BOOT.
+offline-legacy-phase=4 offline-legacy-gop=1 offline-legacy-register=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1
+# Must stay absent/zero: fb-gpu, dpu-scanout (glue refuses the whole config).
+# vsync=<Hz> optional, <=240, only with real panel-rate evidence; absent by
+# default (no yudi rate borrowed). offline-legacy-retire=1 is the accepted
+# alternative to cpu-present per d1-report; pick one at integration, test it.

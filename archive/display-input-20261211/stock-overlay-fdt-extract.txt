@@ -1,0 +1,137 @@
+0xd00dfeed 657506 17 628332 29118
+
+== /fragment@29
+  target len=4 cells=[0xffffffff] hex=ffffffff
+
+== /fragment@29/__overlay__
+
+== /fragment@29/__overlay__/qcom,smp2p-dsps
+
+== /fragment@29/__overlay__/qcom,smp2p-dsps/qcom,hall-in
+  qcom,entry-name len=8 str='mi_hall'
+  interrupt-controller len=0 cells=[] hex=
+  #interrupt-cells len=4 cells=[0x2] hex=00000002
+  phandle len=4 str='\x00\x00\x00&'
+
+== /fragment@29/__overlay__/xiaomi_hall
+  compatible len=12 str='xiaomi-hall'
+  status len=3 str='ok'
+
+== /fragment@29/__overlay__/xiaomi_hall/lid_hall
+  label len=9 str='lid_hall'
+  hall_pin len=12 cells=[0xffffffff 0xa 0x1] hex=ffffffff0000000a00000001
+  linux,input-type len=4 cells=[0x5] hex=00000005
+  linux,code len=4 str=''
+  interrupts-extended len=24 cells=[0x26 0x0 0x0 0x26 0x1 0x0] hex=000000260000000000000000000000260000000100000000
+  interrupt-names len=19 str='open_irq\x00close_irq'
+
+== /fragment@29/__overlay__/xiaomi_hall/table_hall
+  label len=11 str='table_hall'
+  hall_pin len=12 cells=[0xffffffff 0x17 0x1] hex=ffffffff0000001700000001
+  linux,input-type len=4 cells=[0x5] hex=00000005
+  linux,code len=4 cells=[0x1] hex=00000001
+  interrupts-extended len=24 cells=[0x26 0x2 0x0 0x26 0x3 0x0] hex=000000260000000200000000000000260000000300000000
+  interrupt-names len=19 str='open_irq\x00close_irq'
+
+== /fragment@29/__overlay__/xiaomi_touch
+  compatible len=13 str='xiaomi-touch'
+  status len=3 str='ok'
+  touch,name len=13 str='xiaomi-touch'
+
+== /fragment@29/__overlay__/thermal-message
+  board-sensor len=15 str='VIRTUAL-SENSOR'
+  phandle len=4 str='\x00\x00\x00v'
+
+== /fragment@35
+  target len=4 cells=[0xffffffff] hex=ffffffff
+
+== /fragment@35/__overlay__
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_keyboard_sleep_default
+  phandle len=4 str='\x00\x00\x001'
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_keyboard_sleep_default/mux
+  pins len=7 str='gpio42'
+  function len=5 str='gpio'
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_keyboard_sleep_default/config
+  pins len=7 str='gpio42'
+  drive-strength len=4 cells=[0x2] hex=00000002
+  bias-pull-down len=0 cells=[] hex=
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_keyboard_default
+  phandle len=4 str='\x00\x00\x002'
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_keyboard_default/mux
+  pins len=14 str='gpio46\x00gpio83'
+  function len=5 str='gpio'
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_keyboard_default/config
+  pins len=14 str='gpio46\x00gpio83'
+  drive-strength len=4 cells=[0x2] hex=00000002
+  bias-disable len=0 cells=[] hex=
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_hall_default
+  phandle len=4 str='\x00\x00\x003'
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_hall_default/mux
+  pins len=14 str='gpio10\x00gpio23'
+  function len=5 str='gpio'
+
+== /fragment@35/__overlay__/nanosic_keyboard_mcu/xiaomi_hall_default/config
+  pins len=14 str='gpio10\x00gpio23'
+  drive-strength len=4 cells=[0x2] hex=00000002
+  input-enable len=0 cells=[] hex=
+  bias-pull-up len=0 cells=[] hex=
+
+== /fragment@39
+  target len=4 cells=[0xffffffff] hex=ffffffff
+
+== /fragment@39/__overlay__
+  status len=3 str='ok'
+
+== /fragment@39/__overlay__/nanosic@4c
+  compatible len=12 str='nanosic,803'
+  reg len=4 str='\x00\x00\x00L'
+  pinctrl-names len=8 str='default'
+  pinctrl-0 len=12 str='\x00\x00\x001\x00\x00\x002\x00\x00\x003'
+  irq_pin len=12 cells=[0xffffffff 0x32 0x6001] hex=ffffffff0000003200006001
+  reset_pin len=12 cells=[0xffffffff 0x53 0x0] hex=ffffffff0000005300000000
+  status_pin len=12 cells=[0xffffffff 0x2e 0x0] hex=ffffffff0000002e00000000
+  sleep_pin len=12 cells=[0xffffffff 0x2a 0x0] hex=ffffffff0000002a00000000
+  nanosic,vdd-name len=4 str='vdd'
+  vdd-supply len=4 cells=[0xffffffff] hex=ffffffff
+  nanosic,dvdd-name len=5 str='dvdd'
+  dvdd-supply len=4 cells=[0xffffffff] hex=ffffffff
+
+== /fragment@48
+  target len=4 cells=[0xffffffff] hex=ffffffff
+
+== /fragment@48/__overlay__
+  clocks len=40 cells=[0xffffffff 0xa9 0xffffffff 0x14 0xffffffff 0xc 0xffffffff 0xab 0xffffffff 0xae] hex=ffffffff000000a9ffffffff00000014ffffffff0000000cffffffff000000abffffffff000000ae
+  clock-names len=51 str='core_clk\x00iface_clk\x00bus_aggr_clk\x00utmi_clk\x00sleep_clk'
+  qcom,force-gen1 len=0 cells=[] hex=
+
+== /fragment@48/__overlay__/dwc3@a600000
+  usb-phy len=8 cells=[0xffffffff 0xffffffff] hex=ffffffffffffffff
+  snps,dis_u3_susphy_quirk len=0 cells=[] hex=
+  snps,usb2-gadget-lpm-disable len=0 cells=[] hex=
+  maximum-speed len=12 str='super-speed'
+
+-- fixups keys relevant
+/__fixups__ qupv3_se17_i2c b'/fragment@118:target:0'
+/__fixups__ qupv3_se15_i2c b'/fragment@117:target:0'
+/__fixups__ qupv3_se1_i2c b'/fragment@101:target:0'
+/__fixups__ tlmm b'/fragment@0:target:0\x00/fragment@18/__overlay__:cd-gpios:0\x00/fragment@22/__overlay__/nq@28:qcom,sn-irq:0\x00/fragment@22/__overlay__/nq@28:qcom,sn-ven:0\x00/fragment@22/__overlay__/nq@28:qcom,sn-firm:0\x00/fragment@22/__overlay__/nq@28:qcom,sn-clkreq:0\x00/fragment@22/__overlay__/nq@28:interrupt-parent:0\x00/fragment@29/__overlay__/xiaomi_hall/lid_hall:hall_pin:0\x00/fragment@29/__overlay__/xiaomi_hall/table_hall:hall_pin:0\x00/fragment@32:target:0\x00/fragment@33/__overlay__/novatek@0:novatek,irq-gpio:0\x00/fragment@34:target:0\x00/fragment@35:target:0\x00/fragment@36/__overlay__/ps5169@28:mi,ps5169-enable:0\x00/fragment@36/__overlay__/ps5169@28:qcom,cc_orientatoin:0\x00/fragment@36/__overlay__/ntag5@54:qcom,ntag-pu:0\x00/fragment@36/__overlay__/ntag5@54:qcom,ntag-hpd:0\x00/fragment@36/__overlay__/ntag5@54:interrupt-parent:0\x00/fragment@39/__overlay__/nanosic@4c:irq_pin:0\x00/fragment@39/__overlay__/nanosic@4c:reset_pin:0\x00/fragment@39/__overlay__/nanosic@4c:status_pin:0\x00/fragment@39/__overlay__/nanosic@4c:sleep_pin:0\x00/fragment@42/__overlay__/fingerprint_goodix:goodix,gpio-reset:0\x00/fragment@42/__overlay__/fingerprint_goodix:goodix,gpio-irq:0\x00/fragment@54:target:0\x00/fragment@56/__overlay__/gpio-regulator@0:gpio:0\x00/fragment@56/__overlay__/gpio-regulator@1:gpio:0\x00/fragment@56/__overlay__/gpio-regulator@2:gpio:0\x00/fragment@56/__overlay__/gpio-regulator@3:gpio:0\x00/fragment@56/__overlay__/gpio-regulator@4:gpio:0\x00/fragment@57/__overlay__/qcom,eeprom0:gpios:0\x00/fragment@57/__overlay__/qcom,eeprom0:gpios:12\x00/fragment@57/__overlay__/qcom,cam-sensor0:gpios:0\x00/fragment@57/__overlay__/qcom,cam-sensor0:gpios:12\x00/fragment@57/__overlay__/qcom,eeprom1:gpios:0\x00/fragment@57/__overlay__/qcom,eeprom1:gpios:12\x00/fragment@57/__overlay__/qcom,cam-sensor1:gpios:0\x00/fragment@57/__overlay__/qcom,cam-sensor1:gpios:12\x00/fragment@58/__overlay__/qcom,eeprom2:gpios:0\x00/fragment@58/__overlay__/qcom,eeprom2:gpios:12\x00/fragment@58/__overlay__/qcom,cam-sensor2:gpios:0\x00/fragment@58/__overlay__/qcom,cam-sensor2:gpios:12\x00/fragment@64/__overlay__/qcom,mdss_dsi_visionox_r66451_fhd_plus_video:qcom,platform-reset-gpio:0\x00/fragment@79/__overlay__/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@80/__overlay__/qcom,mdss_dsi_l2s_38_0c_0a_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@81/__overlay__/qcom,mdss_dsi_l2s_42_02_0b_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@82/__overlay__/qcom,mdss_dsi_l18_38_0c_0a_prim_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@83/__overlay__/qcom,mdss_dsi_l18_38_0c_0a_sec_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@84/__overlay__/qcom,mdss_dsi_l3s_42_02_0a_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@86/__overlay__/qcom,mdss_dsi_m16t_36_02_0a_dsc_vid:mi,esd-err-irq-gpio:0\x00/fragment@87/__overlay__/qcom,mdss_dsi_m16t_36_0d_0b_dsc_vid:mi,esd-err-irq-gpio:0\x00/fragment@88:target:0\x00/fragment@89/__overlay__/qcom,dsi-display-primary:qcom,platform-te-gpio:0\x00/fragment@89/__overlay__/qcom,dsi-display-secondary:qcom,platform-te-gpio:0\x00/fragment@90/__overlay__/display_gpio_regulator@1:gpio:0\x00/fragment@93/__overlay__/qcom,mdss_dsi_m11a_42_02_0a_dsc_cmd:mi,esd-err-irq-gpio:0\x00/fragment@93/__overlay__/qcom,mdss_dsi_m11a_42_02_0a_dsc_cmd:qcom,platform-reset-gpio:0\x00/fragment@94/__overlay__/qcom,mdss_dsi_m80_42_02_0a_dsc_video:mi,esd-err-irq-gpio:0\x00/fragment@94/__overlay__/qcom,mdss_dsi_m80_42_02_0a_dsc_video:mi,esd-err-irq-gpio-second:0\x00/fragment@94/__overlay__/qcom,mdss_dsi_m80_42_02_0a_dsc_video:qcom,platform-reset-gpio:0\x00/fragment@97/__overlay__/display_panel_vddd:gpio:0\x00/fragment@97/__overlay__/display_gpio_regulator_dvdd_buck:gpio:0\x00/fragment@97/__overlay__/display_gpio_regulator_dvdd_ldo:gpio:0\x00/fragment@97/__overlay__/display_gpio_regulator_vsp:gpio:0\x00/fragment@97/__overlay__/display_gpio_regulator_vsn:gpio:0\x00/fragment@101/__overlay__/ktz8866@11:ktz8866,hwen-gpio:0\x00/fragment@101/__overlay__/ktz8866@11:ktz8866,enp-gpio:0\x00/fragment@101/__overlay__/ktz8866@11:ktz8866,enn-gpio:0\x00/fragment@101/__overlay__/ktz8866@11:ktz8866,panelid-gpio:0\x00/fragment@114:target:0\x00/fragment@117/__overlay__/cs35l43@40:reset-gpios:0\x00/fragment@117/__overlay__/cs35l43@40:interrupt-parent:0\x00/fragment@117/__overlay__/cs35l43@41:reset-gpios:0\x00/fragment@117/__overlay__/cs35l43@41:interrupt-parent:0\x00/fragment@117/__overlay__/cs35l43@42:reset-gpios:0\x00/fragment@117/__overlay__/cs35l43@42:interrupt-parent:0\x00/fragment@117/__overlay__/cs35l43@43:reset-gpios:0\x00/fragment@117/__overlay__/cs35l43@43:interrupt-parent:0\x00/fragment@118/__overlay__/cs35l43@40:reset-gpios:0\x00/fragment@118/__overlay__/cs35l43@40:interrupt-parent:0\x00/fragment@118/__overlay__/cs35l43@41:reset-gpios:0\x00/fragment@118/__overlay__/cs35l43@41:interrupt-parent:0\x00/fragment@118/__overlay__/cs35l43@42:reset-gpios:0\x00/fragment@118/__overlay__/cs35l43@42:interrupt-parent:0\x00/fragment@118/__overlay__/cs35l43@43:reset-gpios:0\x00/fragment@118/__overlay__/cs35l43@43:interrupt-parent:0'
+/__fixups__ soc b'/fragment@14:target:0\x00/fragment@16:target:0\x00/fragment@29:target:0\x00/fragment@42:target:0\x00/fragment@56:target:0\x00/fragment@89:target:0\x00/fragment@90:target:0\x00/fragment@95:target:0\x00/fragment@96:target:0\x00/fragment@97:target:0\x00/fragment@103:target:0\x00/fragment@112:target:0\x00/fragment@115:target:0'
+/__fixups__ qupv3_se9_i2c b'/fragment@22:target:0\x00/fragment@36:target:0'
+/__fixups__ qupv3_se5_i2c b'/fragment@23:target:0\x00/fragment@102:target:0'
+/__fixups__ eusb2_phy0 b'/fragment@24:target:0\x00/fragment@48/__overlay__/dwc3@a600000:usb-phy:0'
+/__fixups__ usb0 b'/fragment@25:target:0\x00/fragment@48:target:0'
+/__fixups__ L12C b'/fragment@37:target:0\x00/fragment@39/__overlay__/nanosic@4c:dvdd-supply:0\x00/fragment@89/__overlay__/qcom,dsi-display-primary:vddio-supply:0\x00/fragment@89/__overlay__/qcom,dsi-display-secondary:vddio-supply:0'
+/__fixups__ L13C b'/fragment@38:target:0\x00/fragment@39/__overlay__/nanosic@4c:vdd-supply:0\x00/fragment@89/__overlay__/qcom,dsi-display-primary:vci-supply:0\x00/fragment@89/__overlay__/qcom,dsi-display-secondary:vci-supply:0'
+/__fixups__ qupv3_se13_i2c b'/fragment@39:target:0\x00/fragment@105:target:0'
+/__fixups__ clock_gcc b'/fragment@48/__overlay__:clocks:0\x00/fragment@48/__overlay__:clocks:8\x00/fragment@48/__overlay__:clocks:16\x00/fragment@48/__overlay__:clocks:24\x00/fragment@48/__overlay__:clocks:32\x00/fragment@49/__overlay__:clocks:0\x00/fragment@49/__overlay__:clocks:8\x00/fragment@49/__overlay__:clocks:16\x00/fragment@49/__overlay__:clocks:24\x00/fragment@49/__overlay__:clocks:40\x00/fragment@49/__overlay__:clocks:48'
+/__fixups__ usb_qmp_dp_phy b'/fragment@48/__overlay__/dwc3@a600000:usb-phy:4\x00/fragment@49:target:0'

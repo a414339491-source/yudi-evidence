@@ -1,0 +1,5 @@
+target entry #3 SystemOS: type=[REDACTED] attrs=0x0
+A type-GUID: 48 bytes differ from baseline, all inside allowed regions
+A sha256 04f4c150004bb080d389fcb8b76ff0533bf1bbbe31c89cf9940783e57cf0ccfe
+B attributes: 18 bytes differ from baseline, all inside allowed regions
+B sha256 82b414eb355b1f946cd43eb9b59ae37336f5433f3e8ff3903faf02011e8144f0

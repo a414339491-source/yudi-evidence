@@ -1,0 +1,18 @@
+version = 1
+
+[boot]
+timeout = 3
+default = "xnu-missing"
+
+[kits]
+autoload = false
+
+[[driver]]
+path = "DarwinBoot.efi"
+
+[[entry]]
+id = "xnu-missing"
+title = "Synthetic missing kernel"
+type = "xnu"
+path = "Payloads/nonexistent-kernel.macho"
+args = "serial=3 cpus=1"

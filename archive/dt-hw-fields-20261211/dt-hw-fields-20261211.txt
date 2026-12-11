@@ -1,0 +1,155 @@
+yudi 设备树硬件字段只读交叉核对（2026-12-11）
+口径：Dot PR #2 帖 7604570189。复用已验 V[REDACTED] 原厂条目与既有报告，不重拆大包；只读，不改锁定配置，不填 chip_id/unique-chip-id/私有种子，不生成启动包/ADT/镜像，不碰 Pad，不依赖 #360，不上传原厂二进制/DTB 本体，不 zip，不新租。可刷 0/1、DO NOT BOOT、正式双件 0/2。
+本轮新做：脚本直解析原厂报告内 reserved-memory JSON（非转抄既有求交表）+ HOB 报告内 PlatformMemoryMapLib.c 原行 45 行，逐 no-map 重新求交；model/compatible 与社区 DTS 文本逐字对；显示区间算术；定时器/PSCI 出处分账。脚本 rc=0，完整原始输出见附录。
+
+第一处实际不匹配（按启动顺序，已证静态层）
+- BootShim 搬运目的地先过：UEFI_BASE=0xCE000000、UEFI_SIZE=0x02000000（fw-rebuild-20261210/bootshim-build.log:1，aarch64-linux-gnu-gcc -DUEFI_BASE=0xCE000000 -DUEFI_SIZE=0x02000000；BootShim.bin 144 B、SM8475_UEFI.fd 33,554,432 B 在案），目的地 [0xCE000000,0xD0000000) 与 36 个固定 no-map 0 交集（本轮复算）。但 BootShim 源/ABL 实际装载地址、shim 自身执行地址未知，故更早阶段只能记未知、不能记已过。
+- 紧接着 PrePi 入口第一条实质指令即不匹配：Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S:30-31 `mov x10, FixedPcdGet64 (PcdDeviceTreeStore); str x0, [x10]`，sm8475.dsc:51 PcdDeviceTreeStore|0x83300000（HOB 报告原行摘录 L142-147、L207-213；ModuleEntryPoint.S SHA-256 b8aa5b0e…）——无条件向 [0x83300000,0x83300008) 写 8 B；原厂基 DTB /reserved-memory/cdsp_secure_heap_region@80c00000 no-map reg=<0x0 0x80c00000 0x0 0x4600000>，即 [0x80C00000,0x85200000)，槽 100% 落在区内（本轮脚本 SLOT hits=cdsp_secure_heap）。这发生在 Pi.c HobConstructor/MemoryPeim（Pi.c:72-83）之前，不是分配概率问题。
+- 影响：若 ABL 阶段该安全堆已受 XPU/NS 保护，入口写可能异常；若可写，则覆写 CDSP 安全堆内 8 B 且后续 FDT 地址靠此槽读回（FdtParserLib.h:46，FDT_DIRECT 分支）。静态冲突已证，真机后果未证：UEFI 阶段可否复用、ABL 是否搬移/保护、CDSP 启用时点均无证据，不宣称必崩。
+- 修法方向（不实际改、不猜地址）：入口交接改走已裁定的安全通道（如寄存器保留到 HOB 发布、或经所有权裁定的固件自有区），替代址必须先有运行时 DRAM/ABL 内存图与 16 动态池落点证据；在此之前不选址、不试编成集成结论。
+
+逐项结果表
+1) model/compatible｜匹配（静态选条层）；样机选板未证
+2) no-map vs 基础内存表/BootShim｜不匹配：BootShim 目的地 0 交集，但 x0 槽落 no-map、20/36 固定 no-map 与 Conventional 行重叠（8 行 Conv）、HOB/pool 起点落 adsp
+3) cont_splash vs 显示定义｜部分匹配/未证：起点与尺寸静态相容，GOP base/stride/格式/实装面板未知
+4) 定时器/PSCI｜原厂静态出处齐，生成器输入适配缺口 2 处硬缺（/cpus timebase-frequency 0、根 /psci 0），运行时 0
+
+1. model/compatible（只复核选条）
+- 已锁 ADT 静态 A 2/2（three-lines-20261210/adt-a-bc-contracts.txt 9,774 B 55e3b954…）：A1 model=DTBO entry40（offset 18,224,328、657,506 B、SHA-256 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca，50 条唯一）；A2 compatible=qcom,cape-mtp / qcom,cape / qcom,mtp。
+- 原厂原文（stock-dtb-source-evidence-20261210.txt 116,804 B b8585ea3… L2824）：model="Yudi based on Qualcomm Technologies, Inc SM8475"，xiaomi,miboard-id=<0x0b 0x00> 唯一，compatible=<"qcom,cape-mtp","qcom,cape","qcom,mtp">，qcom,msm-id=<0x213 0x10000 0x21c 0x10000 0x212 0x10000>，qcom,board-id=<0x10008 0x00>。
+- 逐字交叉：社区 dtb-check-20261210/yudi-from-dtb.dts（SHA-256 6baef3b8…）根 model/compatible/msm-id/board-id 与 entry40 逐字相同，但无 xiaomi,miboard-id（原厂报告 L3894 同记），且社区含运行时 /memory 与 bootargs——只作参考级旁证，不折抵原厂、不证来源链。yudi-t-oss 选条旁证边界：touch-reference-20261209.md 记 MiCode 索引 yudi-t-oss=Xiaomi Pad 6 Max 14，但公开快照 arch/arm64/boot/dts/qcom 94 条中 yudi 文件零条，DT 证据只能来自原厂 DTB。
+- 未证：ABL 实际选板算法/优先级（仅 msm+board 有 8 条相同 1,5,20,21,25,30,40,49）、样机硅片 msm-id（idx2 CapeP/idx0 Cape LTE Only/idx1 Cape 三候选）、硬件 V1 subtype；OS 根 compatible 首项（生成器把配置值置于原厂三值之前，devicetree.py:418-421 在案）属裁定账，A 静态不自动批准。结论：选条匹配，运行时选板未证。
+
+2. no-map 保留区 vs 基础内存表/BootShim
+方法：脚本解析原厂报告 reserved-memory JSON 得固定 36（36/36 带 no-map）+ 无固定 reg 16（其中 trust_ui_vm_region@e0b00000 只有 no-map、无 reg，stock L3138-3140，落点未知单列）；entry40 三区（ramoops/cont_splash/disp_rdump，均非 no-map）另加。固件表 PlatformMemoryMapLib.c 原行 45 行（AddMem 42、NoHob 2、HobOnlyNoCacheSetting 1；Conv 15 行含 NoHob DBI Dump）。rc=0。逐区全表见附录（每区列全部相交固件行与交集区间）。
+- 不重叠 Conventional 的固定 no-map 16/36：hyp、xbl_dtlog、aop_image、aop_cmd_db、aop_config（注：后半 [0x80890000,0x808A0000) 被固件标 TPMControl/RtData，非 Conv 但所有权仍待裁）、smem、cpucp_fw、video、slpi、cdsp、ipa_fw、ipa_gsi、gpu_microcode、spss、spu_tz_shared、spu_modem_shared——均落在固件 Reserv 行内（PIL Reserved L26 覆盖其中 9 区）。
+- 与 Conventional 重叠 20/36，涉及 8 行 Conv（与在案 M1-M8 一致，本轮独立复算）：L19 HLOS 1（tme_crash_dump/tme_log/uefi_log）、L20 RAM（uefi_log）、L23 HLOS 2（cdsp_secure_heap 前 0x2F00000）、L27 HLOS 3（mpss 后段+cvp 前段）、L33 RAM（camera）、L39 DXE Heap（adsp/xbl_ramdump/xbl_sc/global_sync+非 no-map 的 ramoops）、L54 RAM（qheebsp/cpusys_vm/hyp_reserved）、L57 RAM（trust_ui 三区/tz_stat/tags/qtee）。其余 Conv 行 L12/L46/L48(NoHob)/L49/L51/L60/L61 与固定区 0 交集——但 L60 [0x140000000,0x180000000)、L61 [0x180000000,0x280000000) 无容量门控，真实 DRAM 上限未知，0 交集不等于存在。
+- 非 Conv 连带（附录可见）：UEFI FD2 BsData 全在 cvp no-map；SEC Heap/CPU Vectors/MMU PageTables/UEFI Stack 行/Log/Info/Sched 在 camera no-map；Sched Heap 尾+FV Region 在 adsp。只删 Conv 行不能宣称内存图干净。附带定义不一致待核：内存表 L32 UEFI Stack [0x9F590000,0x9F5D0000) 与 PcdPrePiStackBase=0x9F590000 一致，但 Pi.c:63 StackBase=UefiMemoryBase+UefiMemorySize-StackSize（pool 尾），摘录内无 StackSize 定义与入口汇编设栈全貌——实际栈址本轮未证，不下结论。
+- HOB/pool：PcdUefiMemPoolBase=0xA0000000、Size=0x0EB00000（sm8475.dsc:41-42），Pi.c:72-74 HobConstructor 以 pool 基址为 HOB list 起点；0xA0000000 落 adsp no-map [0x9FD00000,0xA2E00000) 内，pool 共交 4 个 no-map+ramoops（附录）。
+- BootShim：目的地 [0xCE000000,0xD0000000) 0 交集（固件表 L50 UEFI FD 同区间 BsData）；源地址/ABL 装载/DTB/initrd 落点未知。Mu 候选 FD 0xA7000000 撞 ramoops 为在案旧账，本轮不重复展开。
+- 运行时 DRAM 单列未知：基 DTB /memory reg 全零（stock L2829 原文 reg=<0 0 0 0>）；16 动态池无固定落点（含 non_secure_display、linux,cma 等）；trust_ui_vm_region no-map 无 reg；ABL 内存图、动态池实址、DTB/initrd/x0 语义、UEFI 阶段复用/ABL 保护全未知。结论：静态不匹配已证（槽+20 区+HOB 起点），运行时后果未证。
+
+3. cont_splash vs 显示定义
+- 原厂物理区间：entry40 /fragment@91/__overlay__/splash_region label="cont_splash_region" reg=<0x00 0xb8000000 0x00 0x2b00000> = [0xB8000000,0xBAB00000) 45,088,768 B，非 no-map；/fragment@90 disp_rdump_region@b8000000 reg=<0xb8000000 0x1400000>（2 cells）= [0xB8000000,0xB9400000)，全含于 splash 前段——同一物理区双标签，不能当两块独立内存（stock L3494-3497）。framebuffer 路径基 DTB/entry40/社区均 []。
+- 固件实际采用的定义：yudi.dsc:20-21 PcdMipiFrameBufferWidth|2880、Height|1800（板级仅此两项）；地址 SoC 继承 sm8475.dsc:43 PcdMipiFrameBufferAddress|0xB8000000；SimpleFbDxe 在 sm8475.fdf:133 声明、FD FV 有实物（HOB 报告原行）。地址恰等于 cont_splash 与 disp_rdump 共同起点；固件表 L40 HYP RESERVED [0xAEB00000,0xC0000000) Reserv 全覆盖 splash（非 Conv，正证据）；但表内名为 Display Reserved 的是 L55 [0xE1000000,0xE3400000)，与帧缓冲址无关——命名/归属不一致，保护类型静态上同为 Reserv。
+- 尺寸算术（假设性，格式不在任何来源内）：2880x1800x4B=20,736,000=0x13C6800，尾 0xB93C6800，同时装得下 splash（余 0x1739800）与 disp_rdump 0x1400000；x3B=0xED4E00 亦装得下。装得下不证 stride 无填充、不证单/双缓冲、不证像素格式。
+- 面板对照：entry40 fragment@94 m80 dual DSI timing 1440x1800@120、bpp=0x18，1440x2=2880 与 2880x1800 静态相容；但同包 fragment@93 m11a cmd 1440x3200 及 Sharp/Visionox/sim 多面板并存，实装面板未证，dual DSI 整屏合成/GOP stride 未实证（stock L3739-3741）。Mu 草稿 1800x2880 为 liuqin 占位（在案），不采用。
+- 区分：物理区间（splash/rdump 原厂静态）≠ 运行时帧缓冲（ABL 是否已点亮、GOP base 是否真在 0xB8000000、stride/格式/方向、SimpleFb 运行模式全未知）。结论：起点+尺寸+Reserv 覆盖静态相容，GOP 未证，splash 不冒充 GOP。
+
+4. 定时器/PSCI 出处缺口
+底稿：adt-cpu-psci-nodes.txt 10,363 B 2e7b853b…；adt-timebase-semantics.txt 12,720 B e23612e1…；生成器 devicetree.py 25281602…。本轮对社区 DTS 文本复检：arm,psci-1.0 1 处（L1202）、arm,armv8-timer+clock-frequency=<0x124f800>（L5890-5892，另一 timer L7289 同频）、timebase-frequency/unixnu,adt-name/unixnu,cluster-type 0 命中——与原厂底稿一致（社区仅旁证）。
+逐项出处：
+T1 /soc/timer arm,armv8-timer clock-frequency=0x124F800=19,200,000，PPI 13/14/11/12（INTID 29/30/27/28）｜原厂（idx0/1/2 28 路径零差异，entry40 不改）｜静态描述已锁；不是 CNTFRQ 实读，硬件计数器速率未证。
+T2 /soc/timer@17420000 arm,armv7-timer-mem 同频｜原厂｜同上，无 ADT 消费者。
+T3 /cpus/timebase-frequency｜无出处/缺失（原厂全树 0）｜生成器 devicetree.py:378-391 必需恰一 cell、缺失硬失败，不搬 timer、不填默认。SM8475 seed sm8475.dtsi 写 19200000 只是项目 seed 旁证，不折抵、不据此填值。精确缺口：正式 board 映射裁定（来源+适用范围）+ CNTFRQ/CNTVCT 探针。
+T4 profile timebase-hz=24000000 目标｜项目文档/补丁（非硬件出处）｜board 必须实际传参才缩放，yudi 未见传参；19.2/24 不可互换，XNU 缺字段默认 24 MHz 不补生成器。本轮不填 19.2 或 24 任一猜值。
+T5 PPI27 虚拟定时器｜原厂 PPI11/INTID27 与 ArmCpu 硬编码虚拟 PPI27 文本对齐｜送达/所有权运行 0。
+P1 /soc/psci arm,psci-1.0 method=smc + cpu-pd0..7/cluster-pd｜原厂｜静态已锁。
+P2 根 /psci｜缺失（生成器 devicetree.py:402-406 只认根直接子节点、多核要求 smc/hvc；ArmCpu:705-719 只读 ADT /psci method 无默认）｜精确缺口：board 显式映射 compatible/method 到根+smp 策略裁定；cpu-pd 不随行。
+P3 PSCI_VERSION/CPU_ON/CPU_OFF 应答、boot MPIDR、次核上线｜无出处｜真机探针项，运行 0。
+P4 cluster-type E/P、unixnu,adt-name｜原厂 0（原厂三簇 4+3+1、capacity 在案）｜裁定项，不由 capacity/seed 自动推出；timer 无已定位 ADT 消费者，不靠导出 timer 解决时基。
+结论：定时器/PSCI 原厂静态出处齐；生成器输入硬缺 2（T3、P2），裁定 2 组（T4 成对参数、P4），运行时探针全缺。
+
+来源锚点
+- stock-dtb-source-evidence-20261210.txt 116,804 B SHA-256 b8585ea3f3d0c124b712a7d900fe7152d04eb9abeae8e92a9f45b1cd429d3498
+- unixnu-hob-memory-review-20261210.txt SHA-256 e2e2a82a46551cd8761e29cacbdcb5b2358e39b0d2403d30e147cba79716cc17（PlatformMemoryMapLib.c 9c4f247c… 原行、yudi.dsc 949898d7…、sm8475.dsc d2b889c9… 在案）
+- board-integration-memory-20261210.txt 19,551 B cadae10a5729157088197efa7c566a58d3e7d4f9dc077b538951ae5f186ac687（对照，未转抄其求交）
+- adt-a-bc-contracts 55e3b954… / adt-cpu-psci-nodes 2e7b853b… / adt-timebase-semantics e23612e1… / 社区 DTS 6baef3b8…
+
+实际命令与退出码
+[A] gh api repos/a414339491-source/yudi-handoff/issues/comments/7604570189 --jq .body  rc=0
+[B] grep/sed STATUS.md DTB/ADT/内存/显示段 + 原厂报告 + 三份 ADT 底稿 + HOB/板级报告  rc=0
+[C] python3 /tmp/dt_xcheck.py（解析原厂 JSON+固件 45 行逐区求交+显示算术） rc=0，完整输出见附录
+[D] grep -n psci/timer/timebase/adt-name/cluster-type 社区 DTS  rc=0（psci/timer 命中，timebase 等 0）
+[E] sha256sum 七件来源  rc=0
+未用专机：全部所需原文已在本机报告原行内，避免专机重活。
+
+尚未验证：ABL 选板/装载地址/内存图、样机硅片/V1、运行时 DRAM/16 动态池/trust_ui_vm 落点、DTB/initrd/x0 实址、GOP base/stride/格式/实装面板、CNTFRQ/CNTVCT、PSCI 应答、实际栈址、UEFI 复用/ABL 保护。运行实证 0。
+
+附录：[C] 完整原始输出
+DYNAMIC/no-fixed-reg /reserved-memory/trust_ui_vm_region@e0b00000 True
+DYNAMIC/no-fixed-reg /reserved-memory/sp_region False
+DYNAMIC/no-fixed-reg /reserved-memory/linux,cma False
+DYNAMIC/no-fixed-reg /reserved-memory/va_md_mem_region False
+DYNAMIC/no-fixed-reg /reserved-memory/user_contig_region False
+DYNAMIC/no-fixed-reg /reserved-memory/qseecom_region False
+DYNAMIC/no-fixed-reg /reserved-memory/non_secure_display_region False
+DYNAMIC/no-fixed-reg /reserved-memory/demura_heap_region False
+DYNAMIC/no-fixed-reg /reserved-memory/qseecom_ta_region False
+DYNAMIC/no-fixed-reg /reserved-memory/cnss_wlan_region False
+DYNAMIC/no-fixed-reg /reserved-memory/audio_cma_region False
+DYNAMIC/no-fixed-reg /reserved-memory/adsp_heap_region False
+DYNAMIC/no-fixed-reg /reserved-memory/sdsp_region False
+DYNAMIC/no-fixed-reg /reserved-memory/cdsp_eva_region False
+DYNAMIC/no-fixed-reg /reserved-memory/ramoops_region False
+DYNAMIC/no-fixed-reg /reserved-memory/mem_dump_region False
+stock_fixed=36 no_map_fixed=36 fw_rows_parsed=45 fw_AddMem=42 conv_rows=15
+FW rows: [(47, 'TZApps', 'NoHob', 'Reserv'), (48, 'DBI Dump', 'NoHob', 'Conv'), (53, 'TZApps Reserved', 'HobOnlyNoCacheSetting', 'Reserv')]
+NOMAP hyp_region@80000000 [0x80000000,0x80600000) size=0x600000 conv_overlap=no tags=- :: L10 Hypervisor/AddMem/Reserv [0x80000000,0x80600000)
+NOMAP xbl_dtlog_region@80600000 [0x80600000,0x80640000) size=0x40000 conv_overlap=no tags=- :: L11 Axon DMA/AddMem/Reserv [0x80600000,0x80640000)
+NOMAP aop_image_region@80800000 [0x80800000,0x80860000) size=0x60000 conv_overlap=no tags=- :: L13 AOP/AddMem/Reserv [0x80800000,0x80860000)
+NOMAP aop_cmd_db_region@80860000 [0x80860000,0x80880000) size=0x20000 conv_overlap=no tags=- :: L14 AOP CMD DB/AddMem/Reserv [0x80860000,0x80880000)
+NOMAP aop_config_region@80880000 [0x80880000,0x808a0000) size=0x20000 conv_overlap=no tags=- :: L15 GPU PRR/AddMem/Reserv [0x80880000,0x80890000); L16 TPMControl/AddMem/RtData [0x80890000,0x808a0000)
+NOMAP tme_crash_dump_region@808a0000 [0x808a0000,0x808e0000) size=0x40000 conv_overlap=YES tags=- :: L17 USB HLOS Shared/AddMem/Reserv [0x808a0000,0x808b0000); L18 XBL LOGS/AddMem/Reserv [0x808b0000,0x808c0000); L19 HLOS 1/AddMem/Conv [0x808c0000,0x808e0000)
+NOMAP tme_log_region@808e0000 [0x808e0000,0x808e4000) size=0x4000 conv_overlap=YES tags=- :: L19 HLOS 1/AddMem/Conv [0x808e0000,0x808e4000)
+NOMAP uefi_log_region@808e4000 [0x808e4000,0x808f4000) size=0x10000 conv_overlap=YES tags=- :: L19 HLOS 1/AddMem/Conv [0x808e4000,0x808f0000); L20 RAM Partition/AddMem/Conv [0x808f0000,0x808f4000)
+NOMAP smem_region@80900000 [0x80900000,0x80b00000) size=0x200000 conv_overlap=no tags=- :: L21 SMEM/AddMem/Reserv [0x80900000,0x80b00000)
+NOMAP cpucp_fw_region@80b00000 [0x80b00000,0x80c00000) size=0x100000 conv_overlap=no tags=- :: L22 CPUCP FW/AddMem/Reserv [0x80b00000,0x80c00000)
+NOMAP cdsp_secure_heap_region@80c00000 [0x80c00000,0x85200000) size=0x4600000 conv_overlap=YES tags=['SLOT'] :: L23 HLOS 2/AddMem/Conv [0x80c00000,0x83b00000); L24 LPASS_NPU/AddMem/Reserv [0x83b00000,0x84a00000); L25 ADSP RPC/AddMem/Reserv [0x84a00000,0x85200000)
+NOMAP video_region@85700000 [0x85700000,0x85e00000) size=0x700000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x85700000,0x85e00000)
+NOMAP slpi_region@88000000 [0x88000000,0x89900000) size=0x1900000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x88000000,0x89900000)
+NOMAP cdsp_region@89900000 [0x89900000,0x8b900000) size=0x2000000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x89900000,0x8b900000)
+NOMAP ipa_fw_region@8b900000 [0x8b900000,0x8b910000) size=0x10000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8b900000,0x8b910000)
+NOMAP ipa_gsi_region@8b910000 [0x8b910000,0x8b91a000) size=0xa000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8b910000,0x8b91a000)
+NOMAP gpu_microcode_region@8b91a000 [0x8b91a000,0x8b91c000) size=0x2000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8b91a000,0x8b91c000)
+NOMAP spss_region_region@8ba00000 [0x8ba00000,0x8bb80000) size=0x180000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8ba00000,0x8bb80000)
+NOMAP spu_tz_shared_mem@8bb80000 [0x8bb80000,0x8bbe0000) size=0x60000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8bb80000,0x8bbe0000)
+NOMAP spu_modem_shared_mem@8bbe0000 [0x8bbe0000,0x8bc00000) size=0x20000 conv_overlap=no tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8bbe0000,0x8bc00000)
+NOMAP mpss_region@8bc00000 [0x8bc00000,0x9ee00000) size=0x13200000 conv_overlap=YES tags=- :: L26 PIL Reserved/AddMem/Reserv [0x8bc00000,0x8e400000); L27 HLOS 3/AddMem/Conv [0x8e400000,0x9ee00000)
+NOMAP cvp_region@9ee00000 [0x9ee00000,0x9f500000) size=0x700000 conv_overlap=YES tags=- :: L27 HLOS 3/AddMem/Conv [0x9ee00000,0x9f000000); L28 UEFI FD2/AddMem/BsData [0x9f000000,0x9f500000)
+NOMAP camera_region@9f500000 [0x9f500000,0x9fd00000) size=0x800000 conv_overlap=YES tags=['STACK'] :: L29 SEC Heap/AddMem/BsData [0x9f500000,0x9f58c000); L30 CPU Vectors/AddMem/BsData [0x9f58c000,0x9f58d000); L31 MMU PageTables/AddMem/BsData [0x9f58d000,0x9f590000); L32 UEFI Stack/AddMem/BsData [0x9f590000,0x9f5d0000); L33 RAM Partition/AddMem/Conv [0x9f5d0000,0x9f5f7000); L34 Log Buffer/AddMem/RtData [0x9f5f7000,0x9f5ff000); L35 Info Blk/AddMem/RtData [0x9f5ff000,0x9f600000); L36 Sched Resv Bckup/AddMem/BsData [0x9f600000,0x9fb00000); L37 Sched Heap/AddMem/BsData [0x9fb00000,0x9fd00000)
+NOMAP adsp_region@9fd00000 [0x9fd00000,0xa2e00000) size=0x3100000 conv_overlap=YES tags=['POOL'] :: L37 Sched Heap/AddMem/BsData [0x9fd00000,0x9ff00000); L38 FV Region/AddMem/BsData [0x9ff00000,0xa0000000); L39 DXE Heap/AddMem/Conv [0xa0000000,0xa2e00000)
+NOMAP xbl_ramdump_region@a6b80000 [0xa6b80000,0xa6e00000) size=0x280000 conv_overlap=YES tags=['POOL'] :: L39 DXE Heap/AddMem/Conv [0xa6b80000,0xa6e00000)
+NOMAP xbl_sc_region@a6e00000 [0xa6e00000,0xa6e40000) size=0x40000 conv_overlap=YES tags=['POOL'] :: L39 DXE Heap/AddMem/Conv [0xa6e00000,0xa6e40000)
+NOMAP global_sync_region@a6f00000 [0xa6f00000,0xa7000000) size=0x100000 conv_overlap=YES tags=['POOL'] :: L39 DXE Heap/AddMem/Conv [0xa6f00000,0xa7000000)
+NOMAP qheebsp_reserved_region@e0000000 [0xe0000000,0xe0600000) size=0x600000 conv_overlap=YES tags=- :: L54 RAM Partition/AddMem/Conv [0xe0000000,0xe0600000)
+NOMAP cpusys_vm_region@e0600000 [0xe0600000,0xe0a00000) size=0x400000 conv_overlap=YES tags=- :: L54 RAM Partition/AddMem/Conv [0xe0600000,0xe0a00000)
+NOMAP hyp_reserved_region@e0a00000 [0xe0a00000,0xe0b00000) size=0x100000 conv_overlap=YES tags=- :: L54 RAM Partition/AddMem/Conv [0xe0a00000,0xe0b00000)
+NOMAP trust_ui_vm_qrtr@e55f3000 [0xe55f3000,0xe55fc000) size=0x9000 conv_overlap=YES tags=- :: L57 RAM Partition/AddMem/Conv [0xe55f3000,0xe55fc000)
+NOMAP trust_ui_vm_vblk0_ring@e55fc000 [0xe55fc000,0xe5600000) size=0x4000 conv_overlap=YES tags=- :: L57 RAM Partition/AddMem/Conv [0xe55fc000,0xe5600000)
+NOMAP trust_ui_vm_swiotlb@e5600000 [0xe5600000,0xe5700000) size=0x100000 conv_overlap=YES tags=- :: L57 RAM Partition/AddMem/Conv [0xe5600000,0xe5700000)
+NOMAP tz_stat_region@e8800000 [0xe8800000,0xe8900000) size=0x100000 conv_overlap=YES tags=- :: L57 RAM Partition/AddMem/Conv [0xe8800000,0xe8900000)
+NOMAP tags_region@e8900000 [0xe8900000,0xe9b00000) size=0x1200000 conv_overlap=YES tags=- :: L57 RAM Partition/AddMem/Conv [0xe8900000,0xe9b00000)
+NOMAP qtee_region@e9b00000 [0xe9b00000,0xea000000) size=0x500000 conv_overlap=YES tags=- :: L57 RAM Partition/AddMem/Conv [0xe9b00000,0xea000000)
+FIXED entry40/ramoops [0xa7000000,0xa7400000) size=0x400000 conv_overlap=YES tags=['POOL'] :: L39 DXE Heap/AddMem/Conv [0xa7000000,0xa7400000)
+FIXED entry40/cont_splash [0xb8000000,0xbab00000) size=0x2b00000 conv_overlap=no tags=- :: L40 HYP RESERVED/AddMem/Reserv [0xb8000000,0xbab00000)
+FIXED entry40/disp_rdump(2cell) [0xb8000000,0xb9400000) size=0x1400000 conv_overlap=no tags=- :: L40 HYP RESERVED/AddMem/Reserv [0xb8000000,0xb9400000)
+
+Targets vs no-map:
+BootShim dest UEFI_BASE+UEFI_SIZE [0xce000000,0xd0000000) no-map hits []
+x0 slot 8B [0x83300000,0x83300008) no-map hits [('cdsp_secure_heap_region@80c00000', '[0x83300000,0x83300008)')]
+PrePi stack [0x9f590000,0x9f5d0000) no-map hits [('camera_region@9f500000', '[0x9f590000,0x9f5d0000)')]
+DXE pool/HOB start [0xa0000000,0xaeb00000) no-map hits [('adsp_region@9fd00000', '[0xa0000000,0xa2e00000)'), ('xbl_ramdump_region@a6b80000', '[0xa6b80000,0xa6e00000)'), ('xbl_sc_region@a6e00000', '[0xa6e00000,0xa6e40000)'), ('global_sync_region@a6f00000', '[0xa6f00000,0xa7000000)')]
+FB addr point [0xb8000000,0xb8000001) no-map hits []
+
+Display arithmetic (hypothetical bpp only, format NOT in sources):
+2880x1800x3B=15552000=0xed4e00 end=0xb8ed4e00 splash_size=45088768 fits_splash=True rdump=20971520 fits_rdump=True splash_minus=0x1c2b200
+2880x1800x4B=20736000=0x13c6800 end=0xb93c6800 splash_size=45088768 fits_splash=True rdump=20971520 fits_rdump=True splash_minus=0x1739800
+splash end 0xbab00000 HYP RESERVED 0xaeb00000 0xc0000000 Display Reserved 0xe1000000 0xe3400000
+dual panel width 1440*2= 2880 height 1800; other panel 1440x3200 cmd also present
+Conv rows overlapping any stock fixed+extra:
+12 RAM Partition 0x80700000 0x100000 AddMem []
+19 HLOS 1 0x808c0000 0x30000 AddMem ['tme_crash_dump_region@808a0000', 'tme_log_region@808e0000', 'uefi_log_region@808e4000']
+20 RAM Partition 0x808f0000 0x10000 AddMem ['uefi_log_region@808e4000']
+23 HLOS 2 0x80c00000 0x2f00000 AddMem ['cdsp_secure_heap_region@80c00000']
+27 HLOS 3 0x8e400000 0x10c00000 AddMem ['mpss_region@8bc00000', 'cvp_region@9ee00000']
+33 RAM Partition 0x9f5d0000 0x27000 AddMem ['camera_region@9f500000']
+39 DXE Heap 0xa0000000 0xeb00000 AddMem ['adsp_region@9fd00000', 'xbl_ramdump_region@a6b80000', 'xbl_sc_region@a6e00000', 'global_sync_region@a6f00000', 'entry40/ramoops']
+46 RAM Partition 0xc0000000 0x1800000 AddMem []
+48 DBI Dump 0xc5100000 0x1100000 NoHob []
+49 RAM Partition 0xc6200000 0x7e00000 AddMem []
+51 RAM Partition 0xd0000000 0x8800000 AddMem []
+54 RAM Partition 0xdd900000 0x3700000 AddMem ['qheebsp_reserved_region@e0000000', 'cpusys_vm_region@e0600000', 'hyp_reserved_region@e0a00000']
+57 RAM Partition 0xe3401000 0x5cbff000 AddMem ['trust_ui_vm_qrtr@e55f3000', 'trust_ui_vm_vblk0_ring@e55fc000', 'trust_ui_vm_swiotlb@e5600000', 'tz_stat_region@e8800000', 'tags_region@e8900000', 'qtee_region@e9b00000']
+60 RAM Partition 0x140000000 0x40000000 AddMem []
+61 RAM Partition 0x180000000 0x100000000 AddMem []

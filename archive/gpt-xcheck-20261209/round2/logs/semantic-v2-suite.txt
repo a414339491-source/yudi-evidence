@@ -1,0 +1,23 @@
+== images/baseline-v2fix.img
+STRUCTURAL CHECK PASSED
+SEMANTIC CHECK PASSED
+exit=0
+== images/variant-a-typeguid.img
+TYPE GUID MISMATCH 'SystemOS': got [REDACTED] want [REDACTED]
+SEMANTIC CHECK FAILED (1 mismatch(es))
+exit=1
+== images/variant-b-attrs.img
+ATTRIBUTES MISMATCH 'SystemOS': got 0x0000000000000001 want 0x0000000000000000
+SEMANTIC CHECK FAILED (1 mismatch(es))
+exit=1
+== ../images/baseline.img
+STRUCTURAL ERROR: backup: entry array overlaps its header sector (LBA 145440)
+STRUCTURAL ERROR: backup: partition entry array CRC mismatch
+STRUCTURAL ERROR: primary/backup entry arrays differ
+STRUCTURAL CHECK FAILED (3 error(s)) — semantic comparison not run
+exit=2
+== images/control-corrupt-backup.img
+STRUCTURAL ERROR: backup: partition entry array CRC mismatch
+STRUCTURAL ERROR: primary/backup entry arrays differ
+STRUCTURAL CHECK FAILED (2 error(s)) — semantic comparison not run
+exit=2

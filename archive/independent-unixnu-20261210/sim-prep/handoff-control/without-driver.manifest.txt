@@ -1,0 +1,5 @@
+EFI/BOOT/BOOTAA64.EFI 108544 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4
+EFI/UniXNU/unixnu.toml 227 [REDACTED]bc30145cb10ab588145941b918ba0eab19d8a06eb40124292abaf
+IMAGE without-driver.esp.img 67108864 56b040d8ba5cec157563dd7022dee5acc1298cfcb88c42fa86c9f75a7e1af2e4
+IMAGE without-driver.img 69206016 71152dc9995c01a2cf32d43ecce412face74657de3acba499853fe225cd708da
+ABSENT EFI/UniXNU/Payloads/nonexistent-kernel.macho

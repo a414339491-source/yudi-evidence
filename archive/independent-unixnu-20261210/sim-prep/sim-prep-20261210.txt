@@ -1,0 +1,29 @@
+yudi 新编 UniXNU 首次模拟准备（2026-12-10，Dot 帖 7591368784）
+
+结论
+- 新编 UniXNU.efi 实核 108,544 B，SHA-256 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4，与帖内值逐字一致。不用旧 ESP，未重编、未执行 EFI。
+- 两份纯合成目录小样已备，唯一差异为预期路径 EFI/UniXNU/unixnu.toml；共同文件逐字节相同（脚本实核 only_with=[EFI/UniXNU/unixnu.toml]、only_without=[]、common_identical=True，rc=0）。
+- 工具首缺且精确缺项：本机与专机现有环境均无 ARM64 QEMU，也无 AAVMF/等价已备固件。未安装、未模拟。结果只记模拟准备。
+
+改了什么
+- 独立目录 archive/independent-unixnu-20261210/sim-prep/：
+  with-config/
+    0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4  108544  EFI/BOOT/BOOTAA64.EFI
+    3a62a1a84bfe13293e0fef66301d7f0eb085edcbd15f6336d5b92a965661f388  262  EFI/UniXNU/unixnu.toml
+  without-config/
+    0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4  108544  EFI/BOOT/BOOTAA64.EFI
+    （EFI/UniXNU/ 空目录保留，只去掉 unixnu.toml）
+  清单：with-config.manifest.txt 190 B SHA-256 88e996b552c470698c9bbf9ac7ce02f445a595fae58219f6929a1ce4c39e666f；without-config.manifest.txt 96 B SHA-256 a2a8883f659e71d7b4f46db9c2803059e3ac14acddbea535dbcf4d5d47b3962e。
+- 预期路径依据：锁定 core docs/concepts/boot-chain.md:26，启动管理器扫描 \EFI\UniXNU\unixnu.toml。合成配置 version=1、timeout=3、kits autoload=false、唯一 action=shutdown 条目（title "Synthetic config found"）；无载荷、驱动、DTB、kernel、ADT、Data、身份或设备数据。Python tomllib 语法解析 rc=0；这只证 TOML 语法，不证 UniXNU 接受该配置。
+- 小样为目录 staging，不是 FAT 镜像：本机 mcopy、mkfs.vfat 均缺（rc=1），未安装、未自造 FAT。
+
+原始证据（工具盘点）
+- 本机：command -v qemu-system-aarch64 rc=1；/usr/share/qemu*、/usr/share/AAVMF*、/usr/share/qemu-efi-aarch64 均不存在；/usr/share 三层内 *AAVMF*/QEMU_EFI*/*edk2*aarch64* 0 命中；[REDACTED_PATH] 五层内同类已备件 0 命中；dpkg qemu/aavmf/edk2 0 行。
+- 专机 [REDACTED] WSL：qemu-system-aarch64/arm 无路径输出，/usr/share/qemu*、AAVMF*、qemu-efi-aarch64 均不存在，同类 find 0 命中。Windows where qemu-system-aarch64 无路径输出，[REDACTED_PATH] Files\qemu 不存在。
+- 因工具缺失，无路径/版本可报；旧租机 QEMU 11.1.4+AAVMF 记录不折抵现有环境，租机不续租。
+
+尚未验证
+- EFI 未运行：配置发现、解析、菜单、shutdown 动作、无配置内置回退全未测；目录 staging 如何接入未来模拟（FAT 镜像或等价）未定。板级集成 0/4、可刷 0/1，DO NOT BOOT 保留。不抵固件集成或可刷镜像。
+
+是否需要启帆批准
+- 本单准备已完成；新装 QEMU/AAVMF 或实际运行 EFI 需另行裁定/放行。

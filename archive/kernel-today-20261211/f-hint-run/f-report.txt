@@ -1,0 +1,42 @@
+yudi 内核攻坚 F 线：use_contiguous_hint=0 harness 越墙实跑（2026-12-11）
+实验账 DO NOT BOOT 真机，可刷 0/1。不碰 Pad；未上传载荷/身份/系统卷；未改二进制/冻结脚本/正式 board/旧 ESP 原件；未 zip；不新租不花钱。
+放行：Tom 本人 2026-12-11 07:44「已知风险，放行运行 harness 越墙实跑」。
+
+结论
+- 跑了 1 轮：正常轮 1、诊断轮 0。use_contiguous_hint=0 未改变 EndpointSecurity 映射断言墙，停点与 run9 逐偏移相同；正常配置到不了 machine_lockdown，D 线 lockdown hint 预判未实证，不报已越过。vfs_mountroot/根卷/Data 认领均未到。
+- 诊断轮 0 的原因：PR #2 Dot 帖 7593468904 明文「有改变安全功能的诊断轮，仅记定位线索，其更深停点不能计正常启动进度，也不延续该配置」。es_disable=1 属禁用 EndpointSecurity 安全组件，本线不以此去够 lockdown；任务设计中「可跑诊断轮」与该在案口径冲突，按更严口径不跑，并在此明说。签名/AMFI/验根全程未放宽。
+
+run13-normal-hint0（正常轮，单变量）
+- 相对 run8/run9 唯一变量：boot-arg 加 use_contiguous_hint=0。
+- 介质：UniXNU.efi 108,544 B 0a4a17d5… + core DarwinBoot.efi 48,128 B 9626c588… + 旧 collection 142,704,640 B 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（12-08 candidate-inputs，分账，不冒充新内核 c438a9af；新原生件按 E 线定案为 collection 中间件，本轮未当独立启动件）+ 既有 ADT/initrd（manifest.txt SHA-256 cbe69372118434a8f02801eecdfb92e737c77860c588ef801ef6066676b28f64；ADT 种子/身份未打印）。
+- QEMU 8.2.2：virt,gic-version=3 / -cpu max,cntfrq=1000000 / -m 4096 / -smp 1 / ramfb / -nic none / -no-reboot / gdb stub unix socket / 160s 止损；args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"（无 es_disable）。
+- exit=timeout-160s-then-quit rc=0 elapsed=161.4s；serial 2,099 B SHA-256 642ade56b953d106dc858094fbf8741f6e956c0366e803e0dc21dbc12bd08821；msgbuf.txt 127 行 10,027 B SHA-256 99de3bb913b29b6f16a199deab6684a256ed1fbb8016fc08ee70377e91fe0826；gdb.txt SHA-256 25e1b977bbf2d03689c4cd1fdf4ff5c03506a3ee6c772b036fcfa6f72c26385d。
+
+原始证据（脱敏）
+DARWINBOOT: ARM64 va=0xFFFFFFF007004000 pa=0x48004000 args=0x5081C000 entry=0x4CB95488 owned=0xC0000000
+DARWINBOOT: command line: -v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0
+DARWINBOOT: inputs validated; exiting boot services
+[    0.658998]: Darwin Kernel Version 25.5.0: Tue Dec  8 14:06:28 UTC 2026; runner:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[    1.383857]: VM bootstrap done: 65 maps, 104 entries and 12 nodes left
+[    1.592304]: FIPSPOST_KEXT [30453720] fipspost_post:229: all tests PASSED (104 ms)
+[    2.024249]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+[    2.039843]: Applied builtin kext configuration.Security policy loaded: Seatbelt sandbox policy (Sandbox)
+[    2.051014]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    2.074729]: MACH Reboot
+msgbuf 与 run8 同 127 行、同末行；规范化比对差异仅时间戳、随机化 VM 区间布局与页数（734294 vs 734293、wired 52138 vs 52139），无新增子系统行。
+gdb 断 _panic：pc 0xfffffff00c254b78 _panic+0x0，x1=_vm_sanitize_addr_size+0x1e4；回溯 _vm_sanitize_addr_size+0x1e4 <- _vm_map_copy_adjust_to_target+0x94 <- _vm_map_enter_mem_object+0xe1c <- _mach_vm_map_kernel+0x2c <- _mach_vm_map_external+0x9c <- kext 帧 x5（lr 低位 0x0a2b3108/0x0a2b4558/0x0a2b4bec/0x0a1fe9f0/0x0a283de0，与 run9 相同）<- OSKext::start+0x398 <- OSKext::load+0x19c <- OSKext::loadKextWithIdentifier+0xe0/+0x54。随后 _DebuggerTrapWithState -> _halt_all_cpus，终 PC=0xfffffff00bb9a084。调用方归属 EndpointSecurity 沿用 A 线 run9 定案（同帧同偏移）。
+
+判定
+- ES 墙在 lockdown 之前、与 PTE contiguous hint 无关（hint=0 后 assert 地址、回溯、msgbuf 深度全不变）。D 线静态预判「hint=0 可走完 lockdown」仍只是预判：正常路被 ES 墙挡在前面，禁用安全组件的路按 Dot 口径不延续，故本轮无法也不应实证。
+- 同一卡点已第二次实跑确认（run9+run13），按纪律不再撞门：不再试 boot-arg 变体。
+
+下一卡点与改法（载荷/源码侧，非介质侧）
+1. 只读定案 ES 墙：反汇编 _vm_sanitize_addr_size assert 条件 + ES kext 帧对应函数，查 mach_vm_map_external 传入 addr/size/对齐与 4KiB 页、collection 段布局、代次（12-08 件 vs 当前 patch）的关系；先摸清依赖再开跑。
+2. collection 重制到当前代次时一并修 D 线重叠（__PRELINK_TEXT 不包 kernel __TEXT 或重叠区两遍同 granule）并加制包验收，不靠正式关 hint 掩盖；新同代实体在案报缺（g 线），重制需 Mac 工具链环境。
+3. 重制后以本轮正常口径复跑（可保留/去掉 hint=0 做单变量对照），预期序：ES -> lockdown -> IOKit 平台/GIC -> 根设备缺失。不放宽签名/AMFI/验根，不删依赖，不禁用安全组件。
+
+交付
+- PR #2 帖 7604446876（正常轮 1/诊断轮 0 分账写清）。
+- 日志 a-media/runs/run13-normal-hint0/{command.txt,exit,serial.log,serial-redacted.log,monitor.txt,msgbuf.txt,gdb.txt,screen.ppm,manifest.txt,unixnu.toml}；大镜像/dump/vars 已清（harness 可复现）。
+- STATUS.md 已追加本段（追加前重读尾部）。
+DO NOT BOOT（真机）保留，可刷 0/1。

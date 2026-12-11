@@ -1,0 +1,42 @@
+yudi DarwinBoot 交接对照介质准备（2026-12-11，Dot 帖 7591978630）
+
+结论
+- 同一份独立 UniXNU 与同一份合规已编 core DarwinBoot 哈希已固定；有驱动/无驱动两份 GPT+FAT 对照介质已制，启动项同引用不存在的内核。未重新运行或载入 EFI，未构建，无内核/ADT/身份/系统卷/签名材料，不碰 Pad。可刷 0/1，DO NOT BOOT。
+
+固定已编件（本轮现算）
+- UniXNU.efi 108,544 B SHA-256 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4；PE32+ EFI application Aarch64 5 节。专机隔离构建、锁定配方，配置行为本机 2/2 在案。
+- DarwinBoot.efi 48,128 B SHA-256 9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c；PE32+ EFI boot service driver Aarch64 5 节。core f383c9fa/DarwinBoot 59fcf5d4/Mu cfb93724，Tom 19:54 放行隔离构建退出 0；非 DarwinBoot24，从未运行。合规已编件能取到，无需重编。
+
+对照设计
+- 两配置唯一文本差异：有驱动多 [[driver]] path="DarwinBoot.efi" 三行（diff 实核）。共同条目 type=xnu、path="Payloads/nonexistent-kernel.macho"、args="serial=3 cpus=1"，无 initrd/dtb/kexts/kits autoload=false，timeout 3。tomllib 解析 rc=0。
+- 无 initrd 的依据：UniXNU 在交接前读 initrd（Boot.c:146-151），放缺 initrd 会在交接前止；Ramdisk=NULL/0 过 core RamdiskLayout（PackedRamdisk.h:20-21）。无 dtb 时 PrepareDeviceTree 直接成功、Fdt 保持空（Inject.c:359-361），不触发 core FDT Unsupported 门。内核路径由 DarwinBoot 自己 ReadFile（DarwinBoot.c:1049），UniXNU 不预读。
+
+介质清单（sim-prep/handoff-control/，GPT ESP LBA2048+64 MiB FAT32，mkfs/mtools rc=0）
+有驱动 with-driver.img 69,206,016 B SHA-256 204112405cdd69f1358c55c8e2a9f486317fe8685f23a6a0b4c0a6d49dbdfb65
+- EFI/BOOT/BOOTAA64.EFI 108,544 B 0a4a17d5…ebc4
+- EFI/UniXNU/DarwinBoot.efi 48,128 B 9626c588…58a3c
+- EFI/UniXNU/unixnu.toml 263 B 137ebbcb680d74c2f50f74c9eeb1fb624d81ac3d8ec2169a21fd0144e7334ca8
+- ABSENT EFI/UniXNU/Payloads/nonexistent-kernel.macho（及 .adt/.trustcache 等全部载荷）
+无驱动 without-driver.img 69,206,016 B SHA-256 71152dc9995c01a2cf32d43ecce412face74657de3acba499853fe225cd708da
+- EFI/BOOT/BOOTAA64.EFI 108,544 B 0a4a17d5…ebc4（逐字节同）
+- EFI/UniXNU/unixnu.toml 227 B [REDACTED]bc30145cb10ab588145941b918ba0eab19d8a06eb40124292abaf
+- 无 DarwinBoot.efi；ABSENT 同一内核路径
+FAT 时间戳为制镜像时点，不宣称跨时可复现；staging、manifest、make-media.log 同目录。
+
+预期串口停点（锁定源码，未实跑）
+无驱动：
+1 UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml；1 entries, 0 drivers
+2 menu timeout → boot: entry 'xnu-missing'
+3 UNIXNU: xnu: no loader protocol installed; UniXNU does not provide one（Boot.c:60，返回 Unsupported）
+4 UNIXNU: menu: entry 0 returned Unsupported。不得出现 DARWINBOOT: 或 handing off。
+有驱动（回调成立须三件同时）：
+1 注册：DARWINBOOT: loader v2 installed EL<n>（DarwinBoot.c:1480）+ UNIXNU: driver \EFI\UniXNU\DarwinBoot.efi (config): started（Inject.c:124；路径显示以实跑为准）
+2 发起交接：UNIXNU: xnu: handing off 0 staged kext(s) to loader（Boot.c:92，日志在回调前，单此行不证回调）
+3 DarwinBoot 自己拒绝，分两档：
+   a EL1 时预期明确缺件拒绝：DARWINBOOT: boot refused: Not Found; firmware retained（ReadFile Open 失败原样返回 :104-105 → Fail :1449），随后 menu: entry 0 returned Not Found。此档才记读盘步骤（尝试打开固定不存在内核）。
+   b EL 非 1 时：DARWINBOOT: unsupported inputs or exception level; firmware retained（:1010-1013；本设计 kext/FDT 均空，故归 EL）。只证进入回调，不计文件读取。
+- 其他拒绝（ramdisk/args/Invalid Parameter）按意外记，不冒充缺件读盘；inputs validated/ExitBootServices 不应出现，出现即超止点停。任何一路不走跳转。
+
+尚未验证
+- 两介质未运行；core 注册、实际 EL、回调、Not Found 全未实证。通用 AAVMF 结果不抵板级集成 0/4 或可刷 0/1。
+是否需要启帆批准：实际运行两份对照须另行放行。

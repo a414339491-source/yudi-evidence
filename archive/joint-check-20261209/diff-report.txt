@@ -1,0 +1,14 @@
+A (joint, layout-fix): joint-check-20261209/joint-product.img 74465792 bytes
+B (unfixed v2):        rental-day/v2-selftest/gate-positive.img 74465792 bytes
+same size: True
+partition tables identical (name/type/unique/first/last/attrs): True
+  P 'EFI System' type=[REDACTED] lba=2048-141311 attrs=0x0000000000000000
+  P 'OS' type=[REDACTED] lba=141312-141312 attrs=0x0000000000000000
+  P 'SystemOS' type=[REDACTED] lba=143360-143360 attrs=0x0000000000000000
+payload bytes identical [EFI System LBA 2048-141311]: True
+payload bytes identical [OS LBA 141312-141312]: True
+payload bytes identical [SystemOS LBA 143360-143360]: True
+differing sectors: 3 of 145441; differing bytes total: 229
+  differing LBA range 145408-145409 (byte 74448896-74449919); distance from end: total-33 .. total-32
+  differing LBA range 145440-145440 (byte 74465280-74465791); distance from end: total-1 .. total-1
+differing sectors outside the trailing 34-sector GPT zone: 0

@@ -1,0 +1,173 @@
+yudi 证据包第4项：正式内核配方审查（2026-12-11 15:41 批）
+正式结论：预检阻塞。保留签名强制的完整正式配方不存在（缺），不可开编。
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。未碰Pad、未跑CI/构建/锁定解析器、
+未重复旧测、未填猜值/开关凑通过、他板值只参考不入配方；uuid链未放行未读
+（草案内卷标识亦未打开复述，仅算哈希）；不研究/施工绕过根卷认证或代码签名，
+OS补丁序列签名放宽条未打开未应用，STOP保持。只复用在案报告并本轮复算哈希。
+统一格式：实物路径｜原始日志或哈希｜第一缺项｜下一步谁做。无实物写缺。
+
+第一缺项（分层，不混账）
+- 配方/构建序第一缺项：唯一正式 board/defconfig 未定版——有效
+  components.include=[] 空闭包，草案只是评审件、未装入 device 仓。
+- 11项预检第一条报错（在案实跑日志）：01 CONFIG_XNU_DT_PANIC_REGION
+  FAIL/MISSING。11项 0/11，语法可解析/层合并成功不折抵。
+
+一、草案对照归档（本轮复算，与STATUS/原报告钉值逐字一致）
+实物 archive/board-config-draft-20261211/report.txt｜5947B
+ SHA-256 93ded1b5aca5d798573bd3671659e7c49419a9ffa23a7ea3ed01bd13a3125db0
+ ｜第一缺项 空闭包/硬门11/11｜下一步 Tom/Dot裁闭包与定版，工程供证据
+实物 board-draft-v1-20261211.toml 3964B 6c96334343581360420fd097c961fb0c6e00b5a6d0ead48b84c065228a700243；
+ yudi_macos_defconfig.draft-v1 1108B a430207a1c0d7074dd447155b370ef282b732fc0c784dff6a3e3cd22afc5790f；
+ fields-v1-20261211.tsv 14309B 9ad6a2f370f943e732281944ab96d28af6d1adf442ca24d18b6ab71fd115b0d0；
+ check-output.txt 2670B 9abd30423571bd4743aefef0baff4e8e672c55001c212531c6b6ad7cdf37a229；
+ board-draft-v1-20261211.diff 5399B ebc2fc28fd5f23e9c9e5283cd48edd7a24c7be00a45e19096864ab37bd6cc19f
+ （明标DO NOT APPLY）。同目录上列路径均在 board-config-draft-20261211/。
+- 内容在案：board本地12键+defconfig 6键；97行冻结分母已证37/缺60
+  （编译前64=33/31，仅组包33=4/29），已证只指依据可归档，不等于定版/链接/运行。
+  填形状不翻转：root_policies声明、defconfig名、三片段表、单条archives、映射仍MISSING。
+  有效合并13键、文件内双行0、跨文件重复5（4同值+CRYPTO_BOOTSTRAP
+  prelinked->source有意后写胜）、NATIVE_AES未设置、components=[]。
+- 旧基线对照（格式2在案，非可迁移继承）：旧件已是schema2的iPadOS18候选、
+  OS profile不在锁定core、components=[PongPlatform24]旧ABI别板、defconfig 55键、
+  patch 4条(0+0+os+14)、kit/DTS/ADT有旧值；macOS草案换OS/ABI，kit/DTS/ADT/
+  分区/镜像全MISSING，未抄旧值/别板值。feeds配套件：缺（soc本地固定件在案）。
+实物 archive/cont-20261211-1341/d-format2-report.txt｜7913B
+ 16f29d3463186a67f0b84240021c2c5e3121d43d753c177605c2f4f562eeecbc
+ ｜第一缺项 组件闭包/ABI+签名STOP裁定｜下一步 Tom/Dot裁定
+实物 archive/cont-20261211-1359/b-format2-feeds-report.txt｜13472B
+ 88aa571cc85cf454a77da432b279b415f7fdb8ce82c2347b8e2b7427b7d91977
+ ｜第一缺项 同上，补回arch三件亦不成立｜下一步 工程供同版ABI证据后裁定
+
+二、四层比较表（序 arch->soc->os->device；dict深合并，list/标量后写整体替换）
+层｜在案实物/口径｜提供｜缺/风险
+架构 arm64e｜core profile定，非草案自选；common.config 7键（在案哈希88f3586b…）
+ ｜components三件[ArmDTPlatform,ArmCpu,XnuPrelink]、patch 75条、archives[]
+ ｜三件ABI元数据不含macOS；误取arm64 8键片段会静默开NATIVE_AES（已钉，未取）
+SM8475公共｜本地soc-seed，soc.toml在案430a6f5a…，sm8475.config 3键
+ ｜components.include=[]、补丁series 0条目
+ ｜[]整体替换arch三件=最大静默坑；SoC补丁层实际为空（共享补丁在旧Darwin24别板聚合，不借）
+macOS配方｜macos-27.3-26C5035r，profile在案c2b2b644…，xnu 12377.121.6，macos.config 2键
+ ｜kernel仅prelink、无components键、os patch 67条、自带6条refer登记+xnu修订
+ ｜67条含1条签名强制放宽条（未打开未应用，STOP）；feeds哪套生效未实跑未验证；
+   core标macOS ABI仅4件（见三）
+yudi板级｜草案12+6键（哈希见一），三片段写全+defconfig最后
+ ｜单条archives脚本名、root_policies声明形状
+ ｜components/kit/device_tree.source/adt全缺席；板级补丁0条；11硬门全缺；
+   CTRR/smp/身份正式值/ramoops消费全MISSING（值不复述不猜）
+实物 上两份格式2报告+草案报告｜哈希见一｜第一缺项 soc[]后无人补闭包
+ ｜下一步 Tom/Dot裁闭包，工程逐件供macOS 12377同版编译/链接/虚表证据
+
+三、完整组件清单/归档/补丁顺序（在案全表口径；正式include=缺）
+组件（core components.toml 28件，在案607c2f58…；有效include=[]）：
+- arch三件：ArmDTPlatform（os_abi仅iPadOS17，deps/board_deps/verified全[]，
+  无板级DT输入）；ArmCpu（同，仅iPadOS17，SM8475中断/定时器登记0）；
+  XnuPrelink（工具，os_abi/build/outputs/verified全[]，不产kernel归档）。
+  闭包=自身3、空转，补回不成立。
+- macOS ABI 4件：AdrenoMetal（整链SM8550别板，不成立）；ShengUfs（别SoC/别板
+  几何，本地无实体）；AppleKeyStoreState（唯一非别板候选，verified=[]、
+  platform state callbacks未供）；QcaBluetooth（WCN7850，yudi无登记）。
+  4件闭包11件，新增7件os_abi无一含macOS，抄表即引入未证ABI链。
+- 次级连带（非profile指定）：RamBlock/SoftwareAES仅iPadOS17、verified=[]；
+  VerifiedRoot os_abi=[]、board_deps=[signed volume policy]；DarwinBoot
+  os_abi=[]、firmware阶段。均不替闭包背书。PongPlatform24不在core目录、旧ABI不用。
+- 裁定输入缺：逐件同版ABI证据、SM8475板级输入（DT/GIC/timer/UFS provider/
+  显示输入有无）、callbacks供方、存储/验根链件、verified口径与kit。全部：缺。
+归档（kernel.archives单条）：
+实物 archive/storage-install-20261211/device/scripts/build-yudi-source-storage.py
+ ｜5420B 8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d
+ （隔离件；正式device/scripts与core/scripts均无，正式采信未裁；另两旧版并存）
+ ｜第一缺项 未装正式树+不覆盖组件配方｜下一步 闭包裁定后工程装入并同次留证
+- 脚本自述最小存储归档、ABI靠运行时类大小门，本身不证ABI；不产
+  root-policies.bin，产物不链入不注册（在案）。正式.a/对象/map/链接证据：缺。
+补丁顺序：继承[arch series 75条, os series 67条]，arch先os后，各无重复、
+ 交集0、文件在位（在案计数，本轮未打开补丁内容）；soc 0条、yudi板级0条
+ （行18 MISSING）；旧device 14条Darwin24/别板未带入。能否干净应用于12377：
+ 未验证（未跑）。签名放宽条在os 67条内：未打开、未应用、未删改替代，STOP；
+ 故「保留签名强制的完整配方」不能靠现继承序列直接定版，也不在本项施工处置。
+实物 缺（正式patch_series定版件）｜在案计数见格式2报告16f29d34…/88aa571c…
+ ｜第一缺项 签名STOP裁定+soc/yudi两层缺｜下一步 Tom本人裁安全姿态；工程供板级补丁证据
+
+四、数组覆盖逐项漏项（整体替换四坑）
+1 components.include：arch三件被soc[]替换，os无、草案省略=>[]。漏：全部正式件。
+  且CONFIG已开ARMCPU/DT_PLATFORM=y而闭包为空，开关在、件不在。
+2 kernel.archives：单条storage脚本=全部计划。漏逐项：ArmDTPlatform/ArmCpu/
+  AppleKeyStoreState/RamBlock/SoftwareAES各需build-arm-driver.py<件名>共5条，
+  草案0覆盖（只取arch三件亦缺2/2 kernel配方）；ShengUfs件不成立；
+  XnuPrelink/QcaBluetooth/VerifiedRoot build=[]接入未裁；AdrenoMetal为payload
+  非kernel且链不成立。解析器是否自动补齐：未跑未验证，不假设。
+3 kernel.patch_series：草案省略=>仅arch+os两条。漏：soc层、yudi板级层；
+  签名STOP条未裁。
+4 config_fragments：三条arch/soc/os写全+defconfig最后，形状正确（在案复跑
+  逐字一致9abd3042…，本轮不重跑）。漏：11硬门键全部（见五），非片段形状问题。
+另：feeds数组配套件缺，core8/device6/profile6登记中本地实体仅soc可核，
+ 同名5条提交全不同，哪套生效未验证；外部别板feeds只登记、不作yudi证据。
+实物 缺（正式数组定版）｜日志 check-output.txt 9abd3042…（见一）
+ ｜第一缺项 components=[]｜下一步 Tom/Dot裁闭包后工程同落四数组
+
+五、11项前置逐条状态（CONFIG 11门；已齐0。批准草案11勾选是另一组，不合并）
+原始日志 archive/cont-20261211-1359/d-precheck11/check-output.txt
+ ｜3143B 5375fa64b2b6daa4b3e25367929c225b3e4ff250ab1a92fc2779ea0426451de7
+ ran=11 present/pass=0 missing/fail=11 exit_code=1（在案实跑，本轮不重跑）
+报告 d-precheck11/report.txt 9518B e1206ba5441e69f65c648d14ba98917d08b8d1bdd206d31d06ed7f6e440e5db1；
+ 分类 cont-20261211-1406/a-pr-report.txt 7962B ab42fab875b7675ccb6c897ff85b68c998dbb73c2294e22ba7bb6e2bb77f55c5；
+ 来源表 cont-20261211-1406/b-gates11/gates11-sources.tsv 4968B 0264c76b387dbc4b62c94ee4dcd1aebade986d3f4a0474162d4d9a9d290dcf43；
+ 依赖链 cont-20261211-1406/d-chain-report.txt 4944B 746bf89270b55bb9a7a790b0954dde502337201cf1ecb9ef6901cc8221ab45c3；
+ 最新扫描 cont-20261211-1451/c-gates-scan/report.txt 4548B 736dbcc92c64191329e932acdd8b9ba3e7ace0e162e15a089a7bfebfbc5f67f8
+ （184件/21报告仍0/11，仅01有新证据未闭）；形状工具 cont-20261211-1419/b-gates8/report.txt
+ 3842B 36b749a928b449ed7b4715463e9f9e1f6e96c20a22c8f7de24c1526d48631dfa（工具不是输入实体）。
+01 DT_PANIC_REGION｜阻塞｜真实板级：ramoops/DT依据未接、消费方2/4、硬门6、
+ 合格区间0、头大小含未放行uuid链未知项（未读不猜）、翻译单元未闭
+ ｜下一步 Tom/Dot放行/裁定+工程供区间与消费证据
+02 SOURCE_STORAGE_TABLES｜缺证据｜tables功能/策略实体/真机几何/落点裁定/同次构建全0
+ ｜下一步 闭包裁定后工程
+03 SOURCE_STORAGE｜缺证据｜正式UFS provider 0/6、闭包/注册/同次编译0（见六）
+ ｜下一步 工程新写provider（授权内另派）+裁闭包
+04 OWNER_ROOT_AUDIT｜阻塞｜验根策略整组/锚/哈希表/消费链0；不绕过不反推
+ ｜下一步 Tom/Dot定正式材料路线，工程供消费方
+05 OWNER_ROOT_TRUST｜阻塞｜04未闭、已验块存储0、安全裁定0；签名STOP原样
+ ｜下一步 同04，安全姿态Tom本人裁
+06 NATIVE_RAM_BLOCK｜缺证据｜正式归档/注册/store/HOB/真实区间0，开关不产生驱动
+ ｜下一步 闭包/区间裁定后工程同次构建
+07 OWNER_CACHE_MOUNT｜阻塞｜裁定0、05未闭、SystemOS可挂副本0、运行0
+ ｜下一步 Tom/Dot裁整链
+08 OWNER_CACHE_STARTUP｜阻塞｜07未动、裁定/运行0｜下一步 同07
+09 OWNER_BOOT_MANIFEST｜阻塞｜整链裁定0、manifest材料0、08未动｜下一步 同07
+10 OWNER_UNION_SYSTEMOS｜阻塞｜on/off裁定本身0；可独立不开不等于已过，
+ 开须08且CRYPTEX=0（在案链）｜下一步 Tom/Dot裁定记值
+11 EXTRA_LD_ARCHIVES｜缺证据｜目标.a本地0、路径裁定/同次链接0
+ ｜下一步 构建裁定后工程同次产归档并链接留证
+计数：已齐0/11；缺证据4（02/03/06/11）；阻塞7（01/04/05/07/08/09/10）。
+在案三类口径并存不冲突：已锁源码可定0、同次构建/组件8（02/03/06/07/08/09/10/11）、
+真实板级/验根3（01/04/05）。依赖链在案：DATA_MOUNT->09->08->07->05->04，
+存储为或门但现crypto口径备选不通、实际只剩03；撤DATA_MOUNT可能伤正式目标、
+不许当绕过，正式验根标准在链外照旧未闭。本项不申请撤链/改crypto。
+
+六、同版UFS实际归档/构建配置/消费方
+实物 archive/ufs-provider-20261211/report.txt｜4977B
+ 9e0537d6b96f71cae36cee2e73ff4e6397103136d5f7d43cb4f81c55f67d3019
+ ｜第一缺项 SMMU交接未证、硬件件0｜下一步 工程/真机只读采集另按批准
+实物 ufs-review4-20261211/report.txt 7972B 1c835e65252a86ac22b933fd774d18964c50b327e70d6de0113d2f06cf3d0ce9；
+ ufs-smmu-20261211/report.txt 5880B 75dfc93dfc61f91cfd6ae427bdd4033d6bd8af1dd34b152a0793c2709f46bcdc；
+ cont-20261211-1412/i-ufs-os-evidence/report.txt 4516B 20e6ee96b458955109658ca556e2059f63acc39d2c32b5eb8d07519187a07844；
+ cont-20261211-1457/b-upstream/report.txt 5659B 7aed67ce2c511ce92f4fb4a984a118864693bfb586f2438f7f60bb3f56b6fd33
+ （上游扫描UFS填格0，别板ShengUfs不借）。
+- 有：代码侧五窗+SID/SPI/banks/groups实据分级（地址/值在原报告，本件不复述）、
+  只读适配/SMMU交接拒绝门/隔离脚本+starter。handover仍false、零硬件调用。
+- 实际归档：缺。正式.a、对象/map、链接证据0；隔离脚本能产归档名、实验构建
+  配置不同，均不等于正式同次实物。同版目标上下文0/3（生成头/合格SDK/旗标），
+  首卡正式board未定版+环境路线未裁。
+- 构建配置：缺。03/02/11全MISSING，闭包为空，provider未注册；实验CI不折正式。
+- 消费方：已写14件源码代码层窗外引用0、MMIO动词0（在案审计），但硬件件本体
+  仅声明+一处调用、本体0，未来窗外依赖未证；六接口0/6（构建器未装、启动/注册、
+  RootPolicies材料、UFS读验、根绑定、RamBlock store/HOB/区间/注册全未闭）。
+  PHY布局/初始化、regulator、interconnect、几何/载体、ADT属性名：缺。
+
+七、正式结论
+预检阻塞。保留签名强制完整配方：缺（空闭包+11门0/11+归档0覆盖组件配方+
+soc/yudi补丁层缺+签名STOP未裁+同版上下文0/3+UFS正式归档缺）。
+第一停止点在案静态判定：评审件未装入停入口前；假设原样装入（未做），
+确定性首停kernel.preflight缺storage脚本装入，其后真实策略材料缺失。
+不填开关、不抄别板/旧ABI、不删改替代签名条、不绕根认证来凑配方。
+下一步谁做：Tom/Dot先裁闭包/整链/安全姿态与环境路线；工程再逐件供同版ABI、
+板级输入、provider与同次构建证据；证据到齐前不开正式编/CI。
+未验证：锁定解析器实跑、.config实物、补丁应用、逐件ABI、编译/链接/prelink/运行、真机一切。

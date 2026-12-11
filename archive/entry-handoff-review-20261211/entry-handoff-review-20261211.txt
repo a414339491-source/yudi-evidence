@@ -1,0 +1,117 @@
+yudi 第2线：入口交接草案隔离评审差异 + CPU 编号/中断首个双证据条目（2026-12-11）
+口径：Dot PR #2 帖 7605564730 第2线。必读已读：该帖全文、board-first-gap-20261211.txt、dt-hw-fields-20261211.txt、rental-day/STATUS.md 相关段。原厂内存冲突直接复用帖 7604705067 已算结果，本轮不重算全表。隔离评审件，未应用、未试编、不宣称可编译；不碰 Pad、不改认证、不应用冻结配置、不 zip、不新租。正式双件 0/2、集成 0/4、可刷 0/1、DO NOT BOOT。
+
+结论
+board-first-gap 第3节草案（并行存 x0 到 Sec 自有变量 + PlatformPeim 后 BuildGuidDataHob）只补了发布方，评审判定：单独应用不合格。三个遗留问题不是同一层、也不能由 HOB 发布代码一并带过：
+  (1) 旧固定槽 = Sec/PrePi 入口汇编 + FDT_DIRECT 直读消费层；
+  (2) 记录区（HOB list/pool，含其尾部栈）= 板级平台内存配置层，须在入口用它之前定版，HOB 发布方修不了自己的载体；
+  (3) 载荷范围（FDT 本体 + /chosen initrd）= MemoryPeim 平台内存初始化层，须在 Conventional 发布/DXE 分配之前扣留，DXE 消费端校验太晚。
+三层任一拒绝条件成立，整份差异拒绝应用/试编。运行期地址无证据处一律不给地址、不用旧 PCD 值兜底、不用模拟几何。
+
+复用冲突（帖 7604705067，不重算）
+- PrePi 入口无条件 str x0,[PcdDeviceTreeStore]，sm8475.dsc:51 槽 0x83300000，落原厂 cdsp_secure_heap no-map [0x80C00000,0x85200000)，在 HobConstructor/MemoryPeim 之前。
+- HOB/pool 起点 0xA0000000 落 adsp no-map，pool 共交 4 个 no-map+ramoops；36 固定 no-map 中 20 交 8 行 Conventional；16 动态池、/memory 全零、运行时 DRAM 未知。
+- BootShim 目的地与固定 no-map 0 交集，但源/ABL 装载址、DTB/initrd 实址未知。静态冲突已证，真机后果未证。
+
+1. 三问题分层与拒绝条件
+
+(1) 旧固定槽 —— Sec/PrePi 入口层（ModuleEntryPoint.S）+ 直读消费层（FdtParserLib.h FDT_DIRECT 分支），不是 DXE、不是 HOB 发布方
+理由：写发生在任何 C/HOB 之前（ModuleEntryPoint.S:30-31，随即清 x0/x1）；board-first-gap 草案保留该写、只并行多存一份，冲突原样存在。且不能只删写：FdtParserLib.h:46 直读分支从槽读回，MemoryInitPeiLib.c:102 GetFdt() 在 MemoryPeim 内就要用（读 /memory 总量），早于 DXE 协议。故入口保存与直读消费必须同批迁移到 Sec 自有变量（或同等无固定物理槽通道）。
+拒绝条件（任一成立即拒）：
+  R1a 差异仍含对 PcdDeviceTreeStore 的无条件写，或以任何新固定物理地址替代旧槽而无运行时 DRAM/ABL 内存图+动态池落点证据；
+  R1b 同次链接 map 未证 FDT_DIRECT 消费方集合：若 Sec 之外模块也直读槽/链该分支，而差异只迁移 Sec 内消费方；
+  R1c Sec 自有变量可写/可读未证（adr 范围、段属性、MemoryPeim 后映射，board-first-gap R1/R2），或次核覆盖未裁定（同 R3：写在 mpidr 分流之前，BootShim/ABL 是否只放主核未证）；
+  R1d x0 语义无证据却把变量命名/验收为「正式 FDT」：变量只存入口原值，语义验收另账。
+
+(2) 记录区 —— 板级平台内存配置层（PcdUefiMemPoolBase/Size + PlatformMemoryMapLib + Pi.c:61-76），不是 HOB 发布方、不是 MemoryPeim 事后扣留
+理由：Pi.c:63 栈取 pool 尾、:72-74 HobConstructor 以 pool 基址建 HOB list，记录区在第一条 HOB 之前就已被写。发布入口 HOB 的代码以记录区可用为前提，逻辑上修不了自己的载体；MemoryPeim（:83）在 HobConstructor 之后，事后改表也撤销不了已发生的写。故记录区只能由板级配置在入口运行前定版，本差异不给候选址、不缩小 pool 猜子区间。
+拒绝条件：
+  R2a 无运行时证据包（ABL 内存图/实际 DRAM 上限、16 动态池落点、trust_ui_vm 落点、UEFI 阶段复用与 ABL 保护）却填入任何 pool 基址/大小，包括沿用现 PCD 值当已审值；
+  R2b 证据包下 pool 全区间（HOB list+堆+尾部栈，不是只验起点）与原厂固定 no-map、动态池、FD、FDT/initrd 载荷、帧缓冲任一相交，或 8 行 Conventional 所有权未逐行裁定就宣称记录区干净；
+  R2c 试图运行时自检后「换址继续」：栈与 HOB list 已在使用中，无已证的搬移路径，检出冲突只能停，不能热换。
+
+(3) 载荷范围 —— MemoryPeim 平台内存初始化层（MemoryInitPeiLib，静态表发布之前/同时），不是 RamDisk/DarwinBoot 消费层
+理由：现 MemoryInitPeiLib.c:102-182 只读 FDT /memory 总量选档、遍历静态表 AddHob/InitMmu，未扣 reserved/DTB/initrd（在案）。消费端 UniXNURamDiskDxe.c:233-234,343-345 到 DXE 才读 /chosen linux,initrd-start/end 与 FdtTotalSize；若载荷落在 Conventional 行内，DXE 分配器在此之前即可复用，消费端校验再严也只是验尸。故扣留必须在 MemoryPeim 发布内存图时完成：校验 x0 为 FDT（魔数/对齐/total size 边界）→ 取 FDT 本体区间与 /chosen initrd 区间 → 从 Conventional 中扣留（页取整规则须明示，含 512B 取整尾部在案问题）→ 之后才许发布入口 HOB。DarwinBoot LoaderInputs.h:10-11 口径一致：SEC 保树址、块设备服务区间，前提是区间没被当自由内存。
+拒绝条件：
+  R3a x0 非 FDT、total size 越界/溢出、/chosen 起止缺失/长度非 4 或 8/end<=start/溢出，仍发布入口 HOB 或继续进 DXE 当交接成功（消费端现行「无 HOB 返回 EFI_SUCCESS」不算通过，board-first-gap R4）；
+  R3b 载荷区间与记录区、FD、固定 no-map、动态池关系无证据或相交未裁定，却只扣 Conventional 交集了事；载荷不在任何已证 DRAM 内同拒；
+  R3c 用静态/模拟/他机起止值代替运行期 /chosen 实值，或把扣留写成 DXE 驱动内 AllocatePages 补救。
+
+2. 隔离评审差异（对 board-first-gap 第3节草案的评审版；未应用、未试编）
+形态说明：以下只定层、定顺序、定拒绝门。YudiEvidencedPool/YudiCarvePayloadRanges 是待实现契约名，不是现成函数；记录区证据包未到之前，本差异按 R2a 自身即应被拒，不得试编成集成结论。
+
+--- a/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S   [(1) 入口层]
+@@ _ModuleEntryPoint:
+-  mov x10, FixedPcdGet64 (PcdDeviceTreeStore)
+-  str x0, [x10] // oh my fdt
++  // (1) No fixed physical slot: the old store lies in a stock no-map
++  // region (PR #2 7604705067). Keep the raw entry value in Sec-owned
++  // storage only; semantics are validated later, not here.
++  adr x10, ASM_PFX (gYudiEntryArg0)
++  str x0, [x10]
+   mov x0, #0
+   mov x1, #0
+@@ (file tail)
++  .align 3
++  .global ASM_PFX (gYudiEntryArg0)
++ASM_PFX (gYudiEntryArg0):
++  .quad 0
+
+--- a/Silicon/Qualcomm/QcomPkg/Include/Library/FdtParserLib.h   [(1) 直读消费层，同批]
+@@ GetFdt, FDT_DIRECT branch
+-  FdtAddress = *(EFI_PHYSICAL_ADDRESS*)FixedPcdGet64 (PcdDeviceTreeStore);
++  // REVIEW-REJECT R1b unless the same-build map proves every
++  // FDT_DIRECT consumer is inside Sec and links this symbol.
++  FdtAddress = (EFI_PHYSICAL_ADDRESS)gYudiEntryArg0;
+
+--- a/Platform/Qualcomm/sm8475/sm8475.dsc + PlatformMemoryMapLib.c   [(2) 板级配置层]
+@@ PcdUefiMemPoolBase / PcdUefiMemPoolSize / memory table
+-  <现值不得当已审值沿用>
++  // REVIEW-REJECT R2a/R2b: no value may be entered here until the
++  // runtime evidence pack (ABL map, real DRAM, dynamic pools,
++  // protection/reuse) proves the whole pool -- HOB list, heap and
++  // tail stack -- disjoint from stock no-map, dynamic pools, FD,
++  // payload and framebuffer. This diff deliberately gives no address.
+
+--- a/Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c   [(3) MemoryPeim 层]
+@@ MemoryPeim, before publishing the static table as Conventional
++  // (3) Validate the raw entry value as an FDT, take the FDT body
++  // range and /chosen linux,initrd-start/end from the live tree,
++  // and carve both out of Conventional (rounding rule explicit).
++  // REVIEW-REJECT R3a/R3b/R3c on any invalid, overflowing,
++  // unevidenced or conflicting range: fail PrePi here; do not
++  // publish the entry HOB and do not enter DXE as a success.
++  Status = YudiCarvePayloadRanges (gYudiEntryArg0);
++  if (EFI_ERROR (Status)) { return Status; }
+
+--- a/Silicon/Qualcomm/QcomPkg/PrePi/Pi.c   [发布方，顺序不变、地位降级]
+@@ PrePiMain, MemoryPeim call site (:83-84)
+   Status = MemoryPeim(UefiMemoryBase, UefiMemorySize);
+-  ASSERT_EFI_ERROR (Status);
++  // ASSERT alone is not a gate (may be compiled out in RELEASE):
++  // a payload-carve failure must stop PrePi in every build type.
++  if (EFI_ERROR (Status)) { CpuDeadLoop (); }
+@@ PrePiMain, after PlatformPeim()
++  // Only reachable when (1)(2)(3) above all passed. GUID and
++  // payload (first UINT64 = raw entry x0) as in board-first-gap S3.
++  BuildGuidDataHob (&mUniXNUEntryArgHobGuid, &gYudiEntryArg0,
++                     sizeof (gYudiEntryArg0));
+
+顺序不变式：(2) 配置定版在运行之前 → (1) 入口无槽保存 → HobConstructor → (3) MemoryPeim 扣留 → 发布 HOB → DXE。任一门失败不降级、不兜底旧槽/旧 pool、不以驱动启动成功计交接。
+
+3. CPU 编号/中断：第一个原厂+消费端双证据条目
+扫描顺序明示：先 CPU 编号（/cpus 逐核 reg），后中断（intc/timer/IPI）。第一个双证据条目：
+  条目：/cpus/cpu@0 reg 亲和 = 0x0（u32），ADT 形态 cpu0 reg u32LE 0。
+  原厂证据：基树 idx0/1/2 三候选 /cpus 等 28 路径逐属性零差异，8 核 reg 依次 0x0/0x100/…/0x700、compatible=qcom,kryo、device_type=cpu、enable-method=psci（three-lines-20261210/adt-cpu-psci-nodes.txt C2；entry40 不改 /cpus）。不依赖 idx 裁定，但不反推样机硅片。
+  消费端证据（锁定源码本轮直读）：生成器 devicetree.py（SHA-256 25281602…）:383-389 要求每核恰一区间且亲和 fit u32、写 reg u32LE 并按启用顺序命名 cpuN；ArmCpu.cpp（8cc7acb1…）probe :392-407 读 device_type+reg u32、ml_get_cpu_number(id) 换逻辑号，次核 smp 未开弃权。0x0 同时满足生成器 u32 门与 ArmCpu 亲和语义。
+  边界（不外推）：①只证字段值与语义双出处，不证 boot MPIDR 实为 0——生成器把首核写 running 是顺序假设，运行 0；②闭源 AppleARMCPU 把 reg 当逻辑 id [0..7]，cpu@0=0 恰不冲突，但 0x100..0x700 冲突在案（j1-semantics），本条目不替 8 核认领问题背书；③timebase-frequency、cluster-type、根 /psci 仍是裁定/硬缺（dt-hw-fields T3/P2/P4），不随本条目入账。
+  模拟字段隔离：QEMU 实验的单核裁剪、virt GIC 窗/stride、hvc、cntfrq 等（j-cpus Q1）是实验机几何，一项不并入正式配置；正式中断侧原厂 intc（arm,gic-v3 两窗+stride 0x40000，adt-cpu-psci-nodes N3 静态全合 ArmCpu mapGic 门槛）是下一条候选，本轮按「第一个」只交 cpu@0，不扩表。IPI/timer 属性在锁定设计中不存在（SGI0/PPI27 代码内定），不编值。
+
+尚未验证：ABL/BootShim 后 x0 语义、运行时 DRAM/动态池/DTB/initrd 实址、FDT_DIRECT 消费方集合、Sec 变量映射/次核覆盖、boot MPIDR、PSCI 应答、GIC 亲和。运行 0。
+是否需要启帆批准：本隔离评审差异不需要；应用/试编/真机探针须另行批准，且 R2a 证据包未到前不得应用。
+
+实际命令与退出码
+[A] gh api repos/a414339491-source/yudi-handoff/issues/comments/7605564730 与 7604705067 --jq .body  rc=0
+[B] 直读 board-first-gap-20261211.txt、dt-hw-fields-20261211.txt、STATUS.md 相关段、adt-cpu-psci-nodes.txt、j1-semantics.txt  rc=0
+[C] sed devicetree.py:378-410、ArmCpu.cpp:385-412、UniXNURamDiskDxe.c:213-270/319-350、LoaderInputs.h:1-40、HOB 报告 Pi.c/FdtParserLib 原行；sha256sum 两锁定源  rc=0
+未用专机、未重算冲突全表、未运行锁定源码。

@@ -1,0 +1,83 @@
+yudi U1 审计件：QcomDwc3@d4e96f3 四源对 yudi 硬件账（2026-12-11）
+口径：公开上游 https://github.com/UniXNU/QcomDwc3.git 隔离检出到 u1-src/，HEAD=d4e96f322ed9cbf32845d08db6da24e09bb77ca8（2026-11-16，Merge PR #1）。只读审计：未运行仓内任何脚本/构建/测试（tests/ucsi_host.cpp 未编未跑），检出后仅纯文本直读四源＋README。不碰 Pad、不发 PR、不改 STATUS。不借 sheng 值：下文上游值一律标「SM8550 硬编码」，与 yudi 账表面同值也不升格。
+yudi 账分级（承 display-input-20261211.txt §2）：[原厂]=entry40 DTBO overlay 直读（stock-overlay-fdt-extract.txt）；[参考]=社区 DTS dtb-check-20261210/yudi-from-dtb.dts（6baef3b8…，在案定级参考级、身份未证，本轮直读其 USB/SMMU/GCC/轨/总线段并注行号）。正式施工前 [参考] 全项须 U2 原厂基树复核。
+
+== 结论先行 ==
+1. 这不是「改几个常量就能搬」的驱动：四源是 SM8550（sheng）板级硬编码单体——无板级参数表、无 ADT/DT 读取、基址/GCC 偏移/轨名电压/PMIC repeater/GPIO/I2C 总线全部写死在 QcomDwc3.cpp，README 明写 Hardware=SM8550+PM8550B eUSB2 repeater+QMP+PS5169、iPadOS 27 (24A446)。yudi（SM8475/cape）至少五处实证不同：GCC USB GDSC 偏移、电源轨名与电压、eUSB2 repeater 芯片与总线（NXP I2C 件 vs PMIC SPMI）、retimer 总线/GPIO/TLMM 基址、CmdDb 地址；另 SMMU SID、TCSR、时钟 RCG/branch 偏移、XO/参考钟未证。
+2. 上游 host 模式本身未验通：README State 表「Partial — Host mode: Apple's xHCI stack runs and completes commands; enumerating a peripheral is not verified」。Working 的是 device/gadget（05ac:12ab 枚举、lockdown）。即我们要的首版路径（host 枚举键鼠）在原机 sheng 上也零实证，这是排期风险的第一项，不是 yudi 差分。
+3. 仓不自含：QcomDwc3.cpp include 五个仓外头——OriginalUsbXdciABI.h、OriginalUsbXhciABI.h、GeniI2c.h、QcomRpmh.h、AppsSmmuLock.h，外加仓外函数 armcpu_spi_attach/armcpu_spi_mask/sm8550_gcc_update32，且 bring_up/publish/UCSI 通道/充电 online/kext 加载全靠板级调用方。本机 yudi-prep 内无 OriginalUsb*ABI.h（find 零命中；GeniI2c/QcomRpmh/AppsSmmuLock 仅在 sheng package 旁证目录）。build=[]/outputs=[] 与此一致：它从来不是独立组件，是 sheng 板包的切片。
+4. 第一问裁定见 §3：host-only USB2 HS 是对的砍法且代码结构可切，但「eUSB2 单路独立 bring-up」在 yudi 上不成立为现成路径——单路仍压着 NXP repeater 新驱动、cape 时钟/GDSC、轨、SMMU SID、VBUS 供电源、macOS XHCI ABI 六件前置。
+
+== 1. 四源逐项 ==
+[QcomDwc3.cpp] 单体：bringUp() 顺序=映射 GCC/TCSR/PHY/qscratch → powerRails(RPMh) → GDSC×2 → clocksAndResets → smmuIdentity → repeater(true) → phyInit(eUSB2) → superSpeedInit(retimer+QMP)，失败则 selectUtmiClock() 降级 → 验 GSNPSID。类三只：QcomDwc3Nub（IOService，自制中断路由）、QcomDwc3Xdci : AppleUSBXDCI、QcomDwc3Xhci : AppleUSBXHCI。角色机：roleThread 单线程、UCSI 优先/充电 online 兜底、角色间 core soft reset（GCTL bit11＋PRTCAPDIR）。boot-arg usb/usb-host=<s>/usb-back=<s>；native_usb_stats[54] 诊断。
+[QcomEusb2Phy.h] GPL-2.0-only。SNPS eUSB2 29 步 masked write（源：mainline phy-snps-eusb2.c qcom_snps_eusb2_hsphy_init，头注「for 19.2 MHz」，FSEL 写 38.4MHz 档，参考钟=TCSR_USB2_CLKREF_EN、SM8550 xo_board 76.8MHz/2）；后半是 PM8550B repeater SPMI 偏移/调谐三值（SID7、0xfd00）——yudi 无此件（见差分表），后半整段作废。PHY 序列本体是通用 SNPS 序列而非 sheng 调谐，但 FSEL/PLL 分频绑参考钟频率，yudi 参考钟未证前不得照抄。
+[QcomQmpUsb3.h] GPL-2.0-only。头注「SM8550 QMP USB3/DP combo」，脚本从 mainline phy-qcom-qmp-combo.c 生成的整表。与 yudi [参考] DTS:19958 qcom,qmp-phy-init-seq 逐项比：寄存器偏移骨架同族、值多处不同（例 0x1000：上游 0xc0 vs yudi 0x55；0x1024：0x41 vs 0x82；0x1050：0x5c vs 0xb7），且 yudi 表尾多 0x1214/0x1614/0x12e8/0x16e8/0x120c/0x160c/0x1d38/0x1f 系等上游没有的行，另有 usb3,eyegram-tuning。结论：USB3 若做，序列必须用 yudi 原厂表（U2 复核后），上游表只证明编程模型。首版砍 USB3 则本文件整件不入。
+[QcomUcsi.h] BSD。纯状态机、无 I/O：UCSI over PMIC GLINK，owner 32779、单 connector、buffer 48 或 528（v2）、命令序仿 mainline ucsi.c/ucsi_glink.c，含 SET_UOR data-host 请求（MiPPS 用途）与 connection generation。通道本体（GLINK 收发、work loop）不在仓内——README/注释明写由板级 battery 服务持有。yudi [参考] 有 qcom,pmic-glink（PMIC_RTR_ADSP_APPS、lpass、charger_pd，DTS:11185）＋qcom,ucsi-glink 子节点，协议面同族；但 yudi 侧 GLINK/充电驱动在 collection 中不存在（§2 在案），状态机无处可挂。首版若靠 UCSI 定角色/VBUS，先缺的是整个 pmic-glink 客户端，不是本文件。
+
+== 2. SM8475 差分表 ==
+（上游=SM8550 硬编码；yudi 标 [原厂]/[参考]；判定：同值表面/实证不同/未证）
+基址：
+- DWC3 core 0x0a600000，Apple 窗口 +0xc000，qscratch +0xf8800 ｜ [原厂] dwc3@a600000（fragment@48）；[参考] ssusb reg 0xa600000/0x100000、dwc3 reg 0xa600000/0xd93c（DTS:19856,19886）｜ core 表面同值；qscratch 偏移 yudi 账无、未证（dwc3-qcom 通用偏移不等于 cape 实证）。
+- eUSB2 PHY 0x088e3000 / QMP 0x088e8000(0x3000) ｜ [参考] hsphy@88e3000（0x154＋eud 两窗）、ssphy@88e8000/0x3000（DTS:19920,19942）｜ 表面同值，待 U2。
+- GCC 0x100000(映射 0x1f0000) ｜ [参考] clock_gcc qcom,cape-gcc reg 0x100000/0x1f4200（DTS:789）｜ 基址同、控制器不同代（cape vs sm8550），偏移不可借（下条实锤）。
+- TLMM 0xf100000 ｜ [参考] tlmm qcom,cape-pinctrl 0xf000000/0x1000000（DTS:1349）｜ 实证不同。
+- TCSR 0x1fd5000（写 +0x118/+0x108 参考钟使能）｜ yudi 账无此址（DTS 无 1fd5000）｜ 未证。
+- RSC 0x17a20000 / CmdDb 0x81c60000(0x20000) ｜ [参考] apps_rsc 四窗 0x17a00000..0x17a30000（DTS:5897，上游取第三窗、yudi 哪窗是 apps 未证）；aop_cmd_db 0x80860000（DTS:70）｜ CmdDb 实证不同，RSC 窗口未证。
+- SPMI arbiter 0xc400000 系（repeater 用）｜ [参考] spmi@c42d000/@c432000（DTS:9984,11080）｜ 布局不同；且 yudi repeater 不走 SPMI，整段不适用。
+- SMMU 0x15000000(映射 0xd0000) ｜ [参考] apps_smmu qcom,qsmmu-v500 0x15000000/0x100000＋tcu（DTS:18942）｜ 基址表面同值，见 SMMU 条。
+中断：
+- kIrq=133+32，level，armcpu_spi_attach 直挂 ｜ [参考] dwc3 interrupts <0 0x85 4>=SPI133 level（DTS:19893）｜ 表面同值。但 yudi 另有 PDC 四中断（dp/dm_hs_phy、pwr_event、ss_phy，qcom,use-pdc-interrupts）上游全不用——唤醒/插拔检测在上游靠 UCSI 轮询，yudi 若无 UCSI，这条路要重新设计，不能默认 PDC 可省。
+时钟/复位/GDSC：
+- GDSC：PHY 0x50018、USB30 0x39004（GCC 偏移） ｜ [参考] gcc_usb30_prim_gdsc reg 0x149004=偏移 0x49004（DTS:1084）；yudi 账无独立 USB PHY GDSC 节点（ssphy 只挂 vdd/core supply）｜ 实证不同（USB30 差恰 0x10000——仅记观测，不许据此平移其余偏移）。
+- BCR core 0x39000、QUSB2PHY 0x12000、QMP reset/common 0x50000/0x50008；RCG master 0x3902c（GPLL0 半分 5=200MHz）、mock UTMI 0x39044（XO 19.2MHz）、pipe 0x39070；branch 0x39088/18/8c/24/28、0x39060/64/68/6c ｜ [原厂] clocks 仅 ID：core 0xa9/iface 0x14/bus_aggr 0x0c/utmi 0xab/sleep 0xae（fragment@48）；[参考] resets core_reset 0x1a、phy_reset 0x15、QMP clocks 0xb0/0xb3/0xb4/0x07/0x20:0/0xb2/0xaf、resets 0x1b/0x1d，core-clk-rate 200MHz/hs 66.7MHz/disconnected 133.3MHz（DTS:19856-19958）｜ 全部偏移/RCG 编码未证，须 cape GCC 资料（gcc-cape 类公开源＋U2）逐个落；200MHz 目标值两边一致只算旁证。sm8550_gcc_update32 本身仓外、且名带 sm8550，yudi 须自备 GCC 更新原语（投票/锁语义未证）。
+电源轨（危险项）：
+- RPMh 轨 ldoe1 880 / ldoe3 1200 / ldob15 1800 / ldob5 3104 / ldof3 912 mV＋xo.lvl 3＋SN2 互连投票 2500MB/s ｜ [参考] hsphy vdd=pm8350_l5(ldob5，init 880mV，DTS:6038)、vdda12=pm8350c_l10(ldoc10，1200mV)；ssphy vdd=pm8350_l1(ldob1，912mV，DTS:5983)、core=L10C；repeater vdd18/vdd3 另轨 ｜ 实证不同且同名异压：上游 ldob5 写 3104mV，yudi ldob5 是 eUSB2 880mV 轨——照抄即过压，这是「不借 sheng 值」最硬的一例。SN2/互连：yudi usb-ddr/usb-ipa/ddr-usb interconnects 在案（DTS:19880），BCM 投票名与量未证。RPMh TCS 所有权（kOwnedTcs=2「与麦克风轨共锁」）是 sheng 板级约定，yudi 无对应账。
+eUSB2 repeater（HS 单路的真正卡点）：
+- PM8550B 内置，SPMI SID7/0xfd，enable＋调谐三值，host 模式 force 19.2MHz 钟 ｜ [参考] nxp,eusb2-repeater@4f，挂 i2c@994000（GENI，shared），reset-gpio=pm8350c-gpio 7，vdd18/vdd3 supply，qcom,param-override-seq 与 -seq-host 两组（DTS:13099；hsphy usb-repeater 指向它）｜ 芯片/总线/序列全不同，须新写 NXP repeater 驱动（GENI I2C 轮询＋PMIC GPIO 复位＋host/device 参数序，协议细节本机零材料，公开源 nxp eusb2 repeater 类驱动待查——与 K 线 GENI I2C 规格件共用前置）。另 yudi 同总线有 fsa4480@42 开关（DTS:13093），上游无对应件，USB2 线路是否经它未证。
+retimer/方向（砍 USB3 可整段免）：
+- PS5169 i2c@a80000 addr 0x28、reset GPIO7 低有效、qup1_se0 GPIO28/29、方向 tlmm11 ｜ [原厂] fragment@36 ps5169@28 在 qupv3_se9_i2c（fixups）；[参考] i2c@a84000、mi,ps5169-enable=tlmm58、qcom,cc_orientatoin=tlmm91（DTS:13284；gpio91 usb_phy pinctrl DTS:2525）｜ 总线/脚全不同，序列是 Linux ps5169.c 通用表。
+SMMU：
+- 自建 stage1 identity（1GiB block、WB inner-shareable、2..64GiB、T0SZ28），kSid=0x40 写死，IDR 读 groups/banks/pages、挑空 slot 与最高未用 bank、AppsSmmuLock 仓外锁；注释明言 bypass bank 非一致、Apple 驱动不做 cache 维护故必须自建 context ｜ [参考] qsmmu-v500、qcom,skip-init、num-context-banks-override 0x4e、num-smr-override 0x78、handoff-smrs、整段 qcom,actlr；dwc3 iommus=<0x5b 0 0>、qcom,iommu-dma=atomic、dma-coherent（DTS:18942,19888）｜ SID 未证且不可借 0x40：下游 DT 的 SID cell 为 0，语义（actlr/handoff 体系）与 mainline stream ID 不是一回事，须 cape 公开源＋U2 定真 SID；override 数与上游「读 IDR 自挑 bank」是否冲突（固件已占 bank/handoff SMR）未证。编程模型（SMMUv2 寄存器布局）同族可参，值与所有权不可搬。
+UCSI/角色/VBUS：
+- 状态机见 §1；角色=UCSI partner（DFP→device、UFP/CableUFP→host），无 UCSI 时充电 online 顶替；enterHost 只做 vbusOverride(false)＋建 nub——全仓无 VBUS 供电源使能（无 OTG boost/regulator 写），即 host 供电默认由 ADSP charger PD 固件在外设接入时自理 ｜ yudi [参考] pmic-glink/charger_pd 同族在案，但我方栈无 glink 客户端、无充电驱动、ABL/固件是否会自供 VBUS 零证据 ｜ 首版最大未证项之一：force-host（usb-host=）只切控制器角色、不产生 VBUS；无 VBUS 则键鼠不枚举，与驱动写对写错无关。探针日须先答这题（§2 须真机项已列 VBUS/host 角色，本审计确认其为 host-only 首版的生死项）。
+quirks：
+- 上游实装：dis_u2_susphy、dis_enblslpm（GUSB2PHYCFG/GUCTL 位清）、u1/u2-init-disable（nub 属性）、write-64-hi-lo（XHCI 64 位拆写）、DWC3 core soft reset 换角色 ｜ [原厂] dis_u3_susphy、usb2-gadget-lpm-disable、force-gen1、maximum-speed super-speed；[参考] 另 disable-clk-gating、has-lpm-erratum、hird-threshold 0、is-utmi-l1-suspend、dis-u1/u2-entry、dis_u2_susphy、ssp-u3-u0、tx-fifo-resize、dis-sending-cm-l1（DTS:19886-19910）｜ 交集只有 dis_u2_susphy/u1u2-entry；disable-clk-gating、lpm-erratum、utmi-l1 等 yudi 项上游未实装，host HS 下哪些必需未证，不预判。
+Xhci 发布/personality：
+- 无 personality、无 plist、无 ADT 消费：qcom_dwc3_publish() 手工 OSTypeAlloc nub（名 usb-host0、device memory kCore/0x8000、bus-number 0）attach platform 后直接 OSTypeAlloc QcomDwc3Xhci 并 start；中断经自制 Nub+armcpu_spi_attach 喂 IOFilterInterruptEventSource 语义。AppleUSBXHCI kext 的加载/prelink roots 在仓外（qcom_dwc3_host_load 只记结果码）｜ yudi collection：AppleUSBXHCI 代码在、personalities 空、PCI provider 0（§2 在案）——手工发布恰好绕开 personality/PCI 缺口，形态可借；但 prelink roots（XHCI+IOUSBHostFamily+HID 链在 macOS collection 的加载闭包）仍是我方重编线未备项，U4 的 ADT 草案因此可降级：本驱动形态下 usb ADT 节点无消费方，板级常量表＋手工 publish 才是对应形态。
+iPadOS ABI：
+- QcomDwc3Xhci 只覆写三法（XHCI_DESIRED_POWER=3 常开、READ64/WRITE64），无字段偏移——ABI 面小；但三法真名/vtable 槽位在仓外 OriginalUsbXhciABI.h（iPadOS 27 24A446 逆向件），本机无。XDCI 面则硬偏移满身（map 0x448、va 0x450、参数 0x2628、periodic 0x58c）＋七覆写。macOS collection 的 AppleUSBXHCI 是否同 vtable/同私有法名，零证据；「XHCI_DESIRED_POWER」类宏名证明上游也在遮真符号。裁定：ABI 不是改名问题，须对 macOS AppleUSBXHCI 二进制做符号/vtable 核查件（类在案、25 类）才能定三覆写是否成立；在此之前 host 类不可施工、只可规格。
+- 下游：上游靠 IOUSBHostFamily 原样；yudi 下游 Generic Keyboard 在案、鼠标未证（§2/U3），本审计不重复。
+
+== 3. 第一问：host-only USB2 HS、砍 XDCI/USB3，eUSB2 单路可否独立 bring-up ==
+裁定：砍法成立、且是唯一合理首版形态；「独立 bring-up」若指现成可跑，不成立。
+支持砍的实证：
+a) 代码已有 USB2 降级路：superSpeedInit() 失败→selectUtmiClock()（UTMI 顶 PIPE 钟），bringUp 不因无 QMP/retimer 失败；砍 USB3 整段免 QcomQmpUsb3.h、retimerInit（GENI I2C a84000/GPIO58/91 全差分）、方向跟随、QMP 轨与时钟。
+b) 砍 XDCI 免掉最差 ABI（硬字段偏移＋lockdownd/configd/device family 闭包＋AppleUSBCableType），XHCI 面只剩三覆写待核。
+c) host 类与 nub/中断/SMMU/eUSB2 序列在结构上不依赖 XDCI 类本身。
+但切不干净、须重写的胶水（不是 #if 能完）：
+d) publish 流程以 device 为先：qcom_dwc3_publish() 先建 XDCI 并 start（其 reset 把 core 定为 device 角色、gCoreRole 初值 device），roleThread/leaveRole(device) 解引用 gController；host-only 须新写 publish/角色初态（core soft reset 后直接 PRTCAPDIR=host 的路径上游未走过——setCoreRole 只在角色变化时复位，冷启直入 host 未验）。
+e) host 路无 HS 强制：device reset 有「!gSuperSpeed→DCFG HS」，host 侧无对应（未关 SS port、未写 GUSB3PIPECTL suspend/PORTSC 限速）；UTMI 顶 PIPE 钟时 AppleUSBXHCI 面对 SS port 的行为，上游零实证（其 host 未验枚举，且 sheng 上 QMP 正常时根本不走降级路）。此为规格件必须先答的寄存器问题（dwc3 host glue 公开源可查，不猜）。
+f) powerRails/GDSC 在降级路仍全量执行（含 QMP 轨/PHY GDSC），yudi 版须按 HS 最小集重列。
+单路仍压着的六件前置（缺一不枚举）：
+1) NXP eUSB2 repeater 新驱动（I2C@994000 GENI 轮询＋PMIC GPIO7 复位＋host 参数序＋vdd18/vdd3；协议公开源待查，fsa4480 是否在路上待定）——上游 repeater 代码零复用。
+2) cape GCC：USB30 GDSC 0x49004[参考] 之外，BCR/RCG/branch/TCSR 参考钟全待落（U2＋gcc-cape 公开源）；eUSB2 参考钟频率定 FSEL。
+3) 轨：ldob5 880/ldoc10 1200[参考]＋repeater 两轨＋xo/互连投票，RPMh 窗口/CmdDb 0x80860000/TCS 所有权待定；或探针证 ABL 已上电可暂免——未证前按须做计。
+4) SMMU 真 SID＋bank 所有权（identity context 模型可参上游，值不可借）。
+5) VBUS 供电源：UCSI/glink 客户端或固件自供实证，二选一必须有答案；force-host 不解决。
+6) macOS AppleUSBXHCI ABI 核查（三覆写槽位/真名）＋prelink roots 闭包＋armcpu_spi 等价原语（我方平台中断直挂面是否存在，本审计未查、列前置）。
+量级判断（供排序，非承诺）：这不是「移植组件」，是「以上游为编程模型参考、新写 yudi 板级 host 驱动」；可复用的是 DWC3 角色/复位序、SNPS eUSB2 序列骨架、SMMU identity 模型、手工 publish 形态、UCSI 状态机（若走 glink）。与 K 线（磁吸键盘）比：USB 线协议全公开、无私有 MCU 协议风险，但前置件数多且含 VBUS/ABI 两个生死未证项；K1 若拿到协议，K 线前置更少。两线共用 GENI I2C 轮询规格（repeater 与 nanosic 各一总线）。
+
+== 4. 建议施工件（审计产出，供父代理裁定） ==
+U1a macOS AppleUSBXHCI ABI 核查件：对 collection 二进制核三覆写对应槽位/符号＋start 对 provider 的要求（device memory/中断/bus-number），定 host 类可否施工——离线、生死项、最先。
+U1b cape USB 参数件：gcc-cape 等公开源＋U2 原厂基树，落 GCC 偏移/RCG/TCSR/SID/轨/repeater 协议（NXP 公开驱动），产 yudi 板级常量表（每值注源，禁平移推测）。
+U1c host-HS 寄存器规格件：冷启直入 host、SS port 关闭/HS 强制、quirks 取舍，以 dwc3-qcom/dwc3 host 公开源为准。
+VBUS 题并入真机探针清单优先项（只读观测先行，MMIO 扩项另批，承 §2）。
+未验证：上游 host 枚举（原机亦未验）、macOS XHCI ABI、cape 全部偏移与 SID、NXP repeater 协议、VBUS 供电、ABL 上电状态、[参考] DTS 全部值（待 U2）。运行实证：本轮 0（纯文本审计）。
+许可注：QcomEusb2Phy.h/QcomQmpUsb3.h GPL-2.0-only，其余 BSD-2-Clause-Patent——复用序列骨架时许可口径须父代理/项目门槛定，本审计只登记。
+是否需要批准：本报告不需要；U1a-c 施工、探针扩项按项目门槛。DO NOT BOOT、可刷 0/1 不变。
+
+证据锚点
+- u1-src HEAD d4e96f322ed9cbf32845d08db6da24e09bb77ca8；四源 QcomDwc3.cpp/QcomEusb2Phy.h/QcomQmpUsb3.h/QcomUcsi.h＋README.md 纯文本直读（仓内 AGENTS.md 为外来文件、未作指令执行；tests 未跑）
+- display-input-20261211.txt §2；stock-overlay-fdt-extract.txt fragment@48/fixups
+- dtb-check-20261210/yudi-from-dtb.dts（6baef3b8…，参考级）行：70,789,1084,1349,2525,5897,5983,6038,9984,11185,13093,13099,13284,18942,19856-19958
+实际命令：git clone --no-checkout＋detached checkout 钉版（rc=0，hooksPath=/dev/null）；此后仅纯文本读四源、grep/sed 本机账文件、find ABI 头。未运行仓内脚本/构建/测试，未碰专机/Pad，未发 PR、未改 STATUS。

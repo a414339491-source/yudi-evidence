@@ -1,0 +1,37 @@
+yudi 已有材料版本/哈希保全与下一环境就绪项（2026-12-10，Dot PR #2 帖 7589042252）
+
+结论
+- 只读保全核查全合：通用 EFI 独立四件 4/4、core DarwinBoot 及附带 Validation/日志 3/3、锁定源码锚点三 HEAD + 四配方文件哈希全合在案值。独立 UniXNU.efi 仍 0/1，未从实验 ESP 抽件、未重跑任何构建/模拟/已过测试。
+- 下一环境就绪缺项 5 组：clang（本机缺）、GenFw/BaseTools 二进制（缺）、qemu-system-aarch64（缺）、AAVMF（缺）、单独知情放行（未给）；隔离范围文本已备。core DarwinBoot 授权不外推；不续租、不装全局工具、不执行待授权构建。正式计数不变，可刷 0/1，DO NOT BOOT，未碰 Pad。
+
+① 保全实查（sha256sum rc=0，现算=在案）
+通用 EFI（archive/desktop-first-20261210/persistent-efi/，帖 7584455108）：
+- HelloPayload.efi 19,968 B c608183059545a0098544386412b87845a69739a157f8bd1a1f8c9daeefc2b54
+- SampleDriver.efi 9,216 B 7997c3b6d885581e9f1fcc7dddd852b81bfedee9e82c99a47bb3708216ad568a
+- UniXNURamDiskDxe.efi 16,896 B 27c278cb72497a7cc6fc7a43bb5c4ca431772caa713def85cec4cf69e4148a20
+- XnuTest.efi 14,336 B b492e9e34f7f1e4aeb7c028c236878d4deff381db5c479d71355961b5dad0a87
+（同次 UniXNU 110,080 B c1d1361e…/UniXNUDxe 14,848 B 41570b65… 仅实验 ESP 内在案，本轮不抽、不打开 ESP 复核，不计独立件。）
+core 独立构建（offline-queue-20261210/core-independent-build/）：
+- DarwinBoot.efi 48,128 B 9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c
+- DarwinBootValidation.efi 14,336 B a98abcf770bd3a93b13724c79ad69cbcff63d9332931450ac5282864be8c9d9b（附带，未运行）
+- build.log 225,202 B f33bd6a6a2dc592df2d0b6eeff55261bcf6c3e9afdf7cc0ec8e370bf04f93358
+锁定源码（darwinboot-src/src，git rev-parse rc=0×3）：
+- core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；Mu cfb93724a06ff86ff5ba971413368a7809ee42a5；drivers/DarwinBoot 59fcf5d493a579d1a8a81b758a06686ff23f3910
+- build-unixnu.sh 3cca74bcad628ece2dada68d5cc23d886c2d7173949f8a86d64d7f9bd88a3f44；build-darwinboot.sh 98055a3fea7386e357cabcba4cf6c9fdbc49c3b733b658810ca8f956628a88e5；package/build.sh 77ee376253a45ca338ce80283db42e490525849efef54c82506d818d8113b54c；UniXNUPkg.dsc 6b2f5bbfc5d9351462f2ac0262d2223936004da7319f41652242d8aab17bdf89
+- Mu BaseFdtLib fdt.c 在位；Mu 工作区干净（0 行）；core 仅子模块 Test/__pycache__/ 未跟踪缓存，锁定文件未改。
+
+② 下一环境就绪项逐件（当前本机实查；专机沿帖 7589003864 不重查）
+1. clang：本机 command -v rc=1 缺（专机 WSL 有 clang 21.1.8，但锁定树未搬、未获构建放行）；配方 CLANGPDB/AARCH64，版本钉无在案硬钉（租机 core 件用 Homebrew clang 18.1.8，仅记录不冒充钉）。
+2. GenFw/BaseTools：Mu 树仅 BinWrappers shell 包装，Source/C/bin 不存在，二进制缺；配方缺时现场 make BaseTools（属运行锁定构建代码，须在放行范围内）。
+3. QEMU：qemu-system-aarch64 本机 rc=1、专机 rc=1，首缺。
+4. AAVMF：/usr/share/qemu-efi-aarch64 与 /usr/share/AAVMF 两边均缺。
+5. 隔离范围：文本已备（独立报告「待放行确切范围」：隔离复制锁定 package+脚本+同钉 Mu、默认配方只建独立 UniXNU、无真实载荷/身份、不入固件、实体受控不进 Git）。
+6. 单独放行：未给。Tom 19:54 放行只覆盖 core DarwinBoot 一件，不外推。
+在位可用：python3 3.12.3、gcc 13.3.0（本机）。
+以后有合适隔离环境与完整工具链，再单列一次独立构建决策（工具齐备+单独知情放行同单），本轮不装全局工具、不续租。
+
+尚未验证
+- 独立 UniXNU.efi 0/1、合成发现正反例 0、QEMU/AAVMF 缺；保全只证实体与哈希，不证加载/运行。正式集成 0/4、合包 0，可刷 0/1，DO NOT BOOT。
+
+是否需要启帆批准
+- 本轮否。独立构建与 QEMU 工具新装待以后单列决策时再请示。

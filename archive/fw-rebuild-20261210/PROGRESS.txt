@@ -1,0 +1,10 @@
+yudi 基础固件重编（2026-12-10）
+- 源清单已证：快照树 vs 钉住提交 e1952621…：1423/1424 文件 MATCH，缺 tools/asl-x64.exe（可选 ASL 工具，本轮不用）。子仓逐仓清单 manifest-*.tsv 同目录。
+- BootShim 单独构建成功（帖 7582672971）：BootShim.bin 144B f001156e…；Dualboot.bin 208B 9bce8b06…。
+- FD 构建：首跑卡 BaseTools（gcc 15/C23 与 Pccts 老代码冲突），主机工具链垫片 gcc-13 后第二跑成功（帖待回）。
+  SM8475_UEFI.fd 33554432B dfae6259…；FV 枚举 fv-enumeration.txt（顶层 3 FFS；内层 FVMAIN 52 FFS）。
+- 新 boot-yudi.img 6731776B 066d98ac…：与 FirstBoot 旧包只读结构对照见 bootimg-structural-comparison.txt
+  （总长/头字段/DTB/BootShim 段全同；FD 段不同 47af6585… vs dfae6259…，差异字节 16.69%）。
+- 产物在 artifacts/；构建日志 fd-build.log（首跑失败）、fd-build2.log（成功）、bootshim-build.log。
+- 未上机、未刷写；新 img 不替用旧包、不算 UniXNU 集成。
+- FD 完整模块对账已补（recon/）：55 FFS 全配对，一致 3、差异归因 51（Sec 部分归因）、未归因 1（SimpleInit）；仅新有/仅旧有 0。详见 recon/module-reconciliation.md。

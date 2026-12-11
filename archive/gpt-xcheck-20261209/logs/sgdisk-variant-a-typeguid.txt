@@ -1,0 +1,64 @@
+=== sgdisk -v variant-a-typeguid ===
+Warning! Main and backup partition tables differ! Use the 'c' and 'e' options
+on the recovery & transformation menu to examine the two tables.
+
+Warning! One or more CRCs don't match. You should repair the disk!
+Main header: OK
+Backup header: OK
+Main partition table: OK
+Backup partition table: ERROR
+
+****************************************************************************
+Caution: Found protective or hybrid MBR and corrupt GPT. Using GPT, but disk
+verification and recovery are STRONGLY recommended.
+****************************************************************************
+
+Caution: The CRC for the backup partition table is invalid. This table may
+be corrupt. This program will automatically create a new backup partition
+table when you save your partitions.
+
+Problem: The backup partition table overlaps the backup header.
+Using 'e' on the experts' menu may fix this problem.
+
+Warning: There is a gap between the secondary partition table (ending at sector
+145440) and the secondary metadata (sector 145440).
+This is helpful in some exotic configurations, but is generally ill-advised.
+Using 'k' on the experts' menu can adjust this gap.
+
+Caution: Partition 2 doesn't end on a 2048-sector boundary. This may
+result in problems with some disk encryption tools.
+
+Caution: Partition 3 doesn't end on a 2048-sector boundary. This may
+result in problems with some disk encryption tools.
+
+Identified 2 problems!
+exit_code=0
+
+=== sgdisk -p variant-a-typeguid ===
+Warning! Main and backup partition tables differ! Use the 'c' and 'e' options
+on the recovery & transformation menu to examine the two tables.
+
+Warning! One or more CRCs don't match. You should repair the disk!
+Main header: OK
+Backup header: OK
+Main partition table: OK
+Backup partition table: ERROR
+
+****************************************************************************
+Caution: Found protective or hybrid MBR and corrupt GPT. Using GPT, but disk
+verification and recovery are STRONGLY recommended.
+****************************************************************************
+Disk images/variant-a-typeguid.img: 145441 sectors, 71.0 MiB
+Sector size (logical): 512 bytes
+Disk identifier (GUID): [REDACTED]
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 145407
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 5938 sectors (2.9 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048          141311   68.0 MiB    EF00  EFI System
+   2          141312          141423   56.0 KiB    8300  OS
+   3          143360          143419   30.0 KiB    0700  SystemOS
+exit_code=0

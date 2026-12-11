@@ -1,0 +1,25 @@
+yudi 线3 内核其他：8核认领/CTRR定案 + UFS描述构造（2026-12-11）
+实验账 DO NOT BOOT，可刷0/1，正式双件0/2，存储六接口0/6。不碰Pad；不做验根绕过（无unauthenticated-root、不删APFS检查、不伪造签名、不放宽签名/AMFI/验根）；正常配置无es_disable、不跳BRK；未改正式board/DTS/旧ESP/身份；日志脱敏，无种子/标识/原厂二进制上传。
+
+A结论
+- 认领问题已判：smp=1时ArmCpu认领次核，QEMU 8核诊断AppleARMCPU 0行、cpu0-5上线（cpu1-5 online明行），但cpu6/7未cpu_start即panic/Reboot，8核全上线未证。正式smp/personality不需补AIC IPI；正式是否开smp=1、SPI IPI、Edge仍待真机/正式裁定，QEMU不替代。
+- CTRR：缺失必断言；0=SoC无CTRR（vermeer/houji SM8650等同钉记录）、1=限制性政策（elden）。SM8475非Apple CTRR，正式候选依据偏0，但本线不回写、不定版——正式值待Dot/Tom裁（真实硬件声明0 vs 限制性1的策略取舍）；实验仍用1。
+
+A证据
+- 同钉core f383c9fad229bee0e9b2161fd05c6eaf78bc858e。ArmCpu Info.plist personality IOPlatformDevice score2000（AppleARMCPU在案100/IONameMatch=cpu，j1）；ArmCpu.cpp:390-408 probe硬查device_type=cpu(4B)+reg u32，次核仅smp!=0且0<=ml_get_cpu_number<8（ARMCPU_SMP_SLOTS=8 :69）才认领，否则nullptr——无smp次核必落Apple侧，与j1一致。start次核注册pending/drainPending(:600-613,673)，PSCI CPU_ON SMC64 id 0xc4000003、affinity&0xff00ffffff(:1296-1298)，conduit读/psci method；initCPU校验MPIDR低16位=reg(:776)。IPI代码内定SGI0或armcpu-spi-ipi=1时SPI1008+核（j1），ADT不写interrupts/function-ipi。
+- 正式8核ADT应有形态（生成器devicetree.py:378-406 + ship/soc sm8475.dtsi:5-18）：cpu0..7，reg u32LE 0/0x100/.../0x700（MPIDR亲和，不改0..7），state running/waiting，device_type cpu，compatible qcom,kryo，timebase-frequency 19200000，cluster-type cpu0-3 E/cpu4-7 P；/psci method smc；无IPI/max_cpus。此形态现ADT已有，缺的是正式boot-args裁定（smp=1？armcpu-spi-ipi？armcpu-edge？cpus=）与真机PSCI/GIC亲和/ICC_SGI实证，不猜。
+- QEMU几何实测非猜：qemu -M virt,gic-version=3,dumpdtb -smp8 cortex-a710 => cpu reg0..7单cluster、psci hvc、intc 0x08000000/0x10000+0x080A0000/0xF60000。EXPERIMENT ADT kernel-8cpu-qemu-EXPERIMENT.adt 15,524B SHA-256 5bb330a953d81735d319f733f2f429ec0fc35c7488a5bfe037de51b97811faba（结构diff仅arm-io/intc几何、cpu1-7 reg、psci hvc、chosen CTRR u32=1；cluster/timebase保留并明记变量，身份不动）。
+- 实跑run20-8cpu-smp：既有harness，旧collection 52d6e3af分账，cortex-a710,cntfrq=1000000/-smp8/gic3/args smp=1（去cpus=1）hint=0，420s timeout-then-quit rc=0。msgbuf 205行15,202B SHA-256 a6f230a49f121c0d1535cded8dd88062dfe82f54c558d48fec0e3eb6494cffb0：processor0-7全processor set0 type0；cpu_start 0-5、arm_cpu_init cpu1-5 online；AppleARMCPU 0行；HVC PSCI 5次（CPU1-5 reset）；随后arc4random警告、DebuggerXCallEnter cpu_signal failed cpu1-7 ret5、MACH Reboot，终PC 0xfffffff00bb9a084（在案_halt_all_cpus+0x38）。异常IRQ1214/DataAbort215/UNDEF5(_DebuggerTrapWithState在案址)。panic串未进msgbuf，cpu6未起根因未定（拓扑set0/cluster保留、Edge未开、慢时钟均是变量，不盲试第二轮凑结论）。
+- CTRR同钉记录：docs/devices/vermeer-qusno1.md:81 ml_unsafe_kernel_text_init(machine_routines.c:3385)读/chosen kernel-ctrr-to-be-enabled，缺失initialized=false、dtrace首问断言:3379；0=无CTRR、文本硬件可写。houji:156 SM8650无CTRR=0（vermeer/aston/sheng同）；elden restrictive u32=1。core非docs与device树grep kernel-ctrr零命中——生成器不自动填，正式board须显式[adt.chosen.u32]一格，值待裁。
+
+B结论
+- 离线推进一格真实代码：ufs-description/yudi_ufs_description.{h,c}。补adapter前缺口——无人构造board_description、description_status不拒MMIO重叠/非SPI。from_blobs精确宽度（窗16B u64LE对、cell 4B u32LE，错宽CAPABILITY全清零，缺失present=false走MISSING零硬件调用），handover不是DT属性、仅固件证据旗标默认false；coherence拒空/回绕/两两重叠窗、SPI不在32..1019（ArmCpu.cpp:1313）、banks/groups为0；不对齐猜测（yudi对齐未证）。属性名不发明（R1待DT），无几何/盘号/LBA/放置/写/注册，不借Pong值，零新宿主用例。
+- 文件：.h 3,011B acd1ff407a2af428201bdc89157d3aec7d61fa7491b88b3c7128c89e418a6736；.c 2,670B a0b407bba269bb67b95dbd35a2f801902f2da3813972405a91bd9477f0aed10f。gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only rc=0（补verified_root include后）；grep Pong值/注册/写零命中。未链接（硬件件缺，按设计）、未改adapter原件——正式落位时adapter在presence后、硬件前调coherence，属评审接线点。
+- 首缺不变：五MMIO窗+SID/SPI/banks/groups真值、SMMU交接实证、盘号/容量/LBA/传输限、放置/载体、目标上下文0/3、硬件件yudi_sm8475_ufs_hw_open_readonly、IOBlockStorageDevice子类。
+
+尚未验证：真机8核/PSCI/SGI、cpu6 panic根因、CTRR正式值、UFS目标编译/探针/读全0。
+是否需要启帆批准：本轮例行不需要；正式smp/CTRR裁定、解锁后真机只读采集另按门槛。
+
+可粘贴STATUS段：
+## 2026-12-11 线3 内核其他：8核认领判通cpu0-5、CTRR待裁、UFS描述构造
+- 同钉core f383c9fa：ArmCpu probe次核仅smp!=0且逻辑号<8认领（score2000），正式ADT形态不变（reg亲和0..0x700/psci smc/无IPI），缺正式boot-args裁定与真机PSCI/GIC/SGI实证。QEMU 8核诊断（dumpdtb几何reg0..7/hvc，EXPERIMENT ADT 5bb330a9…，smp=1正常配置420s）：AppleARMCPU 0行、cpu0-5上线、cpu6/7未起即Reboot，msgbuf 205行 a6f230a4…，panic根因未定不盲试。CTRR缺失必断言，0=无CTRR（vermeer/houji）、1=限制性（elden），生成器不自动填，正式值待Dot/Tom裁不回写。UFS离线一格：yudi_ufs_description.{h,c}精确宽度构造+MISSING硬门+重叠/SPI coherence，语法rc=0、零新用例、不借Pong；首缺五窗/SMMU/几何/上下文0/3不变。报告 kernel-other-20261211/report.txt。双件0/2、六接口0/6、可刷0/1、DO NOT BOOT，未碰Pad。

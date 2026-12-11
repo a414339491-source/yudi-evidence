@@ -1,0 +1,36 @@
+yudi 新编 UniXNU 两份合成模拟（2026-12-10，Tom 23:52「运行两份合成模拟」）
+
+结论
+- 已跑 2、行为通过 2、第一条报错：首两次启动尝试因 QEMU 默认 NIC 缺 efi-virtio.rom rc=1（未进固件），加 romfile= 与 -nic none 后同条件实跑；正式两跑无 UniXNU 报错。QEMU 另警告 vgabios-ramfb.bin 缺，但 AAVMF/UniXNU 实报 graphics 800x600。
+- 有配置：QEMU rc=0，约 10 秒自行关机。无配置：内置配置超时后 exit 回固件 UiApp，UiApp 空转至 60 秒止损，timeout rc=124（预期停点，不是 UniXNU 失败）。
+- 时序分账：Dot 23:46 帖 7591633625 说不在专机加装工具或执行本单 EFI；Tom 23:42 本人命令本机安装、23:52 本人命令运行两份合成模拟。本件全程本机，未碰专机。
+
+对象与条件
+- 新编 UniXNU.efi 108,544 B SHA-256 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4，两小样 BOOTAA64.EFI 实核同值；唯一差异 EFI/UniXNU/unixnu.toml 262 B（shutdown action）。无真实载荷/身份/内核/Data，不用旧 ESP。
+- GPT（ESP LBA2048）+64 MiB FAT32，mkfs.vfat/mtools rc=0：with-config.img 69,206,016 B SHA-256 7589726f16e0805a32b212a5365668e134bfc27c2dfcb5ccd08496da924a21e0；without-config.img 69,206,016 B SHA-256 bcd03f8590021ace3ecf8a38d153a8e6045971a0eac1d7b624392188ca62744c。FAT 时间戳为制镜像时点，不宣称跨时可复现。
+- 同条件：本机 QEMU 8.2.2、AAVMF_CODE.no-secboot.fd + 各自 VARS 副本、virt gic-version=3、cpu max、2048 MiB、2 vCPU、virtio-blk-pci romfile=、ramfb、display none、serial file、nic none、no-reboot、timeout 60s。完整命令在 sim-run/*.command.txt。
+
+原始证据（串口关键行）
+- 有配置 serial 829 B SHA-256 ab84101ccf293413877bb130ecb43bca15d50a0a75a161150069abb0fe5d1a4f：
+  UNIXNU: UniXNU 0.1.0 starting as application, firmware Ubuntu distribution of EDK II rev 0x10000
+  UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+  UNIXNU: config: 1 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+  UNIXNU: menu: shown 1 entries, default 0 'shutdown', timeout 3000 ms, input yes, rotate 0 ms
+  UNIXNU: menu: timeout, booting default 0
+  UNIXNU: boot: entry 'shutdown' (Synthetic config found)
+  UNIXNU: action: shutdown
+  QEMU rc=0。
+- 无配置 serial 7,771 B SHA-256 2723d4a96c3f7396620ea8476cae1587e7fd14a061239a6bfcfc1a36492bd08f：
+  UNIXNU: config: no boot entry found
+  UNIXNU: config: none found, using built-in configuration
+  UNIXNU: config: 4 entries, 0 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+  UNIXNU: menu: shown 4 entries, default 0 'exit', timeout 10000 ms, input yes, rotate 2000 ms
+  UNIXNU: boot: entry 'exit' (Return to firmware)
+  UNIXNU: action: exit
+  随后 BdsDxe starting Boot0000 "UiApp"，60 秒止损 rc=124。
+
+尚未验证
+- 只证新编启动管理器在通用 AAVMF 下配置发现/解析/菜单超时/shutdown 与无配置回退/exit。DarwinBoot 交接、驱动、kernel/ADT、板级固件、真机全未测。集成 0/4、可刷 0/1，DO NOT BOOT 保留，不抵集成或可刷。
+
+是否需要启帆批准
+- 本单已完成；下一件模拟范围另定。

@@ -1,0 +1,18 @@
+core: ran 41 passed 41
+abi_gate: ran 11 passed 11
+symbols: ran 26 passed 26
+mock syntax: ran 1 passed 1 (stubs only, not XNU)
+REFUSED
+ - slot_targets_verified=215 required 483
+ - diversity_verified=479 required 483
+ - display_offsets_verified=0 required 10
+ - request_offsets_verified=0 required 11
+ - notify_offsets_verified=0 required 3
+ - instance_size_verified is not true
+ - diversity_318_320_361_362_decided_with_basis is not true
+ - cancel_swaps_after_timeout_pure_handled is not true
+ - prototypes_type_checked is not true
+ - compliant_route_documented is not true
+ - missing header_sha256
+ - missing evidence_report_sha256
+current attestation gate rc=2 (2=refused as required)

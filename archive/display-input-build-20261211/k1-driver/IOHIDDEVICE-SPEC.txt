@@ -1,0 +1,16 @@
+yudi 磁吸键盘 IOHIDDevice 发布方规格（隔离件，未编译进 XNU，未真机验）
+- 入口：collection 无 I2C 主机 personality（§3 在案）；板级线程/轮询先行，
+  上电(L13C/L12C,电压PROBE)->pinctrl(SE13 SDA/SCL 脚位待原厂基树K4)->GENI时钟
+  (SM8475 GCC/DFS PROBE,不得借 SM8550 值)->reset83/sleep42 时序(候选见 sheng,
+  yudi PROBE)->ROM id 读(候选 0xc8, 不符即停)->yudi 自有 MCU 固件加载(现缺,
+  yk_load_firmware 硬返回缺失)->irq50 轮询/中断读 68B 帧。
+- HID：一个 IOHIDDevice，report 5 键盘(9B)/6 consumer(3B)/0x19 触控板(21B)
+  为 sheng WN8030 候选；macOS 首版建议只发键盘+consumer，触控板待几何/方向
+  探针后再发（避免借 sheng 3047x2031）。描述符须对 macOS collection
+  IOHIDFamily ABI 现场核（D1/U3 同类审计），本件不编造描述符字节。
+- 霍尔10/23：首版只记录不门控（smp2p 依赖，§3）；吸附/脱离靠 vendor 帧，
+  布局未证前不自动创建/销毁设备，探针日以原始帧落盘定版。
+- 安全闸：YK_SE13_BASE_VERIFIED=0 / YK_FIRMWARE_PRESENT=0 /
+  YK_CHIP_ID_VERIFIED=0 / YK_FRAME_LAYOUT_VERIFIED=0，四闸未清不得进生产镜像。
+- 启动参数：yudi 自有参数名待集成时定；sheng 先例的已核参数见 k1-report.txt，
+  不照搬他机参数名。

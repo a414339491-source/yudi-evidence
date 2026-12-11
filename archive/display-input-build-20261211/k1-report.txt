@@ -1,0 +1,47 @@
+yudi K1 磁吸键盘协议证据＋隔离驱动件（2026-12-11，主线）
+口径：Tom 10:28 定磁吸键盘需要跑通、升为主线。本轮只读盘点＋公开源码检索＋隔离代码/宿主模拟；不碰 Pad、不反编译专有驱动/固件、不移植他机固件、不运行下载代码、不发 PR、不改 STATUS。DO NOT BOOT 不变。
+
+结论先行（诚实分层）：
+- 协议候选存在且公开、足够施工骨架：sheng（Xiaomi Pad 6S Pro，SM8550）Nanosic WN8030 已 device-verified，公开 Wn8030.h/KeyboardProbe.cpp 给出 I2C 0x4c、boot ROM、68B 帧、报告号。但 yudi 原厂只证 compatible="nanosic,803"，803 是否就是 WN8030（ROM id 0xc8）未证。
+- 真正卡跑通的不是协议文本，是三件实体：①yudi 自有 MCU RAM 固件（本机没有，见下）；②yudi SE13 基址/时钟/pinctrl/rail 原厂值（社区参考级）；③真机 ROM id 与原始帧（探针）。三件齐前不能宣称磁吸键盘可交付；USB 键鼠仍应保留为首启备用，不因升主线就砍。
+
+== 1. 本机原厂包材料盘点（名称/哈希，只盘点）==
+本机只有 stock-v14 三分区，无 vendor/vendor_dlkm/boot/init_boot/super、无 MIUI zip、无 MCU_Upgrade.bin、无 nanosic 文件（find 全 yudi-prep 深度4）：
+- vendor_boot.img 100,663,296 B df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7
+- dtbo.img 25,165,824 B d2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5
+- uefi.img 2,760,704 B 2aaff2ad231748039f8bed29d9ff78f85835eb49d287ee1b394cd152bc16e150
+- yudi-board.dtb 657,506 B 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca（键盘节点唯一原厂证据，§3）
+vendor_boot v4 ramdisk（LZ4 legacy，21,957,472 B，SHA-256 c49475c1290ef5efe1a45853dcd03aa6423721f9001996247ed634e92f321955；解压 52,681,984 B，cpio 370 条、355 个 .ko）只列名称/哈希＋读 modules.alias/dep/load 元数据，未反编译：
+- nanosic/keyboard/mcu/hall/pogo/kbd 命中 0；modules.alias 无 nanosic alias。即键盘驱动与 MCU 固件不在 vendor_boot，应在未到手的 vendor/dlkm 或内核内置——推测，明标未证。
+- 相关总线模块在：i2c-msm-geni.ko 111,808 B 08326fdd44931bb46060e62600ab14b696a749a51187c14dc57000aac5c92cb6；msm-geni-se.ko 86,024 B 1d63a2c3108fc1f96666c872bd4c24dfbf064bc4789fc1e613ba45ea3d984df2；pinctrl-cape.ko 172,664 B（名称/大小在案）。alias 证 qcom,i2c-geni -> i2c_msm_geni。
+原厂脚位（§3 直读，驱动件唯一脚位来源）：SE13 I2C nanosic@4c，irq tlmm50、reset83、status46、sleep42，vdd=L13C、dvdd=L12C，霍尔 lid10/table23。
+
+== 2. 公开协议/驱动（标机型，只作协议参考）==
+A. sheng WN8030（主参考，BSD-2-Clause-Patent）：
+- 记录 https://unixnu.com/devices/sheng-gkxqh ：keyboard device-verified；WN8030 在 I2C9 0x884000、client 0x4c、GPIO62/58/57/56（他机脚位，一概不借）；启动参数 sheng-keyboard=1（该记录与 KeyboardProbe.cpp 源码头双核）；RAM 镜像 nanosic/MCU_Upgrade.bin 为 proprietary pin；boot ROM id 0xc8/state0、65B 头、99 个数据块（≤503B）、verify、boot；帧以 0x57 开头、byte3 定内容：report5 键盘/6 consumer/0x19 触控板/0x22-0x24 vendor（吸附/加速度/认证）。
+- 源码 https://github.com/gkxqh/UniXNU-sheng/blob/f42194f765ffe13acc19a9a60fa22b48030b412a/package/KeyboardProbe.cpp ：上电时序、每中断读一帧、IOHIDDevice 创建/销毁、霍尔门控、12s keepalive（SM8550 时钟/rail 值不借）。
+- 头文件 https://github.com/UniXNU/UniXNU-sheng/blob/2f02cb9bd32308b359232ce9e5963616b5e906d6/package/Wn8030.h ：地址0x4c、写寄存器0x5c、读0x4c、帧68B、ROM 命令 0x04/0x05/0x08/0x09、镜像头在0x7fc0/代码0x8000、数据块503、控制命令66B、报告长 9/3/21B。
+- 缺口：本轮未取得 Wn8030.c 的帧校验/吸附布局/固件头与数据命令精确编码文本，故驱动件不编造这些字节，列为施工前置（公开仓同目录文件，集成时按许可审读）。
+B. dagu（Xiaomi Pad 5 Pro 12.4，SM8250）：同 compatible nanosic,803 @0x4c，SE2、IRQ83/reset141，只有 DTS 节点、无驱动——证 803 为小米多机同名件，不证等于 WN8030。
+C. elish：公开检索见 WN8031F 走 USB 的补丁线索，接口不同，不用。
+D. MiCode/LineageOS：本轮检索未找到 nanosic,803 的公开 Linux 驱动源码（只有 DTS/机型记录）；不宣称不存在，只记未找到。
+E. GENI I2C：公开 Linux https://git.yoctoproject.org/linux-yocto-dev/plain/drivers/i2c/busses/i2c-qcom-geni.c 及 qcom-geni-se.h：TX/RX_TRANS_LEN 0x26c/0x270、SCL_COUNTERS 0x278、opcode WRITE1/READ2/WRITE_READ3、SLV_ADDR shift9、M_CMD0 0x600、TX/RX FIFO 0x700/0x780、STATUS 0x40。
+
+== 3. 隔离驱动件（已写，宿主验过）==
+目录 archive/display-input-build-20261211/k1-driver/
+- yudi_keyboard_board.h 6d1caf6be9eeabffce8ad9287bc84fac55fc70870b66f1128d8b64e1a28ebf7a（原厂脚位；SE13 基址故意不给默认值）
+- geni_i2c_poll.h/.c 6a51061dede2a1f792923bed1f4a7086471c8210b1574491db0227b622192f23 / adf31bed031a59ac6d435fa9a3ecb8f3e15fe7cdec4faef8d65d92207380c585（轮询、无 DMA/IRQ、有界超时；FIFO packing 明标候选）
+- yudi_keyboard_core.h/.c 93d194808ac1b165f4b104e7cc70ba40ef90d705747b0c937474616d01c6db12 / 25c0932f8f00f36903e47dce4770163349ec0ebbac94e80ead736bfed8aff248（候选帧解析＋释放报告；固件加载硬返回缺失）
+- IOHIDDEVICE-SPEC.txt a7682f93b09bcee555d403e301342507bfe47b7c062e2920f097fd5d4630825b
+- host_test.c 83bbae958d5d81c91b2e10ad841223ee25050e15b95b70bd587f10af6318933b
+宿主模拟：cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined，替身 MMIO/I2C，rc=0，PASS（原厂脚位、GENI 命令编码、68B 帧读、候选键盘/触控板/vendor 转换、坏帧拒绝、生产闸、固件缺失闸）。这只证本件逻辑自洽，不证真机协议。
+
+== 4. 跑通路径与待探针（按序）==
+1) 取 yudi 自有 vendor/dlkm（原厂包补全，只盘点名称/哈希先行）：找 nanosic/MCU_Upgrade.bin 与键盘模块名；没有固件，MCU 大概率只剩 boot ROM，键盘跑不通——这是第一前置。
+2) U2/K4 原厂基树：SE13 基址/IRQ/SDA-SCL 脚位/GCC 时钟/L12C-L13C 电压升原厂级。
+3) 审读公开 Wn8030.c/GeniI2c.h 精确 codec（许可内），补帧校验与固件命令，宿主替身复验。
+4) 真机探针（另批）：上电后 ROM id 是否 0xc8（不符即停、803 非 WN8030 另案）、原始 68B 帧落盘、irq50 电平、吸附前后帧。
+5) IOHIDDevice 对 macOS collection ABI 审计后集成；首版键盘+consumer，触控板/霍尔门控后置。
+四闸：YK_SE13_BASE_VERIFIED/YK_FIRMWARE_PRESENT/YK_CHIP_ID_VERIFIED/YK_FRAME_LAYOUT_VERIFIED 全 0，清闸前不得进生产镜像。
+
+未验证：803=WN8030、yudi MCU 固件存在性与版本、SE13 原厂基址/时钟/rail、FIFO packing、帧布局细节、macOS HID ABI、真机一切。

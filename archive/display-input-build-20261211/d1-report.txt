@@ -1,0 +1,41 @@
+yudi D1 GopFramebuffer 源码审计（2026-12-11，只读；不碰 Pad、不改锁定树、不构建、不运行仓内脚本）
+对象：https://github.com/UniXNU/GopFramebuffer.git 钉 2bb3503f0d6206a14011abe5104448e82700f19d，隔离检出 display-input-build-20261211/d1-src/（检出后 HEAD 实读一致；其后只纯文本读取/哈希，未运行仓内脚本、构建或测试）。前置：display-input-20261211.txt §1；k2-collection-storage.txt SHA-256 2646c8a621cf4259a8bba914a255330e419880c6727f419bb1c98948bfa12ccd。
+
+== 裁定 ==
+可移植，不须新写 IOFramebuffer 子类——但可移植的是 NativeLegacyDisplay.cpp 一条线，且仓本身不自足：须连同板级胶水（provider nub 创建、观测/守卫符号）、生成的 OriginalLegacyFramebufferABI.h（仓内缺失）、26C5035r ABI fixture 与 XNU 启动挂钩一起移植，并先对本机 collection 复核 fixture。NativeMobileDisplay.cpp 是 iOS17 原型、直接弃用。components.toml 的 os_abi 只有 iPadOS 17.7.11/27.0.1，与钉版源码实物不符（源码含完整 NATIVE_LEGACY_MACOS 分支、README 明写 macOS 控制台交接）；verified_devices=[sheng] 不变，yudi 运行证据仍为 0。
+
+== 1. BootArgs Video 读法（两件相同口径）==
+不直读 BootArgs 结构，一律经 XNU PE_current_console(&PE_Video)（即 BootArgs Video 的内核面）：
+- NativeMobileDisplay.cpp:11-17 init 硬门：v_baseAddr/宽/高非零、v_depth==32、v_rotate==0、宽高 ≤16384、v_rowBytes ≥ 宽×4 且不溢出。
+- NativeLegacyDisplay.cpp:2069-2102 startHardware 同门，另须 boot-arg offline-legacy-gop=1、provider 存在，且 provider->mapDeviceMemoryWithIndex(0,kIOMapInhibitCache) 的物理地址==v_baseAddr、长度==v_rowBytes×v_height（精确相等，不是 ≥）；primary=(v_display==1)。每次 swap 拷贝前重读 PE_current_console 并复核 base/几何/32/不旋转（:1553-1591）。像素格式不自查——假定 BGRX8888（NativeGOPWire.h:6），与 §1 在案 DarwinBoot BGR 硬门同向：真机 GOP 格式仍是启动层首缺，本件不解。
+- yudi 候选几何 2880×1800×32 在门内；provider 内存范围必须按 rowBytes×height 精确给（DarwinBoot row=PixelsPerScanLine×4），不能给整个 cont_splash 45MB。
+
+== 2. 发布的 IO 类 / personality ==
+仓内零 personality、零 plist、零 IOProviderClass。
+- NativeMobileDisplay（140 行）：IOMobileFramebuffer 子类，OriginalMobileFramebufferABI.h 自述「exact supplied iOS17 family」、sizeof 144 静态断言；只实现 init/beforeExternalMethod/getDisplayDimensions/releaseClientState，其余约 90 个 unclassified 槽全 panic；文件头明写 Prototype only, no registry publication。弃用，不入 macOS 账。
+- NativeLegacyDisplay（2315 行）：IOMobileFramebufferLegacy 子类（:445，OSDefine :2306），复用原厂通用帧缓冲实现。无 IOFramebuffer、无 IODisplayConnect 发布；macOS 面走 IOMobileFramebuffer 路线：DisplayAttributes/Transport/ColorElements/TimingElements/IOMFBMaxSrcPixels/IOMFBScalingLimits（:2129-2178，IOAV timing/color 元素，CVT reduced-blanking 派生时序、sRGB、vsync= 默认 60）、hotPlug_notify(1)（:2099）、IOMFBUUID＋256B EDID 的 IODisplay 对象 attach 在帧缓冲下（:2186-2286，OSKextLoad IOGraphicsFamily 后 allocClassWithName("IODisplay")，明写 never started or registered、只供容器 ID）、setDigitalOutMode/setGammaTable/setColorRemapMode/swapSetColorMatrix 等 macOS 钩子（:2288-2300）、首个被接受 swap 时 vc_progress_set(FALSE)+PE_initialize_console(kPEDisableScreen) 交接控制台（:1962-1967,2023-2025）。swap 只收单层全屏无变换 BGRA/压缩拼写/half-float（validateSwap :1969-2029），CPU 拷贝进 GOP 映射（:1680-1745），GPU/DPU 直扫为可选（fb-gpu/dpu-scanout，Adreno/DPU 符号全 weak_import :307-335，首版 CPU 路径可全砍）。背光/面板电源不做：announcePoweredByFirmware（:1413-1416）假定固件已点亮，PM 只是逻辑两态（:1463-1476）。
+- 启动/注册不在仓内：registerService 被 override 且 offline-legacy-register≠1 即走 backend_guard（:1486-1493）；本机 sheng 板级件 LegacyDisplayProbe.cpp（ace25719…，只读参考）显示实际形态——XNU 补丁 offline-legacy-start.patch（ship/core/patches/xnu 与 xnu-12377 均在）在 IOKitBSDInit 后调 late probe；等 IOSurfaceRoot、手造普通 IOService nub（IODeviceMemory::withRange(v_baseAddr,rowBytes×height)、名 NativeGOPFramebuffer、挂 IOResources＋/arm-io 下 device_type=display-subsystem）、手工 probe/attach/start（phase=4）。probe 内无显式 registerService 调用，注册应由原厂 family start 路径触发——本轮未反汇编、标未静态证。所需 boot-arg（CPU 路径）：offline-legacy-phase=4、-gop=1、-register=1、-pm=1（transfer/validate 都要 logicalPM）、-validate=1、-transfer=1、-retire=1 或 -cpu-present=1。
+- NativeGOPPresenter.cpp 是 fb-gpu 客户端传输服务（IOService+IOUserClient），首版 CPU 路径非必需。
+
+== 3. 与本机 collection 求差（只读符号实算）==
+collection candidate-inputs/kernel-collection-26C5035r.macho 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（与 k2 一致）。自写 d1_symbols.py（aac095e5…）只读解析 fileset 符号表，输出 d1-collection-symbols.txt（02851947…，2422 行，可复算）。k2 §1/附录补正一处：collection 除 IOGraphicsFamily v600（3 personality，k2 附录 D:311-313）外还有 IOMobileGraphicsFamily v343.0.0（无 personality）、IOAVFamily v1.0.0（5）、IOSurface——§1「无人发布 IOFramebuffer」仍成立，但 Legacy 路线的父类在位：
+- IOMobileGraphicsFamily 定义 12 类，含 IOMobileFramebuffer、IOMobileFramebufferLegacy、IOMobileFramebufferUserClient/Service（gMetaClass 实读）；IOGraphicsFamily 28 类含 IOFramebuffer/IODisplay/IODisplayConnect/IOBootFramebuffer（类在、无人实例化，与 k2 同向）。
+- 本机 sheng fixture legacy-display-26C5035r.json（8a11d93a…，483 槽、base 272、instance 0x23a0、leaves=[]、26 methods）20 个 bindings 加 collection_slide 0x1f000000000 后与本机 collection 定义符号 20/20 精确对上：Legacy C2/D2/gMetaClass/vtable 本体；别名 native_legacy_surface_* = IOSurface getMemoryDescriptor/getWidth/getHeight/getBytesPerRow/getPixelFormat/getPlaneCount/createSurface/allocate；vsync_notify=swap_notify_dispatch_gated、set_refresh_properties=setDisplayRefreshProperties、swap_info/relbufinfo dispatch、hotplug=hotPlug_notifyEy；ioav_timing=IOAVVideoTimingElement::withData、timing_colors=setColorElements、ioav_color=IOAVVideoColorElement::withCapabilities。483 槽目标中 216 个是定义符号起点（余为 thunk/内部目标，此数只作健全性、不作 ABI 证明）。
+- 内核面符号齐：PE_current_console/PE_parse_boot_argn/PE_initialize_console/vc_progress_set/flush_dcache64/mach_continuous_time/OSKextLoadKextWithIdentifier/kernel_thread_start 及 IOUserClient::sendAsyncResult64WithOptions（源码 :424 asm 标签）均定义。
+- 差集（collection 没有、须我方供）：①OriginalLegacyFramebufferABI.h——由 sheng build-gop-legacy-display-27.py（22be00b1…）按 fixture 生成（vtable 多样性名、请求偏移、NATIVE_LEGACY_MACOS=1），该脚本明写只支持 iPadOS27 24A446 与 macOS 26C5035r；②native_legacy_* 观测/守卫/gpu_offer/prepare_scanout 等约 20 个胶水符号（sheng LegacyDisplayProbe.cpp 内，与约 20 个 sheng 专属 probe 调用缠在同一 late_probe 里，须剥离）；③surface_allocation/default_surface_create（构建脚本内嵌生成件 :348-377）；④provider nub＋启动挂钩＋boot-arg 串。Adreno/DPU weak 符号可缺席。
+
+== 4. 风险与未证 ==
+- fixture 的 kernelcache_sha256=d1003b51… ≠ 本机 collection 52d6e3af…（打包/滑移不同）；地址 20/20 对上是强证据，但 483 槽多样性、请求/显示字段偏移（request surfaces=3336 等）未逐项对本机二进制复核——施工前必须用 gen-board-abi.py 口径对 52d6e3af… 重生或逐项验 fixture，不许盲用。ABI 是私有类二进制绑定，collection 一换版全废。
+- sheng 的 macOS 运行叙述（源码注释 run40/41、WindowServer 行为、dot-pitch 294=sheng 12.4 寸 3048×2032）只是他机注释证据；yudi dot-pitch 不借值（无则不发布物理尺寸，源码 :2160-2165 可缺省，但默认缩放可能非 2x）。/arm-io 路径在 yudi ADT 是否存在未核。CPU 全屏拷贝 2880×1800×4≈20.7MB/帧进 device memory，sheng 注释称 143-285ms/swap 量级——首版「稳定进桌面」或可、流畅不预判。
+- 真机前置不变：GOP 存在/BGR 格式/ABL 已点亮/FB 写上屏/背光保持（§1 探针项）。本件不解启动层首缺。
+
+== 施工件建议（供父代理裁定，本轮未做）==
+D1a fixture 复核件：对 52d6e3af… 重生/逐项验 legacy-display ABI（槽/多样性/偏移/bindings），差异表落盘。D1b 显示单线剥离件：从 build-gop-legacy-display-27.py（还缠 Ethernet/AES 等）与 LegacyDisplayProbe.cpp 剥出 CPU-only 显示配方＋yudi nub（无 dot-pitch、无 GPU/DPU/touch），隔离试编另批。D2/D3/D4 按 §1 原账。
+
+证据锚点（SHA-256）
+- NativeLegacyDisplay.cpp 59b4473102808d2ccf8e946d35e813e251f94c0de42fba6de97859c4b9641643（2315 行 143,034 B）
+- NativeMobileDisplay.cpp 0261d0d22ffafaf88dfb74714e479040e1601fbca15dae3ddefea183c1a050ff（140 行）；NativeGOPPresenter.cpp 6260912583decf8c4374085c5021cffa2f59898fd5c2873d75871196839dab66；OriginalMobileFramebufferABI.h 676e9c956683a91bf8224901cf4c94db5f0e36826b3de5c870bd54b9bab179f9；NativeGOPWire.h 6e28d74dbf9c4a3df7fcf497e308830b45a7e7fa5d316be13e8af35324d3d3ec；README.md d38a97305e0338d1de008cdbbedc587537c29722367ea848ae6ceaec9c97c845
+- 头文件：NativeGpuTrace.h 7636d053…、NativeHalfCodes.h a7271b43…、NativeLatchSchedule.h e3a96f49…、NativeLegacyRequest.h 81e89e1f…、NativeScanReturn.h 72a92598…、NativeSnapshotPin.h a0c682bd…、NativeTimedPresent.h e6483d6d…
+- collection 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f；k2 2646c8a6…；fixture 8a11d93ae977953938294f66f2b5c0d9ad3036f4ed0a1b3bced00fc32b023880；build-27.py 22be00b11345851b38fee4dfcbb2576d55a16737f8c7ca666553fbefbef1931e；LegacyDisplayProbe.cpp ace25719d26936ea829fa99806c86506b264f186d357faa034c1e32ba0e060a8
+- 本轮产物：d1_symbols.py aac095e59b02ec2e192daa4f5e14a37e06eb4ed5701188f486e857e0783881a9；d1-collection-symbols.txt 02851947fe502f5c705a2033794cd01f27f75abac3f3ebc449ace80e24e60c65
+实际命令：git clone --no-checkout＋detached checkout 钉版（hooksPath=/dev/null）；纯文本 grep/sed/read；sha256sum；python3 d1_symbols.py 及绑定地址比对（只读 collection，未抽取未上传）。未运行仓内脚本/构建/测试，未改锁定树，未发 PR/STATUS，未碰 Pad。DO NOT BOOT、可刷 0/1 不变。

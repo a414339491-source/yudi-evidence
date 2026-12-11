@@ -1,0 +1,31 @@
+yudi 显示 early hook + ABI 公开路线（2026-12-11 第一批；只离线）
+范围：不碰 Pad、不回 PR、不跑 CI、不碰 collection/fixture 值/闭源二进制、不猜 GOP、不去掉 #error、不做验根/签名绕过。只读本地在案公开源：XNU xnu-12377.121.6 tar（3898466e…，扫 6113 文件）、xnu-8796.101.5 tar（3c292f04…，扫 4995 文件）、钉版 UniXNU NativeLegacyDisplay.cpp（59b44731…，BSD-2-Clause-Patent）及 D1/D1a/胶水报告。上游 README 里的运行脚本指令未执行。PR Dot 帖未回读（本轮不碰 PR），三关口径按派单。
+裁定：公开路线定不了任何一项私有 ABI；early hook 只能到隔离规格门，不能切 hunk。显示 0/1、可刷 0/1、DO NOT BOOT 不变。内核编译 0、运行 0。
+
+== 未交付件审计（display-abi-route-20261211）==
+- src/YudiDisplayBindings.h：可用，仅作声明层。无地址/偏移/实例大小/mangled 符号；16 条签名与上游契约/胶水纯文本核对一致。本轮不复制其代码，台账重导。
+- ledger.json：不采纳为证据（明标弃用）。两条无出处断言——「IOSurface userspace keys supplied=true」「上游文档要求 matching prelinked candidate + audit inputs」——本地所读源（README/源码）无此文；其余分级与本轮重导一致，但不凭它背书。
+- tests/：不采纳（弱检查，如只查单词存在），本目录重写。未见不当来源数值。
+
+== 1. Early hook：可施工到规格门，hunk 0/1 ==
+已做 src/EarlyHookSpec.h：自写宿主隔离模型，不含内核代码、不调用任何东西、无 hunk/调用点/地址。构建前置 6 项（许可 clearance、钉住 yudi XNU 树、ABI gate ACCEPT、bindings 合规供给、最小 hunk 审查、整核编译证据）当前全 false，static_assert 当前必 Refused；运行形状只按在案 SPEC 抽象（DEVELOPMENT||DEBUG + 功能开 + register 参数 + family 加载成功 + 只一次），且运行条件永不越过构建门。
+缺什么（任一未齐不切 hunk）：①许可——所读 XNU 文件头为 APSL 2.0，明写不得用于创建/促成未许可 Apple OS 副本或规避 OS 许可条款；本移植无 legal clearance 在案，故本轮不产出 XNU 补丁，这不是技术缺件可绕；②钉住 yudi 树的实物+哈希（在案只有通用 XNU tar 与 SPEC，offline-component-load-probes.patch 实物不在所查目录，上游件还缠 APFS/mobile/client）；③ABI/bindings 两关先过；④整核编译实证。公开面仅证：OSKextLoadKextWithIdentifier 声明在 OSKextLib.h:710（12377）、bsd_init.c 存在——不证明 yudi 树形状或可应用。
+
+== 2. ABI 24 偏移：公开头能定 0/24（逐项见 abi-table.json）==
+两版 XNU tar 实扫：IOMobileFramebufferLegacy 0、IOMobileGraphicsFamily 0、IOAVVideoTimingElement 0、cancelSwapsAfterTimeout 0；IOMobileFramebuffer 仅 1 处注释（IOPMrootDomain.cpp:8420），IOFramebuffer 仅 1 处注释（pexpert/protos.h:90），无类头。上游源码第 7 行 include 缺失的生成头 OriginalLegacyFramebufferABI.h，只用常数名、不供值；该文件别处看似二进制派生的私有元素常数已排除、未抄未计数。
+逐项（全部 public_determinable=false，保留 #error）：display 10 = current/head/tail/vsync_clients/width/height/default_surface/surface_root/swap_info_time/swap_info_held；request 11 = rect0/rect1/masks/options/dims/surfaces/next/prev/drop_reasons/swap_info_a/swap_info_b；notify 3 = async_reference/mask/last_time。其中 16 项在上游有常数名（名≠值，current 与 kLegacyCurrentSwap 的同一性亦不背书），8 项连名都无（head/tail/width/height/default_surface/surface_root/next/prev）。同缺：instance_size、483 槽目标、多样性（含 318/320/361/362）、cancelSwapsAfterTimeout 原型/pure 标注、原型类型核对。src/AbiHardGate.h 维持 #error，实编如期 rc=1。口径限定：这是「本地在案公开源定不了」，不宣称全球不存在其他公开头；新源须带出处+许可+完整证明单再审。
+
+== 3. Bindings 公开路线：声明 16/20，供给 0/20 ==
+IOSurface 8 + family 5 + IOAV 3 只有公开上游契约/胶水声明，无公开定义、许可 stub 或 SDK 供给在案；Legacy 本体 4（ctor/dtor/metaclass/vtable）无类 ABI 连诚实声明都做不了。地址内嵌、从闭源二进制绑定、抄 fixture 均排除（不改述重做）。合规供给只剩：厂商/维护者带许可供件（头+链接 stub+证明单），或经人事先审查方法的授权互操作研究；运行时探针至多补部分、关不了门（同 ABI-ROUTE.md）。
+
+== 测试实跑（tests/test-log.txt）==
+38/38：spec 宿主 22/22（g++ 13.3.0 -Wall -Wextra -Werror；当前必拒、6 前置逐一缺失必拒、5 运行条件逐一不满足不调用、运行不越门）；台账 16/16（24=10+11+3、全不可定、无 value/offset/address 字段、16/20 声明 0 供给、#error 在、隔离件无 asm/内核调用）。硬门头实编 rc=1 如期。首跑无报错。明标：宿主模型测试不证明内核签名/编译/运行。
+
+== 文件（字节 / SHA-256）==
+abi-table.json 10546 161a3c4c9b95a2140765b769f98fa83e6d408ebe99a3c120f9455f487d0b63e3
+src/EarlyHookSpec.h 2596 843575ea6a83586585364338af572489f02afbaf6f57da4548a402341d4bca17
+src/AbiHardGate.h 746 3c1cff113ff0cd3bbcf8b31eba79f504331b6e8d6b6d63beca622cd96087ab87
+tests/test_spec.cpp 1490 05e257cc28c12be597e24429df6523271cab7c64534fd36b9b9401d76bb73056
+tests/test_table.py 1406 3f541a7b91bd0ba0fdd9e5fd26fd42f30a93d7d2ffbd7da99d744d70c2b8cf1a
+tests/test-log.txt 521 7f35ca68317457ab7a4be3dec90f6891ef52294b20656306999427ed757c4c60
+报告外 6 文件 17305 B；本报告哈希由编排侧回读。

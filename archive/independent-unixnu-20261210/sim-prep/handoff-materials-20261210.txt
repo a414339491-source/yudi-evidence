@@ -1,0 +1,37 @@
+yudi UniXNU → DarwinBoot 交接缺件与日志判据（2026-12-10，Dot 帖 7591902177）
+
+结论
+- 只列清单：未扩大运行范围、不用真实载荷、不重复跑配置行为 2/2、不构建、不碰 Pad。交接验证缺件 5 组（其中实体可备 4、范围放行 1）；日志判据 12 条（成功链 6、失败/止点 6），均标来源。可刷 0/1，DO NOT BOOT。
+
+对象分账
+- 新编 UniXNU.efi 108,544 B（0a4a17d5…，本机在位）：配置行为 2/2 已测，无驱动/xnu 条目。
+- core DarwinBoot.efi 48,128 B（9626c588…，本机在位，独立构建）：从未运行，协议注册 0 实证。当前 macOS 优先审查候选，未批准切换。
+- DarwinBoot24（32,256 B 6336e05d… 在案）：旧租机 loader-probe 实跑过交接（合成载荷，设计止点 Compromised Data）；iPadOS/Darwin 24 目标，证据不折抵 core。
+- 工具在位：本机 QEMU 8.2.2+AAVMF+mtools/dosfstools（sim-run 已用）。
+
+缺件 5 组
+1 core 版合成配置：unixnu.toml 须 [[driver]] DarwinBoot.efi + type=xnu 条目（path/initrd/args）；旧 stage-pos 配置写 DarwinBoot24.efi，不能原样用。args 须 ASCII <=1023（core DarwinBoot.c:1019-1026），不得带 kext/FDT（KextCount!=0 或 DeviceTree 非空直接 Unsupported，:1010-1013）。
+2 合成载荷实体：kernel.macho+kernel.macho.adt+scratch-data.img 本机无实体（find 0 件），仅 loader-probe/scripts/gen_payloads.py 在。旧设计：Mach-O BRK 内核、ADT 故意无 memory-map 占位、8192 B dense ramdisk。core 兼容性文本核：dense ramdisk 过 RamdiskLayout（非 DBRDISK1 即 TRUE，PackedRamdisk.h:20）；ramdisk 非空但 ADT 无 RAMDisk 占位 → EFI_COMPROMISED_DATA（DarwinBoot.c:1078-1081），与旧设计止点同形，但 core ParseKernel 是否接受该合成 Mach-O 未实测，须生成后先静态对门。
+3 GPT+FAT 镜像：含 BOOTAA64（新编件）+DarwinBoot.efi+配置+Payloads 的镜像未制；正/反样例集（齐件/缺 kernel/缺 adt/缺 initrd）未定版。
+4 止点裁定：设计拒绝（Compromised Data 回菜单）为安全止点；若要到 inputs validated，core 会 ExitBootServices 并跳合成入口（BRK），属扩大范围，须单独定。EL 门：core 要求 CurrentEL=EL1（:1010），AAVMF virt 实际 EL 未实测。
+5 运行放行：Dot 本单明定仅列清单；实际模拟须另行放行。
+
+日志判据 12 条（来源：S=锁定源码 core f383c9fa，R=旧 loader-probe 实跑 DarwinBoot24，N=新编 sim-run 实跑）
+成功链：
+1 UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml；1 drivers（N 同形）
+2 DARWINBOOT: loader v2 installed EL1（S DarwinBoot.c:1480；R 旧版为 DARWINBOOT24: Darwin 24 loader installed EL1，前缀不同可分辨）
+3 UNIXNU: driver \EFI\UniXNU\DarwinBoot.efi (config): started（R 同形）
+4 UNIXNU: xnu: handing off 0 staged kext(s) to loader（S Boot.c:92；R 实见）
+5 DARWINBOOT: boot refused: Compromised Data; firmware retained（S :1449，设计止点=交接成立且被一致性门拒）
+6 UNIXNU: menu: entry 0 returned Compromised Data（R 实见；回菜单证明固件保留）
+失败/止点：
+7 xnu: no loader protocol installed（S Boot.c:60，驱动未注册）
+8 xnu: unsupported loader revision or missing Boot callback（S :67）
+9 DARWINBOOT: unsupported inputs or exception level; firmware retained（S :1012，EL/kext/FDT 门）
+10 DARWINBOOT: ramdisk layout rejected / boot args rejected（S :1016/:1023）
+11 entry 0 returned Not Found（R 缺 kernel/adt 实见）；boot: cannot read initrd … Not Found（R 缺 initrd 实见，交接前止）
+12 DARWINBOOT: inputs validated; exiting boot services（S :1346；本轮设计下不应出现，出现即超止点）
+
+尚未验证
+- core 协议注册、EL、ParseKernel 对合成件、交接全未运行。集成 0/4、可刷 0/1。
+是否需要启帆批准：实际模拟运行须另行放行。

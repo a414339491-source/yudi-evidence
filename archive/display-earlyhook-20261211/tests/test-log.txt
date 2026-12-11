@@ -1,0 +1,9 @@
+early-hook spec host tests 22/22
+spec rc=0
+abi table tests 16/16
+table rc=0
+In file included from /tmp/gate.cpp:1:
+./src/AbiHardGate.h:11:2: error: #error "yudi display ABI: public sources determine 0/24 offsets; instance_size, diversity and slot targets also unsupplied -- refusing to build"
+   11 | #error "yudi display ABI: public sources determine 0/24 offsets; instance_size, diversity and slot targets also unsupplied -- refusing to build"
+gate compile rc=1 (1 expected)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0

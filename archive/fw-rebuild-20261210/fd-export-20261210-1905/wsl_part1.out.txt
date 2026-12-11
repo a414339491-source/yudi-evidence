@@ -1,0 +1,72 @@
+[cwd] /root/fwbuild/edk2-msm
+$ stat -c '%s %n' /root/fwbuild/edk2-msm/workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+[stdout]
+33554432 /root/fwbuild/edk2-msm/workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+[stderr]
+[exit code] 0
+
+[cwd] /root/fwbuild/edk2-msm
+$ sha256sum /root/fwbuild/edk2-msm/workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+[stdout]
+dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31  /root/fwbuild/edk2-msm/workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+[stderr]
+[exit code] 0
+
+[cwd] /root/fwbuild/edk2-msm
+$ ls -ld .git
+[stdout]
+[stderr]
+ls: cannot access '.git': No such file or directory
+[exit code] 2
+
+[cwd] /root/fwbuild/edk2-msm
+$ git rev-parse HEAD
+[stdout]
+[stderr]
+fatal: not a git repository (or any of the parent directories): .git
+[exit code] 128
+
+[cwd] /root/fwbuild/edk2-msm
+$ git status --short
+[stdout]
+[stderr]
+fatal: not a git repository (or any of the parent directories): .git
+[exit code] 128
+
+[cwd] /root/fwbuild/edk2-msm/Common/edk2
+$ ls -ld .git
+[stdout]
+[stderr]
+ls: cannot access '.git': No such file or directory
+[exit code] 2
+
+[cwd] /root/fwbuild/edk2-msm/Common/edk2
+$ git rev-parse HEAD
+[stdout]
+[stderr]
+fatal: not a git repository (or any of the parent directories): .git
+[exit code] 128
+
+[cwd] /root/fwbuild/edk2-msm/Common/edk2
+$ git status --short
+[stdout]
+[stderr]
+fatal: not a git repository (or any of the parent directories): .git
+[exit code] 128
+
+[cwd] /root/fwbuild/edk2-msm
+$ sha256sum /root/fwbuild/fv-enumeration.txt workspace/Build/yudi/RELEASE_CLANG38/FV/Guid.xref
+[stdout]
+766ae4916f6c967e560a3ecc7ab106ff1920fc650e07ba139c2de4076fefeaa1  /root/fwbuild/fv-enumeration.txt
+3bfb0072105e898b1d3e286a81ec29407d13b217563fd2b681c3f[REDACTED]  workspace/Build/yudi/RELEASE_CLANG38/FV/Guid.xref
+[stderr]
+[exit code] 0
+
+[cwd] /root/fwbuild/edk2-msm
+$ stat -c '%s %n' /root/fwbuild/fv-enumeration.txt workspace/Build/yudi/RELEASE_CLANG38/FV/Guid.xref
+[stdout]
+4864 /root/fwbuild/fv-enumeration.txt
+20539 workspace/Build/yudi/RELEASE_CLANG38/FV/Guid.xref
+[stderr]
+[exit code] 0
+

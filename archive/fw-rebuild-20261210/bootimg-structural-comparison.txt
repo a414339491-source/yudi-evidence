@@ -1,0 +1,16 @@
+[OLD FirstBoot package] /mnt/c[REDACTED_PATH]
+  total=6731776 header_version=1 page_size=2048 os_version=0x1a000158 kernel_size=6727396 ramdisk_size=1 second_size=0
+  gzip_stream len=5668780 sha256=ee98d80e4d58bf55755ff2fe17140f0f1937bc1b2ac82a814099b261c1c7727c
+  dtb_tail len=1058616 magic=d00dfeed sha256=4a3938b5865e8375c8bb77b32359072df27be98a0223a945999ce7650563cbd5
+  bootshim_segment len=144 sha256=f001156e6411312411bdbc06c7a93b66d41570665d4e8233340cdcc8ebb97fa1
+  fd_segment len=33554432 sha256=47af6585f10150c749aeb6c6a82dfb74bd13948f4dd5ad25ac5a8433f4f40a22
+[NEW this build] /root/fwbuild/edk2-msm/boot-yudi.img
+  total=6731776 header_version=1 page_size=2048 os_version=0x1a000158 kernel_size=6726965 ramdisk_size=1 second_size=0
+  gzip_stream len=5668349 sha256=d49574ee3687e66ee5f10c7e06a9bedaac3b71070990fdf98c80e164c5138da3
+  dtb_tail len=1058616 magic=d00dfeed sha256=4a3938b5865e8375c8bb77b32359072df27be98a0223a945999ce7650563cbd5
+  bootshim_segment len=144 sha256=f001156e6411312411bdbc06c7a93b66d41570665d4e8233340cdcc8ebb97fa1
+  fd_segment len=33554432 sha256=dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31
+reference: source FdtBlob_compat/yudi.dtb sha256=4a3938b5865e8375c8bb77b32359072df27be98a0223a945999ce7650563cbd5
+reference: this build BootShim.bin sha256=f001156e6411312411bdbc06c7a93b66d41570665d4e8233340cdcc8ebb97fa1
+reference: this build SM8475_UEFI.fd sha256=dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31
+FD byte-diff: 5599254 of 33554432 bytes differ (16.69%), 48 regions (gap<=64 merged); layout identical (single top FV at 0x0, same sizes).

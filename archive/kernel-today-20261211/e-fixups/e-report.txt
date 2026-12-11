@@ -1,0 +1,50 @@
+yudi 今日内核攻坚 E 线：新原生内核 chained fixups 墙（2026-12-11）
+实验账 DO NOT BOOT 真机，可刷 0/1；不碰 Pad，未改冻结脚本/正式配置/旧 ESP/STATUS.md，未上传载荷，未打印种子/身份值，未 zip。
+
+结论
+- 根因定案：不是 DarwinBoot 漏做，也不是配置问题，是载荷形态错配。ESP 新原生件（24,924,728 B，SHA-256 c438a9af7910385483079aaac50a0ff3f435074f171cf6bd333af4f4c707b2d9）是按 XNU_KERNEL_CHAINED_FIXUPS=1 链接的「fileset/collection 输入件」，却被当独立 MH_EXECUTE 直接交接。独立形态下 XNU arm_init 走 __TEXT,__thread_starts 路径，而本件该节大小为 0，于是没有任何 rebase/签名发生，首个未应用链指针在 _static_if_init+0x40 触发 Data Abort（A 线 run2：ESR 0x96000004，FAR 0x20000000196230，表内原始值 0x20000000196229）。
+- 本线未制实验载荷、未新跑 QEMU：任务给的实做条件（源码显示加载器应在内存中 rebase/fixup）不成立——锁定源码明确相反，见下。文件层预应用也复现不了入口后由 XNU 完成的指针签名（rebase and sign），做出来只会是未签名的假载荷，等于绕开正常签名路径，不做。到达层级仍以 A 线 run1/run2 为准：inputs validated → XNU 已进（MMU/异常向量）→ _static_if_init 首异常；未到 msgbuf 首行。
+
+谁本应应用 fixups（锁定源码实据）
+1. 加载器不做，且明文声明不做：
+   - drivers/DarwinBoot/README.md：「The Mach-O parser accepts arm64 and arm64e MH_EXECUTE kernels... XNU initializes pointer authentication and applies its own chained fixups.」
+   - DarwinBoot.c:208-209（ParseKernel 前注释）：「Fileset segment offsets are absolute in the collection. XNU rebases and signs its own fixup chains after entry; firmware only copies root mappings.」
+   - 代码实体一致：ParseKernelHeader（C:134-206）只认 LC_SEGMENT_64(0x19) 与 LC_UNIXTHREAD(5)，其余 LC（含 0x80000034 chained fixups）一律跳过；交接段（C:1206-1210）只 ZeroMem + 逐段 CopyMem。drivers/ 与 package/ 全树 grep fixup|chained|rebase，除上两处注释/README 外零实现命中。
+2. XNU 做，但按载荷形态分两条路（patches/xnu-12377/arm64e-threaded-starts.patch，锁定 core 内）：
+   - XNU_KERNEL_CHAINED_FIXUPS=1：-Wl,-add_split_seg_info -Wl,-kernel，产出带 LC_DYLD_CHAINED_FIXUPS + split-segment 记录的件。
+   - 否则（独立件）：注释明文「A standalone arm64e MH_EXECUTE boots without a kernel collection builder: arm_init rebases and signs __TEXT,__thread_starts, which only ld-classic emits」，改用 ld-classic + -Wl,-threaded_starts_section。
+   即：独立 MH_EXECUTE 的自应用入口是 __thread_starts，不是 LC_DYLD_CHAINED_FIXUPS；chained 链是 collection 形态下由 XNU 在入口后处理的（DarwinBoot.c:208-209；旧 collection A 线深跑到 AMFI/Sandbox 为实证对照）。
+3. 上游预期形态（scripts/build-xnu-4k-baseline.sh:162-165）：「A fileset boot replaces com.apple.kernel inside a kernel collection: the native executable must carry chained fixups and split-segment records.」默认 XNU_KERNEL_CHAINED_FIXUPS=0；=1 只为 fileset 启动服务。
+4. yudi 现行配置正是 fileset 路线：three-lines-20261210/kernel/board-candidate/configs/yudi_macos_defconfig:11 CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y（v8 build form、v9 candidate 同）。故新原生件从设计上就不是独立可启动件，是等着进 collection builder 的中间件。
+
+内核实体核对（本线只读解析，c438a9af…）
+- MH_EXECUTE(2)，arm64e subtype 0xc0000002，27 LC，flags 0x218001。
+- LC#18 = 0x80000034 LC_DYLD_CHAINED_FIXUPS，off 14,778,368 (0xe18000)，size 1,392；头 version 0、starts_offset 32、imports_count 0；18 段中 5 段有链（段索引 1/4/6/7/8 = __DATA_CONST/__LASTDATA_CONST/__KLDDATA/__DATA/__BOOTDATA），page_size 4096、pointer_format 7（内核链格式）全一致。
+- LC#25 = 0x1e LC_SEGMENT_SPLIT_INFO，off 14,779,760，size 1,492,856——与 =1 路线的 -add_split_seg_info 恰好对应。
+- __TEXT,__thread_starts 存在但 size 0（VA 0xfffffff007196948，fileoff 0x192948）——独立路径的自应用表是空的，这就是墙的实体。
+- 符号表有 _arm_init、_arm_slide_rebase_and_sign_image 描述符、_kernel_collection_adjust_mh_addrs、_fixupPageAuth64/_fixupPage64/_rebase_chain：处理代码在内核里，缺的是独立形态该喂给它的表，不是缺代码。
+- 预链接段全零（__PRELINK_TEXT/__PRELINK_INFO/__PRELINK_DATA/__PLK_* size 0）：无 kext 闭包，与 B 线 R6 一致。
+
+为什么不实做预应用/不改 DarwinBoot
+- 源码依据与任务假设相反：加载器被明文设计为只拷贝，rebase+签名归 XNU 入口后。在实验副本文件层预应用链只能写未签名指针，复现不了「rebases and signs」；arm64e 认证指针随后仍会故障，或被迫连认证一起剥——后者就是动签名路径，红线内不做。
+- 给 DarwinBoot 加 fixup 应用 = 改上游源码重编，且与上游明文设计相悖；按任务口径停下报告，不自行重编。也不建议：上游已有两条正路（见下），不需要第三条。
+
+下一改法（两条上游正路，择一；均不在本机可办）
+A. 正路一（与 yudi 现行配置一致，优先）：把 c438a9af… 经 collection builder 做成同代 MH_FILESET（即新同次 collection 443b94ed… 那条线，本机无实体、租机未回存），再用 A 线 harness 同口径 QEMU 实跑（cntfrq=1000000、msgbuf 判活）。预期至少复现旧 collection 深度（Darwin 25.5.0 → AMFI/Sandbox），再看 machine_lockdown granular assert 是否随新代次变化。卡点只在实体回收/重制，不在方法。
+B. 正路二（独立诊断件，需 Mac 工具链重链）：另开实验 defconfig，XNU_KERNEL_CHAINED_FIXUPS=0，走 ld-classic + -threaded_starts_section 重链同一 XNU；验收门先查实体再跑：__thread_starts 非零、无 0x80000034/0x1e（或至少 thread_starts 非零），然后 DarwinBoot 原样交接，arm_init 自行 rebase+签名。注意这只验证「新内核本体能独立进」，不替代 fileset 正式路线；正式配置不改，实验件单独分账。
+两条都不需要改 DarwinBoot/UniXNU 一行。
+
+原生件无 kext collection 的预期墙（B 路线越过 fixups 后，按序；预期非实证）
+1. 平台/中断：ADT 只有 /arm-io/intc arm,gic-v3，旧 collection 已实见 pe_arm_map_interrupt_controller failed（非致命当场），独立件同墙且无 kext 侧补救。
+2. IOKit 闭包缺失：无 prelink kext（存储/APFS/平台驱动等），OSKext/平台匹配后段大概率停在无驱动或缺组件；corecrypto 等源码内置件可能先过（旧件 FIPS 全过仅作参照，不保证独立件同）。
+3. 根设备：无 UFS、.dbr 只是 Data 种子，vfs_mountroot 无根可挂（B 线 §4 排序③）；真挂上才轮到验根链接桩（④）。不放宽签名/AMFI/验根。
+故 B 路线的可达判据应定在 msgbuf 首行/panic 可识别，不要把挂根算进去。
+
+原始证据
+$ read a-report.txt / b-report.txt [exit0]
+$ grep -rniE 'fixup|chained|rebase' core/drivers core/package → 仅 DarwinBoot.c:208-209 + README.md:7 [exit0]
+$ sed DarwinBoot.c 130-300 / 1190-1265；cat arm64e-threaded-starts.patch；sed build-xnu-4k-baseline.sh 140-190 [exit0]
+$ python3 只读解析 kernel.macho：24,924,728 B c438a9af…、27 LC、0x80000034 off14778368 size1392 fmt7、0x1e size1492856、__thread_starts size0、符号命中如上 [exit0]
+$ grep CONFIG_XNU_KERNEL_CHAINED_FIXUPS yudi_macos_defconfig → =y [exit0]
+未运行 QEMU（无新载荷可跑；A 线 run2 证据已足定案）、未执行 a-media 脚本、未改任何冻结件/正式配置。
+DO NOT BOOT（真机）保留，可刷 0/1。

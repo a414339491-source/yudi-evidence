@@ -1,0 +1,16 @@
+EXPERIMENT 8cpu bytes=15524 sha256=5bb330a953d81735d319f733f2f429ec0fc35c7488a5bfe037de51b97811faba
+cpus [('cpu0', 0, b'running\x00', '0x45', 19200000), ('cpu1', 1, b'waiting\x00', '0x45', 19200000), ('cpu2', 2, b'waiting\x00', '0x45', 19200000), ('cpu3', 3, b'waiting\x00', '0x45', 19200000), ('cpu4', 4, b'waiting\x00', '0x50', 19200000), ('cpu5', 5, b'waiting\x00', '0x50', 19200000), ('cpu6', 6, b'waiting\x00', '0x50', 19200000), ('cpu7', 7, b'waiting\x00', '0x50', 19200000)]
+psci b'hvc\x00'
+diff:
+  /arm-io prop ranges: 24B -> 24B
+  /arm-io/intc prop redistributor-stride: 8B -> 8B
+  /arm-io/intc prop reg: 32B -> 32B
+  /chosen prop kernel-ctrr-to-be-enabled: 0B -> 4B
+  /cpus/cpu1 prop reg: 4B -> 4B
+  /cpus/cpu2 prop reg: 4B -> 4B
+  /cpus/cpu3 prop reg: 4B -> 4B
+  /cpus/cpu4 prop reg: 4B -> 4B
+  /cpus/cpu5 prop reg: 4B -> 4B
+  /cpus/cpu6 prop reg: 4B -> 4B
+  /cpus/cpu7 prop reg: 4B -> 4B
+  /psci prop method: 4B -> 4B

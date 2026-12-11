@@ -1,0 +1,880 @@
+
+== 0xfffffff00bb8bb90 _arm_vm_init+0xdd8
+0xfffffff00bb8bb90 90fe1309 adrp x9, 0xfffffff007deb000
+0xfffffff00bb8bb94 f940292a ldr64 x10, [x9,#0x50] ; 0xfffffff007deb050 _segSizeKCDATA+0x0
+0xfffffff00bb8bb98 f0fe1269 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8bb9c f9436129 ldr64 x9, [x9,#0x6c0] ; 0xfffffff007dda6c0 _segPRELINKDATAB+0x0
+0xfffffff00bb8bba0 cb090149 alucb x9, x10, x9 sh0/0 n=0
+0xfffffff00bb8bba4 8b080128 alu8b x8, x9, x8 sh0/0 n=0
+0xfffffff00bb8bba8 f0fe1269 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8bbac f9036528 str64 x8, [x9,#0x6c8] ; 0xfffffff007dda6c8 _segSizePRELINKDATA+0x0
+0xfffffff00bb8bbb0 140003d2 b 0xfffffff00bb8caf8
+0xfffffff00bb8bbb4 f0fdb301 adrp x1, 0xfffffff0071ee000
+0xfffffff00bb8bbb8 91232c21 add x1, x1, #0x8cb ; =0xfffffff0071ee8cb _sched_hygiene_debug_available+0x8ef '__PRELINK_TEXT'
+0xfffffff00bb8bbbc f0fe1262 adrp x2, 0xfffffff007dda000
+0xfffffff00bb8bbc0 9116a042 add x2, x2, #0x5a8 ; =0xfffffff007dda5a8 _segSizePRELINKTEXT+0x0
+0xfffffff00bb8bbc4 aa1503e0 mov/orr x0, x31, x21 shift0
+0xfffffff00bb8bbc8 9414df7d bl 0xfffffff00c0c39bc _getsegdatafromheader+0x0
+0xfffffff00bb8bbcc f902da60 str64 x0, [x19,#0x5b0]
+0xfffffff00bb8bbd0 140003d0 b 0xfffffff00bb8cb10
+0xfffffff00bb8bbd4 f0fdb521 adrp x1, 0xfffffff007232000
+0xfffffff00bb8bbd8 913a5021 add x1, x1, #0xe94 ; =0xfffffff007232e94 ___block_descriptor_tmp+0x144 '__PRELINK_INFO'
+0xfffffff00bb8bbdc f0fe1262 adrp x2, 0xfffffff007dda000
+0xfffffff00bb8bbe0 911b6042 add x2, x2, #0x6d8 ; =0xfffffff007dda6d8 _segSizePRELINKINFO+0x0
+0xfffffff00bb8bbe4 aa1503e0 mov/orr x0, x31, x21 shift0
+0xfffffff00bb8bbe8 9414df75 bl 0xfffffff00c0c39bc _getsegdatafromheader+0x0
+0xfffffff00bb8bbec f0fe1268 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8bbf0 f9036900 str64 x0, [x8,#0x6d0] ; 0xfffffff007dda6d0 _segPRELINKINFOB+0x0
+0xfffffff00bb8bbf4 f0fdb521 adrp x1, 0xfffffff007232000
+0xfffffff00bb8bbf8 91296421 add x1, x1, #0xa59 ; =0xfffffff007232a59 __ZZN42TestIOUserClient2022EntitlementsUserClient14externalMethodEjP31IOExternalMethodArgumentsOpaqueE13dispatchArray+0x11c9 '__LINKEDIT'
+0xfffffff00bb8bbfc f0fe1262 adrp x2, 0xfffffff007dda000
+0xfffffff00bb8bc00 9115a042 add x2, x2, #0x568 ; =0xfffffff007dda568 _segSizeLINK+0x0
+0xfffffff00bb8bc04 aa1503e0 mov/orr x0, x31, x21 shift0
+0xfffffff00bb8bc08 9414df6d bl 0xfffffff00c0c39bc _getsegdatafromheader+0x0
+0xfffffff00bb8bc0c f0fe1268 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8bc10 f902b100 str64 x0, [x8,#0x560] ; 0xfffffff007dda560 _segLINKB+0x0
+0xfffffff00bb8bc14 90fdb540 adrp x0, 0xfffffff007233000
+0xfffffff00bb8bc18 91048400 add x0, x0, #0x121 ; =0xfffffff007233121 ___block_descriptor_tmp+0x3d1 'use_contiguous_hint'
+0xfffffff00bb8bc1c f0fe1261 adrp x1, 0xfffffff007dda000
+0xfffffff00bb8bc20 91008021 add x1, x1, #0x20 ; =0xfffffff007dda020 _use_contiguous_hint+0x0
+0xfffffff00bb8bc24 52800082 movz/n/k x2, #0x4 <<0 op2
+0xfffffff00bb8bc28 941980ec bl 0xfffffff00c1ebfd8 _PE_parse_boot_argn+0x0
+0xfffffff00bb8bc2c 140002fc b 0xfffffff00bb8c81c
+0xfffffff00bb8bc30 f0fe1279 adrp x25, 0xfffffff007dda000
+0xfffffff00bb8bc34 f9431f28 ldr64 x8, [x25,#0x638] ; 0xfffffff007dda638 _segSizePLKDATACONST+0x0
+0xfffffff00bb8bc38 f94326c9 ldr64 x9, [x22,#0x648]
+0xfffffff00bb8bc3c aa090108 mov/orr x8, x8, x9 shift0
+0xfffffff00bb8bc40 b4000048 cbz x8, 0xfffffff00bb8bc48
+0xfffffff00bb8bc44 1400031d b 0xfffffff00bb8c8b8
+0xfffffff00bb8bc48 aa1303f8 mov/orr x24, x31, x19 shift0
+0xfffffff00bb8bc4c f0fe1268 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8bc50 f942e108 ldr64 x8, [x8,#0x5c0] ; 0xfffffff007dda5c0 _segTEXTB+0x0
+0xfffffff00bb8bc54 f0fe1269 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8bc58 f942dd29 ldr64 x9, [x9,#0x5b8] ; 0xfffffff007dda5b8 _segSizeTEXT+0x0
+0xfffffff00bb8bc5c 8b080128 alu8b x8, x9, x8 sh0/0 n=0
+0xfffffff00bb8bc60 90fe1309 adrp x9, 0xfffffff007deb000
+0xfffffff00bb8bc64 f9003128 str64 x8, [x9,#0x60] ; 0xfffffff007deb060 _etext+0x0
+0xfffffff00bb8bc68 f0fe1268 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8bc6c f9433908 ldr64 x8, [x8,#0x670] ; 0xfffffff007dda670 _segDATAB+0x0
+0xfffffff00bb8bc70 90fe1309 adrp x9, 0xfffffff007deb000
+0xfffffff00bb8bc74 f9003528 str64 x8, [x9,#0x68] ; 0xfffffff007deb068 _sdata+0x0
+0xfffffff00bb8bc78 f0fe1269 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8bc7c f9433d29 ldr64 x9, [x9,#0x678] ; 0xfffffff007dda678 _segSizeDATA+0x0
+0xfffffff00bb8bc80 8b080128 alu8b x8, x9, x8 sh0/0 n=0
+0xfffffff00bb8bc84 90fe1309 adrp x9, 0xfffffff007deb000
+0xfffffff00bb8bc88 f9003928 str64 x8, [x9,#0x70] ; 0xfffffff007deb070 _edata+0x0
+0xfffffff00bb8bc8c 90fe1308 adrp x8, 0xfffffff007deb000
+0xfffffff00bb8bc90 f9403d00 ldr64 x0, [x8,#0x78] ; 0xfffffff007deb078 _segHIGHESTKC+0x0
+0xfffffff00bb8bc94 b5000040 cbnz x0, 0xfffffff00bb8bc9c
+0xfffffff00bb8bc98 9414dec0 bl 0xfffffff00c0c3798 _getlastkerneladdr+0x0
+0xfffffff00bb8bc9c b9412368 ldr32 x8, [x27,#0x120]
+
+== 0xfffffff00bb8a534 _arm_vm_prot_init+0x0
+0xfffffff00bb8a534 d503237f 
+0xfffffff00bb8a538 d10243ff sub x31, x31, #0x90
+0xfffffff00bb8a53c a9036ffc paira9 x28,x27,[x31,#6*scale]
+0xfffffff00bb8a540 a90467fa paira9 x26,x25,[x31,#8*scale]
+0xfffffff00bb8a544 a9055ff8 paira9 x24,x23,[x31,#10*scale]
+0xfffffff00bb8a548 a90657f6 paira9 x22,x21,[x31,#12*scale]
+0xfffffff00bb8a54c a9074ff4 paira9 x20,x19,[x31,#14*scale]
+0xfffffff00bb8a550 a9087bfd paira9 x29,x30,[x31,#16*scale]
+0xfffffff00bb8a554 910203fd add x29, x31, #0x80
+0xfffffff00bb8a558 90fdb540 adrp x0, 0xfffffff007232000
+0xfffffff00bb8a55c 912e3000 add x0, x0, #0xb8c ; =0xfffffff007232b8c __ZZN42TestIOUserClient2022EntitlementsUserClient14externalMethodEjP31IOExternalMethodArgumentsOpaqueE13dispatchArray+0x12fc 'kc-segment-release'
+0xfffffff00bb8a560 90fe1281 adrp x1, 0xfffffff007dda000
+0xfffffff00bb8a564 91156021 add x1, x1, #0x558 ; =0xfffffff007dda558 _kc_segment_release+0x0
+0xfffffff00bb8a568 52800082 movz/n/k x2, #0x4 <<0 op2
+0xfffffff00bb8a56c 9419869b bl 0xfffffff00c1ebfd8 _PE_parse_boot_argn+0x0
+0xfffffff00bb8a570 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a574 92800009 movz/n/k x9, #0x0 <<0 op0
+0xfffffff00bb8a578 f902d109 str64 x9, [x8,#0x5a0] ; 0xfffffff007dda5a0 _segLOWESTTEXT+0x0
+0xfffffff00bb8a57c 90fe1296 adrp x22, 0xfffffff007dda000
+0xfffffff00bb8a580 f942d6c9 ldr64 x9, [x22,#0x5a8] ; 0xfffffff007dda5a8 _segSizePRELINKTEXT+0x0
+0xfffffff00bb8a584 90fe1295 adrp x21, 0xfffffff007dda000
+0xfffffff00bb8a588 b40000a9 cbz x9, 0xfffffff00bb8a59c
+0xfffffff00bb8a58c f942daa9 ldr64 x9, [x21,#0x5b0] ; 0xfffffff007dda5b0 _segPRELINKTEXTB+0x0
+0xfffffff00bb8a590 b100053f 
+0xfffffff00bb8a594 54000040 b.cond0 0xfffffff00bb8a59c
+0xfffffff00bb8a598 f902d109 str64 x9, [x8,#0x5a0] ; 0xfffffff007dda5a0 _segLOWESTTEXT+0x0
+0xfffffff00bb8a59c 140001a0 b 0xfffffff00bb8ac1c
+0xfffffff00bb8a5a0 90fe1294 adrp x20, 0xfffffff007dda000
+0xfffffff00bb8a5a4 f942e289 ldr64 x9, [x20,#0x5c0] ; 0xfffffff007dda5c0 _segTEXTB+0x0
+0xfffffff00bb8a5a8 f942d10a ldr64 x10, [x8,#0x5a0] ; 0xfffffff007dda5a0 _segLOWESTTEXT+0x0
+0xfffffff00bb8a5ac eb0a013f alueb x31, x9, x10 sh0/0 n=0
+0xfffffff00bb8a5b0 54000042 b.cond2 0xfffffff00bb8a5b8
+0xfffffff00bb8a5b4 f902d109 str64 x9, [x8,#0x5a0] ; 0xfffffff007dda5a0 _segLOWESTTEXT+0x0
+0xfffffff00bb8a5b8 1400019d b 0xfffffff00bb8ac2c
+0xfffffff00bb8a5bc f942d108 ldr64 x8, [x8,#0x5a0] ; 0xfffffff007dda5a0 _segLOWESTTEXT+0x0
+0xfffffff00bb8a5c0 90fe1298 adrp x24, 0xfffffff007dda000
+0xfffffff00bb8a5c4 f902e71f str64 x31, [x24,#0x5c8] ; 0xfffffff007dda5c8 _segEXTRADATA+0x0
+0xfffffff00bb8a5c8 90fe1299 adrp x25, 0xfffffff007dda000
+0xfffffff00bb8a5cc f902eb3f str64 x31, [x25,#0x5d0] ; 0xfffffff007dda5d0 _segSizeEXTRADATA+0x0
+0xfffffff00bb8a5d0 90fe129a adrp x26, 0xfffffff007dda000
+0xfffffff00bb8a5d4 f902ef5f str64 x31, [x26,#0x5d8] ; 0xfffffff007dda5d8 _segTRUSTCACHE+0x0
+0xfffffff00bb8a5d8 90fe129b adrp x27, 0xfffffff007dda000
+0xfffffff00bb8a5dc f902f37f str64 x31, [x27,#0x5e0] ; 0xfffffff007dda5e0 _segSizeTRUSTCACHE+0x0
+0xfffffff00bb8a5e0 90fe1293 adrp x19, 0xfffffff007dda000
+0xfffffff00bb8a5e4 f902f668 str64 x8, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a5e8 90fe1297 adrp x23, 0xfffffff007dda000
+0xfffffff00bb8a5ec f902fae8 str64 x8, [x23,#0x5f0] ; 0xfffffff007dda5f0 _segLOWESTRO+0x0
+0xfffffff00bb8a5f0 90fe129c adrp x28, 0xfffffff007dda000
+0xfffffff00bb8a5f4 f942ff80 ldr64 x0, [x28,#0x5f8] ; 0xfffffff007dda5f8 _segLOWESTKC+0x0
+0xfffffff00bb8a5f8 b4000340 cbz x0, 0xfffffff00bb8a660
+0xfffffff00bb8a5fc eb000101 alueb x1, x8, x0 sh0/0 n=0
+0xfffffff00bb8a600 54000309 b.cond9 0xfffffff00bb8a660
+0xfffffff00bb8a604 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a608 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a60c 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8a610 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a614 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a618 9400096b bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a61c f942ff88 ldr64 x8, [x28,#0x5f8] ; 0xfffffff007dda5f8 _segLOWESTKC+0x0
+0xfffffff00bb8a620 f902f668 str64 x8, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a624 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a628 f9430108 ldr64 x8, [x8,#0x600] ; 0xfffffff007dda600 _segLOWESTROKC+0x0
+0xfffffff00bb8a62c b40000a8 cbz x8, 0xfffffff00bb8a640
+0xfffffff00bb8a630 f942fae9 ldr64 x9, [x23,#0x5f0] ; 0xfffffff007dda5f0 _segLOWESTRO+0x0
+0xfffffff00bb8a634 eb09011f alueb x31, x8, x9 sh0/0 n=0
+0xfffffff00bb8a638 54000042 b.cond2 0xfffffff00bb8a640
+0xfffffff00bb8a63c f902fae8 str64 x8, [x23,#0x5f0] ; 0xfffffff007dda5f0 _segLOWESTRO+0x0
+0xfffffff00bb8a640 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a644 f9430508 ldr64 x8, [x8,#0x608] ; 0xfffffff007dda608 _segHIGHESTROKC+0x0
+0xfffffff00bb8a648 b40000c8 cbz x8, 0xfffffff00bb8a660
+0xfffffff00bb8a64c 90fe1289 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8a650 f943092a ldr64 x10, [x9,#0x610] ; 0xfffffff007dda610 _segHIGHESTRO+0x0
+0xfffffff00bb8a654 eb0a011f alueb x31, x8, x10 sh0/0 n=0
+0xfffffff00bb8a658 54000049 b.cond9 0xfffffff00bb8a660
+0xfffffff00bb8a65c f9030928 str64 x8, [x9,#0x610] ; 0xfffffff007dda610 _segHIGHESTRO+0x0
+0xfffffff00bb8a660 f90017ff str64 x31, [x31,#0x28]
+0xfffffff00bb8a664 94198333 bl 0xfffffff00c1eb330 _SecureDTIsLockedDown+0x0
+0xfffffff00bb8a668 340000e0 cbz w0, 0xfffffff00bb8a684
+0xfffffff00bb8a66c d0fe1828 adrp x8, 0xfffffff007e90000
+0xfffffff00bb8a670 91176108 add x8, x8, #0x5d8 ; =0xfffffff007e905d8 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x0
+0xfffffff00bb8a674 f9404d09 ldr64 x9, [x8,#0x98] ; 0xfffffff007e90670 ___startup_SYSCTL_entry_sysctl__vm__wk_decompressions+0x8
+0xfffffff00bb8a678 f902e709 str64 x9, [x24,#0x5c8] ; 0xfffffff007dda5c8 _segEXTRADATA+0x0
+0xfffffff00bb8a67c f9405508 ldr64 x8, [x8,#0xa8] ; 0xfffffff007e90680 ___startup_SYSCTL_entry_sysctl__vm__wk_datime+0x0
+0xfffffff00bb8a680 f902eb28 str64 x8, [x25,#0x5d0] ; 0xfffffff007dda5d0 _segSizeEXTRADATA+0x0
+0xfffffff00bb8a684 f90013ff str64 x31, [x31,#0x20]
+0xfffffff00bb8a688 b9001fff str32 x31, [x31,#0x1c]
+0xfffffff00bb8a68c 90fdb541 adrp x1, 0xfffffff007232000
+0xfffffff00bb8a690 912f1821 add x1, x1, #0xbc6 ; =0xfffffff007232bc6 __ZZN42TestIOUserClient2022EntitlementsUserClient14externalMethodEjP31IOExternalMethodArgumentsOpaqueE13dispatchArray+0x1336 'chosen/memory-map'
+0xfffffff00bb8a694 9100a3e2 add x2, x31, #0x28
+0xfffffff00bb8a698 d2800000 movz/n/k x0, #0x0 <<0 op2
+0xfffffff00bb8a69c 9419843c bl 0xfffffff00c1eb78c _SecureDTLookupEntry+0x0
+0xfffffff00bb8a6a0 14000167 b 0xfffffff00bb8ac3c
+0xfffffff00bb8a6a4 f94017e0 ldr64 x0, [x31,#0x28]
+0xfffffff00bb8a6a8 90fdb541 adrp x1, 0xfffffff007232000
+0xfffffff00bb8a6ac 912f6021 add x1, x1, #0xbd8 ; =0xfffffff007232bd8 __ZZN42TestIOUserClient2022EntitlementsUserClient14externalMethodEjP31IOExternalMethodArgumentsOpaqueE13dispatchArray+0x1348 'TrustCache'
+0xfffffff00bb8a6b0 910083e2 add x2, x31, #0x20
+0xfffffff00bb8a6b4 910073e3 add x3, x31, #0x1c
+0xfffffff00bb8a6b8 94198528 bl 0xfffffff00c1ebb58 _SecureDTGetProperty+0x0
+0xfffffff00bb8a6bc 7100041f subs/cmpw x31, x0, #0x1
+0xfffffff00bb8a6c0 540003c1 b.cond1 0xfffffff00bb8a738
+0xfffffff00bb8a6c4 b9401fe8 ldr32 x8, [x31,#0x1c]
+0xfffffff00bb8a6c8 7100411f subs/cmpw x31, x8, #0x10
+0xfffffff00bb8a6cc 54002a01 b.cond1 0xfffffff00bb8ac0c
+0xfffffff00bb8a6d0 f94013e8 ldr64 x8, [x31,#0x20]
+0xfffffff00bb8a6d4 f9400100 ldr64 x0, [x8,#0x0] ; 0xfffffff007e905d8 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x0
+0xfffffff00bb8a6d8 97fffd77 bl 0xfffffff00bb89cb4 _phystokv+0x0
+0xfffffff00bb8a6dc f942f668 ldr64 x8, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a6e0 eb08001f alueb x31, x0, x8 sh0/0 n=0
+0xfffffff00bb8a6e4 54000182 b.cond2 0xfffffff00bb8a714
+0xfffffff00bb8a6e8 f942e708 ldr64 x8, [x24,#0x5c8] ; 0xfffffff007dda5c8 _segEXTRADATA+0x0
+0xfffffff00bb8a6ec b40001a8 cbz x8, 0xfffffff00bb8a720
+0xfffffff00bb8a6f0 f942eb29 ldr64 x9, [x25,#0x5d0] ; 0xfffffff007dda5d0 _segSizeEXTRADATA+0x0
+0xfffffff00bb8a6f4 8b080128 alu8b x8, x9, x8 sh0/0 n=0
+0xfffffff00bb8a6f8 eb08001f alueb x31, x0, x8 sh0/0 n=0
+0xfffffff00bb8a6fc 540028c1 b.cond1 0xfffffff00bb8ac14
+0xfffffff00bb8a700 f94013e8 ldr64 x8, [x31,#0x20]
+0xfffffff00bb8a704 f9400508 ldr64 x8, [x8,#0x8] ; 0xfffffff007e905e0 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x8
+0xfffffff00bb8a708 8b090109 alu8b x9, x8, x9 sh0/0 n=0
+0xfffffff00bb8a70c f902eb29 str64 x9, [x25,#0x5d0] ; 0xfffffff007dda5d0 _segSizeEXTRADATA+0x0
+0xfffffff00bb8a710 14000008 b 0xfffffff00bb8a730
+0xfffffff00bb8a714 f94013e8 ldr64 x8, [x31,#0x20]
+0xfffffff00bb8a718 f9400508 ldr64 x8, [x8,#0x8] ; 0xfffffff007e905e0 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x8
+0xfffffff00bb8a71c 14000005 b 0xfffffff00bb8a730
+0xfffffff00bb8a720 f902e700 str64 x0, [x24,#0x5c8] ; 0xfffffff007dda5c8 _segEXTRADATA+0x0
+0xfffffff00bb8a724 f94013e8 ldr64 x8, [x31,#0x20]
+0xfffffff00bb8a728 f9400508 ldr64 x8, [x8,#0x8] ; 0xfffffff007e905e0 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x8
+0xfffffff00bb8a72c f902eb28 str64 x8, [x25,#0x5d0] ; 0xfffffff007dda5d0 _segSizeEXTRADATA+0x0
+0xfffffff00bb8a730 f902ef40 str64 x0, [x26,#0x5d8] ; 0xfffffff007dda5d8 _segTRUSTCACHE+0x0
+0xfffffff00bb8a734 f902f368 str64 x8, [x27,#0x5e0] ; 0xfffffff007dda5e0 _segSizeTRUSTCACHE+0x0
+0xfffffff00bb8a738 f942eb21 ldr64 x1, [x25,#0x5d0] ; 0xfffffff007dda5d0 _segSizeEXTRADATA+0x0
+0xfffffff00bb8a73c b4000201 cbz x1, 0xfffffff00bb8a77c
+0xfffffff00bb8a740 f942e700 ldr64 x0, [x24,#0x5c8] ; 0xfffffff007dda5c8 _segEXTRADATA+0x0
+0xfffffff00bb8a744 f942f668 ldr64 x8, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a748 eb08001f alueb x31, x0, x8 sh0/0 n=0
+0xfffffff00bb8a74c 540025e8 b.cond8 0xfffffff00bb8ac08
+0xfffffff00bb8a750 f902f660 str64 x0, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a754 f942fae8 ldr64 x8, [x23,#0x5f0] ; 0xfffffff007dda5f0 _segLOWESTRO+0x0
+0xfffffff00bb8a758 eb08001f alueb x31, x0, x8 sh0/0 n=0
+0xfffffff00bb8a75c 54000048 b.cond8 0xfffffff00bb8a764
+0xfffffff00bb8a760 f902fae0 str64 x0, [x23,#0x5f0] ; 0xfffffff007dda5f0 _segLOWESTRO+0x0
+0xfffffff00bb8a764 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a768 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a76c 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8a770 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a774 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a778 94000913 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a77c a900ffff paira9 x31,x31,[x31,#1*scale]
+0xfffffff00bb8a780 f90003ff str64 x31, [x31,#0x0]
+0xfffffff00bb8a784 f94017e0 ldr64 x0, [x31,#0x28]
+0xfffffff00bb8a788 90fdb541 adrp x1, 0xfffffff007232000
+0xfffffff00bb8a78c 91328421 add x1, x1, #0xca1 ; =0xfffffff007232ca1 __ZZN42TestIOUserClient2022EntitlementsUserClient14externalMethodEjP31IOExternalMethodArgumentsOpaqueE13dispatchArray+0x1411 'AuxKC'
+0xfffffff00bb8a790 910043e2 add x2, x31, #0x10
+0xfffffff00bb8a794 910013e3 add x3, x31, #0x4
+0xfffffff00bb8a798 941984f0 bl 0xfffffff00c1ebb58 _SecureDTGetProperty+0x0
+0xfffffff00bb8a79c 7100041f subs/cmpw x31, x0, #0x1
+0xfffffff00bb8a7a0 540004e1 b.cond1 0xfffffff00bb8a83c
+0xfffffff00bb8a7a4 14000129 b 0xfffffff00bb8ac48
+0xfffffff00bb8a7a8 f94017e0 ldr64 x0, [x31,#0x28]
+0xfffffff00bb8a7ac 90fdb541 adrp x1, 0xfffffff007232000
+0xfffffff00bb8a7b0 91335021 add x1, x1, #0xcd4 ; =0xfffffff007232cd4 __ZZN42TestIOUserClient2022EntitlementsUserClient14externalMethodEjP31IOExternalMethodArgumentsOpaqueE13dispatchArray+0x1444 'AuxKC-mach_header'
+0xfffffff00bb8a7b4 910023e2 add x2, x31, #0x8
+0xfffffff00bb8a7b8 910003e3 add x3, x31, #0x0
+0xfffffff00bb8a7bc 941984e7 bl 0xfffffff00c1ebb58 _SecureDTGetProperty+0x0
+0xfffffff00bb8a7c0 7100041f subs/cmpw x31, x0, #0x1
+0xfffffff00bb8a7c4 540003c1 b.cond1 0xfffffff00bb8a83c
+0xfffffff00bb8a7c8 14000124 b 0xfffffff00bb8ac58
+0xfffffff00bb8a7cc f94007e8 ldr64 x8, [x31,#0x8]
+0xfffffff00bb8a7d0 f9400100 ldr64 x0, [x8,#0x0] ; 0xfffffff007e905d8 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x0
+0xfffffff00bb8a7d4 b4000340 cbz x0, 0xfffffff00bb8a83c
+0xfffffff00bb8a7d8 f9400be8 ldr64 x8, [x31,#0x10]
+0xfffffff00bb8a7dc f9400108 ldr64 x8, [x8,#0x0] ; 0xfffffff007e905d8 ___startup_SYSCTL_entry_sysctl__vm__wk_compression_failures+0x0
+0xfffffff00bb8a7e0 b40002e8 cbz x8, 0xfffffff00bb8a83c
+0xfffffff00bb8a7e4 97fffd34 bl 0xfffffff00bb89cb4 _phystokv+0x0
+0xfffffff00bb8a7e8 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a7ec f9030d00 str64 x0, [x8,#0x618] ; 0xfffffff007dda618 _auxkc_mh+0x0
+0xfffffff00bb8a7f0 f9400be8 ldr64 x8, [x31,#0x10]
+0xfffffff00bb8a7f4 f9400100 ldr64 x0, [x8,#0x0] ; 0xfffffff007dda000 _gT0Sz+0x0
+0xfffffff00bb8a7f8 97fffd2f bl 0xfffffff00bb89cb4 _phystokv+0x0
+0xfffffff00bb8a7fc 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a800 f9031100 str64 x0, [x8,#0x620] ; 0xfffffff007dda620 _auxkc_base+0x0
+0xfffffff00bb8a804 f942f668 ldr64 x8, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a808 eb08001f alueb x31, x0, x8 sh0/0 n=0
+0xfffffff00bb8a80c 54002062 b.cond2 0xfffffff00bb8ac18
+0xfffffff00bb8a810 90fe1289 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8a814 f9031528 str64 x8, [x9,#0x628] ; 0xfffffff007dda628 _auxkc_right_above+0x0
+0xfffffff00bb8a818 f902f660 str64 x0, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8a81c f9400be8 ldr64 x8, [x31,#0x10]
+0xfffffff00bb8a820 f9400501 ldr64 x1, [x8,#0x8] ; 0xfffffff007dda008 _gT1Sz+0x0
+0xfffffff00bb8a824 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a828 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a82c 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a830 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a834 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8a838 940008e3 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a83c f942daa0 ldr64 x0, [x21,#0x5b0] ; 0xfffffff007dda5b0 _segPRELINKTEXTB+0x0
+0xfffffff00bb8a840 f942d6c1 ldr64 x1, [x22,#0x5a8] ; 0xfffffff007dda5a8 _segSizePRELINKTEXT+0x0
+0xfffffff00bb8a844 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a848 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a84c 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a850 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a854 52800026 movz/n/k x6, #0x1 <<0 op2
+0xfffffff00bb8a858 940008db bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a85c 90fe1297 adrp x23, 0xfffffff007dda000
+0xfffffff00bb8a860 f9431ae0 ldr64 x0, [x23,#0x630] ; 0xfffffff007dda630 _segPLKDATACONSTB+0x0
+0xfffffff00bb8a864 90fe1298 adrp x24, 0xfffffff007dda000
+0xfffffff00bb8a868 f9431f01 ldr64 x1, [x24,#0x638] ; 0xfffffff007dda638 _segSizePLKDATACONST+0x0
+0xfffffff00bb8a86c d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a870 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a874 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a878 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a87c 52800026 movz/n/k x6, #0x1 <<0 op2
+0xfffffff00bb8a880 940008d1 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a884 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a888 f9432100 ldr64 x0, [x8,#0x640] ; 0xfffffff007dda640 _segPLKTEXTEXECB+0x0
+0xfffffff00bb8a88c 90fe1299 adrp x25, 0xfffffff007dda000
+0xfffffff00bb8a890 f9432721 ldr64 x1, [x25,#0x648] ; 0xfffffff007dda648 _segSizePLKTEXTEXEC+0x0
+0xfffffff00bb8a894 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a898 52800003 movz/n/k x3, #0x0 <<0 op2
+0xfffffff00bb8a89c 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8a8a0 52800005 movz/n/k x5, #0x0 <<0 op2
+0xfffffff00bb8a8a4 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a8a8 940008c7 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a8ac f9431f08 ldr64 x8, [x24,#0x638] ; 0xfffffff007dda638 _segSizePLKDATACONST+0x0
+0xfffffff00bb8a8b0 f9432729 ldr64 x9, [x25,#0x648] ; 0xfffffff007dda648 _segSizePLKTEXTEXEC+0x0
+0xfffffff00bb8a8b4 aa090109 mov/orr x9, x8, x9 shift0
+0xfffffff00bb8a8b8 b40000e9 cbz x9, 0xfffffff00bb8a8d4
+0xfffffff00bb8a8bc f9431ae9 ldr64 x9, [x23,#0x630] ; 0xfffffff007dda630 _segPLKDATACONSTB+0x0
+0xfffffff00bb8a8c0 8b080120 alu8b x0, x9, x8 sh0/0 n=0
+0xfffffff00bb8a8c4 f942e288 ldr64 x8, [x20,#0x5c0] ; 0xfffffff007dda5c0 _segTEXTB+0x0
+0xfffffff00bb8a8c8 eb000101 alueb x1, x8, x0 sh0/0 n=0
+0xfffffff00bb8a8cc 54000108 b.cond8 0xfffffff00bb8a8ec
+0xfffffff00bb8a8d0 1400000d b 0xfffffff00bb8a904
+0xfffffff00bb8a8d4 f942d6c8 ldr64 x8, [x22,#0x5a8] ; 0xfffffff007dda5a8 _segSizePRELINKTEXT+0x0
+0xfffffff00bb8a8d8 b4000168 cbz x8, 0xfffffff00bb8a904
+0xfffffff00bb8a8dc f942daa9 ldr64 x9, [x21,#0x5b0] ; 0xfffffff007dda5b0 _segPRELINKTEXTB+0x0
+0xfffffff00bb8a8e0 8b080120 alu8b x0, x9, x8 sh0/0 n=0
+0xfffffff00bb8a8e4 f942e288 ldr64 x8, [x20,#0x5c0] ; 0xfffffff007dda5c0 _segTEXTB+0x0
+0xfffffff00bb8a8e8 cb000101 alucb x1, x8, x0 sh0/0 n=0
+0xfffffff00bb8a8ec d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a8f0 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a8f4 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a8f8 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a8fc 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a900 940008b1 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a904 f942e280 ldr64 x0, [x20,#0x5c0] ; 0xfffffff007dda5c0 _segTEXTB+0x0
+0xfffffff00bb8a908 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a90c f942dd01 ldr64 x1, [x8,#0x5b8] ; 0xfffffff007dda5b8 _segSizeTEXT+0x0
+0xfffffff00bb8a910 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a914 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a918 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8a91c 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a920 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a924 940008a8 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a928 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a92c f9432900 ldr64 x0, [x8,#0x650] ; 0xfffffff007dda650 _segDATACONSTB+0x0
+0xfffffff00bb8a930 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a934 f9432d01 ldr64 x1, [x8,#0x658] ; 0xfffffff007dda658 _segSizeDATACONST+0x0
+0xfffffff00bb8a938 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a93c 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a940 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a944 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a948 52800026 movz/n/k x6, #0x1 <<0 op2
+0xfffffff00bb8a94c 9400089e bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a950 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a954 f9433100 ldr64 x0, [x8,#0x660] ; 0xfffffff007dda660 _segTEXTEXECB+0x0
+0xfffffff00bb8a958 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a95c f9433501 ldr64 x1, [x8,#0x668] ; 0xfffffff007dda668 _segSizeTEXTEXEC+0x0
+0xfffffff00bb8a960 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a964 52800003 movz/n/k x3, #0x0 <<0 op2
+0xfffffff00bb8a968 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8a96c 52800005 movz/n/k x5, #0x0 <<0 op2
+0xfffffff00bb8a970 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a974 94000894 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a978 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a97c f9433900 ldr64 x0, [x8,#0x670] ; 0xfffffff007dda670 _segDATAB+0x0
+0xfffffff00bb8a980 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a984 f9433d01 ldr64 x1, [x8,#0x678] ; 0xfffffff007dda678 _segSizeDATA+0x0
+0xfffffff00bb8a988 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a98c 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a990 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a994 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a998 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a99c 9400088a bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a9a0 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a9a4 f9434100 ldr64 x0, [x8,#0x680] ; 0xfffffff007dda680 _segHIBDATAB+0x0
+0xfffffff00bb8a9a8 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a9ac f9434501 ldr64 x1, [x8,#0x688] ; 0xfffffff007dda688 _segSizeHIBDATA+0x0
+0xfffffff00bb8a9b0 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a9b4 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a9b8 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a9bc 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a9c0 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8a9c4 94000880 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a9c8 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a9cc f942b900 ldr64 x0, [x8,#0x570] ; 0xfffffff007dda570 _segBOOTDATAB+0x0
+0xfffffff00bb8a9d0 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8a9d4 f942bd01 ldr64 x1, [x8,#0x578] ; 0xfffffff007dda578 _segSizeBOOTDATA+0x0
+0xfffffff00bb8a9d8 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8a9dc 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8a9e0 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8a9e4 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8a9e8 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8a9ec 94000876 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8a9f0 d001e3c0 adrp x0, 0xfffffff00f804000
+0xfffffff00bb8a9f4 91000000 add x0, x0, #0x0 ; =0xfffffff00f804000 _intstack_low_guard+0x0
+0xfffffff00bb8a9f8 52880001 movz/n/k x1, #0x4000 <<0 op2
+0xfffffff00bb8a9fc d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aa00 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8aa04 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8aa08 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8aa0c 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aa10 9400086d bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aa14 d001e400 adrp x0, 0xfffffff00f80c000
+0xfffffff00bb8aa18 91000000 add x0, x0, #0x0 ; =0xfffffff00f80c000 _intstack_top+0x0
+0xfffffff00bb8aa1c 52880001 movz/n/k x1, #0x4000 <<0 op2
+0xfffffff00bb8aa20 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aa24 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8aa28 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8aa2c 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8aa30 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aa34 94000864 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aa38 d001e440 adrp x0, 0xfffffff00f814000
+0xfffffff00bb8aa3c 91000000 add x0, x0, #0x0 ; =0xfffffff00f814000 _excepstack_top+0x0
+0xfffffff00bb8aa40 52880001 movz/n/k x1, #0x4000 <<0 op2
+0xfffffff00bb8aa44 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aa48 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8aa4c 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8aa50 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8aa54 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aa58 9400085b bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aa5c 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aa60 f942c100 ldr64 x0, [x8,#0x580] ; 0xfffffff007dda580 _segKLDB+0x0
+0xfffffff00bb8aa64 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aa68 f942c501 ldr64 x1, [x8,#0x588] ; 0xfffffff007dda588 _segSizeKLD+0x0
+0xfffffff00bb8aa6c d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aa70 52800003 movz/n/k x3, #0x0 <<0 op2
+0xfffffff00bb8aa74 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8aa78 52800005 movz/n/k x5, #0x0 <<0 op2
+0xfffffff00bb8aa7c 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aa80 94000851 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aa84 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aa88 f942c900 ldr64 x0, [x8,#0x590] ; 0xfffffff007dda590 _segKLDDATAB+0x0
+0xfffffff00bb8aa8c 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aa90 f942cd01 ldr64 x1, [x8,#0x598] ; 0xfffffff007dda598 _segSizeKLDDATA+0x0
+0xfffffff00bb8aa94 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aa98 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8aa9c 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8aaa0 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8aaa4 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aaa8 94000847 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aaac 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aab0 f942b100 ldr64 x0, [x8,#0x560] ; 0xfffffff007dda560 _segLINKB+0x0
+0xfffffff00bb8aab4 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aab8 f942b501 ldr64 x1, [x8,#0x568] ; 0xfffffff007dda568 _segSizeLINK+0x0
+0xfffffff00bb8aabc d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aac0 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8aac4 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8aac8 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8aacc 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aad0 9400083d bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aad4 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aad8 f9434900 ldr64 x0, [x8,#0x690] ; 0xfffffff007dda690 _segPLKLINKEDITB+0x0
+0xfffffff00bb8aadc 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aae0 f9434d01 ldr64 x1, [x8,#0x698] ; 0xfffffff007dda698 _segSizePLKLINKEDIT+0x0
+0xfffffff00bb8aae4 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8aae8 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8aaec 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8aaf0 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8aaf4 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8aaf8 94000833 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aafc 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab00 f9435100 ldr64 x0, [x8,#0x6a0] ; 0xfffffff007dda6a0 _segLASTB+0x0
+0xfffffff00bb8ab04 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab08 f9435501 ldr64 x1, [x8,#0x6a8] ; 0xfffffff007dda6a8 _segSizeLAST+0x0
+0xfffffff00bb8ab0c d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8ab10 52800003 movz/n/k x3, #0x0 <<0 op2
+0xfffffff00bb8ab14 52800044 movz/n/k x4, #0x2 <<0 op2
+0xfffffff00bb8ab18 52800005 movz/n/k x5, #0x0 <<0 op2
+0xfffffff00bb8ab1c 52800026 movz/n/k x6, #0x1 <<0 op2
+0xfffffff00bb8ab20 94000829 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8ab24 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab28 f9435900 ldr64 x0, [x8,#0x6b0] ; 0xfffffff007dda6b0 _segLASTDATACONSTB+0x0
+0xfffffff00bb8ab2c b4000120 cbz x0, 0xfffffff00bb8ab50
+0xfffffff00bb8ab30 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab34 f9435d01 ldr64 x1, [x8,#0x6b8] ; 0xfffffff007dda6b8 _segSizeLASTDATACONST+0x0
+0xfffffff00bb8ab38 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8ab3c 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8ab40 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8ab44 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8ab48 52800026 movz/n/k x6, #0x1 <<0 op2
+0xfffffff00bb8ab4c 9400081e bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8ab50 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab54 f9436100 ldr64 x0, [x8,#0x6c0] ; 0xfffffff007dda6c0 _segPRELINKDATAB+0x0
+0xfffffff00bb8ab58 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab5c f9436501 ldr64 x1, [x8,#0x6c8] ; 0xfffffff007dda6c8 _segSizePRELINKDATA+0x0
+0xfffffff00bb8ab60 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8ab64 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8ab68 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8ab6c 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8ab70 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8ab74 94000814 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8ab78 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab7c f9400d01 ldr64 x1, [x8,#0x18] ; 0xfffffff007dda018 _segSizePLKLLVMCOV+0x0
+0xfffffff00bb8ab80 b4000121 cbz x1, 0xfffffff00bb8aba4
+0xfffffff00bb8ab84 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8ab88 f9400900 ldr64 x0, [x8,#0x10] ; 0xfffffff007dda010 _segPLKLLVMCOVB+0x0
+0xfffffff00bb8ab8c d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8ab90 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8ab94 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8ab98 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8ab9c 52800066 movz/n/k x6, #0x3 <<0 op2
+0xfffffff00bb8aba0 94000809 bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8aba4 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8aba8 f9436900 ldr64 x0, [x8,#0x6d0] ; 0xfffffff007dda6d0 _segPRELINKINFOB+0x0
+0xfffffff00bb8abac 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8abb0 f9436d01 ldr64 x1, [x8,#0x6d8] ; 0xfffffff007dda6d8 _segSizePRELINKINFO+0x0
+0xfffffff00bb8abb4 d2800002 movz/n/k x2, #0x0 <<0 op2
+0xfffffff00bb8abb8 52800023 movz/n/k x3, #0x1 <<0 op2
+0xfffffff00bb8abbc 52800004 movz/n/k x4, #0x0 <<0 op2
+0xfffffff00bb8abc0 52800025 movz/n/k x5, #0x1 <<0 op2
+0xfffffff00bb8abc4 52800006 movz/n/k x6, #0x0 <<0 op2
+0xfffffff00bb8abc8 940007ff bl 0xfffffff00bb8cbc4 _arm_vm_page_granular_prot+0x0
+0xfffffff00bb8abcc f942f668 ldr64 x8, [x19,#0x5e8] ; 0xfffffff007dda5e8 _segLOWEST+0x0
+0xfffffff00bb8abd0 90fe1289 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8abd4 f9037128 str64 x8, [x9,#0x6e0] ; 0xfffffff007dda6e0 _vm_kernelcache_base+0x0
+0xfffffff00bb8abd8 90fe1288 adrp x8, 0xfffffff007dda000
+0xfffffff00bb8abdc f9437508 ldr64 x8, [x8,#0x6e8] ; 0xfffffff007dda6e8 _end_kern+0x0
+0xfffffff00bb8abe0 90fe1289 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8abe4 f9037928 str64 x8, [x9,#0x6f0] ; 0xfffffff007dda6f0 _vm_kernelcache_top+0x0
+0xfffffff00bb8abe8 a9487bfd paira9 x29,x30,[x31,#16*scale]
+0xfffffff00bb8abec a9474ff4 paira9 x20,x19,[x31,#14*scale]
+0xfffffff00bb8abf0 a94657f6 paira9 x22,x21,[x31,#12*scale]
+0xfffffff00bb8abf4 a9455ff8 paira9 x24,x23,[x31,#10*scale]
+0xfffffff00bb8abf8 a94467fa paira9 x26,x25,[x31,#8*scale]
+0xfffffff00bb8abfc a9436ffc paira9 x28,x27,[x31,#6*scale]
+0xfffffff00bb8ac00 910243ff add x31, x31, #0x90
+0xfffffff00bb8ac04 d65f0fff 
+0xfffffff00bb8ac08 941c2462 bl 0xfffffff00c293d90 _arm_vm_prot_init.cold.6+0x0
+0xfffffff00bb8ac0c 910073e0 add x0, x31, #0x1c
+0xfffffff00bb8ac10 941c2441 bl 0xfffffff00c293d14 _arm_vm_prot_init.cold.4+0x0
+0xfffffff00bb8ac14 941c244e bl 0xfffffff00c293d4c _arm_vm_prot_init.cold.5+0x0
+0xfffffff00bb8ac18 941c2476 bl 0xfffffff00c293df0 _arm_vm_prot_init.cold.9+0x0
+0xfffffff00bb8ac1c 90fe1289 adrp x9, 0xfffffff007dda000
+0xfffffff00bb8ac20 f942dd29 ldr64 x9, [x9,#0x5b8] ; 0xfffffff007dda5b8 _segSizeTEXT+0x0
+0xfffffff00bb8ac24 b5ffcbe9 cbnz x9, 0xfffffff00bb8a5a0
+0xfffffff00bb8ac28 941c242f bl 0xfffffff00c293ce4 _arm_vm_prot_init.cold.1+0x0
+0xfffffff00bb8ac2c f942d108 ldr64 x8, [x8,#0x5a0] ; 0xfffffff007dda5a0 _segLOWESTTEXT+0x0
+0xfffffff00bb8ac30 b100051f 
+0xfffffff00bb8ac34 54ffcc61 b.cond1 0xfffffff00bb8a5c0
+0xfffffff00bb8ac38 941c242f bl 0xfffffff00c293cf4 _arm_vm_prot_init.cold.2+0x0
+0xfffffff00bb8ac3c 7100041f subs/cmpw x31, x0, #0x1
+0xfffffff00bb8ac40 54ffd320 b.cond0 0xfffffff00bb8a6a4
+0xfffffff00bb8ac44 941c2430 bl 0xfffffff00c293d04 _arm_vm_prot_init.cold.3+0x0
+0xfffffff00bb8ac48 b94007e8 ldr32 x8, [x31,#0x4]
+0xfffffff00bb8ac4c 7100411f subs/cmpw x31, x8, #0x10
+0xfffffff00bb8ac50 54ffdac0 b.cond0 0xfffffff00bb8a7a8
+0xfffffff00bb8ac54 941c245f bl 0xfffffff00c293dd0 _arm_vm_prot_init.cold.7+0x0
+0xfffffff00bb8ac58 b94003e8 ldr32 x8, [x31,#0x0]
+0xfffffff00bb8ac5c 7100411f subs/cmpw x31, x8, #0x10
+0xfffffff00bb8ac60 54ffdb60 b.cond0 0xfffffff00bb8a7cc
+0xfffffff00bb8ac64 941c245f bl 0xfffffff00c293de0 _arm_vm_prot_init.cold.8+0x0
+
+== 0xfffffff00bb9b824 _ml_static_protect+0x0
+0xfffffff00bb9b824 d503237f 
+0xfffffff00bb9b828 d10203ff sub x31, x31, #0x80
+0xfffffff00bb9b82c a9026ffc paira9 x28,x27,[x31,#4*scale]
+0xfffffff00bb9b830 a90367fa paira9 x26,x25,[x31,#6*scale]
+0xfffffff00bb9b834 a9045ff8 paira9 x24,x23,[x31,#8*scale]
+0xfffffff00bb9b838 a90557f6 paira9 x22,x21,[x31,#10*scale]
+0xfffffff00bb9b83c a9064ff4 paira9 x20,x19,[x31,#12*scale]
+0xfffffff00bb9b840 a9077bfd paira9 x29,x30,[x31,#14*scale]
+0xfffffff00bb9b844 9101c3fd add x29, x31, #0x70
+0xfffffff00bb9b848 aa0003f3 mov/orr x19, x31, x0 shift0
+0xfffffff00bb9b84c f0fe11e8 adrp x8, 0xfffffff007dda000
+0xfffffff00bb9b850 9100a108 add x8, x8, #0x28 ; =0xfffffff007dda028 _physmap_base+0x0
+0xfffffff00bb9b854 f9400108 ldr64 x8, [x8,#0x0] ; 0xfffffff007dda028 _physmap_base+0x0
+0xfffffff00bb9b858 eb08001f alueb x31, x0, x8 sh0/0 n=0
+0xfffffff00bb9b85c 54000362 b.cond2 0xfffffff00bb9b8c8
+0xfffffff00bb9b860 f0fe11e8 adrp x8, 0xfffffff007dda000
+0xfffffff00bb9b864 9100e108 add x8, x8, #0x38 ; =0xfffffff007dda038 _first_avail_phys+0x0
+0xfffffff00bb9b868 f9400108 ldr64 x8, [x8,#0x0] ; 0xfffffff007dda038 _first_avail_phys+0x0
+0xfffffff00bb9b86c f0fe11e9 adrp x9, 0xfffffff007dda000
+0xfffffff00bb9b870 91042129 add x9, x9, #0x108 ; =0xfffffff007dda108 _gPhysBase+0x0
+0xfffffff00bb9b874 f9400129 ldr64 x9, [x9,#0x0] ; 0xfffffff007dda108 _gPhysBase+0x0
+0xfffffff00bb9b878 cb090108 alucb x8, x8, x9 sh0/0 n=0
+0xfffffff00bb9b87c f0fe11e9 adrp x9, 0xfffffff007dda000
+0xfffffff00bb9b880 91046129 add x9, x9, #0x118 ; =0xfffffff007dda118 _gVirtBase+0x0
+0xfffffff00bb9b884 f9400129 ldr64 x9, [x9,#0x0] ; 0xfffffff007dda118 _gVirtBase+0x0
+0xfffffff00bb9b888 f0fe11ea adrp x10, 0xfffffff007dda000
+0xfffffff00bb9b88c 911ba14a add x10, x10, #0x6e8 ; =0xfffffff007dda6e8 _end_kern+0x0
+0xfffffff00bb9b890 8b090108 alu8b x8, x8, x9 sh0/0 n=0
+0xfffffff00bb9b894 f9400149 ldr64 x9, [x10,#0x0] ; 0xfffffff007dda6e8 _end_kern+0x0
+0xfffffff00bb9b898 cb13010a alucb x10, x8, x19 sh0/0 n=0
+0xfffffff00bb9b89c eb09027f alueb x31, x19, x9 sh0/0 n=0
+0xfffffff00bb9b8a0 fa532100 ccmp x8, x19 cond2
+0xfffffff00bb9b8a4 fa4a8022 ccmp x1, x10 cond8
+0xfffffff00bb9b8a8 54000109 b.cond9 0xfffffff00bb9b8c8
+0xfffffff00bb9b8ac aa1303e0 mov/orr x0, x31, x19 shift0
+0xfffffff00bb9b8b0 aa0103f4 mov/orr x20, x31, x1 shift0
+0xfffffff00bb9b8b4 aa0203f5 mov/orr x21, x31, x2 shift0
+0xfffffff00bb9b8b8 97ffbae7 bl 0xfffffff00bb8a454 _arm_vm_static_segment_releasable+0x0
+0xfffffff00bb9b8bc aa1503e2 mov/orr x2, x31, x21 shift0
+0xfffffff00bb9b8c0 aa1403e1 mov/orr x1, x31, x20 shift0
+0xfffffff00bb9b8c4 360012e0 tbz x0, #0, 0xfffffff00bb9bb20
+0xfffffff00bb9b8c8 14000098 b 0xfffffff00bb9bb28
+0xfffffff00bb9b8cc f0fe11e8 adrp x8, 0xfffffff007dda000
+0xfffffff00bb9b8d0 91048108 add x8, x8, #0x120 ; =0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9b8d4 b9400108 ldr32 x8, [x8,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9b8d8 71007d1f subs/cmpw x31, x8, #0x1f
+0xfffffff00bb9b8dc 54000f60 b.cond0 0xfffffff00bb9bac8
+0xfffffff00bb9b8e0 528000c8 movz/n/k x8, #0x6 <<0 op2
+0xfffffff00bb9b8e4 6a22011f 
+0xfffffff00bb9b8e8 54000fc0 b.cond0 0xfffffff00bb9bae0
+0xfffffff00bb9b8ec 361000a2 tbz x2, #2, 0xfffffff00bb9b900
+0xfffffff00bb9b8f0 b0006d08 adrp x8, 0xfffffff00c93c000
+0xfffffff00bb9b8f4 91260108 add x8, x8, #0x980 ; =0xfffffff00c93c980 _lockdown_done+0x0
+0xfffffff00bb9b8f8 b9400108 ldr32 x8, [x8,#0x0] ; 0xfffffff00c93c980 _lockdown_done+0x0
+0xfffffff00bb9b8fc 35001028 cbnz w8, 0xfffffff00bb9bb00
+0xfffffff00bb9b900 92801816 movz/n/k x22, #0xc0 <<0 op0
+0xfffffff00bb9b904 f2fff3f6 movz/n/k x22, #0xff9f <<48 op3
+0xfffffff00bb9b908 d2801817 movz/n/k x23, #0xc0 <<0 op2
+0xfffffff00bb9b90c f2e00c17 movz/n/k x23, #0x60 <<48 op3
+0xfffffff00bb9b910 721f005f movwide72 x31, #0xf802 <<0
+0xfffffff00bb9b914 d2e00808 movz/n/k x8, #0x40 <<48 op2
+0xfffffff00bb9b918 d2801009 movz/n/k x9, #0x80 <<0 op2
+0xfffffff00bb9b91c f2e00809 movz/n/k x9, #0x40 <<48 op3
+0xfffffff00bb9b920 9a880128 csel-ish x8, x9, x8 cond0 op0
+0xfffffff00bb9b924 b24b0109 logicalimmb2 x9, x8 N1 immr11 imms0
+0xfffffff00bb9b928 721e005f movwide72 x31, #0xf002 <<0
+0xfffffff00bb9b92c 9a880138 csel-ish x24, x9, x8 cond0 op0
+0xfffffff00bb9b930 8b130039 alu8b x25, x1, x19 sh0/0 n=0
+0xfffffff00bb9b934 d0fe11e8 adrp x8, 0xfffffff007dd9000
+0xfffffff00bb9b938 91082108 add x8, x8, #0x208 ; =0xfffffff007dd9208 _kernel_pmap+0x0
+0xfffffff00bb9b93c f9400115 ldr64 x21, [x8,#0x0] ; 0xfffffff007dd9208 _kernel_pmap+0x0
+0xfffffff00bb9b940 f0fe11fa adrp x26, 0xfffffff007dda000
+0xfffffff00bb9b944 9104835a add x26, x26, #0x120 ; =0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9b948 b9400348 ldr32 x8, [x26,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9b94c 5280003b movz/n/k x27, #0x1 <<0 op2
+0xfffffff00bb9b950 aa1303f4 mov/orr x20, x31, x19 shift0
+0xfffffff00bb9b954 14000007 b 0xfffffff00bb9b970
+0xfffffff00bb9b958 8a170108 alu8a x8, x8, x23 sh0/0 n=0
+0xfffffff00bb9b95c eb18011f alueb x31, x8, x24 sh0/0 n=0
+0xfffffff00bb9b960 54000961 b.cond1 0xfffffff00bb9ba8c
+0xfffffff00bb9b964 b9400348 ldr32 x8, [x26,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9b968 1ac82369 csel-ish x9, x27, x8 cond2 op0
+0xfffffff00bb9b96c 8b29c294 alu8b x20, x20, x9 sh0/48 n=1
+0xfffffff00bb9b970 1ac82368 csel-ish x8, x27, x8 cond2 op0
+0xfffffff00bb9b974 71000508 subs/cmpw x8, x8, #0x1
+0xfffffff00bb9b978 540007a6 b.cond6 0xfffffff00bb9ba6c
+0xfffffff00bb9b97c 2a2803e8 
+0xfffffff00bb9b980 93407d08 
+0xfffffff00bb9b984 8a080328 alu8a x8, x25, x8 sh0/0 n=0
+0xfffffff00bb9b988 eb08029f alueb x31, x20, x8 sh0/0 n=0
+0xfffffff00bb9b98c 54000782 b.cond2 0xfffffff00bb9ba7c
+0xfffffff00bb9b990 aa1503e0 mov/orr x0, x31, x21 shift0
+0xfffffff00bb9b994 aa1403e1 mov/orr x1, x31, x20 shift0
+0xfffffff00bb9b998 97ff609d bl 0xfffffff00bb73c0c _pmap_find_phys+0x0
+0xfffffff00bb9b99c 34fffe40 cbz w0, 0xfffffff00bb9b964
+0xfffffff00bb9b9a0 aa1403e0 mov/orr x0, x31, x20 shift0
+0xfffffff00bb9b9a4 97ffba9a bl 0xfffffff00bb8a40c _arm_kva_to_tte+0x0
+0xfffffff00bb9b9a8 f9400008 ldr64 x8, [x0,#0x0]
+0xfffffff00bb9b9ac 360ffd68 tbz x8, #1, 0xfffffff00bb9b958
+0xfffffff00bb9b9b0 92748d00 movwide92 x0, #0xa468 <<48
+0xfffffff00bb9b9b4 97ffb8c0 bl 0xfffffff00bb89cb4 _phystokv+0x0
+0xfffffff00bb9b9b8 d34c5288 bitfield x8, x20 r12 s20 opc2
+0xfffffff00bb9b9bc 8b080c08 alu8b x8, x0, x8 sh0/3 n=0
+0xfffffff00bb9b9c0 f9400109 ldr64 x9, [x8,#0x0] ; 0xfffffff007dd9208 _kernel_pmap+0x0
+0xfffffff00bb9b9c4 8a17012a alu8a x10, x9, x23 sh0/0 n=0
+0xfffffff00bb9b9c8 b6a00069 tbz x9, #52, 0xfffffff00bb9b9d4
+0xfffffff00bb9b9cc eb18015f alueb x31, x10, x24 sh0/0 n=0
+0xfffffff00bb9b9d0 540005e1 b.cond1 0xfffffff00bb9ba8c
+0xfffffff00bb9b9d4 b940034b ldr32 x11, [x26,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9b9d8 1acb236b csel-ish x11, x27, x11 cond2 op0
+0xfffffff00bb9b9dc 12144d6b movwide12 x11, #0xa26b <<0
+0xfffffff00bb9b9e0 7140117f subs/cmpw x31, x11, #0x4000
+0xfffffff00bb9b9e4 54000381 b.cond1 0xfffffff00bb9ba54
+0xfffffff00bb9b9e8 eb18015f alueb x31, x10, x24 sh0/0 n=0
+0xfffffff00bb9b9ec 54000080 b.cond0 0xfffffff00bb9b9fc
+0xfffffff00bb9b9f0 8a160129 alu8a x9, x9, x22 sh0/0 n=0
+0xfffffff00bb9b9f4 aa180129 mov/orr x9, x9, x24 shift0
+0xfffffff00bb9b9f8 f9000109 str64 x9, [x8,#0x0] ; 0xfffffff007dd9208 _kernel_pmap+0x0
+0xfffffff00bb9b9fc f9400509 ldr64 x9, [x8,#0x8] ; 0xfffffff007dd9210 _invalid_tte+0x0
+0xfffffff00bb9ba00 8a17012a alu8a x10, x9, x23 sh0/0 n=0
+0xfffffff00bb9ba04 eb18015f alueb x31, x10, x24 sh0/0 n=0
+0xfffffff00bb9ba08 54000080 b.cond0 0xfffffff00bb9ba18
+0xfffffff00bb9ba0c 8a160129 alu8a x9, x9, x22 sh0/0 n=0
+0xfffffff00bb9ba10 aa180129 mov/orr x9, x9, x24 shift0
+0xfffffff00bb9ba14 f9000509 str64 x9, [x8,#0x8] ; 0xfffffff007dd9210 _invalid_tte+0x0
+0xfffffff00bb9ba18 f9400909 ldr64 x9, [x8,#0x10] ; 0xfffffff007dd9218 _invalid_ttep+0x0
+0xfffffff00bb9ba1c 8a17012a alu8a x10, x9, x23 sh0/0 n=0
+0xfffffff00bb9ba20 eb18015f alueb x31, x10, x24 sh0/0 n=0
+0xfffffff00bb9ba24 54000080 b.cond0 0xfffffff00bb9ba34
+0xfffffff00bb9ba28 8a160129 alu8a x9, x9, x22 sh0/0 n=0
+0xfffffff00bb9ba2c aa180129 mov/orr x9, x9, x24 shift0
+0xfffffff00bb9ba30 f9000909 str64 x9, [x8,#0x10] ; 0xfffffff007dd9218 _invalid_ttep+0x0
+0xfffffff00bb9ba34 f9400d09 ldr64 x9, [x8,#0x18] ; 0xfffffff007dd9220 _cpu_tte+0x0
+0xfffffff00bb9ba38 8a17012a alu8a x10, x9, x23 sh0/0 n=0
+0xfffffff00bb9ba3c eb18015f alueb x31, x10, x24 sh0/0 n=0
+0xfffffff00bb9ba40 54fff920 b.cond0 0xfffffff00bb9b964
+0xfffffff00bb9ba44 8a160129 alu8a x9, x9, x22 sh0/0 n=0
+0xfffffff00bb9ba48 aa180129 mov/orr x9, x9, x24 shift0
+0xfffffff00bb9ba4c f9000d09 str64 x9, [x8,#0x18] ; 0xfffffff007dd9220 _cpu_tte+0x0
+0xfffffff00bb9ba50 17ffffc5 b 0xfffffff00bb9b964
+0xfffffff00bb9ba54 eb18015f alueb x31, x10, x24 sh0/0 n=0
+0xfffffff00bb9ba58 54fff860 b.cond0 0xfffffff00bb9b964
+0xfffffff00bb9ba5c 8a160129 alu8a x9, x9, x22 sh0/0 n=0
+0xfffffff00bb9ba60 aa180129 mov/orr x9, x9, x24 shift0
+0xfffffff00bb9ba64 f9000109 str64 x9, [x8,#0x0] ; 0xfffffff007dd9208 _kernel_pmap+0x0
+0xfffffff00bb9ba68 17ffffbf b 0xfffffff00bb9b964
+0xfffffff00bb9ba6c b9001fe8 str32 x8, [x31,#0x1c]
+0xfffffff00bb9ba70 941dd558 bl 0xfffffff00c310fd0 ___ubsan_handle_sub_overflow_minimal+0x0
+0xfffffff00bb9ba74 b9401fe8 ldr32 x8, [x31,#0x1c]
+0xfffffff00bb9ba78 17ffffc1 b 0xfffffff00bb9b97c
+0xfffffff00bb9ba7c 52800015 movz/n/k x21, #0x0 <<0 op2
+0xfffffff00bb9ba80 eb130281 alueb x1, x20, x19 sh0/0 n=0
+0xfffffff00bb9ba84 540000a8 b.cond8 0xfffffff00bb9ba98
+0xfffffff00bb9ba88 14000007 b 0xfffffff00bb9baa4
+0xfffffff00bb9ba8c 528000b5 movz/n/k x21, #0x5 <<0 op2
+0xfffffff00bb9ba90 eb130281 alueb x1, x20, x19 sh0/0 n=0
+0xfffffff00bb9ba94 54000089 b.cond9 0xfffffff00bb9baa4
+0xfffffff00bb9ba98 14000032 b 0xfffffff00bb9bb60
+0xfffffff00bb9ba9c aa1303e0 mov/orr x0, x31, x19 shift0
+0xfffffff00bb9baa0 97ff3bc5 bl 0xfffffff00bb6a9b4 _flush_mmu_tlb_region+0x0
+0xfffffff00bb9baa4 aa1503e0 mov/orr x0, x31, x21 shift0
+0xfffffff00bb9baa8 a9477bfd paira9 x29,x30,[x31,#14*scale]
+0xfffffff00bb9baac a9464ff4 paira9 x20,x19,[x31,#12*scale]
+0xfffffff00bb9bab0 a94557f6 paira9 x22,x21,[x31,#10*scale]
+0xfffffff00bb9bab4 a9445ff8 paira9 x24,x23,[x31,#8*scale]
+0xfffffff00bb9bab8 a94367fa paira9 x26,x25,[x31,#6*scale]
+0xfffffff00bb9babc a9426ffc paira9 x28,x27,[x31,#4*scale]
+0xfffffff00bb9bac0 910203ff add x31, x31, #0x80
+0xfffffff00bb9bac4 d65f0fff 
+0xfffffff00bb9bac8 aa0103f4 mov/orr x20, x31, x1 shift0
+0xfffffff00bb9bacc aa0203f5 mov/orr x21, x31, x2 shift0
+0xfffffff00bb9bad0 941dd540 bl 0xfffffff00c310fd0 ___ubsan_handle_sub_overflow_minimal+0x0
+0xfffffff00bb9bad4 aa1503e2 mov/orr x2, x31, x21 shift0
+0xfffffff00bb9bad8 aa1403e1 mov/orr x1, x31, x20 shift0
+0xfffffff00bb9badc 17ffff81 b 0xfffffff00bb9b8e0
+0xfffffff00bb9bae0 528104e8 movz/n/k x8, #0x827 <<0 op2
+0xfffffff00bb9bae4 b0fdb4c9 adrp x9, 0xfffffff007234000
+0xfffffff00bb9bae8 913a0529 add x9, x9, #0xe81 ; =0xfffffff007234e81 ___block_descriptor_tmp+0x2b9 'machine_routines.c'
+0xfffffff00bb9baec a900a3e9 paira9 x9,x8,[x31,#1*scale]
+0xfffffff00bb9baf0 f90003f3 str64 x19, [x31,#0x0]
+0xfffffff00bb9baf4 d0fdb4c0 adrp x0, 0xfffffff007235000
+0xfffffff00bb9baf8 911b9800 add x0, x0, #0x6e6 ; =0xfffffff0072356e6 ___block_descriptor_tmp+0xb1e 'ml_static_protect(): WX request on %p @%s:%d'
+0xfffffff00bb9bafc 941ae41f bl 0xfffffff00c254b78 _panic+0x0
+0xfffffff00bb9bb00 52810548 movz/n/k x8, #0x82a <<0 op2
+0xfffffff00bb9bb04 b0fdb4c9 adrp x9, 0xfffffff007234000
+0xfffffff00bb9bb08 913a0529 add x9, x9, #0xe81 ; =0xfffffff007234e81 ___block_descriptor_tmp+0x2b9 'machine_routines.c'
+0xfffffff00bb9bb0c a900a3e9 paira9 x9,x8,[x31,#1*scale]
+0xfffffff00bb9bb10 f90003f3 str64 x19, [x31,#0x0]
+0xfffffff00bb9bb14 d0fdb4c0 adrp x0, 0xfffffff007235000
+0xfffffff00bb9bb18 911c4c00 add x0, x0, #0x713 ; =0xfffffff007235713 ___block_descriptor_tmp+0xb4b 'ml_static_protect(): attempt to inject executable mapping on %p @%s:%d'
+0xfffffff00bb9bb1c 941ae417 bl 0xfffffff00c254b78 _panic+0x0
+0xfffffff00bb9bb20 aa1303e0 mov/orr x0, x31, x19 shift0
+0xfffffff00bb9bb24 941bec2c bl 0xfffffff00c296bd4 _ml_static_protect.cold.1+0x0
+0xfffffff00bb9bb28 aa0203f4 mov/orr x20, x31, x2 shift0
+0xfffffff00bb9bb2c aa0103f5 mov/orr x21, x31, x1 shift0
+0xfffffff00bb9bb30 f0fe11e8 adrp x8, 0xfffffff007dda000
+0xfffffff00bb9bb34 91048108 add x8, x8, #0x120 ; =0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bb38 b9400108 ldr32 x8, [x8,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bb3c 52800029 movz/n/k x9, #0x1 <<0 op2
+0xfffffff00bb9bb40 1ac82128 csel-ish x8, x9, x8 cond2 op0
+0xfffffff00bb9bb44 71000516 subs/cmpw x22, x8, #0x1
+0xfffffff00bb9bb48 54000126 b.cond6 0xfffffff00bb9bb6c
+0xfffffff00bb9bb4c ea16027f aluea x31, x19, x22 sh0/0 n=0
+0xfffffff00bb9bb50 aa1503e1 mov/orr x1, x31, x21 shift0
+0xfffffff00bb9bb54 aa1403e2 mov/orr x2, x31, x20 shift0
+0xfffffff00bb9bb58 54ffec40 b.cond0 0xfffffff00bb9b8e0
+0xfffffff00bb9bb5c 941bec2d bl 0xfffffff00c296c10 _ml_static_protect.cold.2+0x0
+0xfffffff00bb9bb60 d360fc28 bitfield x8, x1 r32 s63 opc2
+0xfffffff00bb9bb64 b4fff9c8 cbz x8, 0xfffffff00bb9ba9c
+0xfffffff00bb9bb68 941bec2e bl 0xfffffff00c296c20 _ml_static_protect.cold.3+0x0
+0xfffffff00bb9bb6c 941dd519 bl 0xfffffff00c310fd0 ___ubsan_handle_sub_overflow_minimal+0x0
+0xfffffff00bb9bb70 17fffff7 b 0xfffffff00bb9bb4c
+0xfffffff00bb9bb74 d503237f 
+0xfffffff00bb9bb78 d10103ff sub x31, x31, #0x40
+0xfffffff00bb9bb7c a90157f6 paira9 x22,x21,[x31,#2*scale]
+0xfffffff00bb9bb80 a9024ff4 paira9 x20,x19,[x31,#4*scale]
+0xfffffff00bb9bb84 a9037bfd paira9 x29,x30,[x31,#6*scale]
+0xfffffff00bb9bb88 9100c3fd add x29, x31, #0x30
+0xfffffff00bb9bb8c f0fe11f3 adrp x19, 0xfffffff007dda000
+0xfffffff00bb9bb90 91048273 add x19, x19, #0x120 ; =0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bb94 b9400268 ldr32 x8, [x19,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bb98 52800029 movz/n/k x9, #0x1 <<0 op2
+0xfffffff00bb9bb9c 1ac82128 csel-ish x8, x9, x8 cond2 op0
+0xfffffff00bb9bba0 71000514 subs/cmpw x20, x8, #0x1
+0xfffffff00bb9bba4 54000726 b.cond6 0xfffffff00bb9bc88
+0xfffffff00bb9bba8 ea14001f aluea x31, x0, x20 sh0/0 n=0
+0xfffffff00bb9bbac 540000c1 b.cond1 0xfffffff00bb9bbc4
+0xfffffff00bb9bbb0 b9400268 ldr32 x8, [x19,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bbb4 52800029 movz/n/k x9, #0x1 <<0 op2
+0xfffffff00bb9bbb8 1ac82128 csel-ish x8, x9, x8 cond2 op0
+0xfffffff00bb9bbbc eb28c03f alueb x31, x1, x8 sh0/48 n=1
+0xfffffff00bb9bbc0 540000e2 b.cond2 0xfffffff00bb9bbdc
+0xfffffff00bb9bbc4 52800000 movz/n/k x0, #0x0 <<0 op2
+0xfffffff00bb9bbc8 a9437bfd paira9 x29,x30,[x31,#6*scale]
+0xfffffff00bb9bbcc a9424ff4 paira9 x20,x19,[x31,#4*scale]
+0xfffffff00bb9bbd0 a94157f6 paira9 x22,x21,[x31,#2*scale]
+0xfffffff00bb9bbd4 910103ff add x31, x31, #0x40
+0xfffffff00bb9bbd8 d65f0fff 
+0xfffffff00bb9bbdc f0fe11e9 adrp x9, 0xfffffff007dda000
+0xfffffff00bb9bbe0 9100a129 add x9, x9, #0x28 ; =0xfffffff007dda028 _physmap_base+0x0
+0xfffffff00bb9bbe4 f9400129 ldr64 x9, [x9,#0x0] ; 0xfffffff007dda028 _physmap_base+0x0
+0xfffffff00bb9bbe8 eb09001f alueb x31, x0, x9 sh0/0 n=0
+0xfffffff00bb9bbec 540003a2 b.cond2 0xfffffff00bb9bc60
+0xfffffff00bb9bbf0 f0fe11e9 adrp x9, 0xfffffff007dda000
+0xfffffff00bb9bbf4 9100e129 add x9, x9, #0x38 ; =0xfffffff007dda038 _first_avail_phys+0x0
+0xfffffff00bb9bbf8 f9400129 ldr64 x9, [x9,#0x0] ; 0xfffffff007dda038 _first_avail_phys+0x0
+0xfffffff00bb9bbfc f0fe11ea adrp x10, 0xfffffff007dda000
+0xfffffff00bb9bc00 9104214a add x10, x10, #0x108 ; =0xfffffff007dda108 _gPhysBase+0x0
+0xfffffff00bb9bc04 f940014a ldr64 x10, [x10,#0x0] ; 0xfffffff007dda108 _gPhysBase+0x0
+0xfffffff00bb9bc08 cb0a0129 alucb x9, x9, x10 sh0/0 n=0
+0xfffffff00bb9bc0c f0fe11ea adrp x10, 0xfffffff007dda000
+0xfffffff00bb9bc10 9104614a add x10, x10, #0x118 ; =0xfffffff007dda118 _gVirtBase+0x0
+0xfffffff00bb9bc14 f940014a ldr64 x10, [x10,#0x0] ; 0xfffffff007dda118 _gVirtBase+0x0
+0xfffffff00bb9bc18 f0fe11eb adrp x11, 0xfffffff007dda000
+0xfffffff00bb9bc1c 911ba16b add x11, x11, #0x6e8 ; =0xfffffff007dda6e8 _end_kern+0x0
+0xfffffff00bb9bc20 8b0a0129 alu8b x9, x9, x10 sh0/0 n=0
+0xfffffff00bb9bc24 f940016a ldr64 x10, [x11,#0x0] ; 0xfffffff007dda6e8 _end_kern+0x0
+0xfffffff00bb9bc28 cb00012b alucb x11, x9, x0 sh0/0 n=0
+0xfffffff00bb9bc2c eb0a001f alueb x31, x0, x10 sh0/0 n=0
+0xfffffff00bb9bc30 fa402120 ccmp x9, x0 cond2
+0xfffffff00bb9bc34 fa4b8022 ccmp x1, x11 cond8
+0xfffffff00bb9bc38 54000149 b.cond9 0xfffffff00bb9bc60
+0xfffffff00bb9bc3c aa0003f4 mov/orr x20, x31, x0 shift0
+0xfffffff00bb9bc40 aa0103f5 mov/orr x21, x31, x1 shift0
+0xfffffff00bb9bc44 97ffba04 bl 0xfffffff00bb8a454 _arm_vm_static_segment_releasable+0x0
+0xfffffff00bb9bc48 34fffc00 cbz w0, 0xfffffff00bb9bbc8
+0xfffffff00bb9bc4c b9400268 ldr32 x8, [x19,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bc50 52800029 movz/n/k x9, #0x1 <<0 op2
+0xfffffff00bb9bc54 1ac82128 csel-ish x8, x9, x8 cond2 op0
+0xfffffff00bb9bc58 aa1403e0 mov/orr x0, x31, x20 shift0
+0xfffffff00bb9bc5c aa1503e1 mov/orr x1, x31, x21 shift0
+0xfffffff00bb9bc60 71000513 subs/cmpw x19, x8, #0x1
+0xfffffff00bb9bc64 54000226 b.cond6 0xfffffff00bb9bca8
+0xfffffff00bb9bc68 2a3303e8 
+0xfffffff00bb9bc6c 93407d08 
+0xfffffff00bb9bc70 8a080021 alu8a x1, x1, x8 sh0/0 n=0
+0xfffffff00bb9bc74 52800062 movz/n/k x2, #0x3 <<0 op2
+0xfffffff00bb9bc78 97fffeeb bl 0xfffffff00bb9b824 _ml_static_protect+0x0
+0xfffffff00bb9bc7c 7100001f subs/cmpw x31, x0, #0x0
+0xfffffff00bb9bc80 1a9f17e0 csel-ish x0, x31, x31 cond1 op1
+0xfffffff00bb9bc84 17ffffd1 b 0xfffffff00bb9bbc8
+0xfffffff00bb9bc88 f90007e0 str64 x0, [x31,#0x8]
+0xfffffff00bb9bc8c aa0103f5 mov/orr x21, x31, x1 shift0
+0xfffffff00bb9bc90 941dd4d0 bl 0xfffffff00c310fd0 ___ubsan_handle_sub_overflow_minimal+0x0
+0xfffffff00bb9bc94 aa1503e1 mov/orr x1, x31, x21 shift0
+0xfffffff00bb9bc98 f94007e0 ldr64 x0, [x31,#0x8]
+0xfffffff00bb9bc9c ea14001f aluea x31, x0, x20 sh0/0 n=0
+0xfffffff00bb9bca0 54fff921 b.cond1 0xfffffff00bb9bbc4
+0xfffffff00bb9bca4 17ffffc3 b 0xfffffff00bb9bbb0
+0xfffffff00bb9bca8 aa0003f4 mov/orr x20, x31, x0 shift0
+0xfffffff00bb9bcac aa0103f5 mov/orr x21, x31, x1 shift0
+0xfffffff00bb9bcb0 941dd4c8 bl 0xfffffff00c310fd0 ___ubsan_handle_sub_overflow_minimal+0x0
+0xfffffff00bb9bcb4 aa1503e1 mov/orr x1, x31, x21 shift0
+0xfffffff00bb9bcb8 aa1403e0 mov/orr x0, x31, x20 shift0
+0xfffffff00bb9bcbc 17ffffeb b 0xfffffff00bb9bc68
+0xfffffff00bb9bcc0 d503237f 
+0xfffffff00bb9bcc4 a9be4ff4 paira9 x20,x19,[x31,#-4*scale]
+0xfffffff00bb9bcc8 a9017bfd paira9 x29,x30,[x31,#2*scale]
+0xfffffff00bb9bccc 910043fd add x29, x31, #0x10
+0xfffffff00bb9bcd0 f00070f4 adrp x20, 0xfffffff00c9ba000
+0xfffffff00bb9bcd4 b94ea693 ldr32 x19, [x20,#0xea4] ; 0xfffffff00c9baea4 _ml_memory_probe_cpu+0x0
+0xfffffff00bb9bcd8 97ffaff2 bl 0xfffffff00bb87ca0 _cpu_number+0x0
+0xfffffff00bb9bcdc 11000408 addw x8, x0, #0x1
+0xfffffff00bb9bce0 6b08027f alu6b x31, x19, x8 sh0/0 n=0
+0xfffffff00bb9bce4 540000a1 b.cond1 0xfffffff00bb9bcf8
+0xfffffff00bb9bce8 b90ea69f str32 x31, [x20,#0xea4] ; 0xfffffff00c9baea4 _ml_memory_probe_cpu+0x0
+0xfffffff00bb9bcec f00070e9 adrp x9, 0xfffffff00c9ba000
+0xfffffff00bb9bcf0 5280002a movz/n/k x10, #0x1 <<0 op2
+0xfffffff00bb9bcf4 b90ea92a str32 x10, [x9,#0xea8] ; 0xfffffff00c9baea8 _ml_memory_probe_faulted+0x0
+0xfffffff00bb9bcf8 6b08027f alu6b x31, x19, x8 sh0/0 n=0
+0xfffffff00bb9bcfc 1a9f17e0 csel-ish x0, x31, x31 cond1 op1
+0xfffffff00bb9bd00 a9417bfd paira9 x29,x30,[x31,#2*scale]
+0xfffffff00bb9bd04 a8c24ff4 paira8 x20,x19,[x31,#4*scale]
+0xfffffff00bb9bd08 d65f0fff 
+0xfffffff00bb9bd0c d503237f 
+0xfffffff00bb9bd10 a9bd57f6 paira9 x22,x21,[x31,#-6*scale]
+0xfffffff00bb9bd14 a9014ff4 paira9 x20,x19,[x31,#2*scale]
+0xfffffff00bb9bd18 a9027bfd paira9 x29,x30,[x31,#4*scale]
+0xfffffff00bb9bd1c 910083fd add x29, x31, #0x20
+0xfffffff00bb9bd20 aa0003f3 mov/orr x19, x31, x0 shift0
+0xfffffff00bb9bd24 f00070f4 adrp x20, 0xfffffff00c9ba000
+0xfffffff00bb9bd28 913ac294 add x20, x20, #0xeb0 ; =0xfffffff00c9baeb0 _ml_memory_probe.probe_lock+0x0
+0xfffffff00bb9bd2c aa1403e0 mov/orr x0, x31, x20 shift0
+0xfffffff00bb9bd30 d2800001 movz/n/k x1, #0x0 <<0 op2
+0xfffffff00bb9bd34 97ffcdcc bl 0xfffffff00bb8f464 _lck_spin_lock_grp+0x0
+0xfffffff00bb9bd38 f00070f5 adrp x21, 0xfffffff00c9ba000
+0xfffffff00bb9bd3c b90eaabf str32 x31, [x21,#0xea8] ; 0xfffffff00c9baea8 _ml_memory_probe_faulted+0x0
+0xfffffff00bb9bd40 97ffafd8 bl 0xfffffff00bb87ca0 _cpu_number+0x0
+0xfffffff00bb9bd44 11000408 addw x8, x0, #0x1
+0xfffffff00bb9bd48 f00070e9 adrp x9, 0xfffffff00c9ba000
+0xfffffff00bb9bd4c b90ea528 str32 x8, [x9,#0xea4] ; 0xfffffff00c9baea4 _ml_memory_probe_cpu+0x0
+0xfffffff00bb9bd50 f940027f ldr64 x31, [x19,#0x0] ; 0xfffffff007dda120 _PAGE_SHIFT_CONST+0x0
+0xfffffff00bb9bd54 d5033f9f 
+0xfffffff00bb9bd58 d5033fdf 
+0xfffffff00bb9bd5c b90ea53f str32 x31, [x9,#0xea4] ; 0xfffffff00c9baea4 _ml_memory_probe_cpu+0x0
+0xfffffff00bb9bd60 b94eaaa8 ldr32 x8, [x21,#0xea8] ; 0xfffffff00c9baea8 _ml_memory_probe_faulted+0x0
+0xfffffff00bb9bd64 7100011f subs/cmpw x31, x8, #0x0
+0xfffffff00bb9bd68 1a9f17f3 csel-ish x19, x31, x31 cond1 op1
+0xfffffff00bb9bd6c aa1403e0 mov/orr x0, x31, x20 shift0
+0xfffffff00bb9bd70 97ffce30 bl 0xfffffff00bb8f630 _lck_spin_unlock+0x0
+0xfffffff00bb9bd74 aa1303e0 mov/orr x0, x31, x19 shift0
+0xfffffff00bb9bd78 a9427bfd paira9 x29,x30,[x31,#4*scale]
+0xfffffff00bb9bd7c a9414ff4 paira9 x20,x19,[x31,#2*scale]
+0xfffffff00bb9bd80 a8c357f6 paira8 x22,x21,[x31,#6*scale]
+0xfffffff00bb9bd84 d65f0fff 

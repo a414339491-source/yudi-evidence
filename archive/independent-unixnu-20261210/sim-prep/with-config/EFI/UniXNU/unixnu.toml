@@ -1,0 +1,15 @@
+# Pure synthetic first-simulation config. No payload, driver, identity, or device data.
+version = 1
+
+[boot]
+timeout = 3
+default = "shutdown"
+
+[kits]
+autoload = false
+
+[[entry]]
+id = "shutdown"
+title = "Synthetic config found"
+type = "action"
+action = "shutdown"

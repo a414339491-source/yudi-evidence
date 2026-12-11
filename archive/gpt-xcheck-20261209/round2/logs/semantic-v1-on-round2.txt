@@ -1,0 +1,11 @@
+== images/baseline-v2fix.img
+SEMANTIC CHECK PASSED
+exit=0
+== images/variant-a-typeguid.img
+TYPE GUID MISMATCH 'SystemOS': got [REDACTED] want [REDACTED]
+SEMANTIC CHECK FAILED (1 mismatch(es))
+exit=1
+== images/variant-b-attrs.img
+ATTRIBUTES MISMATCH 'SystemOS': got 0x0000000000000001 want 0x0000000000000000
+SEMANTIC CHECK FAILED (1 mismatch(es))
+exit=1

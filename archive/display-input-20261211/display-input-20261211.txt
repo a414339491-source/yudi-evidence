@@ -1,0 +1,59 @@
+yudi 显示/输入离线核查：帧缓冲、USB 键鼠、磁吸键盘（2026-12-11）
+口径：离线只读＋可施工件清单。不碰 Pad、不改源码、不试编、不发 PR、不改 STATUS。触控本轮跳过（NT36532 候选在案，不重试）。第一版目标（任务给定）：稳定进桌面、至少一种可用输入；磁吸键盘主用、USB 键鼠首启备用。
+证据分级：=V[REDACTED] 原厂 entry40 DTBO（stock-v14/yudi-board.dtb，657,506 B，SHA-256 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca）本轮自写 FDT 解析器直读（stock-overlay-fdt-extract.txt＋fdt_parse.py 同目录）；=社区 FdtBlob_compat DTB 反编译 dtb-check-20261210/yudi-from-dtb.dts（6baef3b8…，在案定级参考级、身份未证，comparison.md 明示）及 sheng 等他机材料，只标参考、不顶替 yudi；=本机锁定树 ship/core（components.toml 607c2f58…）纯文本直读。
+结论先行：三项无一能在现有 macOS collection 上直接工作，且缺的都不是 ADT 节点——ADT 生成器只导出带 unixnu,adt-name 的节点、属性白名单（compatible/device_type/reg/interrupts/clocks/iommus 等，devicetree.py 25281602…:208-261,407-414），gpios/supply/quirks 全被丢弃；collection 188 personality 里平台可认领全集无显示/USB 主机/I2C（k2-collection-storage.txt 2646c8a6… §2）。真正的缺口是三个内核驱动组件＋真机参数。下文每项：现状实证／首缺／可立即施工件／须真机探针项。
+
+== 1. 帧缓冲 ==
+现状实证：
+- 固件侧静态相容（dt-hw-fields-20261211.txt 6b607328… §3，在案）：cont_splash [0xB8000000,0xBAB00000) 45,088,768 B 非 no-map，disp_rdump 同起点全含于前段（同区双标签）；yudi.dsc PcdMipiFrameBuffer 2880×1800、SoC 继承地址 0xB8000000；SimpleFbDxe 在 sm8475.fdf:133 声明且 FD FV 有实物（fw-rebuild-20261210/fv-enumeration.txt:28，dcfd1e6d…，24,672 B）；内存表 Reserv 全覆盖 splash。DTB 内无 framebuffer 节点。2880×1800×4=0x13C6800 装得下，但不证 stride/格式/单双缓冲；实装面板未证（m80 dual-DSI 1440×1800×2 与 m11a 等并存）。
+- DarwinBoot 交接链完整且已在 QEMU 实跑：ReadBootVideo（DarwinBoot.c 0b207e6b…:71-84）先 ConsoleOutHandle 后 LocateProtocol 取 GOP；GOP 不存在（EFI_NOT_FOUND）返回成功、Video 全零；存在则 BootVideo.h（8d25e85a…）DarwinBootVideoFromGop 硬门：PixelFormat 必须 PixelBlueGreenRedReserved8BitPerColor，否则 EFI_UNSUPPORTED，调用方:1135-1136 直接 goto Fail——即 GOP 若是 BltOnly/RGB/BitMask，不是降级无显示，而是整次启动失败。过门后 Video[6]=base/1/PixelsPerScanLine×4/宽/高/32，写 BootArgs+0x28（BootArgs.h:16,28；DarwinBoot.c:1219），并参与 splash 尾部回收（LoaderInputs.h:739-918，须 FDT reserved-memory splash/framebuffer 节点包含整个 FB、至少保留 max(FB,24MiB)）与 DarwinEnter 映射（:1421,1432）。QEMU 实证：kernel-today-20261211/a-media/runs/run1..5 serial.log:17「video base=0x13C7A0000 display=1 row=3200 width=800 height=600 depth=32」——固件 GOP→BootArgs 链在模拟机已通，几何是实验机值、不入正式账。
+- 内核消费方：BootArgs Video 只够 XNU boot console/panic 屏（LoaderInputs.h:741 自述口径）。桌面消费方缺席：collection IOGraphicsFamily v600 仅 3 personality（AppleBacklightDisplay/AppleDisplay 认 IODisplayConnect、IODisplayWrangler 认 IOResources，k2 附录 D），无人发布 IOFramebuffer/IODisplayConnect；AppleARMBacklight 认 IOPlatformDevice 名 backlight（Apple 私有语义，无 yudi 背光证据可喂）。上游组件 GopFramebuffer（components.toml:208-227，UniXNU/GopFramebuffer 2bb3503f0d6206a14011abe5104448e82700f19d，NativeMobileDisplay.cpp/NativeLegacyDisplay.cpp）function 明写「UEFI GOP framebuffer and MobileFramebuffer integration」，os_abi 只有 iPadOS 17.7.11/27.0.1、无 macOS，verified_devices=[sheng]，build=[] 却声明两.a（配方缺口在案，component-sources §7），本机 drivers/GopFramebuffer 为空目录、源码未检出。MobileFramebuffer 是 iOS 侧集成面；它在 macOS 26C5035r 上能否产出 IOFramebuffer/IODisplayConnect、WindowServer 是否接受，零证据，不预判。
+首缺：分两层。启动层首缺=真机 GOP 像素格式（BGR 硬门，错了整机起不来，先于一切桌面问题）；桌面层首缺=macOS 帧缓冲驱动组件本身（现有候选 iPadOS-only、未检出、ABI 未证），不是 ADT 显示节点——BootArgs 已携带全部几何，编 ADT display 节点无消费方。
+可立即施工件（离线、不碰真机）：
+D1 GopFramebuffer@2bb3503f 源码审计件：检出后只读审计 NativeMobileDisplay.cpp/NativeLegacyDisplay.cpp 对 BootArgs Video 的读法、发布的 IO 类/personality、MobileFramebuffer 依赖符号，与本 collection IOGraphicsFamily 导出符号求差，判定「可移植 / 须新写 IOFramebuffer 子类」。这是桌面显示的裁定前置，施工量最小、信息量最大。
+D2 BootVideo.h 宿主测试件：纯头文件静态函数，宿主喂替身 GOP（BGR/BltOnly/RGB/BitMask、stride>宽、FB size 不足、base 不对齐/溢出）锁死现行硬门行为；若裁定「格式不合应降级无显示而非 Fail」，差异草案落 DarwinBoot.c:1135 一处（隔离评审件，不直接改锁定树）。
+D3 QEMU 对照件（已有基线，只补一格）：现有 QEMU 固件 GOP 已证链通，ramfb/virtio-gpu 无新增信息（内核无 virtio-gpu 驱动、collection virtio 仅串口代理名，k2 §1），不建议施工；唯一值得补的是把 QEMU GOP 分辨率调到 2880×1800 跑一轮，验 LoaderInputs splash 回收与窗口布局在大 FB 下不溢出（实验几何、明标不入正式账）。
+D4 背光/面板电源账：SimpleFbDxe 假定 ABL 已点亮面板；离线可把entry40 显示 regulator/GPIO（fragment@90/97 等）与固件树显示相关 PCD 对表，列「ABL 点亮后谁保持供电」未证项清单，供探针日逐项核。
+须真机探针项：GOP 是否存在、PixelFormat、FrameBufferBase/Size、PixelsPerScanLine、宽高/方向（probe-v2 yudi-probe-v2.c 62a5af4f…:297-304 已覆盖全部字段，只读）；ABL 是否已点亮、FB 是否真在 0xB8000000、写 FB 是否上屏（探针 v2 只读不写，上屏验证须另批）；实装面板型号；背光状态。注意探针在原厂 UEFI 与自制 FD（SimpleFbDxe）下读到的 GOP 不是同一对象，两账分开。
+
+== 2. USB 键鼠（SM8475 DWC3） ==
+现状实证：
+- 硬件：entry40 fragment@48 target=usb0（__fixups__ usb0→/fragment@48:target:0），overlay 写 clocks core/iface/bus_aggr/utmi/sleep（clock_gcc 0xa9/0x14/0x0c/0xab/0xae）、qcom,force-gen1；子节点 dwc3@a600000 usb-phy=<eusb2_phy0, usb_qmp_dp_phy>、snps,dis_u3_susphy_quirk、snps,usb2-gadget-lpm-disable、maximum-speed="super-speed"（本轮直读，extract 文件）。fragment@36 另有 mi,ps5169 retimer 与 ntag5（fixups 在 extract）。基树寄存器/中断只有：社区 DTS:19856-19970 ssusb@a600000 qcom,dwc-usb3-msm reg 0xa600000/0x100000、USB3_GDSC、core_reset、PDC 中断、extcon、usb-role-switch；dwc3 snps,dwc3 reg 0xa600000/0xd93c、interrupts <0 0x85 4>、iommus <0x5b 0 0>、dma-coherent、dr_mode=otg、一串 snps quirks；hsphy@88e3000 qcom,usb-snps-eusb2-phy、ssphy@88e8000 qcom,usb-ssphy-qmp-dp-combo（含整段 qmp-phy-init-seq）；UCSI 走 qcom,pmic-glink（:11185-11200）。原厂基 DTB 未在本机单独落盘核 USB 段（stock 报告未含 ssusb 行），故 reg/IRQ/PHY 序列目前是参考级，正式施工前须从原厂 vendor_boot 基树复核。
+- 内核侧：collection AppleUSBXHCI 代码在（25 类）但 IOKitPersonalities 空字典、IOPCIFamily 无 personality、PCI provider 0、dwc3/snps/usb-drd 原始字节 0（k2 §1-2，在案定案）。下游齐全：IOUSBHostFamily 44 类、AppleUSBHub/CompositeDevice、IOUSBHostHIDDevice 仅 1 personality「Generic Keyboard」认 IOUSBHostInterface（k2 附录 D:398）——通用鼠标 personality 未见（IOHIDFamily 只有 Game Controller Pointing 一条），「键鼠都行」未证，键盘路径比鼠标更接近。ArmDTPlatform 不枚举 PCI/USB，ADT 加 usb 节点无人认领。
+- 上游组件 QcomDwc3（components.toml:516-534，UniXNU/QcomDwc3 d4e96f322ed9cbf32845d08db6da24e09bb77ca8，QcomDwc3.cpp/QcomEusb2Phy.h/QcomQmpUsb3.h/QcomUcsi.h，运行时标识 QcomDwc3Xdci/QcomDwc3Xhci/qcom_dwc3_bring_up/publish）：os_abi 仅 iPadOS 27.0.1，verified_devices=[sheng]，build=[]/outputs=[]，本机无 drivers/QcomDwc3 目录（未检出）；board_dependencies 明列 USB rails and clocks、stage 1 SMMU context、UCSI over the charger channel、prelink roots for the USB stacks——四项 yudi 全未备。硬件面与 yudi 有同名件（eUSB2 PHY、QMP USB3/DP、PS5169 retimer 原厂都在），但 SM8475 的时钟/GDSC/PHY init-seq/SMMU SID 与 sheng 是否同值零证据，不借值。
+首缺：主机控制器驱动组件在 macOS 上的存在性（QcomDwc3 未检出、iPadOS-only、personality/发布方式未知——它自带 QcomDwc3Xhci 还是给 AppleUSBXHCI 喂 provider，审计前不猜）；其后依次 SMMU context、时钟/GDSC/rail 上电、UCSI 角色切换（host 模式 VBUS）、prelink roots。
+可立即施工件：
+U1 QcomDwc3@d4e96f3 源码审计件：四源文件逐项对 yudi硬件账（寄存器基址、PHY 序列来源、时钟/复位、SMMU、UCSI 通道、Xhci 发布/personality、iPadOS ABI 依赖），产出 SM8475 差分表；裁定 host-only 首版可否砍 XDCI/gadget 与 USB3（force-gen1 在案，首启键鼠只需 USB2 HS——eUSB2 PHY 单路可否独立 bring-up 是审计第一问）。
+U2 原厂基树 USB 段复核件：从已验 V[REDACTED] vendor_boot 基 DTB 直读 ssusb/dwc3/hsphy/ssphy/ucsi/ps5169 全属性，把上文参考级 reg/IRQ/init-seq 升原厂级或纠错（离线、材料在案）。
+U3 collection 下游匹配账：IOUSBHostHIDDevice「Generic Keyboard」personality 的完整匹配键（bInterfaceClass/SubClass/Protocol）直读 prelink plist，判定标准 boot 键盘/鼠标各差什么；鼠标若确缺，列 personality 补件规格（重编线输入，不在本轮改 collection）。
+U4 ADT/注册草案（审计后才定形态）：usb 节点 unixnu,adt-name＋reg/interrupts 可导出，但 clocks 引用须目标节点 enabled、gpios/supply/quirks 被白名单丢弃——驱动若需这些，须走板级常量表而非 ADT，草案须明示分账。
+须真机探针项：ABL/UEFI 阶段 USB 是否已上电、DWC3 GSNPSID/模式、VBUS/host 角色、UCSI 通道应答、时钟/GDSC 实际状态、插键鼠枚举。probe-v2 现不含 USB MMIO 读（只读探针扩项须另批，MMIO 读本身有挂总线风险，不默认加）。
+
+== 3. 磁吸键盘 ==
+接口形态实证（只认原厂，本轮直读 entry40）：
+- fragment@39 target=qupv3_se13_i2c（__fixups__ qupv3_se13_i2c→/fragment@39:target:0），overlay status="ok"，子节点 nanosic@4c：compatible="nanosic,803"、reg=<0x4c>、irq_pin=<tlmm 50 0x6001>、reset_pin=<tlmm 83 0>、status_pin=<tlmm 46 0>、sleep_pin=<tlmm 42 0>、vdd-supply=L13C、dvdd-supply=L12C、pinctrl-0 三组。fragment@35 target=tlmm，nanosic_keyboard_mcu 三组 pinctrl：sleep gpio42 pull-down、default gpio46+gpio83、hall gpio10+gpio23 input pull-up。fragment@29 xiaomi_hall：lid_hall gpio10、table_hall gpio23（linux,input-type=5 开关类），中断走 qcom,smp2p-dsps/qcom,hall-in（mi_hall）而非 GIC 直连。
+- 定性：平板侧键盘 MCU（Nanosic 803）挂 GENI I2C（QUPv3 SE13）、7 位地址 0x4c、4 根 GPIO 边带＋2 路霍尔。不是 USB、不是 UART、DTB 内无 pogo/触点物理描述——磁吸触点在 MCU 与键盘本体之间、协议在 MCU 固件内，DTB 证不了触点形态，不猜。无 hid-descr-addr 等 HID-over-I2C 标准属性，不能宣称标准 HID-over-I2C；协议（寄存器/报告格式/固件加载）本机零材料：工作区 nanosic 命中只有他机文档（sheng 同 compatible 0x4c 但 I2C9/GPIO62/58/57/56 全不同、且有 nanosic/MCU_Upgrade.bin 固件件，darwinboot-src/src/core/docs/devices/sheng-*.md；dagu 亦同名不同脚）——同芯片族旁证，脚位/总线/固件一概不借。
+- 社区 DTS:13445-13474 qupv3_se13_i2c i2c@a94000 qcom,i2c-geni reg 0xa94000/0x4000、interrupts <0 0x166 4>、DMA 通道，nanosic@4c 属性与原厂一致（多一 panel 引用，原厂 overlay 无此属性，差异明记）。I2C 控制器基址/IRQ 参考级，待原厂基树复核（同 U2）。
+- 驱动现状：components.toml 无 nanosic、无 GENI I2C 组件（只有 QcomGeniSpi eac47bae… SPI、iPadOS17、未检出实体目录为空）；ShengHidInput 是 sheng 触控 IOHIDDevice，不是键盘。collection 无 I2C 主机 personality（AppleARMSoftIICController 认 AppleARMIODevice，本平台连 nub 都不会有，k2 §2）；IOHIDFamily/AppleHIDKeyboard 下游在，但入口是 IOHIDInterface，须自写 IOHIDDevice 发布方。
+首缺：Nanosic 803 协议证据（原厂驱动/固件/公开源码任一）——在它之前 I2C 控制器驱动写了也无话可说；其次 GENI I2C 主机驱动（全新组件）、GPIO/霍尔（TLMM＋smp2p，首版可只轮询 irq_pin 或纯轮询 I2C 砍中断）、L12C/L13C 上电（PMIC rail，ABL 是否已开未证）。
+可立即施工件：
+K1 协议证据件（首件）：查原厂包内键盘相关实体（vendor 模块/固件名清单、MCU 固件件是否存在于 yudi 原厂包——只盘点名称/哈希，不移植他机固件）＋公开源码 nanosic,803 驱动检索（MiCode/LineageOS 同 compatible 驱动，标来源机型、只作协议参考、脚位以原厂为准）。无协议则磁吸键盘首版不可施工，USB 键鼠升主用，须提前报裁定。
+K2 GENI I2C 控制器规格件：以 QcomGeniSpi 形态＋公开 GENI I2C 寄存器资料，写 SE13（基址/IRQ 待原厂复核）轮询模式最小驱动规格（无 DMA、无中断首版），含时钟/pinctrl 前置账。
+K3 IOHIDDevice 发布方规格件：对 collection IOHIDFamily 导出面，定键盘报告描述符/报告格式转换层规格（协议到手后填值）；霍尔开关首版建议砍（smp2p 依赖重，桌面可用性不靠它）。
+K4 原厂基树复核并入 U2：qupv3_se13_i2c/tlmm/L12C/L13C 原厂原文。
+须真机探针项：I2C 0x4c 是否应答（须上电后，探针写总线、另批）、irq/status/sleep 脚电平、键盘吸附前后状态变化、MCU 是否需主机加载固件才工作。全部在协议证据之后，不盲探。
+
+== 排序建议（供父代理裁定） ==
+D1/U1/K1 三件审计/证据件并行、互不依赖，且各自决定对应线生死；U2（原厂基树复核）是 U/K 两线共同前置、材料现成。首版「至少一种输入」的现实路径取决于 U1 与 K1 谁先给出可施工结论——磁吸键盘协议若无公开/原厂证据，USB 键盘（下游 Generic Keyboard 在案）是唯一候选，鼠标另账（U3）。显示线启动层只差真机 GOP 格式一读，桌面层差整个驱动裁定（D1）。
+未验证：真机 GOP 全部字段、ABL 点亮/上电状态、实装面板、GopFramebuffer/QcomDwc3 源码内容与 macOS ABI、原厂基树 USB/I2C 段、Nanosic 协议与固件、鼠标 personality、WindowServer 对帧缓冲驱动的要求。运行实证：仅 QEMU 实验机 GOP→BootArgs 一链；真机 0。
+是否需要批准：本报告不需要；检出上游组件源码、探针扩项（USB MMIO/I2C）、真机探针均按项目门槛另行批准。DO NOT BOOT、可刷 0/1 不变。
+
+证据锚点
+- stock-v14/yudi-board.dtb 657,506 B 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca（本轮解析：同目录 fdt_parse.py＋stock-overlay-fdt-extract.txt）
+- dtb-check-20261210/yudi-from-dtb.dts 6baef3b8e32a1ff0453ff0f5a45d6a937e9f64a913c166581e2fb7115d877324
+- ship/core/components.toml 607c2f58184a04429d684bbb9281da043559a3fc9de37616b6d174e2489f631b
+- BootVideo.h 8d25e85a166b272a1cbc0a5238288670e2707303f4cd97aef180ebf0c42246c4；DarwinBoot.c 0b207e6b2ea04746389a5ad44544b9e2fb5bf13cc1633da370db6c44936e844b；devicetree.py 25281602036d0788ccfb6dafab316db9e12a66a348ab5c9677c2812fce3e5011
+- kernel-today-20261211/k-routes/k2-collection-storage.txt 2646c8a621cf4259a8bba914a255330e419880c6727f419bb1c98948bfa12ccd
+- dt-hw-fields-20261211.txt 6b607328719c8f807b324c12705ed40cce4d6b5df46696ba62e3c6e939916d4b；board-first-gap/entry-handoff-review/stock-dtb-source/STATUS 相关段已读
+- probe-v2-20261211/yudi-probe-v2.c 62a5af4f69d54ce28726bb0cf9a10e8b0253598fb95ac9e1423bdb514607cd30
+实际命令：直读上述报告/源码文本（grep/sed）；python3 fdt_parse.py stock-v14/yudi-board.dtb rc=0；sha256sum 八件 rc=0。未运行锁定源码、未 git 操作源码树、未检出子模块、未碰专机/Pad。

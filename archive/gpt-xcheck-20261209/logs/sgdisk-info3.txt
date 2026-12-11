@@ -1,0 +1,28 @@
+=== sgdisk -i 3 baseline ===
+****************************************************************************
+Caution: Found protective or hybrid MBR and corrupt GPT. Using GPT, but disk
+verification and recovery are STRONGLY recommended.
+****************************************************************************
+Partition GUID code: [REDACTED] (Linux filesystem)
+Partition unique GUID: [REDACTED]
+First sector: 143360 (at 70.0 MiB)
+Last sector: 143419 (at 70.0 MiB)
+Partition size: 60 sectors (30.0 KiB)
+Attribute flags: 0000000000000000
+Partition name: 'SystemOS'
+exit_code=0
+
+=== sgdisk -i 3 variant-b-attrs ===
+****************************************************************************
+Caution: Found protective or hybrid MBR and corrupt GPT. Using GPT, but disk
+verification and recovery are STRONGLY recommended.
+****************************************************************************
+Partition GUID code: [REDACTED] (Linux filesystem)
+Partition unique GUID: [REDACTED]
+First sector: 143360 (at 70.0 MiB)
+Last sector: 143419 (at 70.0 MiB)
+Partition size: 60 sectors (30.0 KiB)
+Attribute flags: 0000000000000001
+Partition name: 'SystemOS'
+exit_code=0
+

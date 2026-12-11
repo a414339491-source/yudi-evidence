@@ -1,0 +1,177 @@
+[cwd] [REDACTED_PATH]
+$ stat -c '%s %n' ../artifacts/SM8475_UEFI.fd ../fv-enumeration.txt Guid.xref
+[stdout]
+33554432 ../artifacts/SM8475_UEFI.fd
+4864 ../fv-enumeration.txt
+20539 Guid.xref
+[stderr]
+[exit code] 0
+
+[cwd] [REDACTED_PATH]
+$ sha256sum ../artifacts/SM8475_UEFI.fd ../fv-enumeration.txt Guid.xref
+[stdout]
+dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31  ../artifacts/SM8475_UEFI.fd
+766ae4916f6c967e560a3ecc7ab106ff1920fc650e07ba139c2de4076fefeaa1  ../fv-enumeration.txt
+3bfb0072105e898b1d3e286a81ec29407d13b217563fd2b681c3f[REDACTED]  Guid.xref
+[stderr]
+[exit code] 0
+
+[cwd] [REDACTED_PATH]
+$ cat ../fv-enumeration.txt
+[stdout]
+== FD top-level FV (FVMAIN_COMPACT): FvLength=33554432
+  [REDACTED] type=PAD size=4000 name=
+  [REDACTED] type=SECURITY_CORE size=43768 name=Sec
+  [REDACTED] type=VOLUME_IMAGE size=5614359 name=/root/fwbuild/edk2-msm/workspace/Build/yudi/RELEASE_CLANG38/FV/FVMAIN.Fv
+  TOTAL files=3 by_type={'PAD': 1, 'SECURITY_CORE': 1, 'VOLUME_IMAGE': 1}
+== inner FVMAIN (uncompressed): FvLength=28514368
+  [REDACTED] type=FREEFORM size=540 name=gAprioriGuid
+  [REDACTED] type=DXE_CORE size=262192 name=DxeCore
+  [REDACTED] type=DRIVER size=32994 name=PcdDxe
+  [REDACTED] type=DRIVER size=45168 name=ArmCpuDxe
+  [REDACTED] type=DRIVER size=262222 name=RuntimeDxe
+  [REDACTED] type=DRIVER size=36952 name=SecurityStubDxe
+  [REDACTED] type=DRIVER size=196716 name=CapsuleRuntimeDxe
+  [REDACTED] type=DRIVER size=196714 name=EmbeddedMonotonicCounter
+  [REDACTED] type=DRIVER size=262244 name=ResetSystemRuntimeDxe
+  [REDACTED] type=DRIVER size=196708 name=RealTimeClock
+  [REDACTED] type=DRIVER size=262266 name=ReportStatusCodeRouterRuntimeDxe
+  [REDACTED] type=DRIVER size=196736 name=StatusCodeHandlerRuntimeDxe
+  [REDACTED] type=DRIVER size=20562 name=MetronomeDxe
+  [REDACTED] type=DRIVER size=20580 name=SimpleTextInOutSerial
+  [REDACTED] type=DRIVER size=28734 name=ConPlatformDxe
+  [REDACTED] type=DRIVER size=36926 name=ConSplitterDxe
+  [REDACTED] type=DRIVER size=32838 name=GraphicsConsoleDxe
+  [REDACTED] type=DRIVER size=36920 name=TerminalDxe
+  [REDACTED] type=DRIVER size=24652 name=ArmGicDxe
+  [REDACTED] type=DRIVER size=20576 name=ArmTimerDxe
+  [REDACTED] type=DRIVER size=20580 name=WatchdogTimer
+  [REDACTED] type=DRIVER size=24672 name=SimpleFbDxe
+  [REDACTED] type=DRIVER size=16468 name=SetCPUFreqDxe
+  [REDACTED] type=DRIVER size=45108 name=UsbBusDxe
+  [REDACTED] type=DRIVER size=28728 name=UsbMouseDxe
+  [REDACTED] type=DRIVER size=36932 name=UsbMassStorageDxe
+  [REDACTED] type=DRIVER size=28724 name=DiskIoDxe
+  [REDACTED] type=DRIVER size=28730 name=PartitionDxe
+  [REDACTED] type=DRIVER size=45096 name=Fat
+  [REDACTED] type=DRIVER size=20534 name=EnglishDxe
+  [REDACTED] type=DRIVER size=32838 name=FvSimpleFileSystem
+  [REDACTED] type=DRIVER size=262238 name=VariableRuntimeDxe
+  [REDACTED] type=DRIVER size=118864 name=HiiDatabase
+  [REDACTED] type=DRIVER size=36946 name=AcpiTableDxe
+  [REDACTED] type=DRIVER size=16482 name=AcpiPlatform
+  [REDACTED] type=DRIVER size=24666 name=BootGraphicsResourceTableDxe
+  [REDACTED] type=DRIVER size=20704 name=DtPlatformDxe
+  [REDACTED] type=DRIVER size=36992 name=PlatformSmbiosDxe
+  [REDACTED] type=DRIVER size=28748 name=SmbiosDxe
+  [REDACTED] type=APPLICATION size=1093704 name=gUefiShellFileGuid
+  [REDACTED] type=APPLICATION size=8565342 name=gLinuxSimpleMassStorageGuid
+  [REDACTED] type=DRIVER size=24650 name=PrintDxe
+  [REDACTED] type=DRIVER size=69716 name=DevicePathDxe
+  [REDACTED] type=DRIVER size=90296 name=DisplayEngine
+  [REDACTED] type=DRIVER size=90246 name=SetupBrowser
+  [REDACTED] type=DRIVER size=45306 name=DriverHealthManagerDxe
+  [REDACTED] type=DRIVER size=90234 name=BdsDxe
+  [REDACTED] type=APPLICATION size=159840 name=UiApp
+  [REDACTED] type=DRIVER size=6242412 name=LogoDxe
+  [REDACTED] type=DRIVER size=16480 name=KernelErrataPatcher
+  [REDACTED] type=APPLICATION size=8958016 name=gSimpleInitFileGuid
+  [REDACTED] type=DRIVER size=20562 name=KernelFdtDxe
+  TOTAL files=52 by_type={'FREEFORM': 1, 'DXE_CORE': 1, 'DRIVER': 46, 'APPLICATION': 4}
+[stderr]
+[exit code] 0
+
+[cwd] [REDACTED_PATH]
+$ python3 enumerate_fd.py ../artifacts/SM8475_UEFI.fd Guid.xref
+[stdout]
+== FD top-level FV (FVMAIN_COMPACT): FvLength=33554432
+  [REDACTED] type=PAD size=4000 name=
+  [REDACTED] type=SECURITY_CORE size=43768 name=Sec
+  [REDACTED] type=VOLUME_IMAGE size=5614359 name=/root/fwbuild/edk2-msm/workspace/Build/yudi/RELEASE_CLANG38/FV/FVMAIN.Fv
+  TOTAL files=3 by_type={'PAD': 1, 'SECURITY_CORE': 1, 'VOLUME_IMAGE': 1}
+== inner FVMAIN (uncompressed): FvLength=28514368
+  [REDACTED] type=FREEFORM size=540 name=gAprioriGuid
+  [REDACTED] type=DXE_CORE size=262192 name=DxeCore
+  [REDACTED] type=DRIVER size=32994 name=PcdDxe
+  [REDACTED] type=DRIVER size=45168 name=ArmCpuDxe
+  [REDACTED] type=DRIVER size=262222 name=RuntimeDxe
+  [REDACTED] type=DRIVER size=36952 name=SecurityStubDxe
+  [REDACTED] type=DRIVER size=196716 name=CapsuleRuntimeDxe
+  [REDACTED] type=DRIVER size=196714 name=EmbeddedMonotonicCounter
+  [REDACTED] type=DRIVER size=262244 name=ResetSystemRuntimeDxe
+  [REDACTED] type=DRIVER size=196708 name=RealTimeClock
+  [REDACTED] type=DRIVER size=262266 name=ReportStatusCodeRouterRuntimeDxe
+  [REDACTED] type=DRIVER size=196736 name=StatusCodeHandlerRuntimeDxe
+  [REDACTED] type=DRIVER size=20562 name=MetronomeDxe
+  [REDACTED] type=DRIVER size=20580 name=SimpleTextInOutSerial
+  [REDACTED] type=DRIVER size=28734 name=ConPlatformDxe
+  [REDACTED] type=DRIVER size=36926 name=ConSplitterDxe
+  [REDACTED] type=DRIVER size=32838 name=GraphicsConsoleDxe
+  [REDACTED] type=DRIVER size=36920 name=TerminalDxe
+  [REDACTED] type=DRIVER size=24652 name=ArmGicDxe
+  [REDACTED] type=DRIVER size=20576 name=ArmTimerDxe
+  [REDACTED] type=DRIVER size=20580 name=WatchdogTimer
+  [REDACTED] type=DRIVER size=24672 name=SimpleFbDxe
+  [REDACTED] type=DRIVER size=16468 name=SetCPUFreqDxe
+  [REDACTED] type=DRIVER size=45108 name=UsbBusDxe
+  [REDACTED] type=DRIVER size=28728 name=UsbMouseDxe
+  [REDACTED] type=DRIVER size=36932 name=UsbMassStorageDxe
+  [REDACTED] type=DRIVER size=28724 name=DiskIoDxe
+  [REDACTED] type=DRIVER size=28730 name=PartitionDxe
+  [REDACTED] type=DRIVER size=45096 name=Fat
+  [REDACTED] type=DRIVER size=20534 name=EnglishDxe
+  [REDACTED] type=DRIVER size=32838 name=FvSimpleFileSystem
+  [REDACTED] type=DRIVER size=262238 name=VariableRuntimeDxe
+  [REDACTED] type=DRIVER size=118864 name=HiiDatabase
+  [REDACTED] type=DRIVER size=36946 name=AcpiTableDxe
+  [REDACTED] type=DRIVER size=16482 name=AcpiPlatform
+  [REDACTED] type=DRIVER size=24666 name=BootGraphicsResourceTableDxe
+  [REDACTED] type=DRIVER size=20704 name=DtPlatformDxe
+  [REDACTED] type=DRIVER size=36992 name=PlatformSmbiosDxe
+  [REDACTED] type=DRIVER size=28748 name=SmbiosDxe
+  [REDACTED] type=APPLICATION size=1093704 name=gUefiShellFileGuid
+  [REDACTED] type=APPLICATION size=8565342 name=gLinuxSimpleMassStorageGuid
+  [REDACTED] type=DRIVER size=24650 name=PrintDxe
+  [REDACTED] type=DRIVER size=69716 name=DevicePathDxe
+  [REDACTED] type=DRIVER size=90296 name=DisplayEngine
+  [REDACTED] type=DRIVER size=90246 name=SetupBrowser
+  [REDACTED] type=DRIVER size=45306 name=DriverHealthManagerDxe
+  [REDACTED] type=DRIVER size=90234 name=BdsDxe
+  [REDACTED] type=APPLICATION size=159840 name=UiApp
+  [REDACTED] type=DRIVER size=6242412 name=LogoDxe
+  [REDACTED] type=DRIVER size=16480 name=KernelErrataPatcher
+  [REDACTED] type=APPLICATION size=8958016 name=gSimpleInitFileGuid
+  [REDACTED] type=DRIVER size=20562 name=KernelFdtDxe
+  TOTAL files=52 by_type={'FREEFORM': 1, 'DXE_CORE': 1, 'DRIVER': 46, 'APPLICATION': 4}
+== GRAND TOTAL files=55
+[stderr]
+[exit code] 0
+
+[cwd] [REDACTED_PATH]
+$ python3 enumerate_fd.py ../artifacts/SM8475_UEFI.fd Guid.xref | head -n -1 | diff - ../fv-enumeration.txt
+[stdout]
+[stderr]
+[exit code] 0
+
+[cwd] [REDACTED_PATH]
+$ grep -n -E 'name=(DiskIoDxe|PartitionDxe|Fat|EnglishDxe)$' ../fv-enumeration.txt
+[stdout]
+33:  [REDACTED] type=DRIVER size=28724 name=DiskIoDxe
+34:  [REDACTED] type=DRIVER size=28730 name=PartitionDxe
+35:  [REDACTED] type=DRIVER size=45096 name=Fat
+36:  [REDACTED] type=DRIVER size=20534 name=EnglishDxe
+[stderr]
+[exit code] 0
+
+[cwd] [REDACTED_PATH]
+$ grep -n -i -E '[REDACTED]|[REDACTED]|[REDACTED]|[REDACTED]' ../fv-enumeration.txt
+[stdout]
+[stderr]
+[exit code] 1
+
+[cwd] [REDACTED_PATH]
+$ grep -n -i -E 'unixnu|darwinboot' ../fv-enumeration.txt
+[stdout]
+[stderr]
+[exit code] 1
+

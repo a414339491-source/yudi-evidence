@@ -1,0 +1,37 @@
+yudi 独立 UniXNU 启动管理器与合成发现（2026-12-10，Dot PR #2 帖 7588858714）
+
+结论
+- 独立同钉合格 UniXNU.efi：本机 0、专机已查目录 0。在案 110,080 B、c1d1361e…360c9 仅在实验 ESP 内，未抽出、未冒充独立件。
+- 本轮未构建：Tom 此前知情放行只覆盖隔离构建 core DarwinBoot 一件，不泛化到 UniXNU；按锁定配方构建会运行锁定树脚本与 EDK2 构建代码，需 Tom 单独知情放行。故停在运行代码前，无新 EFI、无构建退出码/哈希可报。
+- QEMU 合成发现未跑，首缺 qemu-system-aarch64：本机 command -v rc=1，专机 WSL QEMU_RC=1；两边 /usr/share/qemu-efi-aarch64 与 /usr/share/AAVMF 均不存在。不续租、不新装冒充现成环境、不开真实载荷。
+- DO NOT BOOT、可刷 0/1；未连 Pad、未改冻结配置、未降低授权或验根、未上传二进制、未 zip。Data 1/1、合成组装 11/11、core DarwinBoot 均未重跑。
+
+① 独立件盘点（命令/退出码）
+本机：
+$ find [REDACTED_PATH] -type f \( -iname 'UniXNU.efi' -o -iname 'BOOTAA64.EFI' \)
+find_rc=0，0 行。
+persistent-efi 仅四件：HelloPayload.efi 19,968 B、SampleDriver.efi 9,216 B、UniXNURamDiskDxe.efi 16,896 B、XnuTest.efi 14,336 B；无 UniXNU/UniXNUDxe 独立件（与帖 7584455108 一致）。
+专机 [REDACTED]（[REDACTED_PATH]
+- find /root/fwbuild -maxdepth 7 -iname 'UniXNU.efi'：0 行（fwbuild 仅 edk2-msm 等）。
+- /mnt/d/yudi-flash-prep、/mnt/d/yudi-work、/mnt/c[REDACTED_PATH] 各 -maxdepth 6 -iname 'UniXNU.efi'：三目录均存在，均 0 行。
+- 专机 clang：Ubuntu clang version 21.1.8。
+
+锁定配方锚点（只读，未运行）
+- core HEAD f383c9fad229bee0e9b2161fd05c6eaf78bc858e
+- scripts/build-unixnu.sh 521 B，SHA-256 3cca74bcad628ece2dada68d5cc23d886c2d7173949f8a86d64d7f9bd88a3f44；转调 package/build.sh
+- package/build.sh SHA-256 77ee376253a45ca338ce80283db42e490525849efef54c82506d818d8113b54c
+- UniXNUPkg.dsc SHA-256 6b2f5bbfc5d9351462f2ac0262d2223936004da7319f41652242d8aab17bdf89
+- 配方默认 AARCH64/DEBUG/CLANGPDB，EDK2 默认 package/Mu_Basecore 或 UNIXNU_EDK2 指向含 BaseFdtLib 的树；BaseTools GenFw 缺时脚本会现场 make BaseTools。
+- 本机同钉 Mu 在 archive/darwinboot-src/src/mu，HEAD cfb93724a06ff86ff5ba971413368a7809ee42a5，MdePkg.dec 与 BaseFdtLib fdt.c 在位；GenFw 不在位，本机 clang rc=1。专机有 clang，但本轮未把锁定树搬去专机、未运行任何构建代码。
+
+待 Tom 放行的确切范围（如放行）
+- 隔离目录复制锁定 core package+脚本与同钉 Mu（或指向副本），按 build-unixnu.sh 默认配方只建独立 UniXNU 启动管理器一件（DSC 附带产物如有只记不运行真实载荷），无真实 kernel/ADT/Data/身份，不接入 yudi 固件、不改冻结配置；交命令、退出码、EFI 字节与 SHA-256，实体只存受控目录不进 Git。
+
+② QEMU/AAVMF
+- 现成工具确缺，首缺 qemu-system-aarch64（本机 rc=1、专机 WSL rc=1），AAVMF 两边亦缺；合成发现正反例 0 例已跑，不用旧租机联测折抵。
+
+尚未验证
+- 独立 UniXNU.efi 实体 0/1、构建退出码无、QEMU 发现正反例 0、正式合包 0；板级集成、HOB、身份、验根另账。可刷 0/1，DO NOT BOOT。
+
+是否需要启帆批准
+- 需要：单独知情放行隔离构建独立 UniXNU 一件（范围如上）。QEMU 如要新装工具亦另行裁定，本轮按口径只报首缺。

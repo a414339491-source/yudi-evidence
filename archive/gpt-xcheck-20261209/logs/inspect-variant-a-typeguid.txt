@@ -1,0 +1,8 @@
+== images/variant-a-typeguid.img (74465792 bytes, 145441 sectors)
+[primary] header_crc_ok=True entries_crc_ok=True my_lba=1 alt_lba=145440 entries_lba=2
+[backup] header_crc_ok=True entries_crc_ok=False my_lba=145440 alt_lba=1 entries_lba=145409 OVERLAP: entry array runs 1 sector(s) into the backup header sector
+primary/backup entry arrays byte-identical: False
+primary/backup real-partition lists identical: True
+  P1 name='EFI System' type=[REDACTED] unique=[REDACTED] lba=2048-141311 attrs=0x0000000000000000 (-)
+  P2 name='OS' type=[REDACTED] unique=[REDACTED] lba=141312-141423 attrs=0x0000000000000000 (-)
+  P3 name='SystemOS' type=[REDACTED] unique=[REDACTED] lba=143360-143419 attrs=0x0000000000000000 (-)

@@ -1,0 +1,74 @@
+C 线：QEMU 内存布局/串口/ADT 地址冲突（2026-12-11，初版后补实测）
+口径：只读锁定源码、实验 ADT 结构（身份值未读未打印）、内核符号/指令字节、A 线 run1 日志；只跑无载荷 QEMU dumpdtb/参数探针。实验账，DO NOT BOOT 真机。
+
+
+1. 内存窗口本身不冲突，-m 4096 已够且 run1 实证成功交接；不要为 ADT dram-base=0x840000000 把 -m 拉到 35GiB（本机总内存约 8GB，且无必要，见下）。推荐 -m 4096（上限 5120），-smp 1（boot-args 已 cpus=1）。
+2. XNU 串口永远不会有输出：内核 _uart_putc/_uart_putc_options 是空桩（BTI+RET），ADT 无 UART 节点。PL011 0x09000000 与 GENI 之争在本内核不存在。判活只能靠帧缓冲 screendump + monitor 寄存器 + -d int。
+3. boot-args 建议改：去掉 serial=3（可能把控制台引向死串口），加 -v debug=0x14e keepsyms=1 cpus=1（-v/debug 是 XNU PE_initialize_console 的视频控制台开关；本内核有真实 _PE_initialize_console/_PE_create_console）。这是实验参数，不是正式配置改动。
+4. 真正的地址雷是 GIC：ADT intc=0x17100000/0x17180000（SM8475），QEMU virt GICv3=0x08000000/0x080A0000。0x17100000 在 QEMU 落 PCIe 低 MMIO 窗（0x10000000+0x2EFF0000），多半不 fault、读回垃圾/写丢弃 -> GIC 初始化挂死或中断永不来。这比 DRAM 更可能解释"交接后静默"。
+5. -cpu max 保留（TCG 上唯一含 PAC/BTI 的现实选择），加 cntfrq=19200000 对齐 ADT timebase（已探针验 QEMU 8.2.2 接受）。
+
+1. 内存图 vs ADT vs DarwinBoot
+QEMU virt（本机 8.2.2 dumpdtb 实测，c-layout/virt-*.dtb）：
+- flash 0x0+0x4000000 x2；GICv3 dist 0x08000000+0x10000、redist 0x080A0000+0xF60000、ITS 0x08080000；PL011 0x09000000+0x1000 (SPI 1)；fw-cfg 0x09020000；virtio-mmio 0x0A000000 起；PCIe 低 MMIO 0x10000000+0x2EFF0000、PIO 0x3EFF0000、ECAM 高址 0x40_10000000、高 MMIO 0x80_00000000。
+- RAM 恒 0x40000000 起连续 -m 大小（4096: [0x40000000,0x140000000)；8192: 到 0x240000000）。highmem 默认开，无 4GiB 截断。
+ADT（board-macos-adjudicated + yudi.dts:18 + devicetree.py:303-325）：
+- chosen dram-base=0x840000000（33GiB）、dram-size=0xC0000000（3GiB）、darwinboot-memory-size=0xC0000000；无 excluded/outside 表；reserved/bank 节点不进 ADT arm-io（实读 ADT 只有 intc 一个设备节点）。
+- 内核字符串有 "Unable to find 'dram-base' entry" —— XNU 确实读 dram-base，用途（仅报告/pmap 校验还是分配依据）未在锁定树内找到消费方源码（机器层不在 core 树），列未知，见判别法。
+DarwinBoot 分配（core DarwinBoot.c）：
+- 无 excluded 表 -> AllocateWindow (:543-601,:1138-1140)：扫 UEFI 内存图 EfiConventionalMemory，取第一个装得下 WindowSize 的连续 run，Candidate=2MiB 对齐+(Kernel.Base & 2MiB-1)，AllocatePages(AllocateAddress, EfiLoaderCode, 全窗口)。不读 dram-base、不要求固定址。装不下才 EFI_OUT_OF_RESOURCES 并在帧缓冲画 "NO WINDOW"。
+- boot_args (:1214-1223)：PhysicalBase=实际分配址、MemorySize=MemorySizeActual=3GiB、TopOfKernelData=Address+Used、DeviceTree=虚拟址。布局 PlaceImage (:648-665)：内核段 -> args(16KiB 对齐) -> ADT -> ramdisk（packed 原样，.dbr 文件长约 21.6MB，不展开 4GiB）-> trustcache/addon/policy。Used 必须 <= 窗口-2MiB。
+- 交接 DarwinEnter(Args, entry PA, Address, WindowSize, VideoBase, VideoBytes)；ExitBootServices 后。
+run1 实证（-m 4096 -smp 2，A 线日志）：
+- pa=0x48004000 owned=0xC0000000 -> 窗口 [0x48004000,0x108004000)，完整落在 RAM [0x40000000,0x140000000) 内；args=0x498E0000 entry=0x48545488 entry words 140006F5（B 跳转，真实代码）；video=0x13C7A0000 800x600x32（窗口外、RAM 内）；initrd buffer=0x13D76E018+0x149A0A0（窗口外）。EL1，SCTLR/TCR 已设，PARange 6（52bit? ID_AA64MMFR0 低 4 位 6），4KiB granule 支持。
+- 结论：跳转后立即 fault 若发生，不是窗口落 RAM 外。-m 需求 = 3GiB 窗口 + UEFI/帧缓冲/initrd/ESP 读入约 0.5-0.8GiB -> 4096 刚好且已实证；2048 必 NO WINDOW（交接对照组能跑是因为无载荷/小窗口）。本机 free 实测总 7997MB、available 约 2GB，-m 6144+ 有宿主 OOM/swap 风险；要余量用 5120 并盯宿主内存，不要 8192。
+
+2. 若 dram-base 被 XNU 当分配依据（冲突选项，实验账）
+判别先行：monitor 看 PC/ESR/FAR（见 3）。FAR 落 0x840000000 一带 = dram-base 真被用；FAR 在 0x17100000/0x09000000/低址 = 设备问题；PC 在内核 VA 循环 = 挂死非 fault。
+选项（按便宜到贵）：
+a) 什么都不改，先判别。boot_args PhysicalBase/MemorySize 是 XNU 标准内存依据，dram-base 在上游 XNU 主要作 dram 报告/panic 区域；先验概率高。
+b) 实验 ADT 副本改 dram-base=窗口实际址（run1 为 0x48004000，但随 -m/UEFI 图漂移，不可写死进正式配置；做法是实验生成时按当次预期窗口填，并固定 -m 4096/-smp 1 使 UEFI 图可复现，先跑一次读 pa 再生成匹配 ADT 重跑）。边界：仅 QEMU 实验副本、明标 EXPERIMENT、不回写 board/DTS、不冒充硬件值；dram-size/owned 保持 0xC0000000 一致。
+c) -m 拉到覆盖 0x900000000 需 35GiB：本机 8GB 不可行（QEMU RAM 虽 lazy，AAVMF 建图/清零与窗口清零会爆），且 AllocateWindow 仍取第一个 run（低址），窗口不会自动去 0x840000000 —— 治不了错位，否决。
+d) QEMU 机器参数无 RAM 起址选项（virt 固定 0x40000000，help 实测无 ram-base）；-device memory-backend/numa 不能把主 RAM 搬到 33GiB 且 AAVMF 不认，否决。
+e) GIC 实验改法同理：实验 ADT intc reg 改 QEMU 值 dist 0x08000000+0x10000、redist 0x080A0000+0xF60000、redistributor-stride 按 QEMU（GICv3 redist 每核 0x20000；SM8475 dtsi 写 0x40000）。这是最值得 A 做的一版实验 ADT（与 b 可同版或分版对照：建议先只改 GIC 一项，单变量）。边界同 b。
+
+3. 串口/控制台与判别法
+事实：ADT 无 uart/serial 节点（arm-io 只有 intc）；SM8475 dtsi 无 GENI UART 节点；内核 _uart_putc=0x...7ba2844 指令 d503245f(BTI c) d65f03c0(RET)，_uart_putc_options 同，_uart_getc 返回 -1 类空桩。serial=3 无输出通道。_PE_initialize_console/_PE_create_console/_PE_init_kprintf 为真实函数；帧缓冲由 boot_args Video 交接（ramfb 800x600，row=3200）。注意 ramfb 在 AAVMF 下 GOP 800x600；XNU 视频控制台需 -v（或 debug 位）才画字，默认可能只画 logo/黑屏。
+判别命令片段（A 直接用）：
+- QEMU 加：-D <run>/debug.log -d int,cpu_reset,guest_errors （int 会刷屏：只在短跑/限时用；看 ESR/FAR/异常向量。TCG -d int 打印每次异常 taken）
+- monitor（unix sock，已有）：info registers（PC/X0/SP/PSTATE/EL）、info status、screendump <run>/screen.ppm、x /16i $pc 不支持于 HMP? HMP 用 x /16wx <PA> 读物理内存；info tlb（TCG 有限）。
+关键读数：PC 是否在 [0x48004000,0x498E0000)（物理直跑/MM U 未开或恒等）或 0xFFFFFFF007xxxxxx（MMU 已开、内核 VA）；SP 合理性；PSTATE EL1h。
+ESR_EL1/FAR_EL1：HMP info registers 在 aarch64 TCG 打印系统寄存器子集；若不含，用 gdb stub。
+- gdb stub：-gdb unix:<run>/gdb.sock,server,nowait （不要 -S，除非要单步入口）；gdb-multiarch 若无，可用 python RSP 读寄存器（g 包 + qXfer:features）。入口断点 PA=0x48545488（随 run 变，读 serial.log entry=）。
+- 帧缓冲：每 10-20s screendump 一张对比（绿方块=DarwinBoot 交接标记还在；黑屏/字/logo 变化=内核画过）。ramfb screendump 在 -display none 下可用。
+- 活/死判别矩阵：PC 两次采样不同且在内核=在跑；PC 固定+int 日志刷同一异常=fault 循环（看 FAR）；PC 固定无异常=wfi/挂死（GIC/timer 嫌疑最高）；cpu_reset 出现=三重 fault/看门狗重置（-no-reboot 下会停）。
+- 内核 msgbuf 事后读（强手段）：符号表在 kernel.macho 内（334433 符号）；monitor pmemsave 0x48004000 0xC0000000 太大，改 pmemsave 窗口头 Used 段（如 0x2000000）或按 _msgbuf 符号 VA-0xFFFFFFF007004000+pa 换算 PA 后 x/pmemsave 小段，strings 找 "Darwin Kernel"/panic。VA->PA: PA = pa + (VA - 0xFFFFFFF007004000)（段内，__DATA 可能有 slide 修正，先按此试）。
+
+4. CPU/EL/GIC/timer/PAC
+- 内核 arm64e (caps PAK00)，指令含 BTI（d503245f 实见）；native-pac-keys.patch：HAS_NATIVE_PAC 用架构 PAC 键寄存器（ARMv8.3+），非 Apple 私有。QEMU TCG -cpu max 是唯一带 pauth+bti 的通用选择（cortex-a76/a710 等 TCG 模型特性子集且 a710 可能无完整 pauth）；host 在 x86 TCG 不可用。pauth-impdef=on 探针接受但默认 max 已含 pauth，不必加（加了也无害）。SVE/MTE：max 默认可能带 SVE，XNU 若探测到异常可试 -cpu max,sve=off,mte=off 作为对照版（单变量，第二梯队）。
+- EL：AAVMF virt 无 EL3、virtualization 默认关 -> EL1 交接（run1 实证 CurrentEL 1），与 DarwinBoot EL1 设计一致。不要开 virtualization=on（EL2 会改 PSCI/定时器语义）。PSCI：ADT method=smc，QEMU virt EL1 PSCI 是 hvc；cpus=1 时次核不启，风险低；若内核早期就发 SMC 会 UNDEF（-d int 可见 ESR EC=0x17/0x00）。实验 ADT 版可顺带把 psci method 改 hvc（单变量纪律下排 GIC 之后）。
+- GIC：gic-version=3 正确（ADT arm,gic-v3）；地址错位见上。its 默认开无害。
+- Timer：ADT timebase-frequency=19200000、timer clock 19.2MHz；QEMU TCG CNTFRQ 默认非 19.2MHz。XNU 若信 ADT 而硬件计数率不同，延时/超时整体缩放（可能表现为极慢或超时 panic）。-cpu max,cntfrq=19200000 已探针验接受，推荐带上。
+- CPU 数：ADT 8 核 reg 0/0x100/.../0x700，QEMU MPIDR 编号不同；cpus=1 + -smp 1 最干净（run1 -smp 2 无害但多一个变量）。
+- 速度：x86 TCG 跑 XNU 早期可能分钟级；timeout 至少 600s 再判静默，期间周期 screendump+PC 采样。-accel tcg,thread=multi 单核无益；可加 -icount? 不推荐（改时间语义）。
+
+5. 推荐 QEMU 命令（基于 run1 增量，A 替换路径/args）
+timeout 700s archive/tools/bin/qemu-system-aarch64 \
+-M virt,gic-version=3 -cpu max,cntfrq=19200000 -m 4096 -smp 1 \
+-drive if=pflash,format=raw,readonly=on,file=archive/tools/rootfs/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd \
+-drive if=pflash,format=raw,file=<run>/vars.fd \
+-drive if=none,format=raw,file=<run>/disk.img,id=hd0 -device virtio-blk-pci,drive=hd0,romfile= \
+-device ramfb -display none -serial file:<run>/serial.log -nic none \
+-monitor unix:<run>/mon.sock,server,nowait -gdb unix:<run>/gdb.sock,server,nowait \
+-no-reboot -D <run>/debug.log -d guest_errors,cpu_reset
+（异常定位短跑版把 -d 换 int,cpu_reset,guest_errors 并限时 180s；boot-args 实验版：-v debug=0x14e keepsyms=1 cpus=1，去 serial=3）
+运行中每 20s：monitor screendump + info registers 存档；结束前 pmemsave 内核头段找 msgbuf。
+
+实验顺序建议（单变量）：R2=原 ADT+新 boot-args(-v 去 serial)+cntfrq+smp1+观测；R3=只改 GIC 的实验 ADT；R4=按 FAR 决定 dram-base/psci/sve=off。
+未知：dram-base 消费语义、PE 视频控制台在本内核是否被 boot_progress 替代、GIC stride 期望、msgbuf 符号确切名（A/B 可查符号表）。
+
+补正/实测（同日）：
+- _msgbuf VA=0xFFFFFFF007CD00F8、_msgbufp=0xFFFFFFF007CD0110、_debug_buf_base=0xFFFFFFF007D00FD8。run1 pa=0x48004000 时 _msgbuf PA=0x48CD00F8（通用: pa+0xCCC0F8）。monitor: pmemsave 0x48CD0000 0x40000 <run>/msgbuf.bin 后 strings。_msgbuf 是结构体（指针在内），若 strings 空，先 x /8gx 该 PA 读指针再追（VA 按上式换 PA）。
+- -cpu max,sve=off,cntfrq=19200000 探针 rc=0；mte 不是 CPU 属性（mte=off 报错），是机器属性 -M virt,mte=off（默认关），正文 sve=off,mte=off 写法以此为准。
+- -smp 1 时 QEMU GIC redist 仍报 0x080A0000+0xF60000（dumpdtb 实测）。
+- PAC 实测：QEMU 8.2.2 二进制含 APIAKEYLO/HI_EL1、pauth-impdef/qarma3 及 "cannot enable pauth-impdef or pauth-qarma3 without pauth"；-cpu max,pauth-impdef=on dumpdtb rc=0（证明 max 默认 pauth=on），cortex-a72 同参数 rc=1（无该属性）。无载荷 monitor 探针：-cpu max,cntfrq=19200000 -S 下 CPU#0 EL1h。arm64e PAC 键寄存器在 TCG max 有落点，不必加 pauth 参数。

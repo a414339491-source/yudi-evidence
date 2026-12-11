@@ -1,0 +1,24 @@
+yudi 本机模拟工具安装（2026-12-10，Tom 23:42「安装」「本机安装」）
+
+结论
+- 本机 Ubuntu 24.04.5 x86_64 已装官方 Ubuntu 包：qemu-system-arm 1:8.2.2+ds-0ubuntu1.20、qemu-efi-aarch64 2024.02-2ubuntu0.10、mtools 4.0.43-1build1、dosfstools 4.2-1.1build1，apt install RC=0（--no-install-recommends，23 个 .deb）。Tom 23:42 本人命令覆盖 Dot 7591481687 的不安装口径；本次只安装验工具，仍未运行新编 EFI。
+- 持久副本在 archive/tools/：debs/（23 包 19M）、rootfs/（dpkg-deb -x 解包 400M）、bin/ 包装（qemu-system-aarch64/mcopy/mdir/mmd/mformat/mkfs.vfat，设 LD_LIBRARY_PATH、QEMU_MODULE_DIR 与 -L 数据目录）、logs/、ubuntu-azure.sources。系统层同时装有 /usr/bin/qemu-system-aarch64、/usr/bin/mcopy、/usr/sbin/mkfs.vfat；VM 替换后系统层易失时用持久包装，基础镜像自带库仍为前提，未做裸机自包含证明。
+
+原始证据
+- 源：http://azure.archive.ubuntu.com/ubuntu noble/noble-updates/noble-security main universe，Ubuntu keyring 验签。首刷双镜像因第二镜像慢被停，改单 Azure 源 RC=0。
+- 持久包装实测（logs/verify.log）：qemu-system-aarch64 --version = QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20) RC=0；-M help 有 virt（QEMU 8.2 ARM Virtual Machine, alias of virt-8.2）；mcopy (GNU mtools) 4.0.43；mkfs.fat 4.2。
+- FAT 合成回环：64M 镜像 mkfs.vfat -F 32 RC=0、mmd/mcopy RC=0、mdir 列出 EFI/hello.txt 10 B。纯合成文本，未放 EFI。
+- 实体哈希 SHA-256：
+  b488eab6024f00b2485256042f7d817732b8fc280f8d0a01b8728cb604699ad5  rootfs/usr/bin/qemu-system-aarch64 (31,517,544 B)
+  545e2eda871a00dba51c0df48a34829fe3b0de6ec10ea760c75f1fc1c6a29dc5  rootfs/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd (67,108,864 B)
+  b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f  rootfs/usr/share/AAVMF/AAVMF_VARS.fd (67,108,864 B)
+  d2d1228a664adbaed2148c2661e30c930af9bf09f03b6d5aa2a8bbc9cb5cab43  rootfs/usr/share/qemu-efi-aarch64/QEMU_EFI.fd (2,097,152 B)
+  4c8364b843223f44f008fa48f97ce48cce615799ac3d254069cff777d9110e0b  rootfs/usr/bin/mtools
+  46e35f0cfe7ad5e63080dee3ed9a7e775950b1aca27246478b894704fef0065c  rootfs/usr/sbin/mkfs.fat
+- AAVMF 另有 secboot/ms/snakeoil 变体与符号链接；解包副本中 Ubuntu 公开 snakeoil 私钥文件已删除，不留工作区。旧租机 QEMU 11.1.4 记录不折抵，本机为 8.2.2。
+
+尚未验证
+- EFI 未运行，模拟实跑仍 0/2：配置发现/解析/菜单/shutdown/无配置回退全未测；两份目录小样未制成 FAT 镜像。板级集成 0/4、可刷 0/1，DO NOT BOOT 保留。
+
+是否需要启帆批准
+- 安装已完成；实际运行 EFI 模拟需另行放行。

@@ -1,0 +1,19 @@
+$ find [REDACTED_PATH] -type f ( -iname UniXNU.efi -o -iname BOOTAA64.EFI )
+find_rc=0 (no lines above = 0 entities)
+$ ls persistent-efi
+total 68
+-rw-r----- 1 root nogroup 19968 Dec 10 11:27 HelloPayload.efi
+-rw-r----- 1 root nogroup  9216 Dec 10 11:27 SampleDriver.efi
+-rw-r----- 1 root nogroup 16896 Dec 10 11:27 UniXNURamDiskDxe.efi
+-rw-r----- 1 root nogroup 14336 Dec 10 11:28 XnuTest.efi
+$ command -v qemu-system-aarch64
+qemu_rc=1
+ls: cannot access '/usr/share/qemu-efi-aarch64': No such file or directory
+ls: cannot access '/usr/share/AAVMF': No such file or directory
+$ locked anchors
+f383c9fad229bee0e9b2161fd05c6eaf78bc858e
+3cca74bcad628ece2dada68d5cc23d886c2d7173949f8a86d64d7f9bd88a3f44  [REDACTED_PATH]
+77ee376253a45ca338ce80283db42e490525849efef54c82506d818d8113b54c  [REDACTED_PATH]
+6b2f5bbfc5d9351462f2ac0262d2223936004da7319f41652242d8aab17bdf89  [REDACTED_PATH]
+ls: cannot access '[REDACTED_PATH]': No such file or directory
+mu_rc=2

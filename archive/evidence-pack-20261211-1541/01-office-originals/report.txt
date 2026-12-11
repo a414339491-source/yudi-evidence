@@ -1,0 +1,62 @@
+yudi 证据包第1项 + P1 专机部分：专机原件只读确认
+时间：2026-12-11 15:43-15:44 +08:00；操作者：Muse 子代理，经 [REDACTED_PATH]
+路径来源（不凭猜）：archive/rental-day/STATUS.md、archive/kernel-today-20261211/l-official-inputs/official-inputs-inventory-20261211.txt、archive/flash-prep-README.txt（[REDACTED_PATH]
+原始只读日志（同目录）：raw-probe.txt、raw-hashes.txt、raw-probe2.txt（及对应 *-stderr.txt，仅连接提示与 PowerShell CLIXML 进度记录）
+负载避让：开工前 3 次采样 CPU 总计 1.4/2.0/2.1（% Processor Time），可用内存 5440 MB（raw-probe.txt）；哈希进程 BelowNormal、逐件串行，未见高负载，故大件现算完成、无超时。
+
+声明：原件未改动（哈希后四件字节数与 mtime 与哈希前逐字相同，见 raw-hashes.txt AFTER 行）；未重下整包；未传大件（只回传文本日志）；未解封/解密 AEA；未研究或施工绕过 Apple 根卷认证或代码签名；未碰 Pad、未租机、未跑 CI；未改原件。
+
+统一格式：实物路径｜原始日志或哈希｜第一缺项｜下一步谁做
+
+1. 原件整体（整包 IPSW）
+实物路径：缺。[REDACTED_PATH] 与 [REDACTED_PATH] 递归查 *.ipsw/*.aea/*.dmg/*.im4p/*kernelcache*/*BuildManifest*，无 UniversalMac_27.3_26C5035r_Restore.ipsw 实体（raw-probe2.txt，仅 3 件 MATCH，全在 ipsw-26C5035r）
+原始日志或哈希：整体 SHA-256 缺（无实体不可现算）。登记值并列（不冒充现算）：STATUS.md 记钉住 IPSW 远端总长 27,206,093,542 B；本轮所读原报告无整包 SHA-256 登记值。
+第一缺项：专机无整包 IPSW 实体，故整包哈希与 IPSW 中央目录全成员清单均缺（本轮不重下、不远程取）。
+下一步谁做：Tom/Dot 裁定是否需要整包在位；未裁定前 Muse 不下载。
+
+2. 在位成员清单与每成员字节（仅专机目录实物，非 IPSW 全成员）
+实物路径：[REDACTED_PATH] 下唯一目录，4 文件）
+原始日志或哈希：raw-probe.txt FILE 行 / raw-hashes.txt
+  - 141-22145-021.dmg.aea｜2,483,027,968 B｜mtime 2026-12-07T15:52:18.9266628+08:00
+  - 141-22233-021.dmg.aea｜11,408,506,880 B｜mtime 2026-12-09T00:15:41.0024691+08:00
+  - 141-22233-021.dmg｜14,493,417,472 B｜mtime 2026-12-11T08:41:56.5392433+08:00
+  - fetch-os-status.json｜385 B｜mtime 2026-12-09T00:15:41.0232203+08:00
+  合计 28,384,952,705 B。fetch-os-status.json 原文在 raw-probe.txt：stage=done、entry=141-22233-021.dmg.aea、file_size=expected 11,408,506,880、CRC32 计算=中央目录 52d83cc7、magic AEA1、ts 2026-12-09 00:15:41。
+第一缺项：IPSW 其余成员（整包缺，见第1项）；专机两在案根内 kernelcache/*.im4p/BuildManifest 实体 0（raw-probe2.txt）。
+下一步谁做：Dot 定成员口径是否只认在位四件；补件须 Tom 批准。
+
+3. 关键成员 SHA-256（本轮只读现算）
+实物路径：[REDACTED_PATH] 四件
+原始日志或哈希：命令 PowerShell Get-FileHash -Algorithm SHA256（BelowNormal），2026-12-11T15:43:41+08:00 至 15:44:41+08:00，操作者 Muse 子代理 via office-ssh（[REDACTED]），raw-hashes.txt 全程 BEGIN/SHA256 时间戳
+  - 141-22145-021.dmg.aea 现算 00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d（2,483,027,968 B）；登记值 flash-prep-README.txt / 官方输入盘点同值，一致。
+  - 141-22233-021.dmg.aea 现算 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434（11,408,506,880 B）；登记值 fetch-os-status.json 与官方输入盘点同值，一致。
+  - 141-22233-021.dmg 现算 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70（14,493,417,472 B）；登记值官方输入盘点 OS 解封件同值同字节，一致。
+  - fetch-os-status.json 现算 36308449439800cae09a39d9f3c5619ff0f692748344a703a30389b989893901（385 B）；所读原报告无登记哈希可比。
+第一缺项：整包哈希缺（第1项）；kernelcache 实体缺，其登记 SHA-256 d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9 仅并列、未现算。
+下一步谁做：无现算失败/超时；缺件处置待 Tom/Dot。
+
+4. 独立只读检查副本
+实物路径：[REDACTED_PATH],493,417,472 B，mtime 2026-12-11T08:41:56.5392433+08:00）在位；SystemOS 对应 .dmg 副本缺；第二份独立副本缺（两在案根递归仅此一件 .dmg，raw-probe2.txt）。
+原始日志或哈希：本轮现算 SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70，与登记值一致（raw-hashes.txt）。冲突如实记：同日官方输入盘点（l-official-inputs）记该目录共 3 文件、解封副本三处缺；本轮实查 4 文件、该 .dmg 在位且 mtime 为今日 08:41——盘点之后如何到位的记录，本轮所读 STATUS.md 与原报告内未找到。
+第一缺项：该 .dmg 的独立只读检查副本记录缺（来源/生成命令/操作者/只读处置记录无在案证据），故只记「实体在位、哈希等登记」，不认证其为独立检查副本、不推断来历；本轮未解密生成任何副本。
+下一步谁做：Muse 主线/Dot 补该件 08:41 到位记录或裁定不采信；未补前不作独立副本用。
+
+5. 剩余空间
+实物路径：专机 C: / D:
+原始日志或哈希：raw-probe2.txt（2026-12-11T15:44:54+08:00）D Used=98,725,265,408 Free=198,409,711,616；C Used=111,900,606,464 Free=101,814,906,880。哈希前后 D Free 同值 198,409,711,616（raw-probe.txt / raw-hashes.txt）。
+第一缺项：无（本项齐）。
+下一步谁做：无。
+
+6. 工具清单与版本（只读查，未装未改 PATH）
+实物路径：专机 PATH + [REDACTED_PATH]
+原始日志或哈希：raw-probe.txt / raw-probe2.txt
+  - PowerShell 5.1.26100.9818；OS Microsoft Windows NT 10.0.26300.0
+  - certutil.exe [REDACTED_PATH] 10.0.26100.9949
+  - python [REDACTED_PATH] Files\Python312\python.exe，Python 3.12.10；python3 为 WindowsApps 垫片（未验版）
+  - git [REDACTED_PATH] Files\Git\cmd\git.exe，git version 2.50.1.windows.1
+  - wsl.exe 文件版本 10.0.26100.9949，发行版 Ubuntu（wsl --version 输出编码乱码存 raw-probe.txt，不据此报 WSL 版本号）
+  - 7z：PATH 缺；adb/fastboot：PATH 缺，但在 [REDACTED_PATH] 在位——adb.exe 8,659,608 B（Android Debug Bridge version 1.0.41 / Version 37.0.3-16887417）、fastboot.exe 2,519,704 B（fastboot version 37.0.3-16887417）、原包 platform-tools-latest-windows.zip 8,188,601 B
+第一缺项：7z 不在 PATH（未查 PATH 外位置，不称整机无）；WSL 本体版本号未干净取得。
+下一步谁做：如后续步骤需要，Muse 再只读定点查；本轮不安装。
+
+总第一缺项：专机无整包 IPSW 实体（整包 SHA-256 与全成员清单缺）；次缺为 141-22233-021.dmg 独立副本到位记录、kernelcache/BuildManifest/SystemOS .dmg 实体。
