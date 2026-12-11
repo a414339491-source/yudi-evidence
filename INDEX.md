@@ -4,7 +4,7 @@
 
 - 组仓日期：2026-12-11（Asia/Shanghai）
 - 文件总数：1161（全部纯文本 UTF-8；二进制 0）
-- 总字节：8459936 B（含本文件）
+- 总字节：8458558 B（含本文件）
 - 证据包原 7 件：保留于根与 01/02-03/04/05-06 目录，scrub 后更新
 - archive/：1149 件
 - 根文档：README.md、INDEX.md、STATUS-public.md、EXCLUDED.md、SCAN-REPORT.md
@@ -43,19 +43,19 @@
 
 | 目录 | 件数 | 字节 |
 |---|---:|---:|
-| (root/evidence) | 11 | 82341 |
+| (root/evidence) | 11 | 82325 |
 | 8cpu-rootcause-20261211 | 11 | 108393 |
 | abl-cmdtable-20261211 | 3 | 10871 |
-| adt-probe-batch2-20261211 | 11 | 151988 |
-| adt-static-20261211 | 5 | 11012 |
-| archive/(top) | 97 | 298701 |
+| adt-probe-batch2-20261211 | 11 | 151746 |
+| adt-static-20261211 | 5 | 10959 |
+| archive/(top) | 97 | 298700 |
 | assembly-line | 6 | 24860 |
 | board-config-draft-20261211 | 3 | 22630 |
 | board-e6-20261211 | 5 | 30572 |
 | board-e6-official-20261211 | 3 | 21965 |
 | board-entry-build-20261211 | 12 | 39861 |
 | board-first-gap-20261211 | 1 | 11110 |
-| board-integration-sources-20261210 | 1 | 30465 |
+| board-integration-sources-20261210 | 1 | 30432 |
 | board-runtime-source-20261211 | 2 | 538 |
 | cont-20261211-1329 | 7 | 23838 |
 | cont-20261211-1334-a-pr | 3 | 7749 |
@@ -64,19 +64,19 @@
 | cont-20261211-1341 | 6 | 32591 |
 | cont-20261211-1359 | 10 | 59446 |
 | cont-20261211-1406 | 14 | 45371 |
-| cont-20261211-1412 | 31 | 116739 |
-| cont-20261211-1419 | 27 | 120477 |
+| cont-20261211-1412 | 31 | 116707 |
+| cont-20261211-1419 | 27 | 120406 |
 | cont-20261211-1424 | 27 | 274637 |
-| cont-20261211-1432 | 22 | 157693 |
+| cont-20261211-1432 | 22 | 157609 |
 | cont-20261211-1439 | 15 | 102789 |
-| cont-20261211-1446 | 22 | 124548 |
+| cont-20261211-1446 | 22 | 124489 |
 | cont-20261211-1451 | 18 | 55381 |
 | cont-20261211-1457 | 8 | 51671 |
-| cont-batch-20261211-1239 | 136 | 1431107 |
-| cont-batch-20261211-1248 | 84 | 990585 |
+| cont-batch-20261211-1239 | 136 | 1430802 |
+| cont-batch-20261211-1248 | 84 | 990523 |
 | continue-20261211-1301 | 10 | 111875 |
 | continue-20261211-1309 | 24 | 171986 |
-| continue-20261211-1325 | 9 | 39667 |
+| continue-20261211-1325 | 9 | 39629 |
 | core-darwinboot-abi-20261210 | 1 | 23114 |
 | data-fsck-apfs-20261210 | 1 | 8184 |
 | data-mount-verify-20261210 | 2 | 4277 |
@@ -96,7 +96,7 @@
 | independent-unixnu-20261210 | 21 | 35648 |
 | joint-check-20261209 | 8 | 14721 |
 | kernel-other-20261211 | 7 | 32093 |
-| kernel-today-20261211 | 93 | 537602 |
+| kernel-today-20261211 | 93 | 537571 |
 | keyboard-a1-wiring-20261211 | 5 | 20864 |
 | keyboard-a1a2-20261211 | 3 | 11520 |
 | keyboard-cmddb-20261211 | 5 | 15669 |
@@ -113,8 +113,8 @@
 | pr-follow-20261211-batch2 | 2 | 116 |
 | probe-1c2b-20261211 | 3 | 20620 |
 | probe-parser-20261211 | 28 | 126688 |
-| probe-v2-20261211 | 7 | 38392 |
-| rental-artifacts-20261209 | 7 | 8481 |
+| probe-v2-20261211 | 7 | 38306 |
+| rental-artifacts-20261209 | 7 | 8474 |
 | rental-day | 14 | 40578 |
 | rental-restore-20261211 | 1 | 1318 |
 | stock-dtb-source-20261210 | 1 | 115820 |
@@ -129,7 +129,7 @@
 | ufs-review4-20261211 | 5 | 18781 |
 | ufs-sequence-20261211 | 5 | 28331 |
 | ufs-smmu-20261211 | 5 | 18677 |
-| unixnu-hob-memory-review-20261210 | 7 | 253045 |
+| unixnu-hob-memory-review-20261210 | 7 | 252787 |
 | unlock-prereq-20261211 | 3 | 19141 |
 | unlock-rehearsal-20261211 | 5 | 8661 |
 | usb-gates-20261211-1334 | 12 | 81819 |
@@ -140,7 +140,7 @@
 
 | 文件 | 字节 | SHA-256 |
 |---|---:|---|
-| 01-office-originals/raw-hashes.txt | 1583 | 71c6b6cd755457ab407a8d9b053c215b6eb6dbf2a4565951262693db71e86da5 |
+| 01-office-originals/raw-hashes.txt | 1567 | f6666e42f7570819218b8f3ebff518726f7076d5062d9eba5bdb13983f019174 |
 | 01-office-originals/report.txt | 6898 | 4c678f6513fddfc8a946c7bd9b4082ffb2818d738288be25f7fe1d5d9aa0a6a2 |
 | 02-03-os-root/report.txt | 12489 | 3c62a4ea712e561c9c10c0553b877e5f6972587710c1939883a01e6c03542989 |
 | 04-kernel-recipe/report.txt | 14597 | 824d32955a739928cc0524534a91e35d6700d6a82cf94b7c588b3df16e1c96c6 |
@@ -169,14 +169,14 @@
 | archive/adt-probe-batch2-20261211/run_tests.py | 6323 | 46a3997bed383fddfaefb934de6ca2a3753bc63bd1fc175c3a1236d8e36a469e |
 | archive/adt-probe-batch2-20261211/test-output.txt | 2420 | 39dfaef58e68483a1b833f5fb148c4d29711e3afe9460f50aeb1045bb53250ee |
 | archive/adt-probe-batch2-20261211/tests/host-fdt-v21.json | 51535 | cc9ef8c66b4fdae6dc215e03f945c77767882acfec1d61e0d391af1c67c05a51 |
-| archive/adt-probe-batch2-20261211/tests/host-fdt-v21.txt | 8914 | 475214f60d9247465cda894eb4ec1c35238a1adfa893b607ad3e5c93e46403c7 |
+| archive/adt-probe-batch2-20261211/tests/host-fdt-v21.txt | 8672 | 0becd0d9c59c406ec82a72533ad286f19e4e681e04f2e08695b5e352b7abdb4e |
 | archive/adt-probe-batch2-20261211/tests/qemu-v21.json | 8485 | 44f3fdee328fe53f5dc2c70a66ed7a64b50df45dd3c791c3d7dfa751d4af697b |
 | archive/adt-probe-batch2-20261211/yudi-probe-v21.c | 24010 | de86d2bbe1e8ee4a0441974b53c110ce9eaaacd75cf7e5076f24f9e3913ce669 |
 | archive/adt-probe-batch2-20261211/yudi_low_io.c | 4055 | 2b77c6d963e288c7fabe7b6bc7585ad70fe708e77a239412797bd97523f298d1 |
 | archive/adt-probe-batch2-20261211/yudi_low_io.h | 5090 | c9e9e8090e0cfa49884351939e27ec9f7f816253651e56c8296e0fb4e09b6645 |
 | archive/adt-probe-batch2-20261211/yudi_low_io_test.c | 3930 | c2afab85e008d0a74c7a75df4a433f043fdd491c84811b5efcc246aa5079fb7f |
 | archive/adt-sidecar-xcheck-20261209.md | 5899 | d214c794e1c96f24f3736e3167aa86f4d577b3d791bcfd054d063650236d7e4e |
-| archive/adt-static-20261211/adt-static-table.tsv | 4660 | 0373267c57e1d08499fb346ce50f26d686b0da1c4097aa68acc7acc097b9ab93 |
+| archive/adt-static-20261211/adt-static-table.tsv | 4607 | cc893089310be66a74ff310371ae2681f766763c21486eb5e72051971c8a528d |
 | archive/adt-static-20261211/adt_gate.py | 1446 | 8c4e775390314988388759d6ec03cce93b48c8abebc2a944ba272ff8f5b93d19 |
 | archive/adt-static-20261211/report.txt | 3392 | 9fff5db8de8a421bd5c86ce71e769cb83ab630964ed808f5c4d84dde4c7961a6 |
 | archive/adt-static-20261211/test-output.txt | 206 | 09c77c7f1748fb5adab404d8f1fdf3e1d340de466973dee5a51ac7354b57cb70 |
@@ -213,7 +213,7 @@
 | archive/board-entry-build-20261211/pr-post.txt | 3040 | 800b2613c4907b30a8161131158734d1e7a0d73ac3603904c3d0000f789e5dd5 |
 | archive/board-entry-build-20261211/static-check.py | 1855 | ce52f403b2f2bd87b79b7eeb8c6f6cdd1911441cd5f472d1f8187b834d2d7d3d |
 | archive/board-first-gap-20261211/board-first-gap-20261211.txt | 11110 | ef2bce4ad2759a65cc5241aab433013dd73eccbf4bed47ee5358dce4b4ff9ee6 |
-| archive/board-integration-sources-20261210/board-integration-sources-20261210.txt | 30465 | b56cf15bdd909caef693cdefca6e90101c9817e260964766196044a34b9f7ee9 |
+| archive/board-integration-sources-20261210/board-integration-sources-20261210.txt | 30432 | 8032f16167ae026462161e056aa114514d18933ff8a77a70c41523fd749bcbe9 |
 | archive/board-runtime-source-20261211/check-output.txt | 26 | ee871d0720b94ac3820493274627a31fccf34f41f5216914faa7c22a4db8a069 |
 | archive/board-runtime-source-20261211/check_contract.py | 512 | d7357805fb431a381606755472f51129339c16098aef2bdcab4ffe8f9153708f |
 | archive/build-yudi-storage-bindings.py | 7305 | e4eec6c84ca02b1ec0ac5c41ae65405e3f38382fb1d0b674b5578883ea908c2d |
@@ -288,7 +288,7 @@
 | archive/cont-20261211-1412/c-ramoops/panic-region-wiring-draft.txt | 3556 | 6b841ea27263780f32b59601cbe3d02bb2cf9f920a2026683cecedd0b6bf27a6 |
 | archive/cont-20261211-1412/c-ramoops/report.txt | 6651 | 2c61609530e2d6566c43878e08665186d4c3c0aa246f3495fa5801a1c515b9fc |
 | archive/cont-20261211-1412/d-tools-version/card-patch-tools-gate-UNAPPROVED.txt | 2622 | 6eaa346c4245ee647b0fa52185168ab957241b21c68f8e2e8822653b14fbe205 |
-| archive/cont-20261211-1412/e-six-dirs/office-readonly.txt | 2132 | 4df9e5d4fe5dd6831801c08ff3209b396d5faa32ca4666e79eadcec76d8665a0 |
+| archive/cont-20261211-1412/e-six-dirs/office-readonly.txt | 2100 | 54f6dd469c694ff4113305d43d4fbfb72a098743b4360293dc43a310a3019fe2 |
 | archive/cont-20261211-1412/e-six-dirs/report.txt | 6940 | 184770e95a892e1d4cdcc9b9984b0b1987b2b29b7b72bbe70daad88f50c580e3 |
 | archive/cont-20261211-1412/e-six-dirs/test-output.txt | 2103 | c91988167200d0f9a9f51df1906416df89693c4fa2003e3f621dd1ff04ef7d20 |
 | archive/cont-20261211-1412/e-six-dirs/test_six_dirs.py | 2750 | 08c34e7a81df2015daad52bcfc659860d1cb8b9d284ac5a51a50a2e398fa7b4a |
@@ -322,9 +322,9 @@
 | archive/cont-20261211-1419/b-gates8/verify_pins.py | 648 | 5397d3c4d28826c5c712dfe2b621aff52b4871d53d259cf138958eae0ff0625b |
 | archive/cont-20261211-1419/c-office/local-manifest.txt | 1694 | b2981b80645be839343ddb06b1b3eb3cf9ad35e4a7273b0280382fc0afd0a5e2 |
 | archive/cont-20261211-1419/c-office/office-old20.txt | 2142 | e97997eb84f0737cc0e05ba79722e0c0ea59b69c6db711996561fe2dc19c2b3b |
-| archive/cont-20261211-1419/c-office/office-post.txt | 1942 | 8fd383a7687a399d8bc90f630658e06abefcb01118c1306aa39fe955085fc237 |
-| archive/cont-20261211-1419/c-office/office-pre.txt | 482 | b764669e3e1ac990aa34fc0d3a423a0523fe15ad5f42e699450bcc7f4e5d2a34 |
-| archive/cont-20261211-1419/c-office/office-smoke-output.txt | 4248 | b3e0ab8aa8dd479531f233db1be8157fcfb7d4a99c59a9372c607d2d46d35084 |
+| archive/cont-20261211-1419/c-office/office-post.txt | 1921 | e51bacf0c225103797c3cff9825d1b5068bd419b9ef739966bae53bbe00066dd |
+| archive/cont-20261211-1419/c-office/office-pre.txt | 476 | 234de44692ee88be94b023a1835b6ebb54638af0e65bbb81c063a56aaa788263 |
+| archive/cont-20261211-1419/c-office/office-smoke-output.txt | 4204 | 7774bbb55f7fc68d5e204e1350990bb704c39835271cc3f143bb5cbb8e972239 |
 | archive/cont-20261211-1419/c-office/report.txt | 5345 | 9e0d10b0294112518b285ee5f608f227cd2897307925b84bb80038938680aaa0 |
 | archive/cont-20261211-1419/d-panic/check-output.txt | 1316 | 0d060cdb1aa39e349473de18d28a734e3c1c06d64a52776a4f75c75a76f9bdca |
 | archive/cont-20261211-1419/d-panic/check_panic.py | 5060 | 8dd795e7f534a7c9a4e79e12c6956da59a4fb491a57139cd0cbd21de6995481d |
@@ -371,7 +371,7 @@
 | archive/cont-20261211-1432/b-decisions-onepage/verify-output.txt | 1069 | 51b6a30076e01b2e7e29ff0bfdd4ee3fbc41df8cb4310134274306fe85f58d3b |
 | archive/cont-20261211-1432/b-decisions-onepage/verify.py | 2150 | a2618bb0f307058399362acd2a08096e93d24332d82934322f2b5e3d130056ef |
 | archive/cont-20261211-1432/c-gop-fields/build_fields.py | 6986 | 8950b3cf8c8a2eebbb3c35e4b284b358ab437685095d9e2336de8caf12f87e47 |
-| archive/cont-20261211-1432/c-gop-fields/fields.tsv | 6290 | 47f9417f17600445ca32c9029c8506455fa56392aace3b0310f57af7e879a4a3 |
+| archive/cont-20261211-1432/c-gop-fields/fields.tsv | 6260 | 6f6409d6242c03e3bdbabb2d393af34c89194592925879350d1d666be29b4e60 |
 | archive/cont-20261211-1432/c-gop-fields/report.txt | 6953 | a9d7939995249db765d825e17617da202d21910fd9a37a5c8dfb22191d000bb0 |
 | archive/cont-20261211-1432/c-gop-fields/test-output.txt | 2788 | d61a11a4bfdea98696d29f1d16c71010b76a98a9686b3ed21d4ffd62de248451 |
 | archive/cont-20261211-1432/c-gop-fields/validate.py | 6407 | 68d10a354d1a197b5d76aeab0b989a561d089c050aee6df360ebc0f0674dd296 |
@@ -379,8 +379,8 @@
 | archive/cont-20261211-1432/d-office/check.py | 3283 | d02cc34fc5ec541f93b4107813729222aa79d70bc861c054c300c3e527a8ac7b |
 | archive/cont-20261211-1432/d-office/local-manifest.txt | 363 | 06c0698494abef173fe2e24f4f8e283bc94fbc4056f9533742e62fa0ab926edb |
 | archive/cont-20261211-1432/d-office/office-post.py | 1204 | a2a36ec87306ac552df55707d1d2caa341de0ba3ee687127636463b076657d22 |
-| archive/cont-20261211-1432/d-office/office-post.txt | 5150 | 37efd7d0fcc62c38135b97a03b1cb3e7a1fccecc61356197cea19a2f106be9c9 |
-| archive/cont-20261211-1432/d-office/office-pre.txt | 507 | 5d2886388c6762f01700e1ae8a11fc2d6a65951a8bf35ee5a6e0887f3eae35e3 |
+| archive/cont-20261211-1432/d-office/office-post.txt | 5104 | 78302d7f9a570757acfb3135e4f368384f9ee9e6f17bcd3d057067519e741685 |
+| archive/cont-20261211-1432/d-office/office-pre.txt | 499 | a3d0d1d1267392a55c66cae6e6c17a7ae40d096f7a85a5446bb0a46c6d0ad38d |
 | archive/cont-20261211-1432/d-report.txt | 3908 | c0e7725780288e1148869e56db37d9b8e576ec1d4a6bee2d007c0b312b2b1fec |
 | archive/cont-20261211-1432/e-gop-probe/probe_parser_v22_draft.py | 43320 | f2c9d7297e67d06be7078a02cdd2aa0c94edf9c45ad7bf536fafd416021ba80c |
 | archive/cont-20261211-1432/e-gop-probe/report.txt | 5802 | 001772201d497ad35f6d7d0f9c8459bf85af5ed29cd513251bb766417989152b |
@@ -421,8 +421,8 @@
 | archive/cont-20261211-1446/e-office/check-output.txt | 606 | 44cca235dd28c75505251bf03575872e5b284974bf816d858bc09d9be83eac94 |
 | archive/cont-20261211-1446/e-office/check.py | 3488 | 1829cc54010a48692ec7bd4bc1d074dc9fec2791d8e880f722a26f0ebe56f053 |
 | archive/cont-20261211-1446/e-office/local-manifest.txt | 455 | 3c12a22ede6b754ddc38233515babe631832447715e9195af126ce7224ea26a8 |
-| archive/cont-20261211-1446/e-office/office-post.txt | 6003 | f4bfac9c2a532e2c0f4c6699f44cabcd9df1864a46cdca1f134a0fa48f270565 |
-| archive/cont-20261211-1446/e-office/office-pre.txt | 447 | 60785291bee6e1650b1d9f5e3ebe9cc66f8b87b9ba48233d623706805aa73610 |
+| archive/cont-20261211-1446/e-office/office-post.txt | 5951 | 1434d9273b2fa2c5b8238abfa774f2b1c40ff833b6b2e85c0a3aaa967115dae9 |
+| archive/cont-20261211-1446/e-office/office-pre.txt | 440 | 6fc4a963cb6d465f2d9236a79dc3a1e7f6ba84e39c5339688dd0649ebed5a238 |
 | archive/cont-20261211-1446/e-office/report.txt | 4249 | 8960f5409eae743339a1a26671aa206d90da794be99290d9ace034ad8de6b38c |
 | archive/cont-20261211-1451/a-pr-report.txt | 5165 | 210ff2d514f6848ff764cede9e69234ca85ef3ca0631119a2a14e12574e79da3 |
 | archive/cont-20261211-1451/b-unlock-final/check-output.txt | 7382 | 6a7efd7059510484eb6359154e20073274220344f62285724743dd9b0024ddee |
@@ -457,7 +457,7 @@
 | archive/cont-batch-20261211-1239/b-static-check-output.txt | 1098 | b2133ed6f68761f08f372411d2d35865e683b26bd7330b1a102bbd53ec4cd626 |
 | archive/cont-batch-20261211-1239/b-static-check.py | 4729 | f6a6729e662ad42817cccb848b94a159740a6b4ce3e5b9e996505f92f202b0f7 |
 | archive/cont-batch-20261211-1239/c-e2e-test.py | 10678 | ff8a3e03859ea281ecad0afe1aa6f554823e0ea87a1942ede63dc7515ece0b2f |
-| archive/cont-batch-20261211-1239/c-host-fdt.txt | 8914 | 475214f60d9247465cda894eb4ec1c35238a1adfa893b607ad3e5c93e46403c7 |
+| archive/cont-batch-20261211-1239/c-host-fdt.txt | 8672 | 0becd0d9c59c406ec82a72533ad286f19e4e681e04f2e08695b5e352b7abdb4e |
 | archive/cont-batch-20261211-1239/c-host.json | 51564 | 4065524e3f667d8515d06b1d7d036aa7c1e3143c1fc8d8afeb4b5b858f071fc4 |
 | archive/cont-batch-20261211-1239/c-lim-firmware-rev-refnv.json | 8515 | 7d45a77f5394d406f1689566c754ea4f395abbd76b56e4c6421e65a510d8cda8 |
 | archive/cont-batch-20261211-1239/c-lim-firmware-rev-refnv.txt | 2971 | 9500be7d12281cfd035a248416248bf4b6c02dd977e2dc6f635e149c6969d752 |
@@ -582,7 +582,7 @@
 | archive/cont-batch-20261211-1239/g-synth-ufs.json | 15430 | 62487dc21a21a60651f9f345b71e42a934781d577116654d988f248aac6e14b4 |
 | archive/cont-batch-20261211-1239/g-synth-ufs.txt | 3924 | 987110b798b5e22ef29891362cc6f7bae0701f30eb05beb6c9ceba0b4df9c833 |
 | archive/cont-batch-20261211-1239/g-test-output.txt | 1614 | 7ce1c5feff07b711671983389c635d76b3f0a32e12dd72d3751db7e345a17d8d |
-| archive/cont-batch-20261211-1239/g-ug-host-output.txt | 2347 | 7dc47e9254eef5ef3472701895b33c6e1d6029f92409bdf15e54af21a1da2f24 |
+| archive/cont-batch-20261211-1239/g-ug-host-output.txt | 2284 | b0d67384acef6d122fdd192fb87bdbaf3c9942b19315c3275ed79845fa8f3c66 |
 | archive/cont-batch-20261211-1239/g-ug-host-test.c | 2714 | b4a97857238d8cbf6810825ff95bd27f090aac593550483dac4b06f9be203f61 |
 | archive/cont-batch-20261211-1239/g-v21-regress.json | 8717 | 8422d15b58bd3330774ef1e393e684a44727073aa05ee930d1f29655d0ff68d1 |
 | archive/cont-batch-20261211-1239/g-v21-regress.txt | 2971 | 842a20a4ddf5946c7cb75e01fb43a0645848ff09c0b4a60cf2f6ca63af638ba7 |
@@ -662,12 +662,12 @@
 | archive/cont-batch-20261211-1248/d-result-y-8core.txt | 2636 | 4c122377a0f5f10766de28c2ec07670d8c65c0b28c7c5049806d8809d13f8b8c |
 | archive/cont-batch-20261211-1248/d-run-u-ramblock/command.txt | 634 | 594a27df0a005711813e7a0df108a53f08a04dce11c553a727afecf5d966f28e |
 | archive/cont-batch-20261211-1248/d-run-u-ramblock/manifest.txt | 859 | d0ffb5378fbcdb7f5b9412a2e3a401a4f309edd3de03c60b19ae1ff695c62724 |
-| archive/cont-batch-20261211-1248/d-run-u-ramblock/monitor.txt | 2122 | 05838cbc04d8818514118b6c8e8e4ad58542b1e2b8e55243d7e9f0cd23197840 |
+| archive/cont-batch-20261211-1248/d-run-u-ramblock/monitor.txt | 2091 | b4fbda3e918e71c5ef4f5508db79ef0d0be8252ba82910bca8264ae68cf4934c |
 | archive/cont-batch-20261211-1248/d-run-u-ramblock/msgbuf.txt | 32485 | dce263079011a66cb0425beadef48cbc128afd91255357257f403ff44dabd2d8 |
 | archive/cont-batch-20261211-1248/d-run-u-ramblock/unixnu.toml | 355 | 2ece9a2c236aeaa36861d32b8032c5fc9abee3efa58515eaf16e4f36f7efe566 |
 | archive/cont-batch-20261211-1248/d-run-y-8core/command.txt | 650 | 0fb74b8dc9b4bb792b012d05c3117097a30a80eab7ede368ec8e65d551f3f025 |
 | archive/cont-batch-20261211-1248/d-run-y-8core/manifest.txt | 876 | 64e90e033e50e46942f7c8749fb8589cefb52d2d3c3c4dcc7f39c7752edb1e84 |
-| archive/cont-batch-20261211-1248/d-run-y-8core/monitor.txt | 2122 | cc0d760b949132466812f6f0609e4702fc2a6717db11cd377e3ebd8f0dba4f5a |
+| archive/cont-batch-20261211-1248/d-run-y-8core/monitor.txt | 2091 | 2badda8d35b367b828c3bc756520317ce218a886e8bc58c893737a8134a3a07c |
 | archive/cont-batch-20261211-1248/d-run-y-8core/msgbuf.txt | 31530 | 264d074879a53d24ae63c67918f2b5377ee022bcbe2c80e50392e2ee0a38cd4d |
 | archive/cont-batch-20261211-1248/d-run-y-8core/unixnu.toml | 372 | 290c168e8c825b77bfaf333d57f5119795d7833fc7aa0951477a3d05400f3c93 |
 | archive/continue-20261211-1301/a-pr-report.txt | 11122 | 36498280d1fba12639578f56b560c974426814f399e10c028aa7134f0ed302a1 |
@@ -704,7 +704,7 @@
 | archive/continue-20261211-1309/f-dt-candidates/report.txt | 9924 | 635dd89482ace6d47169839e51a2431931ebe93f7f735efc5b2c48cf63a917d4 |
 | archive/continue-20261211-1309/f-dt-candidates/table.txt | 1361 | b0b3975ce5437637e2f6d8e8f6428221939eb0fba4e82a47a69e2cf3ada38510 |
 | archive/continue-20261211-1309/pr-post.md | 2232 | 3241f25045eb5ed328196a0c8f0316ee26aa890472612cdcb8ca5d9e3c700a08 |
-| archive/continue-20261211-1325/a-office-test-output.txt | 3271 | 332512dafa869c4d8b2dfaddcfd85dd7d510a7796a40e883f9aa09b60ea74c05 |
+| archive/continue-20261211-1325/a-office-test-output.txt | 3233 | f2a3f731b7a8f7365059631ccf982a9ccb5392842cd456c83ac4edddf761f408 |
 | archive/continue-20261211-1325/a-report.txt | 8063 | ca99f69fd6500c1584fa3899ec7af87decbed2766cb4fc41feb9236f4c1eb3e9 |
 | archive/continue-20261211-1325/b-pr-report.txt | 6955 | c584b8632771e8a07e6cb8565821fb710e950ddf03c706239d6f5be86a2c759e |
 | archive/continue-20261211-1325/b-source-intake/intake_gate.py | 3830 | 8e73f7ed5573215649e0c29e8a577b81a080b2a52128e6c6fe7473fdab229f0a |
@@ -718,7 +718,7 @@
 | archive/data-gen-precheck-20261209.md | 11568 | cfe3cb4bec36cd5ef54716f4209ac0d6ffdd897d13c53d2f3fe7b27e5c058f00 |
 | archive/data-mount-verify-20261210/pr-mount-verify-post.md | 3949 | 0f1c7c3283545711772dd15f7b14b85d37a64436ede159a685b952fa93dfb5d3 |
 | archive/data-mount-verify-20261210/sha-before-after.txt | 328 | 3c01d51fa11ec5271afafcf2a0080c4762825d36f392a5e9a90a122e94a01b18 |
-| archive/data-structure-selfcheck-20261210/data-structure-selfcheck.txt | 15202 | 13a57b528b17035377bb1d703c499e9cb7066c8d26cb0dfeb5660dc02943da6c |
+| archive/data-structure-selfcheck-20261210/data-structure-selfcheck.txt | 15202 | 6d508e6e6c23d5e4b38dab9c030d52be7c0bb7777e852f7a9d5ea5911667468e |
 | archive/defconfig-v5-build-form.txt | 773 | 1f8e8b0a28aea6a373009ced42f44fe95de57bba9cce30559b2d9f8d648c4709 |
 | archive/defconfig-v6-build-form.txt | 1094 | 8131b22671e4662c61edd0f1ac73b573cb3a817d1492340239047ae57ab0a18d |
 | archive/defconfig-v7-build-form.txt | 1822 | fa4fce686b0670728e8accd42ec77d0731af69b8c2a6301ef18dda7769333dad |
@@ -954,7 +954,7 @@
 | archive/kernel-today-20261211/v-data-root-diag/command.txt | 525 | 28d778fc74badc2e83a523b2ace60ec54681de579628fb5b70e18e62167f17af |
 | archive/kernel-today-20261211/v-data-root-diag/make_adt_diag.py | 2139 | f08945b8c01f177b912a726e3b3d4520dc16935fbcd7258e34375ecbd3f7d368 |
 | archive/kernel-today-20261211/v-data-root-diag/manifest.txt | 859 | 2873544d056b9039816d467cf3ca9e6091f8fa1fe35af30f7f9065ccae5832f0 |
-| archive/kernel-today-20261211/v-data-root-diag/monitor.txt | 2154 | e6e778c4354bee39b2583d6abb145c5c2dae5a5570cff95c31e9da98d2283bac |
+| archive/kernel-today-20261211/v-data-root-diag/monitor.txt | 2123 | 730682cb39828f5be2564bcc42b5435698fee3c0b9b0d1c669ff2bc5f78fe58b |
 | archive/kernel-today-20261211/v-data-root-diag/msgbuf.txt | 34612 | f8d33a71d203691ca002f9061cbb2c2bf41f9652e7a9255eb104b7e4d1b0fd33 |
 | archive/kernel-today-20261211/v-data-root-diag/unixnu.toml | 355 | 2ece9a2c236aeaa36861d32b8032c5fc9abee3efa58515eaf16e4f36f7efe566 |
 | archive/kernel-today-20261211/v-data-root-diag/v-report.txt | 8497 | fd0e53d3e357de4e035be417dc72bd354d9bb856070688bfdafdc5d034e047f5 |
@@ -1125,9 +1125,9 @@
 | archive/probe-parser-20261211/tests/truncated.summary.txt | 1042 | 2db2c7ddb06704e3f9fd6c93afecc178aba0fa0d3f9d79cff3c99e264d5345cb |
 | archive/probe-parser-20261211/tests/truncated.txt | 1701 | 81b7a173fe52dd75f29d816cba989c081e890cd3ae4b5b304400024c308ce8aa |
 | archive/probe-v2-20261211/STATUS-snippet.txt | 1715 | cb592a68105606e9e2d600b1131ca77c94d5f90d87941fc64b16708367607792 |
-| archive/probe-v2-20261211/host-test-output.txt | 953 | 5a524460b297c812c51fe7d03c4f1c0115329dbe319f71e8e77637c31acb53ff |
+| archive/probe-v2-20261211/host-test-output.txt | 932 | 0a78120c1d747351ad6808a59eaf83e403757b0c501353ff2ef81d81d5121700 |
 | archive/probe-v2-20261211/probe-v2-20261211.txt | 13552 | 829f8a036ed42f08aefad182f8445115a2e807b183ddc3fadd7241887bebe469 |
-| archive/probe-v2-20261211/qemu-probe-section.txt | 2976 | e3612e4be8f5739d93b0a469da467f89ea0131a66a9f861ac63c03f985d578e7 |
+| archive/probe-v2-20261211/qemu-probe-section.txt | 2911 | 94ecbc5143973f2063ecde74bdae95cab63b378bf3a17e521f4844ce4b9d92c6 |
 | archive/probe-v2-20261211/verify-log-output.txt | 138 | 22c17246c8f78b8c3b2726f54433ad5cc2803465408482e0f9211d28332ff52c |
 | archive/probe-v2-20261211/verify-log.py | 553 | 24eea01774a782f288b9ea655c96ab32138b0c4b2f41803a612c7cf88b35eb20 |
 | archive/probe-v2-20261211/yudi-probe-v2.c | 18505 | 62a5af4f69d54ce28726bb0cf9a10e8b0253598fb95ac9e1423bdb514607cd30 |
@@ -1141,7 +1141,7 @@
 | archive/rental-artifacts-20261209/yudi-sim/dbtest/interactive-done.txt | 8 | 5c91bc5fb3c4c9ab3cc8ceee39df4d1ff7bb892e5eb34ed8f809873d8f1dd969 |
 | archive/rental-artifacts-20261209/yudi-sim/dbtest/result-dbneg.txt | 88 | bb78980b9ca2e7c245e2c20c6c07314d852a4f1140b9d4207dcb25d983c4ffc5 |
 | archive/rental-artifacts-20261209/yudi-sim/dbtest/result-dbpos.txt | 74 | fe5a05cc32ea0f64dbcb593c36801bf1e20414bec19bdcf7e417408f36636d8b |
-| archive/rental-artifacts-20261209/yudi-sim/dbtest/summary.txt | 1757 | f6437ab3e7321fb88a112af0a61d9fabfef3d398f16752ff9621d375f96b17e1 |
+| archive/rental-artifacts-20261209/yudi-sim/dbtest/summary.txt | 1750 | 9c0dfbf736a07d7d40ffb09930771098bc0be38ad9e749cfc01dae9c605a6d71 |
 | archive/rental-day/RUNBOOK.md | 3228 | aaf58fb34d17271fc64f851cfb5509adea9d28fd73924dd15c6d63d59059e31d |
 | archive/rental-day/adt-gate-inventory-20261209.md | 7334 | a0f02a0180312ac91a0bbf0e823f9a8c6d14a9b844072f647a7dbe0d4fc12fc4 |
 | archive/rental-day/assemble-v2-draft-record-20261209.md | 4168 | 905bf2afc8fe54af192ca29c5f2c10f1d2bc2a6f061a790ece9a52766aa8270c |
@@ -1258,9 +1258,9 @@
 | archive/ufs-smmu-20261211/test-output.txt | 547 | 47b469a5904e468f5bf79e56600b9c20143edf6511b4bd910818bd49458e92ac |
 | archive/ufs-smmu-20261211/yudi_smmu_handover.c | 3561 | 936272e87e2b9c02446514d20fb7b078f0e0891df487dfd4974e2bcce3fcbdb4 |
 | archive/ufs-smmu-20261211/yudi_smmu_handover.h | 4123 | 5a944bad3d61399f137bdcb576683ff1d033db1daacfa9227b4a12db9e8064d8 |
-| archive/unixnu-hob-memory-review-20261210/unixnu-hob-memory-review-20261210.txt | 84556 | 2d7996a1ed827a2d6e019c7396e2d7740d1490c96269e689cc7740ce5c84b657 |
-| archive/unixnu-hob-memory-review-20261210/work/evidence-local.txt | 40823 | acb285ba46b69e57418adbb55bef656958f1914f375d958463cba2aff7b9ff45 |
-| archive/unixnu-hob-memory-review-20261210/work/evidence-remote.txt | 32492 | f47ec59769ff06047a5f5a1f87ed76e25a5333fa7a4bb39ab0221daf3ce086dd |
+| archive/unixnu-hob-memory-review-20261210/unixnu-hob-memory-review-20261210.txt | 84427 | 2939d1a0e03dd4a6e5cd098954cdf9453ec94e18fe660762ab054dd84bb284ea |
+| archive/unixnu-hob-memory-review-20261210/work/evidence-local.txt | 40761 | 36465a87ed901b2c6f137c2bee11c69d5005de1496ef05c3f88b7ecbb886efc1 |
+| archive/unixnu-hob-memory-review-20261210/work/evidence-remote.txt | 32425 | 3f4de40e28b90f77db7b3672a1e64c05ae6a6a8977e4f11a62b8df1b191b911b |
 | archive/unixnu-hob-memory-review-20261210/work/header.txt | 11241 | 6122b49f8ea4eb3d494566bcec8f7d2a4e6324558f518f171dd1ec49b8268b33 |
 | archive/unixnu-hob-memory-review-20261210/work/pr-7572663510.txt | 71705 | db316198217a13b03b82f5030a4de9e0a96790dd2456ab29f6bfc0ad5978d0fe |
 | archive/unixnu-hob-memory-review-20261210/work/pr-7584049122.txt | 804 | 54782875b8def64f0d43d5f69adcb13342090fcb4246b3f54c6cc753229f075b |
@@ -1289,7 +1289,7 @@
 | archive/usb-probe-20261211-batch2e/run_tests.py | 6542 | 630073a721cce3970805d8f09147764e34c1a23ed005858ecc7dfcd14f6d23a6 |
 | archive/usb-probe-20261211-batch2e/test-output.txt | 1154 | e21673d26dc05427639a9dd3b9d9f9cef2830f9218a9b848ce2734e889f0b6cb |
 | archive/usb-probe-20261211-batch2e/usb_probe_design.py | 19991 | 9da2214071a211e734cfbac11d2bef70c2abbee5d11dd212bd528474ca348db6 |
-| archive/v7read-latest.txt | 1911 | 298cdad472e73fb3f7fa8dfe1d37f9af8740c3c42528aacc722c0fef6785a8a7 |
+| archive/v7read-latest.txt | 1910 | 9ce130db14599e71f30cdfd19033d9b39d3da1ebc215c5fbab1a166d724ba564 |
 | archive/vc-text-trace-20261209.md | 6846 | 6bca82a2d2f8c66b2a5918a5b4fcbb6f8520dc07e6a5584512292452df017e6a |
 | archive/verification-trace-20261211/check-output.txt | 1194 | 3ae674041372ea0d12f16c5cacbf3abaa2439ddc311547cc249efb2222c47c40 |
 | archive/verification-trace-20261211/report.txt | 5962 | 2f7b030483ed01947cd096b8569587296a2ffb1348a2f9b4aef1d2b07e866b9f |
