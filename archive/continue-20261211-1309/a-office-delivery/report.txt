@@ -1,0 +1,61 @@
+yudi 批次1-A 解锁物料送达专机（2026-12-11 13:11-13:17 CST，Asia/Shanghai）
+正式账不变：四前置 0/4，可刷 0/1，DO NOT BOOT，Pad 冻结。
+红线：只文件、未碰/未接/未查 Pad 或任何设备（adb/fastboot 本轮连 version 都未跑）、
+未送 boot-yudi.img/任何镜像/内核/身份件、未构建镜像、未改专机原件、未做验根绕过、
+命令卡仅文本、未发 PR、未改 STATUS。先读原文：d-office-report、b-unlock-materials/report、
+c-unlock-materials（32件）、STATUS 尾部。
+
+通道与负载：开工13:11:40主入口通，[REDACTED] CPU 7%、内存空闲5,725/15,762 MB、
+无 claude/node/python/pytest/codex/java/postgres 重活（仅 WSL 常驻小进程）、D盘空闲
+198,472,392,704 B，轻文件传输不撞 ERP。目标目录当时不存在（与 d 报告 0/15 一致），
+新建 [REDACTED_PATH] SCP 连接关闭、多次 proxy closed
+during CONNECT（主/备同刻亦有，未作离线结论）；送达脚本经备用门 officedoor
+（[REDACTED_PATH] 2223）SSH stdin 执行、回显断管，随后13:15:25
+独立盘点确认17件在位，13:17:05备用门 Get-FileHash 独立重算，13:17:21收尾空闲5,638 MB。
+写入脚本带非空即中止、不覆盖闸；目录新建、无既有文件被覆盖。
+
+送前核：本机17件逐件字节+SHA-256，与 c 清单/b/d 报告在案值逐字一致（15件+模板JSON+
+回退逐件清单）。敏感 grep（私钥头/AKIA/Bearer/赋值式 password|api-key|secret|token/
+IMEI15位/serialno|ecid|chip-id 赋值/MAC）仅1命中：test_offline_tools.py 合成夹具
+serialno: [REDACTED]（文件头明标 Synthetic fixtures only; no real device values，
+断言其被脱敏丢弃），非真实标识，故该件放行；其余16件零命中。无真实序列号/密钥/身份。
+版本定版：d 15件清单明列 g-probe-parser-v22.py（47,554 B），照送；1248批统一解析器
+b-probe-parser-unified-v22.py 未在15件内（STATUS 明标未替换在用路径待裁），不静默替换、
+本轮未送。command-card-draft 为旧版源件、05 件为命令卡 v2，两件同送并以05为准（c 清单口径）。
+新增有据2件明标：partition-template.json、d-office-rollback-manifest.txt（均 d 批文本件）。
+
+逐件对账（专机13:17:05重算，17/17 MATCH，合计216,060 B，最终17文件0子目录）：
+d15 | offline-gates.py | 1362 B | SHA-256 9d7732e9ca0dd2a5e5883889a490e889a050505a756231e5ffdbfe56a8dfd18d | 专机 1362 B 9d7732e9ca0dd2a5e5883889a490e889a050505a756231e5ffdbfe56a8dfd18d MATCH | 源 archive/unlock-rehearsal-20261211/offline-gates.py
+d15 | make_1b_commands.py | 3709 B | SHA-256 1e780ea175b6ae9aebe0410d3e8bfc8e9e2cf0b0c7433e7dd4a56611abd6a7a4 | 专机 3709 B 1e780ea175b6ae9aebe0410d3e8bfc8e9e2cf0b0c7433e7dd4a56611abd6a7a4 MATCH | 源 archive/unlock-rehearsal-20261211/batch2/make_1b_commands.py
+d15 | hash_gate.py | 1912 B | SHA-256 9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97 | 专机 1912 B 9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97 MATCH | 源 archive/unlock-rehearsal-20261211/batch2/hash_gate.py
+d15 | offline_tools.py | 4655 B | SHA-256 3a84df6a6d96744c6209c80e9376f17d5b92b70b7cb179b5b083a9f744719334 | 专机 4655 B 3a84df6a6d96744c6209c80e9376f17d5b92b70b7cb179b5b083a9f744719334 MATCH | 源 archive/continue-20261211-1301/b-unlock-materials/offline_tools.py
+d15 | test_offline_tools.py | 1899 B | SHA-256 2cb08494585191732e9b2fa5b8eaef20c875f1a04f89ebf749b55595193e8351 | 专机 1899 B 2cb08494585191732e9b2fa5b8eaef20c875f1a04f89ebf749b55595193e8351 MATCH | 源 archive/continue-20261211-1301/b-unlock-materials/test_offline_tools.py
+d15 | probe_parser.py | 26236 B | SHA-256 a1a55570420e8ba1c4713f93e70571fa4166c5929e74b283d10d7d977567e0e7 | 专机 26236 B a1a55570420e8ba1c4713f93e70571fa4166c5929e74b283d10d7d977567e0e7 MATCH | 源 archive/probe-parser-20261211/probe_parser.py
+d15 | probe_parser_v21.py | 32005 B | SHA-256 ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6 | 专机 32005 B ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6 MATCH | 源 archive/adt-probe-batch2-20261211/probe_parser_v21.py
+d15 | g-probe-parser-v22.py | 47554 B | SHA-256 efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d | 专机 47554 B efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d MATCH | 源 archive/cont-batch-20261211-1239/g-probe-parser-v22.py
+d15 | rehearse.py | 3450 B | SHA-256 fbedaf61a933abdf2e899b0f28e902823bb8899f993ce497d550cd5a65b7d136 | 专机 3450 B fbedaf61a933abdf2e899b0f28e902823bb8899f993ce497d550cd5a65b7d136 MATCH | 源 archive/unlock-rehearsal-20261211/rehearse.py
+d15 | log-transcript-template-v2.txt | 1338 B | SHA-256 4ebe30b0401e1b96b1826973c928a2cb7e8740e7d4177240718641fbf11f7cba | 专机 1338 B 4ebe30b0401e1b96b1826973c928a2cb7e8740e7d4177240718641fbf11f7cba MATCH | 源 archive/unlock-rehearsal-20261211/log-transcript-template-v2.txt
+d15 | command-card-draft.txt | 1545 B | SHA-256 3da6b46ce9f0d4b205ca05c76cb0a11e14bc42c40de4b928fa4b039ed0bb3e08 | 专机 1545 B 3da6b46ce9f0d4b205ca05c76cb0a11e14bc42c40de4b928fa4b039ed0bb3e08 MATCH | 源 archive/unlock-rehearsal-20261211/command-card-draft.txt
+d15 | 05-reboot-archiving-and-command-card.txt | 6278 B | SHA-256 1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821 | 专机 6278 B 1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821 MATCH | 源 archive/unlock-rehearsal-20261211/batch2/05-reboot-archiving-and-command-card.txt
+d15 | unlock-day-run-sheet-draft-20261211.md | 24104 B | SHA-256 94756f409627972440f61b46a98f99d2a1054142a2762d31ec07db7352323694 | 专机 24104 B 94756f409627972440f61b46a98f99d2a1054142a2762d31ec07db7352323694 MATCH | 源 archive/unlock-day-20261211/unlock-day-run-sheet-draft-20261211.md
+d15 | 01-probe-p1-p10-reconciliation-and-template.txt | 4690 B | SHA-256 0a6257a8f5cc6f1827c2caad46dd591d0b8b2b43c97c0888ee2d36b11cf31743 | 专机 4690 B 0a6257a8f5cc6f1827c2caad46dd591d0b8b2b43c97c0888ee2d36b11cf31743 MATCH | 源 archive/continue-20261211-1301/b-unlock-materials/01-probe-p1-p10-reconciliation-and-template.txt
+d15 | 02-anti-card-session-log-rollback-checklist.txt | 4588 B | SHA-256 e2ab451b7bb8f289ca53e7ada8bf2eb7d892922d4c071f2b665a4d07851bfb96 | 专机 4588 B e2ab451b7bb8f289ca53e7ada8bf2eb7d892922d4c071f2b665a4d07851bfb96 MATCH | 源 archive/continue-20261211-1301/b-unlock-materials/02-anti-card-session-log-rollback-checklist.txt
+新增有据 | partition-template.json | 36256 B | SHA-256 d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789 | 专机 36256 B d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789 MATCH | 源 archive/continue-20261211-1301/d-office-partition-template/partition-template.json
+新增有据 | d-office-rollback-manifest.txt | 14479 B | SHA-256 382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2 | 专机 14479 B 382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2 MATCH | 源 archive/continue-20261211-1301/d-office-rollback-manifest.txt
+
+专机合成/离线测试（[REDACTED_PATH] Files\Python312\python.exe = Python 3.12.10 全路径，
+只合成夹具/临时目录、无设备调用）：9件 .py py_compile 9/9；test_offline_tools.py rc=0
+（PASS getvar-diff redact/template/diff/missing、manifest、hash-check rc 0/4/5/2/3）；
+hash_gate 合成3B文件 pass rc=0、错哈希 rc=5 硬停；offline-gates anti=1 rc=0、
+anti=2 rc=2 STOP；make_1b_commands.py --help rc=0（未生成/未执行任何设备命令）；
+partition-template.json json 解析 rc=0（entry_count/partitions/warning 等键在）。
+测试产生的 __pycache__ 与临时夹具已清，最终 FINAL_FILES 17、DIRS 0。
+未跑：解析器真实/合成日志联调（本轮只编译，夹具在各批目录未随送）、rehearse.py
+（依赖本机路径清单，专机不适用）、交互式 cmd 人工粘贴、官方解锁工具/驱动。
+
+缺口增量：缺口7送达侧闭合（0/15→15/15+新增2、受控目录已建、逐件哈希对账、专机
+python 合成测试实跑）；缺口9模板 JSON 已在专机受控目录（offline_tools 接 JSON 仍待下批
+小改）；回退逐件清单已送达但回退仍不可执行。仍缺：批准（停点0）、六子目录
+01-tier01..06-redacted 未建（命令卡 v2 形态，执行日首建，本轮只建受控根目录放物料）、
+统一解析器 v22 是否替换待裁、解析器夹具未随送、交互粘贴/官方工具/硬件实体/真机一切。
+可刷 0/1、DO NOT BOOT 不变。

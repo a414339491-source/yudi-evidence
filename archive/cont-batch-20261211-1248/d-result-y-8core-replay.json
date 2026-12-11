@@ -1,0 +1,220 @@
+{
+ "case": "y-8core",
+ "mode": "replay",
+ "recorded": "y-8core-qemu/y-report.txt run23-8cpu-selfipi (43.4s gdb-stopped; live here = 180s free run, no gdb)",
+ "boot_args": "-v debug=0x14e keepsyms=1 smp=1 armcpu-self-ipi=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0",
+ "inputs": {
+  "unixnu": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 108544,
+   "sha256": "0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4"
+  },
+  "darwinboot": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 48128,
+   "sha256": "9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c"
+  },
+  "scratch": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 21602464,
+   "sha256": "e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3"
+  },
+  "aavmf_code": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 67108864,
+   "sha256": "545e2eda871a00dba51c0df48a34829fe3b0de6ec10ea760c75f1fc1c6a29dc5"
+  },
+  "aavmf_vars": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 67108864,
+   "sha256": "b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f"
+  },
+  "kernel": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 142704640,
+   "sha256": "52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f"
+  },
+  "adt": {
+   "path": "[REDACTED_PATH]",
+   "bytes": 15524,
+   "sha256": "5bb330a953d81735d319f733f2f429ec0fc35c7488a5bfe037de51b97811faba"
+  }
+ },
+ "replay": {
+  "serial": "[REDACTED_PATH]",
+  "msgbuf": "[REDACTED_PATH]",
+  "debug": "[REDACTED_PATH]",
+  "runner": "[REDACTED_PATH]"
+ },
+ "checks": [
+  {
+   "name": "input-unixnu",
+   "ok": true,
+   "severity": "fail",
+   "detail": "108544 B sha256=0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4"
+  },
+  {
+   "name": "input-darwinboot",
+   "ok": true,
+   "severity": "fail",
+   "detail": "48128 B sha256=9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c"
+  },
+  {
+   "name": "input-scratch",
+   "ok": true,
+   "severity": "fail",
+   "detail": "21602464 B sha256=e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3"
+  },
+  {
+   "name": "input-aavmf_code",
+   "ok": true,
+   "severity": "fail",
+   "detail": "67108864 B sha256=545e2eda871a00dba51c0df48a34829fe3b0de6ec10ea760c75f1fc1c6a29dc5"
+  },
+  {
+   "name": "input-aavmf_vars",
+   "ok": true,
+   "severity": "fail",
+   "detail": "67108864 B sha256=b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f"
+  },
+  {
+   "name": "input-kernel",
+   "ok": true,
+   "severity": "fail",
+   "detail": "142704640 B sha256=52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f"
+  },
+  {
+   "name": "input-adt",
+   "ok": true,
+   "severity": "fail",
+   "detail": "15524 B sha256=5bb330a953d81735d319f733f2f429ec0fc35c7488a5bfe037de51b97811faba"
+  },
+  {
+   "name": "args-pinned-no-bypass",
+   "ok": true,
+   "severity": "fail",
+   "detail": "-v debug=0x14e keepsyms=1 smp=1 armcpu-self-ipi=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"
+  },
+  {
+   "name": "qemu-version",
+   "ok": true,
+   "severity": "fail",
+   "detail": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)"
+  },
+  {
+   "name": "replay-logs-present",
+   "ok": true,
+   "severity": "fail",
+   "detail": "all recorded logs present"
+  },
+  {
+   "name": "darwinboot-validated",
+   "ok": true,
+   "severity": "fail",
+   "detail": "serial present count=1 | DARWINBOOT: inputs validated; exiting boot services"
+  },
+  {
+   "name": "handoff",
+   "ok": true,
+   "severity": "fail",
+   "detail": "serial present count=1 | ?DARWINBOOT: hand-off to the kernel"
+  },
+  {
+   "name": "xnu-entered",
+   "ok": true,
+   "severity": "fail",
+   "detail": "msgbuf present count=1 | [    0.067651]: Darwin Kernel Version 25.5.0: Tue Dec  8 14:06:28 UTC 2026; runner:ios-obj/DEVELOPMENT_ARM64_BCM2837"
+  },
+  {
+   "name": "cpu-start-8",
+   "ok": true,
+   "severity": "fail",
+   "detail": "msgbuf count_eq count=8 want=8"
+  },
+  {
+   "name": "cpu1-7-online",
+   "ok": true,
+   "severity": "fail",
+   "detail": "msgbuf count_eq count=7 want=7"
+  },
+  {
+   "name": "processors-8",
+   "ok": true,
+   "severity": "fail",
+   "detail": "msgbuf count_eq count=8 want=8"
+  },
+  {
+   "name": "no-applearmcpu",
+   "ok": true,
+   "severity": "fail",
+   "detail": "msgbuf absent count=0"
+  },
+  {
+   "name": "hvc-psci",
+   "ok": true,
+   "severity": "fail",
+   "detail": "debug count_min count=7 want=7"
+  },
+  {
+   "name": "waiting-iomedia-info",
+   "ok": false,
+   "severity": "warn",
+   "detail": "msgbuf present count=0"
+  },
+  {
+   "name": "no-undef",
+   "ok": true,
+   "severity": "fail",
+   "detail": "debug absent count=0"
+  },
+  {
+   "name": "no-brk",
+   "ok": true,
+   "severity": "fail",
+   "detail": "debug absent count=0"
+  },
+  {
+   "name": "irq-seen",
+   "ok": true,
+   "severity": "fail",
+   "detail": "debug count_min count=1126 want=1"
+  },
+  {
+   "name": "no-panic-reboot",
+   "ok": true,
+   "severity": "fail",
+   "detail": "msgbuf absent count=0"
+  },
+  {
+   "name": "stop-iofindbsdroot",
+   "ok": true,
+   "severity": "fail",
+   "detail": "runner present count=1 | STOP b'T05thread:p01.01;' pc 0xfffffff00c1bcf44 _IOFindBSDRoot+0x0[com.apple.kernel] lr 0xfffffff00beae090 _bsd_init+0x730[com.apple.kernel]"
+  },
+  {
+   "name": "smp-running-7",
+   "ok": true,
+   "severity": "fail",
+   "detail": "runner present count=1 | _armcpu_smp_running 0xfffffff00c98fef0 (7,)"
+  },
+  {
+   "name": "ipi-sent-min8",
+   "ok": true,
+   "severity": "fail",
+   "detail": "value=84 min=8"
+  },
+  {
+   "name": "ipi-taken-min8",
+   "ok": true,
+   "severity": "fail",
+   "detail": "value=83 min=8"
+  }
+ ],
+ "ran": 27,
+ "passed": 26,
+ "failed": 0,
+ "warnings": 1,
+ "first_error": null,
+ "verdict": "PASS",
+ "ledger": "experiment only; flashable 0/1; DO NOT BOOT"
+}

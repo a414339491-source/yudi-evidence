@@ -1,0 +1,61 @@
+yudi 探针 P1-P10 对账 + 转录模板升级（2026-12-11，离线，未批准未上机）
+DO NOT BOOT。v2/v2.1/v2.2 均模拟件、未入真机镜像；未改继承 FD 真机不能直接上。
+依据实读：执行单草案 §6.2/6.3（24,104 B，94756f40…）；yudi-probe-v2.c
+18,505 B 62a5af4f69d54ce28726bb0cf9a10e8b0253598fb95ac9e1423bdb514607cd30
+（emitf 全表逐行核）；qemu-probe-section.txt；v2.1/v2.2 源码与 QEMU 段；
+keyboard-se13 probe-v2-keyboard-item.txt 2,189 B cc36de7b…。
+
+一、P1-P10 vs v2 源码：10/10 有对应输出，4 处草案漏写/须改记法
+P1 起止/校验：有 [probe-v2/start]、check(lines_before/fnv1a32)、[probe-v2/end]。
+  漏写① start 后恒有一行 firmware_rev=… config_tables=…，转录必须含，
+  否则 FNV/行数必然对不上（QEMU 段实证该行在校验内）。
+P2 CurrentEL：MRS try CurrentEL → CPU CurrentEL=… EL=…，一致。
+P3 MPIDR / P4 MIDR / P5 CNTFRQ+CNTVCT：各有独立 try 行，字段与草案一致；
+  非 aarch64 构建只有 "CPU MRS skipped"（真机镜像若出现此行=构建错，停）。
+P6 MP：GetNumberOfProcessors status/total/enabled 或 "MP protocol absent"，一致。
+P7 GOP：两行一致；另有 "GOP absent" 单行分支（草案只在异常栏提，模板须留）。
+P8 TABLE/FDT：TABLE FDT/ACPI2 present|absent；FDT absent/bad-magic/bounds FAIL/
+  total/model/compatible[0]/#address-cells/#size-cells/chosen-bootargs 仅长度/
+  psci method+compatible/<node> reg_len/mem-reg base+size 或 unparsed/
+  漏写② "FDT walk nodes= cpu_nodes= cpu_enable_method= memory_nodes= psci_nodes=" 收尾行。
+P9 BlockIO：BLOCKIO handles status/count + 每 handle 两行；
+  漏写③ "B n no-media" 单行分支（按两行硬套会误判漏行）。
+P10 内存图：[map/start] status/bytes/desc_sz/desc_ver、M 行、
+  [map/end] entries/conventional_pages/largest_conventional_pages 或 unavailable，一致。
+漏写④ 分页行 "-- page: press any key (auto in 10s) --" 不入 FNV（verify-log
+  与解析器均排除），但转录保留以证没漏屏；缺 check 时 verify-log.py 会崩，
+  完整性判定用对应版本解析器（在案），verify-log 只作正常日志复算。
+结论：草案 P 表无虚报项；上述 4 处已并入下方模板，草案本体未改（协调者统一）。
+§6.3 缺口对 v2 仍全成立（F2/F3/F4/F5/F6/msm-id/GPT/E4/E5/PSCI 应答/DRAM 真段
+源码 0 输出）。v2.1/v2.2 已在模拟层补其中一部分（下），但未入镜像、真机未验，
+不得据此把 §6.3 记为已取齐。
+
+二、键盘项分账（防混入只读轮）
+probe-v2-keyboard-item 是设计件：ROM id 需时钟 bring-up 写 GCC/GENI + I2C 写
+命令字节，非纯只读，默认 YUDI_PROBE_KEYBOARD_ROM_ID=0、另批才跑；L13C 工作
+电压实据缺，现阶段必然 skipped。本轮实查 v2 与 v2.2 源码 KB/开关 0 命中——
+解锁日模板不设 KB 必填项；若屏上出现 KB 行 = 镜像不是批准件，停。
+
+三、转录模板 v3（覆盖 v2，含 v2.1/v2.2 增行；版本以批准镜像为准，多余行划掉）
+F9 环境自述: 固件来源= 探针版本(v2/v2.1/v2.2)= 时刻(Asia/Shanghai)= 操作人=
+  批准帖号/档位/次数= 镜像全路径/字节/执行前SHA-256/批准SHA-256/逐字一致=
+录像: 文件/字节/SHA-256/60fps实测= 静照清单= 终端存档=
+前置: product= anti(明确数字,Tom亲看)= unlocked= current-slot=
+  version-bootloader= 电量前/后=
+逐字转录（漏行写 [ILLEGIBLE/MISSING] 不猜；分页行保留）:
+[probe-v2/start]… / firmware_rev= config_tables=
+MRS try+CPU 行 x5(CurrentEL/MPIDR/MIDR/CNTFRQ/CNTVCT) / MP 行
+GOP 两行或 GOP absent / TABLE 行
+FDT 全部行（v2 如上；v2.1+ 增: FDT base= boot_cpuid_phys= memrsv 行/
+  rsv-node/rsv base+size+flag/chosen initrd-start/end/cpu-reg/mem-attr；
+  bootargs 永远只长度）
+v2.1+ IMAGE base/size/code_type/data_type（如有）
+BLOCKIO count + 每 handle 两行或 no-media
+v2.2 增: UFSGEO start handles/tier=A / 每 handle UG media/path/node*/scsi(如有)/proto
+  / UFSGEO end identified/physical/logical（Tier A 被动几何，不证 provider）
+[map/start] / M 行全量 / [map/end] / [probe-v2/check] / [probe-v2/end] 有无=
+复算: 解析器名/版本/输出文件/valid= FNV 逐字一致= 缺项表=
+等级警示: 自制 FD 内存图/FDT 不当 E1/E2；BlockIO/UFSGEO 无分区名，大小对应标推断；
+  splash 不冒充 GOP；CNTFRQ 不以 19.2/24MHz 判对错。
+收尾: 回安卓方式/成功= 触控/Wi-Fi/充电= 耗时= 异常原文/停手记录=
+转录成本预留: v2.2 每 handle 约 5-10 行 UG + 分区多时行数大增，半天级（估算）。

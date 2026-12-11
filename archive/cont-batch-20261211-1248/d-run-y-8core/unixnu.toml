@@ -1,0 +1,19 @@
+version = 1
+
+[boot]
+timeout = 3
+default = "xnu"
+
+[kits]
+autoload = false
+
+[[driver]]
+path = "DarwinBoot.efi"
+
+[[entry]]
+id = "xnu"
+title = "yudi-kernel-today"
+type = "xnu"
+path = "Payloads/kernel.macho"
+initrd = "Payloads/scratch-data.img"
+args = "-v debug=0x14e keepsyms=1 smp=1 armcpu-self-ipi=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"

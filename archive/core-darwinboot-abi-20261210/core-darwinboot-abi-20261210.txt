@@ -1,0 +1,247 @@
+yudi core DarwinBoot 接口 ABI 对照（2026-12-10）
+口径：Dot PR #2 帖 7584499593。edk2-msm 为已实编基础对照，Mu 草稿仅参考，两线真实集成 FD 均未验。core DarwinBoot 只是当前 macOS 目标优先审查候选，不是已批准替换；协议 revision、镜像格式和容量不证明交接 ABI。现有带验根占位的实验件未作输入。只读；未重编、未切加载器、未组实验包、未连 Pad、未改认证/验根、未上传二进制/身份/系统卷、未 zip。Data 自检单列。
+
+结论
+- 逐字段 103 行：已证 49、参考 43、待确认 11。已证仅指锁定生产者与项目同钉 XNU/profile patch 源码字段、位宽、偏移精确对上，不等于 yudi 同次构建、链接、模拟或真机运行。
+- 最重要实证：core BootArgs.h 虽写 Darwin 23，但与项目实际钉住的 xnu-12377.121.6（ac9718fb1af618d5ce8678d0dc6e8a58f252216f）arm64 boot_args 布局逐字段相同，大小 0x480、对齐 8；入口 x0=boot_args PA 也对上。不能据此称 Apple 26C5035r 自有 xnu-13432.60.57 ABI 已证：profile 明示 Darwin 26 XNU 未发布，项目用 xnu-12377 加 Darwin 26 syscalls/KPI/macOS target。
+- 自定义 excluded/outside/kept/loader-inputs 在 profile series 有同钉 patch 消费方，源码 ABI 已证。PackedRAMDisk、RootPolicies、GPU 信封、HOB、Mach-O/fileset 只有参考消费方或生产者；TrustCache 信封和若干语义待确认。
+- 硬阻塞：core 无同钉实体/集成/运行；yudi 当前 board 仍 iPadOS/DarwinBoot24 且 packed_data_ramdisk=false，NativeRamBlock 未证为当前 macOS 选用；yudi 无 RootPolicies 消费方；TrustCache 同版消费方未定位；入口 HOB 在 edk2-msm 缺、Mu 仅草稿；真实 DRAM/GOP/x0/保留区/窗口未闭合；fileset 与 arm64e/PAC/fixups 未实测；正式身份与真实验根另账。
+
+1. 锁定锚点
+- OS：macOS 27.3/26C5035r，profile darwin=25.5.0、arch=arm64e、xnu_version=12377.121.6、xnu_revision=ac9718fb1af618d5ce8678d0dc6e8a58f252216f；profile.toml:2-8 同时写 Apple 自有内核 xnu-13432.60.57、Darwin 26 源码未发布。
+- core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；DarwinBoot 59fcf5d493a579d1a8a81b758a06686ff23f3910（集成来源报告在案）；device 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17；soc e0030d06d78da5b3a92be23a97081535627d1286；sheng 1dea4c6533b7d178e31292dac2dd1970ceebf487。BootArgs 定义 core/drivers/DarwinBoot/DarwinBootPkg/Driver/BootArgs.h:7-31，SHA-256 1d6b172a306bf5d3fc409d22bd7e674d166e5fde92652c4135de5c79f3eddd16。
+- 同版消费方：apple-oss-distributions/xnu@ac9718fb，pexpert/pexpert/arm64/boot.h blob 61cd9e7936c62b31f45e07b677c82c7fb76d89aa（2,805 B，:24-63）；device_tree.h blob b35d4d15c21404c00b52ba6691ab13e7c989c3eb；device_tree.c blob 8483f8cda1c24c4c3b224843a26bddf3e61ce92f；start.s blob 6aa6fe46ae6c3df84140584311778edeab3c631b。profile patches/xnu/series:32,42,43,53,56 纳入 excluded、inputs report、GpuAddon release、memSizeActual accounting、outside。
+- 版本距离：对项目拟构建的 xnu-12377 是同钉；对 Apple 26C5035r 自有 xnu-13432.60.57 无源码距离可量，全部 Apple 自有内核 ABI 结论待确认。闭源 kext/AMFI 消费方未反汇编。
+
+2. 逐字段表
+记法：字段｜类型/位宽｜偏移（相对结构）｜生产者｜消费方｜等级。所有整数小端，除非另注；ADT 值可非对齐，生产者 WriteUnaligned，patch 多用 memcpy。
+
+A. DARWIN_BOOT_ARGS / XNU boot_args（大小 0x480=1152，对齐 8；Args 本身 16 KiB 对齐，DarwinBoot.c:657,1211）
+1 Revision｜u16/16｜0x000｜C:1212 写2｜boot.h:46,51 常量/字段；所查入口未定位读取｜待确认（布局已证）
+2 Version｜u16/16｜0x002｜C:1213 写2｜boot.h:48,52；未定位读取｜待确认（布局已证）
+3 Padding｜u32/32｜0x004｜整图清零 C:1207｜XNU 隐式填充｜已证
+4 VirtualBase/virtBase｜u64/64｜0x008｜C:1214 Kernel.Base｜arm_vm_init.c:1826｜已证
+5 PhysicalBase/physBase｜u64/64｜0x010｜C:1215 Address｜arm_vm_init.c:1827｜已证
+6 MemorySize/memSize｜u64/64｜0x018｜C:1216 WindowSize｜arm_vm_init.c:1829-1842｜已证
+7 TopOfKernelData｜u64/64｜0x020｜C:1218 Address+Used｜arm_vm_init.c:1601,1861,1941｜已证
+8 Video[0]/v_baseAddr｜u64/64｜0x028｜BootVideo.h:31 GOP base；无 GOP 为0｜pe_init.c:449｜已证
+9 Video[1]/v_display｜u64/64｜0x030｜BootVideo.h:32 固定1｜pe_init.c:459｜已证（值语义未运行）
+10 Video[2]/v_rowBytes｜u64/64｜0x038｜BootVideo.h:33 pixels/scanline*4｜pe_init.c:450；arm_vm_init.c:2282｜已证
+11 Video[3]/v_width｜u64/64｜0x040｜BootVideo.h:34｜pe_init.c:451｜已证
+12 Video[4]/v_height｜u64/64｜0x048｜BootVideo.h:35｜pe_init.c:452；arm_vm_init.c:2282｜已证
+13 Video[5]/v_depth｜u64/64｜0x050｜BootVideo.h:36 固定32｜pe_init.c:453-458 低8位深度、高位旋转/缩放｜已证
+14 MachineType/machineType｜u32/32｜0x058｜清零，未显式写｜boot.h:58；所查文件未定位读取｜待确认
+15 TreePadding｜u32/32｜0x05c｜清零｜XNU 隐式填充｜已证
+16 DeviceTree/deviceTreeP｜u64/void* 64｜0x060｜C:1220 Kernel.Base+Tree-Address（VA）｜pe_init.c:447｜已证
+17 DeviceTreeLength｜u32/32｜0x068｜C:1221 TreeSize｜pe_init.c:448｜已证
+18 CommandLine｜char[1024]｜0x06c｜C:1019-1026 ASCII<=0x7f、最多1023+NUL；1222｜arm_init.c:311；pe_bootargs.c:11｜已证
+19 FlagsPadding｜u32/32｜0x46c｜清零｜XNU 隐式填充｜已证
+20 BootFlags/bootFlags｜u64/64｜0x470｜清零，未显式写｜boot.h:39,62；所查文件未定位读取｜待确认
+21 MemorySizeActual/memSizeActual｜u64/64｜0x478｜C:1217 WindowSize；excluded 时 C:709 usable｜arm_vm_init.c:1843；series memwired patch:21-25｜已证（自定义语义见不一致）
+
+B. Apple ADT 二进制（节点头8 B；属性头36 B；值后补到4 B）
+22 nProperties｜u32｜节点+0｜C:321 读｜device_tree.h OpaqueDTEntry；device_tree.c skipProperties｜已证
+23 nChildren｜u32｜节点+4｜C:322｜同上 skipTree｜已证
+24 property.name｜char[32]｜属性+0｜C:327-330 要求 NUL｜device_tree.h kPropNameLength=32｜已证
+25 property.length｜u32｜属性+32｜C:329｜device_tree.h DeviceTreeNodeProperty｜已证
+26 property.value｜u8[length]｜属性+36｜C:334-372 定位/后写｜SecureDTGetProperty｜已证
+27 property padding｜0..3 B｜值后｜C:374-375 ALIGN 4｜device_tree.c next_prop_region (&~3)｜已证
+
+C. /chosen 内存属性（pair=16 B；inputs=2*32 B）
+28 darwinboot-memory-size｜u64｜值+0，长8｜C:355-403 读并验 256MiB..16GiB/2MiB｜同钉 XNU/patch 未定位直接消费，XNU 只收 memSize｜待确认
+29 excluded.base｜u64｜pair+0｜MemoryWindow/C:692-709｜window-excluded patch:252-264 memcpy｜已证
+30 excluded.size｜u64｜pair+8｜同上，0=空槽｜同上｜已证
+31 outside.base｜u64｜pair+0｜C:670-688,1294-1320｜outside patch:330-339,389-396｜已证
+32 outside.size｜u64｜pair+8｜同上｜同上｜已证
+33 outside-kept.base｜u64｜pair+0｜devicetree.py:350-354 <QQ｜outside patch:392 及 pair reader｜已证
+34 outside-kept.size｜u64｜pair+8｜同上｜同上｜已证
+35 inputs.base｜u64｜record+0｜LoaderInputs.h DarwinWriteInputs｜payload-report patch:100-114｜已证
+36 inputs.size｜u64｜+8｜同上｜同上｜已证
+37 inputs.type｜生产 u32/消费 i32｜+16｜UEFI type 或 0xffffffff｜patch int32_t，-1 显示｜已证
+38 inputs.state｜u32｜+20｜bits1/2/4/8/16｜patch 原样报告｜已证
+39 inputs.usable｜u64｜+24｜同上｜同上｜已证
+
+D. /chosen/memory-map 范围（每项16 B，PA+bytes；XNU IODTGetLoaderInfo:320-356 要求2*dtptr_t，但把 size 截为 int）
+40 RAMDisk/PackedRAMDisk.base｜u64｜+0｜C:1227｜yudi device NativeRamBlock.cpp:201-214；当前 board 未证选用｜参考
+41 RAMDisk/PackedRAMDisk.size｜u64｜+8｜C:1228 packed=输入长，dense=展开长｜NativeRamBlock:209-231；范围先限<=2GiB｜参考
+42 TrustCache.base｜u64｜+0｜C:1232｜XNU 通用 loader-info 可读；同版具体消费方未定位｜参考
+43 TrustCache.size｜u64｜+8｜C:1233｜同上且 int 截断风险｜参考
+44 GpuAddon.base｜u64｜+0｜C:1238｜series payload-addon-release:60 IODTGetLoaderInfo｜已证
+45 GpuAddon.size｜u64→int｜+8｜C:1239，文件<=64MiB｜同上｜已证
+46 RootPolicies.base｜u64｜+0｜C:1244｜仅 sheng SourceRootPolicies.cpp:34-41｜参考
+47 RootPolicies.size｜u64｜+8｜C:1245，<=128MiB｜仅 sheng，yudi 无消费方｜参考
+
+E. DBRDISK1（头32 B；extent16 B；输入<=256MiB，logical<=1TiB）
+48 magic｜u8[8]｜0｜PackedRamdisk.h:21｜device SparseDisk.h:14｜参考
+49 version｜u32=1｜8｜:22｜SparseDisk.h:14｜参考
+50 page_size｜u32=4096｜12｜:23｜:14｜参考
+51 logical_bytes｜u64｜16｜:24｜:15-16｜参考
+52 extent_count｜u64<=65536｜24｜:25-27｜:15-17｜参考
+53 extent.offset｜u64｜32+i*16｜:32｜:19｜参考
+54 extent.length｜u64｜40+i*16｜:33；载荷紧随表｜:19-23｜参考
+
+F. TrustCache 信封（只记接口；C:419-447）
+55 cache_count｜u32 1..128｜0｜core 验｜同版具体消费方未定位｜待确认
+56 cache_offsets[]｜u32[]｜4+i*4｜4B 对齐、递增边界｜未定位｜待确认
+57 cache.version｜u32=2｜cache+0｜core 验｜未定位｜待确认
+58 cache.unknown｜u8[16]｜cache+4｜core 不解释｜未定位｜待确认
+59 cache.entry_count｜u32｜cache+20｜总长=24+count*24｜未定位｜待确认
+60 cache.entry｜u8[24]，byte20=1..4｜cache+24+i*24｜前20B 严格递增｜未定位｜待确认
+
+G. NGPUADD2 头（core 只验 magic/total；完整消费 patch 不在 profile series）
+61 magic｜u8[8]｜0｜C:1108｜zzy patch:217｜参考
+62 file_count｜u32｜8｜core 不读｜zzy:220-224｜参考
+63 reserved/unchecked｜u32｜12｜双方未解释｜无｜参考
+64 total_bytes｜u64｜16｜C:1108 等于文件长｜zzy:221-224｜参考
+
+H. VROOTB01（只记接口，不改认证；头32 B，索引16 B/项）
+65 magic｜u8[8]｜0｜C:1125｜sheng SourceRootPolicies:65-68｜参考
+66 version｜u64=1｜8｜C:1125｜sheng 同上｜参考
+67 policy_count｜u64 1..16｜16｜C:1126｜sheng 同上｜参考
+68 total_bytes｜u64｜24｜C:1127 等于文件长｜sheng 同上｜参考
+69 policy.offset｜u64｜32+i*16｜core 不逐项验｜sheng:69-72 要求连续｜参考
+70 policy.size｜u64｜40+i*16｜core 不逐项验｜sheng:69-72｜参考
+
+I. 入口 HOB（GUID [REDACTED]；core 消费，yudi 发布方未闭合）
+71 HOB.type｜u16=4｜0｜LoaderInputs.h DarwinHobValue｜固件契约；edk2-msm 0/1，Mu 草稿｜参考
+72 HOB.length｜u16>=32｜2｜同上｜同上｜参考
+73 HOB.guid｜16 B EFI_GUID｜8｜C:715-716,787｜同上｜参考
+74 HOB.fdt_address｜u64｜24｜C:767-790；FDT v17、initrd BE cells｜同上，x0 语义未知｜参考
+
+J. UniXNU Loader Protocol（AArch64 指针/UINTN=8；Protocol16 B 含4B 隐式填充，Request80 B）
+75 Protocol.Revision｜u32=0x00020000｜0｜UniXNULoader.h:20,64-66；C:1453｜UniXNU 同头｜已证
+76 Protocol.Boot｜函数指针64｜8｜C:1453｜UniXNULib/Boot.c:93｜已证
+77 Request.Volume｜EFI_HANDLE64｜0｜Boot.c:83｜C:1009｜已证
+78 Request.KernelPath｜CHAR16*64｜8｜Boot.c:84｜C:1009,1049｜已证
+79 Request.BootArgs｜CHAR16*64｜16｜Boot.c:85｜C:1020-1026｜已证
+80 Request.DeviceTree｜void*64｜24｜Boot.c:86｜C:1010 非空即拒绝｜已证
+81 Request.DeviceTreeSize｜UINTN64｜32｜Boot.c:87｜C:1010 非零即拒绝｜已证
+82 Request.Ramdisk｜void*64｜40｜Boot.c:88｜C:1015,1224｜已证
+83 Request.RamdiskSize｜UINTN64｜48｜Boot.c:89｜C:1015｜已证
+84 Request.Kexts｜指针64｜56｜Boot.c:90｜core 不读指针本体｜已证
+85 Request.KextCount｜UINTN64｜64｜Boot.c:91｜C:1010 非零即拒绝｜已证
+86 Kext record｜7*8=56 B（3路径+plist/长+exec/长）｜数组项｜UniXNULoader.h:27-35｜core 因 count 非零拒绝，未消费字段｜已证（拒绝接口）
+
+K. Mach-O/集合与入口（生产者 C:134-288；同钉 XNU 只锚入口和部分 header 使用，完整 loader 接受性未实测）
+87 magic｜u32=0xfeedfacf｜0｜C:148｜XNU 镜像本体｜参考
+88 cputype｜u32=0x100000c｜4｜C:148｜同上｜参考
+89 cpusubtype｜u32，低24位0或2｜8｜C:149-150，保留 capability 高位｜arm64e/PAC 运行未测｜参考
+90 filetype｜u32=2 或顶层12｜12｜C:151-152｜MH_EXECUTE/MH_FILESET 未同钉运行｜参考
+91 ncmds｜u32｜16｜C:157｜同上｜参考
+92 sizeofcmds｜u32｜20｜C:155,158｜同上｜参考
+93 flags｜u32｜24｜fileset member 要求 bit31 C:257-259；XNU start.s:566 读 flags｜参考
+94 segment.vmaddr｜u64｜LC_SEGMENT_64+24｜C:176｜start.s:571 只锚首段 vmaddr｜参考
+95 segment.vmsize｜u64｜+32｜C:177｜未完整对照 XNU VM｜参考
+96 segment.fileoff｜u64｜+40｜C:178｜同上｜参考
+97 segment.filesize｜u64｜+48｜C:179｜同上｜参考
+98 segment.initprot｜u32｜+60｜C:180，入口须可执行｜同上｜参考
+99 LC_UNIXTHREAD entry pc｜u64｜cmd+272，cmd长288/flavor6/count68｜C:188-191｜入口地址未运行｜参考
+100 fileset.vmaddr｜u64｜LC_FILESET_ENTRY+8｜C:245-252 覆盖核验｜同钉集合消费未实测｜参考
+101 fileset.fileoff｜u64｜+16｜C:240｜同上｜参考
+102 fileset.nameoff｜u32｜+24｜C:236-239，须 com.apple.kernel｜同上｜参考
+103 entry x0｜u64 PA｜寄存器 x0｜Entry.S:27-29,85；C:1421/1432｜xnu start.s:464-476 x0=Boot args 并保存｜已证
+
+布局补充：PlaceImage C:657-662 为 kernel 后 Args(16KiB 对齐)、+4KiB Tree、4KiB 对齐 Ramdisk、紧随 TrustCache、16KiB 对齐 Addon/Policy/Used。ADT 范围写 PA；boot_args.deviceTreeP 写 VA。TrustCache 不单独对齐，若 Ramdisk 长非页对齐可非页对齐；具体消费方未知，故是接口风险。
+
+3. 文档与源码不一致（15 项）
+1 BootArgs.h:7 标 Darwin 23；xnu-12377 boot.h 布局却精确相同。影响：注释不能作版本证明，实证来自同钉头。
+2 profile darwin=25.5.0，但注释称 Darwin 26 syscalls/KPI、Apple xnu-13432.60.57。影响：只能证项目 12377，不能证 Apple 自有内核。
+3 README:5-8 称 MH_FILESET unsupported；C:212-288 有顶层 fileset、member 覆盖与入口核验。影响：源码能解析不等于已构建/运行。
+4 README 称 arm64/arm64e 与 capability bits；C:149-150 只放行低24位0/2，PAC/fixups 交 XNU。影响：yudi EL1/PAC/真实 subtype 未证。
+5 Protocol revision2 定义 FDT 与 kext tail；C:1010 对 DeviceTree 非空或 KextCount 非零直接 EFI_UNSUPPORTED。影响：共同 revision 不等于功能等价。
+6 README:27-28 称 4KiB bootstrap 最多6GiB；WindowSize.h 允许256MiB..16GiB。影响：解析上限不是安全窗口，yudi 须另算。
+7 README inputs 只列 state 1/2/4/8；源码还有16 outside-usable。影响：文档状态表不完整。
+8 README 称 XNU 被告知 neither address；inputs 记录恰写 payload/initrd base+size，patch 还报告。准确口径应是 XNU 不再读载荷内容，但知道地址。
+9 README 未覆盖 outside、splash-tail、unused-PIL、outside-bs 等现行源码路径。影响：内存释放语义不能只靠 README 验收。
+10 FindOutsideTable C:670-688 每4B 扫描 32B 名字，不验证它确在 /chosen；文档/注释称 /chosen 属性。影响：同名异处或值内伪记录风险待审。
+11 GOP：README 绿条诊断像默认有显示；C:71-86 无 GOP 返回成功且 Video 全零，BootVideo.h 只收 BGR8888、display 固定1、depth32。影响：yudi GOP 格式/模式未证。
+12 PackedRamdisk.h 头注释称 omitted ranges are real zeroed RAM；KeepPacked 路径只复制 packed 输入，稀疏语义靠内核驱动。影响：dense/packed 两语义须分账。
+13 NativeRamBlock 范围门 bytes<=2GiB、DBRDISK 输入<=256MiB/logical<=1TiB；core 容量说法不能替代消费方选用与内存驻留证明。
+14 RootPolicies README 明示 new handoff not yet built or exercised；core 只验外层头，逐 policy 连续性在 sheng 消费方。yudi 无消费方。
+15 memSizeActual：Apple 原语义可大于 memSize；core excluded 时写 usable<memSize，靠 profile memwired patch 修正记账。脱离该 patch 即不兼容。
+
+4. DarwinBoot24 分账
+- BootArgs 布局与 core 相同（24 BootArgs.h:7-33，标 xnu-11417.140.69/Darwin24），写入字段也近同（24 C:789-799）；这只证结构同形，不把 24 模拟算 core 实测。
+- 24：kernel<=128MiB、subtype 必须0、MH_EXECUTE、无 fileset、无入口 HOB、packed logical<=2GiB、darwinboot-memory-ranges。core：kernel<=256MiB、subtype 低24位0/2、顶层 fileset 解析、可选 HOB、logical<=1TiB、excluded/outside/inputs/RootPolicies。目标与自定义 ABI 不同。
+
+5. 下一份闭合证据
+- 先由项目裁定唯一 OS/loader/底座；获批后同钉 core 实体与同次构建记录、FV 实读。随后用非实验、受控合成输入逐项验 BootArgs/ADT/excluded/outside/inputs、Mach-O arm64e 与 fileset 解析；补 yudi 实际选用的 Packed/Trust/GPU/Root 消费方清单及同次链接记录；再以真实内存图/GOP/HOB 证据闭合窗口。认证、正式身份、真实验根另线，不在本轮提出修改。
+
+计数：字段103；已证49、参考43、待确认11；不一致15。
+是否需要启帆批准：本只读对照不需要；切换目标、集成改动或构建须另行按项目门槛。
+未重编、未切加载器、可刷镜像 0/1、DO NOT BOOT 保留。
+
+================================================================
+原始证据（实际只读命令、退出码、关键原始输出）
+================================================================
+
+$ gh api repos/a414339491-source/yudi-handoff/issues/comments/7584499593 --jq '.body'
+[Dot | 两路线差项表入账：优先核 core 接口，不切目标]
+接 [26 项只读对照]。保留 edk2-msm 为已实编的基础对照，Mu 草稿仅供参考；两线真实集成 FD 均未验。core DarwinBoot 是当前 macOS 目标优先审查的候选，不是已批准替换。共同协议 revision、支持的镜像格式和容量都不能证明 Darwin 25.5 的交接 ABI。请优先对照锁定版启动参数结构与同版 XNU 消费方的字段/位宽/偏移，记录文档与源码不一致的项；找不到同版依据写待确认。现有带验根占位的实验件不作为候选接口实测输入。不重编基础版、不切加载器、不再组实验包、不连 Pad。Data 自检单列，门禁不变。
+[exit code] 0
+
+$ sha256sum core DarwinBoot BootArgs.h BootVideo.h DarwinBoot.c LoaderInputs.h MemoryWindow.h PackedRamdisk.h WindowSize.h Entry.S UniXNULoader.h profile.toml
+1d6b172a306bf5d3fc409d22bd7e674d166e5fde92652c4135de5c79f3eddd16  BootArgs.h
+8d25e85a166b272a1cbc0a5238288670e2707303f4cd97aef180ebf0c42246c4  BootVideo.h
+0b207e6b2ea04746389a5ad44544b9e2fb5bf13cc1633da370db6c44936e844b  DarwinBoot.c
+df3251367849dd4c3cd0dbd0acb73070a77c490507be94308faf5941a2c68967  LoaderInputs.h
+0b1b61ca71ba1ed358a039cbd55c6c8d23f24920e97e8c40853244e6e2c49402  MemoryWindow.h
+8b3a326062baee88a179274e92df05a3a07792d25ef84daa23b71aa47b4a2326  PackedRamdisk.h
+da8adaa7b22d06d8957f8fce0d9fd09d76b2705a5a3066a1165c557debf1c8c6  WindowSize.h
+bfd5ad44c9b1d2e3e8d63d3925069906b0af864877f4d078d1c559efdf2f7007  Entry.S
+4853991ceac062a2bd3d8d36d262d0cf09b1fe751c44813e267371cd93479cbb  UniXNULoader.h
+c2b2b644f6b022190ceba6708e8810d4e11088632ececf8f17a21cd705d0cb21  profile.toml
+[exit code] 0
+
+$ gh api 'repos/apple-oss-distributions/xnu/contents/pexpert/pexpert/arm64/boot.h?ref=ac9718fb1af618d5ce8678d0dc6e8a58f252216f' --jq '.sha,.size,.html_url,(.content|@base64d)'
+61cd9e7936c62b31f45e07b677c82c7fb76d89aa
+2805
+https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/pexpert/pexpert/arm64/boot.h
+struct Boot_Video { unsigned long v_baseAddr; unsigned long v_display; unsigned long v_rowBytes; unsigned long v_width; unsigned long v_height; unsigned long v_depth; };
+#define kBootArgsRevision2 2
+#define kBootArgsVersion2 2
+typedef struct boot_args { uint16_t Revision; uint16_t Version; uint64_t virtBase; uint64_t physBase; uint64_t memSize; uint64_t topOfKernelData; Boot_Video Video; uint32_t machineType; void *deviceTreeP; uint32_t deviceTreeLength; char CommandLine[BOOT_LINE_LENGTH]; uint64_t bootFlags; uint64_t memSizeActual; } boot_args;
+[exit code] 0
+
+$ grep -nE 'Args->|DARWIN_BOOT_ARGS|TopOfKernelData|MemorySizeActual' DarwinBoot.c
+709:  Args->MemorySizeActual = WindowSize - Excluded;
+1212:  Args->Revision = 2;
+1213:  Args->Version = 2;
+1214:  Args->VirtualBase = Kernel.Base;
+1215:  Args->PhysicalBase = Address;
+1216:  Args->MemorySize = WindowSize;
+1217:  Args->MemorySizeActual = WindowSize;
+1218:  Args->TopOfKernelData = Address + Used;
+1219:  CopyMem (Args->Video, Video, sizeof (Video));
+1220:  Args->DeviceTree = Kernel.Base + TreeAddress - Address;
+1221:  Args->DeviceTreeLength = (UINT32)TreeSize;
+1222:  CopyMem (Args->CommandLine, CommandLine, sizeof (CommandLine));
+[exit code] 0
+
+$ grep -nE 'virtBase|physBase|memSize|topOfKernelData|Video|deviceTreeP|deviceTreeLength|CommandLine|memSizeActual' 同钉 XNU arm_vm_init.c arm_init.c pe_init.c
+arm_vm_init.c:1826:gVirtBase = args->virtBase;
+arm_vm_init.c:1827:gPhysBase = args->physBase;
+arm_vm_init.c:1842:gPhysSize = mem_size = ((gPhysBase + args->memSize) & ~PAGE_MASK) - gPhysBase;
+arm_vm_init.c:1843:mem_actual = args->memSizeActual ? args->memSizeActual : mem_size;
+arm_vm_init.c:1941:first_avail_phys = avail_start = args->topOfKernelData;
+arm_init.c:311:static_if_init(args->CommandLine);
+pe_init.c:447:PE_state.deviceTreeHead = boot_args_ptr->deviceTreeP;
+pe_init.c:448:PE_state.deviceTreeSize = boot_args_ptr->deviceTreeLength;
+pe_init.c:449-459:Video v_baseAddr/v_rowBytes/v_width/v_height/v_depth/v_display
+[exit code] 0
+
+$ grep -nE 'darwinboot-memory-excluded|darwinboot-memory-outside|darwinboot-loader-inputs|IODTGetLoaderInfo\("GpuAddon"' profile patches
+window-memory-excluded-ranges.patch:252-264 SecureDTGetProperty + memcpy base/size
+window-outside-memory-adoption.patch:330-339,389-396 pair reader + outside/kept
+payload-boot-memory-report.patch:100-114 length==64, 32-byte records
+payload-addon-release.patch:60 IODTGetLoaderInfo("GpuAddon", &address, &size)
+[exit code] 0
+
+$ grep -R -lE 'PackedRAMDisk|RootPolicies|DBRDISK1' core/device/sheng/soc --include='*.c' --include='*.cpp' --include='*.h' --include='*.patch'
+core DarwinBoot.c/PackedRamdisk.h; device DarwinBoot24 + NativeRamBlock.cpp/SparseDisk.h; sheng SourceRootPolicies.cpp/SourceStorage.cpp
+[exit code] 0
+
+$ grep -nE 'MH_FILESET|not yet been built|6 GiB|state bits' DarwinBoot/README.md; grep -nE 'ParseKernel \(|0x80000035|DARWIN_INPUT_OUTSIDE_USABLE|0x400000000' DarwinBoot.c LoaderInputs.h WindowSize.h
+README: MH_FILESET input is still unsupported; bootstrap tables map at most 6 GiB; state bits 1/2/4/8; new handoff has not yet been built or exercised
+DarwinBoot.c:212 ParseKernel; :232 0x80000035; LoaderInputs.h: DARWIN_INPUT_OUTSIDE_USABLE 16; WindowSize.h: size <= 0x400000000ULL
+[exit code] 0

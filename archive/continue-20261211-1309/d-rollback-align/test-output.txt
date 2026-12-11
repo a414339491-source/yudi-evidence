@@ -1,0 +1,38 @@
+PASS template-json(full/zero/duplicate/extra/missing/bad rc6) legacy redact manifest hash-check
+pre keys=8 sensitive_lines_dropped=1 conflicting_duplicates=none
+human line-by-line review of the controlled original still required
+pre product=yudi
+pre anti=1
+pre unlocked=no
+pre current-slot=MISSING
+pre is-userspace=MISSING
+pre max-download-size=MISSING
+pre version-bootloader=MISSING
+partition-size keys=5 partition-type keys=0
+factory template entries=7 unique_labels=5 (NOT the unit; record only)
+part PrimaryGPT size_raw=24576 bytes=24576 type=MISSING template=DUPLICATE_LABEL entries=3 LUNs=[0, 1, 4] sizes=[24576, 24576, 24576] NOT_COMPARED(label alone is ambiguous)
+part mystery size_raw=4096 bytes=4096 type=MISSING template=not-in-template(record only, not a fault)
+part persist size_raw=0x4000000 bytes=67108864 type=MISSING template=67108864 LUN0 SAME
+part super size_raw=0x2C0001000 bytes=11811164160 type=MISSING template=11811160064 LUN0 DIFFERENT(record only, not a fault)
+part userdata size_raw=123456789 bytes=123456789 type=MISSING template=0 LUN0 NOT_COMPARED(zero/grow-to-fill template, not a fault)
+template labels absent from getvar partition-size (1/5, record only; getvar field set unverified): ['boot_a']
+getvar partition-size labels not in template (1): ['mystery']
+
+
+== real-template smoke, synthetic getvar only ==
+pre keys=4 sensitive_lines_dropped=0 conflicting_duplicates=none
+human line-by-line review of the controlled original still required
+pre product=yudi
+pre anti=MISSING
+pre unlocked=MISSING
+pre current-slot=MISSING
+pre is-userspace=MISSING
+pre max-download-size=MISSING
+pre version-bootloader=MISSING
+partition-size keys=3 partition-type keys=0
+factory template entries=149 unique_labels=135 (NOT the unit; record only)
+part PrimaryGPT size_raw=24576 bytes=24576 type=MISSING template=DUPLICATE_LABEL entries=6 LUNs=[0, 1, 2, 3, 4, 5] sizes=[24576, 24576, 24576, 24576, 24576, 24576] NOT_COMPARED(label alone is ambiguous)
+part persist size_raw=0x4000000 bytes=67108864 type=MISSING template=67108864 LUN0 SAME
+part userdata size_raw=123456789 bytes=123456789 type=MISSING template=0 LUN0 NOT_COMPARED(zero/grow-to-fill template, not a fault)
+template labels absent from getvar partition-size (132/135, record only; getvar field set unverified): ['ALIGN_TO_128K_1', 'ALIGN_TO_128K_2', 'BackupGPT', 'abl_a', 'abl_b', 'aop_a', 'aop_b', 'aop_config_a', 'aop_config_b', 'apdp', 'apdp2', 'bk01', 'bk010', 'bk02', 'bk03', 'bk04', 'bk05', 'bk06', 'bk07', 'bk08', 'bk31', 'bk32', 'bk41_a', 'bk41_b', 'bk42', 'bk43', 'bk51', 'bluetooth_a', 'bluetooth_b', 'boot_a', 'boot_b', 'cdt', 'connsec', 'countrycode', 'cpucp_a', 'cpucp_b', 'crash_history', 'cust', 'dbg', 'ddr', 'devcfg_a', 'devcfg_b', 'devinfo', 'dip', 'dsp_a', 'dsp_b', 'dtbo_a', 'dtbo_b', 'featenabler_a', 'featenabler_b', 'ffu', 'frp', 'fsc', 'fsg', 'gsort', 'hyp_a', 'hyp_b', 'imagefv_a', 'imagefv_b', 'keymaster_a', 'keymaster_b', 'keystore', 'last_parti', 'limits', 'limits-cdsp', 'logfs', 'mbnconfig', 'mdcompress', 'mdtp_a', 'mdtp_b', 'mdtpsecapp_a', 'mdtpsecapp_b', 'mem', 'metadata', 'minidump', 'misc', 'modem_a', 'modem_b', 'modemst1', 'modemst2', 'mtdblk', 'multiimgoem_a', 'multiimgoem_b', 'multiimgqti_a', 'multiimgqti_b', 'oops', 'persistbak', 'qmcs', 'qupfw_a', 'qupfw_b', 'qweslicstore_a', 'qweslicstore_b', 'rawdump', 'recovery_a', 'recovery_b', 'rescue', 'rtice', 'secdata', 'shrm_a', 'shrm_b', 'splash', 'spunvm', 'ssd', 'storsec', 'super', 'switch', 'toolsfv', 'tz_a', 'tz_b', 'tzsc', 'uefi_a', 'uefi_b', 'uefisecapp_a', 'uefisecapp_b', 'uefivarstore', 'vbmeta_a', 'vbmeta_b', 'vbmeta_system_a', 'vbmeta_system_b', 'vendor_boot_a', 'vendor_boot_b', 'vm-bootsys_a', 'vm-bootsys_b', 'vm-data', 'xbl_a', 'xbl_b', 'xbl_config_a', 'xbl_config_b', 'xbl_ramdump_a', 'xbl_ramdump_b', 'xbl_sc_logs', 'xbl_sc_test_mode']
+getvar partition-size labels not in template (0): []

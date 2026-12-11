@@ -1,0 +1,16 @@
+ok each-of-15-gates-missing-refuses-0-steps-0-writes
+ok no-evidence-refused
+ok bad-arg
+ok synthetic-complete-plan-only
+ok plan-order
+ok resets-and-phy-init-spec-only
+ok default-descriptor-unknown-L-lock-rate
+ok unverified-descriptor-same
+ok synthetic-nominal-600-300
+ok synthetic-non-nominal
+ok disabled-unlocked-decoded-not-assumed
+ok unknown-postdiv-code-no-even
+ok no-measured-tcxo-no-rate
+ok alpha-sign-unverified-no-rate
+ok pll-bad-arg
+15/15

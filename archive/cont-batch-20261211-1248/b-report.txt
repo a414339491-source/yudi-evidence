@@ -1,0 +1,47 @@
+yudi 持续施工线B：探针解析器 IMAGE 包含校验并入统一版（2026-12-11）
+只做本机离线解析器，不碰 Pad、不跑 CI、不回帖、不做验根绕过。DO NOT BOOT，可刷 0/1 不变。
+
+一、确认结果：v2.2 原先没有该校验
+读 f/g 报告与代码并 grep/diff 实查：g-probe-parser-v22.py（efcac4d2…262f9d）
+只有 IMAGE 行型与「missing section: IMAGE」，无 containment；F 的校验只在
+f-probe-parser-v21-image-xcheck.py（e635992a…a13e1，相对 v2.1 原件仅 +24 行）。
+基线实跑再证：g v2.2 接受伪造 base 0x10000000＋FNV 重算的 c-lim-image-base-refnv。
+
+二、并入了什么
+新文件 b-probe-parser-unified-v22.py（不改原件；v2.1 原件 ad258302…7046f6、
+F 副本、G v2.2 三件哈希在测试 P0 实算未动）＝ G v2.2 全量（UFSGEO Tier A、
+版本/顺序门、D 五处适配原样）＋ F 包含规则原样移入 _validate 内存图校验后、
+UFSGEO 门前，diff 相对 G 仅头注 +10 行与校验块 +28 行。规则：IMAGE 在场时
+[base, base+size) 须被某一条所声明 code_type 的内存图条目包含（包含非全等）；
+size≤0 拒；无内存图条目明标 containment unverifiable 拒。IMAGE absent 与
+v2（无 IMAGE 行）不受影响。
+F 的三条残口/警示原样保留在代码注释并补一句：真固件若代码/数据分拆使
+ImageSize 超出 code_type 条目会误拒——本版是离线解析器，真日志被此查拒时
+须另行裁定，不读作伪造证明。本轮新增实证同类形态：IMAGE 跨两条相邻同型
+条目（单条目规则）亦拒，同属待裁定面。
+
+三、测试（b-test.py 实跑，b-test-output.txt）
+已跑 60 项 / 通过 60 项（rc=0），第一条报错：无。L 行是明标残口、非通过。
+- 正例：v2 在案回归、c-qemu(v2.1)、c-host(v2.1)、g-qemu(v2.2)、g-synth-ufs、
+  f-inside-not-equal 全 valid；v2.1 几何 missing、v2.2 UFSGEO valid 且
+  provider_ready=false；c-qemu/g-qemu 两路 JSON 与 G 解析器逐字段全等（无漂移）。
+- 负例：c-neg 16/16、g-neg 14/14 仍全拒；c-lim 伪造 base 现拒
+  「IMAGE [0x10000000,0x10026000) not contained in any code_type=1 memory-map entry」；
+  f-overflow-1b、f-wrong-type 拒。
+- 新增（FNV 全重算，拒因只能来自本查；样本 b-*.txt 留档）：v2.2 框伪造 base 拒、
+  v2.2 超尾 1B 拒、v2.2 严格内含过、v2.1/v2.2 IMAGE absent 过、size=0 拒、
+  base 早于条目 1B 拒、无内存图条目拒（唯一报错即 unverifiable）、跨两条
+  相邻 type1 拒（唯一报错即 not contained）。
+- 残口照旧接受（L）：base+code_type 一起伪造、firmware_rev 伪造——日志内
+  无冗余源，解析器内无解；FNV 只是转录校验不是认证。
+
+四、尚未验证
+真机一切；包含规则对真固件装载布局的适用性（分拆/相邻多条目误拒面，见上）；
+UFS 节点 UEFI 动态与真机 UFSGEO（G 报告边界照旧）；探针上机另批。
+统一版未替换任何在用路径、未回帖登记——是否定为后续唯一解析器待编排侧裁定。
+
+五、文件（字节 SHA-256；本报告自身哈希见交付回报；同目录 b-*.json 测试产物
+与 b-*.txt 新增合成样本）
+b-probe-parser-unified-v22.py 50026 d76fa9f0e53a163b8388ebaf23a3cca14e78e47007ca5829c34473362ad8e14b
+b-test.py 7232 10e0097af585a8afcbbcc3699672d1daddb8f3cf8c053c2e01c594f96ccfcac7
+b-test-output.txt 3649 98ec2da786266c0a08f16fc3d781c733ee553c4ee2cbc92fdc242a96673c1473

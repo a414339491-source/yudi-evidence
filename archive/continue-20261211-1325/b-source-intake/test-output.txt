@@ -1,0 +1,9 @@
+no approval ref refuses rc=3, candidate not opened PASS
+identity match but vroot missing rc=2 PASS
+no hash value printed PASS
+vroot present still UNVERIFIED rc=2, never boot-cleared PASS
+same-size wrong bytes rc=1 PASS
+truncated rc=1 PASS
+window set without OS refused rc=3 PASS
+candidate missing rc=2 PASS
+ALL 8/8

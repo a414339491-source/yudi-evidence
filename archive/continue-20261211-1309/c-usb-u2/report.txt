@@ -1,0 +1,100 @@
+yudi 批次1-C：USB U2 下一步离线施工（cape USB HS GCC 时钟规格+隔离件，2026-12-11）
+DO NOT BOOT，可刷 0/1，USB 跑通 0/1。未碰 Pad/专机、未发 PR、未改 STATUS。
+明标：不是真机实测；除 GCC 基址/GDSC 地址/ID/原厂三档频率外，GCC 偏移一源（主线）。
+
+结论
+1. 编程序列的「通用模型」层已可离线定稿并自写隔离件 usb_clock.{h,c}+mock 17/17；
+   但真实输入今天全缺，真实调用必然在任何 MMIO 读/写之前拒绝。它不使 U2 闭合，
+   不开任何闸：轨/RPMh、GPLL0 真机态、CXO 投票、FSEL 参考频、NXP repeater
+   料号、ABL 既有状态、SMMU SID、VBUS、macOS XHCI ABI 仍全缺。
+2. 两项纠偏（防照 SE13 范式误搬）：①USB 两只 RCG 不在 sm8450 DFS 表内（表内只有
+   QUPV3），无 DFS 路径、不读 DFSR；②USB branch 无独立投票寄存器，使能就是
+   CBCR 本身 BIT0——cfg_noc/aggre 的「voted」只是关钟侧 halt 处理差异，不是
+   SE13 式 0x62008 投票。另 mock_utmi 19.2MHz 是 RCG 源，branch 还隔一只只读
+   postdiv，其原始值/解码未证，UTMI 实际频率不能由本件宣称。
+
+一、来源与许可边界
+- 在案副本（keyboard-se13-20261211/ref/，上游 commit/URL 缺口承前账、不猜）：
+  gcc-sm8450.c.txt cba7d04d…（GPL-2.0-only）、clk-rcg2.c.txt b173e0f4…
+  （GPL-2.0）、clk-branch.c.txt d29259eb…/clk-branch.h.txt bac7dcf5…（GPL-2.0）。
+- 本地无 gdsc.c/reset.c 副本，本轮公开只读：gdsc.c（GPL-2.0-only，TI 镜像
+  11.00.09、blob fa5fe4c2…，非主线 HEAD 钉版）
+  https://git.ti.com/cgit/ti-linux-kernel/ti-linux-kernel/tree/drivers/clk/qcom/gdsc.c?h=11.00.09
+  ；reset 通用脉冲见 https://lore.kernel.org/linux-clk/[REDACTED]/T/
+  ；GDSC 超时 1500→2000us 的 2025 补丁线索见搜索在案（lore 20250214-gdsc_fixes）。
+- 许可处置：只取寄存器语义事实（偏移/位义/频表行/有界轮询量级），代码自写、
+  结构与闸门为我方设计，未复制 GPL 代码、注释或函数。事实本身仍是 GPL 源读出，
+  并入正式树前许可口径仍须项目门槛裁定，本件只登记。
+- 必读：e-input2-report.txt §2（ID 14/14、偏移表、TCSR 否定、GPLL0 名义锚）、
+  u1-report.txt（六前置、过压红线、host-only HS）、se13_clock.{h,c}+报告
+  （硬门范式）、STATUS.md 相关行（U1/U2 收口）。
+
+二、规格（HS 最小集；偏移=GCC 0x100000 起，主线一源，识别=原厂）
+GDSC 0x49004（原厂直证）：BIT31 上电状态、BIT2 SW override、BIT1 HW control、
+BIT0 SW collapse、等待域 [23:20]/[19:16]/[15:12]。主线 usb30_prim_gdsc 只有
+gdscr+PWRSTS_OFF_ON——无 flags/cxc/supply/reset/collapse 投票寄存器，即模型内
+无 retain/clamp/HW-ctrl 动作；但原厂 DT 有 gds-timeout 500、retain-regs、proxy，
+下游语义与主线不同形，不可当已对账。分歧处置（我方保守版，非主线照搬）：
+主线 init 会清 HW/override 并重写等待域默认值 2/8/2；本件不盲清、不重写——
+HW/override 任一置位或「上电且 collapse」直接拒，等待域原样保留，只清
+collapse 后有界轮询 BIT31（2000×1us；主线快照 1500us、2025 补丁 2000us、
+原厂 500 单位/语义未证，三值并列不裁），成功后 1us。已上电且未 collapse 则
+不写 GDSC。超时即停，后续时钟零写。CFG_GDSCR(+4) 主线本 GDSC 不轮询，本件不用。
+RCG master CMD 0x49028/CFG+4（mnd8/hid5/hw_clk_ctrl）、mock 0x49040（无 MND）：
+CFG hid[4:0]（频率=父钟×2/(hid+1)）、src[10:8]（BI_TCXO 0/GPLL0_MAIN 1/
+GPLL0_EVEN 6）、mode[13:12]、BIT20 HW clock control；CMD BIT0 update 自清、
+BIT31 root off。RCG2 通用 ops 无 enable（hw_clk_ctrl），本件不写 ROOT_EN。
+三档全 m=n=0，故 mode 0、不碰 M/N/D：200M=MAIN÷3（src1/hid5）、
+133,333,333=MAIN÷4.5（src1/hid8）、66,666,667=EVEN÷4.5（src6/hid8）；
+mock 19.2M=TCXO÷1（src0/hid1）。240M 主线行原厂不用，拒。配置保留 CFG 无关位，
+update 轮询 500×1us。DFS：不适用（见结论 2），固件是否另有 DFS 态无据。
+Branch2 CBCR：BIT0 使能、BIT31 clock-off、FSM[30:28]（2=on）；使能后 200×1us
+轮询「clock-off 清 或 FSM=2」。clkref_en 0x9c00c、sleep 0x49020（两者主线无父钟）、
+mock 0x49024、master 0x49018 为普通 halt；cfg_noc 0x49084/aggre 0x49088 带
+HWCG BIT1，置位时跳 halt（位在 HW 门控下无意义）。clkref 是 GCC branch，
+不是 sheng TCSR（+0x118/+0x108 禁借，承 §2.4）；其 BIT0 语义仍只有主线模型。
+顺序（提议、未证）：GDSC→两 RCG→clkref→sleep→mock→cfg_noc→aggre→master。
+消费者真实顺序（dwc3-qcom/PHY glue）本轮未审，不得当定版；任一 branch 进门时
+已使能即整件拒（不 under live consumer 重编 RCG），ABL 已开钟的情形须探针
+快照后另裁，不是本件默认接管。
+BCR（只规格、代码不写）：core 0x49000、QUSB2PHY 0x22000；主线 reset map 只给
+寄存器、bit 域缺省 0；通用 qcom reset 脉冲=assert→1us→deassert（lore 在案）。
+但本轮未直读到 reset.c 极性行，且 assert/deassert 相对 GDSC/PHY/DWC3 的
+消费者时序、PHY 复位保持时间全未证——极性与时序都不猜，留消费者规格件直读
+reset.c+dwc3-qcom/phy glue 后定。AHB2PHY 0x7a000 疑问承前账，本件不预设。
+
+三、隔离件与测试
+usb_clock.{h,c}：硬门先于任何 MMIO 读/写——轨/RPMh 已确认、CXO 投票、
+GPLL0 真机使能+MAIN/EVEN/TCXO 实测值、FSEL 参考频实据（只作门，PHY 另件）、
+repeater 已识别且就绪，任一缺即拒。频率只收原厂三档且实测父钟须使公开分频
+精确成立（MAIN 600M/EVEN 300M/TCXO 19.2M），偏表即拒、绝不自算新分频；
+这三个数在本件是「实测值校验」不是名义默认，调用方无实测就传不进来。
+不内嵌电压、不写 RPMh/TCSR/BCR/PHY/DWC3、不默认开、无 USB3。
+mock 宿主测试实跑 17/17（test-output.txt，cc -Wall -Wextra -Werror
+ASan/UBSan，rc=0）：五门各缺=0 读 0 写、GPLL0 偏表拒、240M 拒、合成齐门
+11 写精确顺序、CFG 编码、GDSC 等待域保留、HS 档、GDSC/RCG/halt 三超时停、
+活 branch 拒、GDSC HW 模式拒、HWCG 跳 halt。mock 输入全为合成明标，非板级值；
+mock 的自清/上电行为是测试假设，不证硬件。
+
+四、探针只读观察项（默认不编入探针；解锁日读 GCC 须另批）
+候选（GCC+）：GDSCR 0x49004、CBCR 0x49018/20/24/84/88、clkref 0x9c00c
+（及 USB3 0x9c010 仅登记）、master CMD/CFG/M/N/D 0x49028..38、mock
+0x49040/44、postdiv 0x49058、BCR 0x49000/0x22000、GPLL0 使能 0x62018
+（承 §2.5；LUCID_OLE 的 L 值等 PLL 寄存器偏移本件未落，不猜、另件直读
+clk-alpha-pll 后再列）。不列：CFG_GDSCR 0x49008、DFSR 候选、AHB2PHY
+0x7a000（存在性/语义未证，须单独裁）。答题映射：GDSCR/branch=ABL 既有态与
+本件 BUSY/MODE 拒因；CFG=ABL 是否已配 RCG 及父钟；postdiv 原始值；clkref
+BIT0 既有态。读本身的风险（电源域未上电时 GCC 窗口行为）未测，故只读也不
+默认放行。GPLL0 真机频率单靠使能位答不了，须 PLL 寄存器件+或频率计数据。
+
+五、仍缺/下一步
+轨名与 RPMh TCS/互连投票、CXO 投票通道、GPLL0 真机频率与使能、clkref 真机
+语义、FSEL 参考频与 eUSB2 PHY 序列选型（主线 hs-7nm 与原厂 eusb2 不同形）、
+NXP repeater 料号（PTN3222 仅候选）与序列语义、fsa4480 是否在路、BCR 极性与
+消费者顺序、postdiv 解码、ABL 快照、SMMU 真 SID、VBUS 供电源、macOS XHCI
+ABI、AHB2PHY 门控。离线可续：消费者顺序件（reset.c+dwc3-qcom/HS PHY glue
+只读审计）、PLL 寄存器件。真机项一律另批。
+
+实际动作：读必读四源+本地 ref 定点行、公开搜索/只读 gdsc.c 等 4 组、自写
+3 件并 mock 实跑。未运行任何外来代码、未反编译、未借 sheng 电压/TCSR/料号。
+字节与 SHA-256 以回报为准（自引用不内嵌）。

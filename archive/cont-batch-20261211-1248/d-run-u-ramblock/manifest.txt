@@ -1,0 +1,7 @@
+::/EFI/BOOT/BOOTAA64.EFI 108544 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4 src=[REDACTED_PATH]
+::/EFI/UniXNU/DarwinBoot.efi 48128 9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c src=[REDACTED_PATH]
+::/EFI/UniXNU/unixnu.toml 355 2ece9a2c236aeaa36861d32b8032c5fc9abee3efa58515eaf16e4f36f7efe566 src=[REDACTED_PATH]
+::/EFI/UniXNU/Payloads/kernel.macho 142655488 91207097a61e050067bb63652bccda011655df2af3c73313c7512c1a971feee8 src=[REDACTED_PATH]
+::/EFI/UniXNU/Payloads/kernel.macho.adt 13396 e92af7612d3da490062022ad28acc91b2f38387f19d42ba1346291dde0ecc1eb src=[REDACTED_PATH]
+::/EFI/UniXNU/Payloads/scratch-data.img 21602464 e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3 src=[REDACTED_PATH]
+args=-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0

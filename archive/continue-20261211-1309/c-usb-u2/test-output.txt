@@ -1,0 +1,18 @@
+missing rails/RPMh: refuse, 0 reads 0 writes PASS
+missing CXO: refuse, 0 reads 0 writes PASS
+missing GPLL0: refuse, 0 reads 0 writes PASS
+missing FSEL ref: refuse, 0 reads 0 writes PASS
+missing repeater: refuse, 0 reads 0 writes PASS
+measured GPLL0 off-table: refuse, 0 MMIO PASS
+240M non-stock row: refuse PASS
+synthetic full sequence, exact write order PASS
+master CFG src1/hid5/hwctl, mock src0/hid1, postdiv raw kept PASS
+GDSC wait fields preserved PASS
+HS row EVEN src6/hid8 PASS
+GDSC timeout: stop, no clock writes PASS
+RCG update timeout: stop PASS
+branch halt timeout: refuse PASS
+live branch (unknown ABL state): refuse 0 writes PASS
+GDSC HW-control mode: refuse 0 writes PASS
+HWCG fabric branches skip halt PASS
+ALL 17/17

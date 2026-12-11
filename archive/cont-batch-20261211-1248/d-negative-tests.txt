@@ -1,0 +1,1 @@
+negative tests PASS: hash-gate, forbidden-arg, brk/panic detection; bad-log fails 17 of 20

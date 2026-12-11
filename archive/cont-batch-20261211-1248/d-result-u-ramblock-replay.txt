@@ -1,0 +1,35 @@
+u-ramblock mode=replay verdict=PASS ran=30 passed=30 failed=0 warnings=0
+first_error=None
+recorded=u-ramblock-qemu/u-report.txt + a-media/runs/run18-t-ramblock (420s, rc=0)
+boot_args=-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0
+[ok ] input-unixnu: 108544 B sha256=0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4
+[ok ] input-darwinboot: 48128 B sha256=9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c
+[ok ] input-scratch: 21602464 B sha256=e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3
+[ok ] input-aavmf_code: 67108864 B sha256=545e2eda871a00dba51c0df48a34829fe3b0de6ec10ea760c75f1fc1c6a29dc5
+[ok ] input-aavmf_vars: 67108864 B sha256=b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f
+[ok ] input-kernel: 142655488 B sha256=91207097a61e050067bb63652bccda011655df2af3c73313c7512c1a971feee8
+[ok ] input-adt: 13396 B sha256=e92af7612d3da490062022ad28acc91b2f38387f19d42ba1346291dde0ecc1eb
+[ok ] args-pinned-no-bypass: -v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0
+[ok ] qemu-version: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+[ok ] replay-logs-present: all recorded logs present
+[ok ] darwinboot-validated: serial present count=1 | DARWINBOOT: inputs validated; exiting boot services
+[ok ] handoff: serial present count=1 | ?DARWINBOOT: hand-off to the kernel
+[ok ] xnu-entered: msgbuf present count=1 | [    0.661969]: Darwin Kernel Version 25.5.0: Fri Dec 11 01:31:51 UTC 2026; runner:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[ok ] apfs-module: msgbuf present count=1 | [    1.993899]: apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.7, apfs-3288.60.7, 2026/10/30
+[ok ] ramblock-registered: msgbuf present count=1 | [    1.1002844]: YudiStorageStart: UniXNUBlockStorageDevice and NativeRamBlock registered
+[ok ] ramblock-started: msgbuf present count=1 | [    2.194126]: YudiStorageStart: NativeRamBlock started
+[ok ] ramblock-no-failed: msgbuf absent count=0
+[ok ] block-driver-joined: msgbuf present count=1 | [    2.209774]: PMRD: joinAggressiveness IOBlockStorageDriver 0x477561b2a0b3f6fb
+[ok ] waiting-iomedia: msgbuf present count=1 | [    2.332608]: Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">84581E99-85BE-4957-AC53-2947E887B3
+[ok ] disk0-geometry: msgbuf present count=1 | [    2.387675]: dev_init:299: disk0 device_handle block size 4096 block count 1048576 features 0 internal 
+[ok ] apfs-nx-mount: msgbuf present count=1 | [    2.388043]: nx_mount:1181: disk0 initializing cache w/hash_size 4096 and cache size 11264
+[ok ] apfs-checkpoint: msgbuf present count=1 | [    2.398211]: nx_mount:1506: disk0 checkpoint search: largest xid 8, best xid 8 @ 1
+[ok ] apfs-stable-checkpoint: msgbuf present count=1 | [    2.398307]: nx_mount:1533: disk0 stable checkpoint indices: desc 0 data 0
+[ok ] known-gap-auth-blob: msgbuf present count=1 | [    2.404209]: apfs_extract_root_hash_arm:13743: could not retrieve system-volume-auth-blob from device tree
+[ok ] no-root-mounted-claim: msgbuf absent count=0
+[ok ] milestone-order: Darwin Kernel Version@725 < NativeRamBlock registered@28649 < NativeRamBlock started@28709 < Waiting on <@30538 < nx_mount:@31222
+[ok ] no-undef: debug absent count=0
+[ok ] no-brk: debug absent count=0
+[ok ] irq-seen: debug count_min count=1283 want=1
+[ok ] no-panic-reboot: msgbuf absent count=0
+experiment ledger only; flashable 0/1; DO NOT BOOT

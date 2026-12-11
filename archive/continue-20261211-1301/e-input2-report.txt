@@ -1,0 +1,170 @@
+yudi 批次2-B：SharkyWoA WN8030 只读审计交叉核 + U2 USB GCC 原厂对账
+日期：2026-12-11。口径：不碰 Pad、不反编译闭源、公开源码只读审计、不猜电压/料号、
+PTN3222 仅候选不照搬、不改 STATUS、不发帖。DO NOT BOOT、可刷 0/1 不变。
+许可明标：SharkyWoA/NanosicKeyboard 仓级 AGPL-3.0（README 自述 AGPL-3.0-or-later）；
+本轮只核事实/协议常数对照，未复制任何代码进我方件，未改我方 codec。仓内 Wn8030.{c,h}
+文件头自带 BSD-2-Clause-Patent SPDX（见独立性判定），但本轮不据此主张可搬码。
+
+结论先行
+1. SharkyWoA 不是独立第二实现：其 Wn8030 codec 是 UniXNU-sheng codec 的直接后代
+   （量化见 §1.3）。帧/命令/ROM/吸附逐项与我方 codec 一致，但这只是同源一致，
+   交叉核价值≈0，不能升格任何候选常数，更不能证 803=WN8030。真增量只有三组：
+   MiAuth 认证命令面、认证帧字段偏移、Windows 触控板手掌策略——全部 sheng/Windows
+   口径、yudi 未证，只登记为真机探针观察项，不入我方件。
+2. U2 对账实质收窄（静态识别闭合、编程语义与真机状态仍缺）：原厂三 Cape 基树 +
+   DTBO entry40 直读证明 vendor USB 时钟/复位 ID 与主线 gcc-sm8450 ID 逐一同号、
+   GDSC 原厂 0x149004 与主线偏移 0x49004 严丝合缝、GCC 基址/窗口同、core 三档
+   频率与主线频表逐值相同。U1 六前置②由「偏移有公开源待对账」收窄为「偏移表
+   识别已对账；剩 RCG/branch/GDSC 编程序列、GPLL0 真机频率与使能态、CXO 投票、
+   clkref 语义实测、FSEL 参考频、ABL 既有状态」。不是已施工、不是真机实测。
+
+== 1. SharkyWoA WN8030 只读审计 ==
+
+1.1 来源钉版
+仓：https://github.com/SharkyWoA/NanosicKeyboard ，main @8f37b6ac92f8e3427f8884052608097523bf7bff
+（2026-12-10T11:41:23Z，31 commits，仓建 2026-11-27，非 fork，AGPL-3.0）。
+机型 sheng（Xiaomi Pad 6S Pro，SM8550）Windows 11 ARM64 KMDF/HID 驱动。
+只读文本（GitHub API 取文本，未运行/未构建/未测试）：
+ src/Wn8030.h 10,532 B SHA-256 8e96ed69c3746ec37701c6a11a67d1387b8defc1b11133b1661ea494054b4f7c
+ src/Wn8030.c 14,504 B SHA-256 2c6398e8e44eb21f9f26fecb5e07bae27e762d7c979a3acb1f5ae39c908ba1e8
+ src/NanosicKeyboard.c 115,172 B SHA-256 3e1c651d3332add8fa9d9626f1947891a6f37015253ec88be100825d28152581
+  （仅 grep 调用面：ROM 流程/认证分发，未通读 2,574 行 Windows 驱动本体）
+对照件：我方 keyboard-main-20261211/driver-v2/yudi_keyboard.{h,c}+SPEC.txt；
+UniXNU-sheng @2f02cb9bd32308b359232ce9e5963616b5e906d6 package/Wn8030.c 6,737 B
+70ed8093…（147 行）、Wn8030.h 5,418 B ec0d5747…，与 b-report 在案哈希一致。
+
+1.2 逐项对照（我方 codec vs SharkyWoA；常数级，不引代码）
+一致（同源一致，非独立印证）：
+- 总线面：I2C 0x4c、写寄存器 0x5c、读寄存器 0x4c、帧 68B、命令帧 66B（+寄存器 67B）。
+- 帧校验：同样只有 frame[0]=0x57 且 frame[2]!=0，无校验和/长度校验，frame[1] 不用。
+  即「无校验」仍是单一来源行为，真机先落原始帧的纪律不变。
+- 分类：frame[3]=0x05 键盘 9B / 0x06 consumer 3B / 0x19 触控板 21B（自 frame+3）；
+  0x22/0x23/0x24 vendor，须 frame[5]=0x38、frame[6]=0x80，再按 frame[7]。
+- 吸附：0xa2，frame[12]&3：3=在、0=离、其余=-1 过渡。逐位相同。
+- 加速度：0x64 须 frame[8]=6；12-bit 左对齐，x 正、y/z 取负，1/256g。相同。
+- 控制命令：帧头 {0x32,0,路由,0x31,0x80,0x38,cmd,len}，payload≤57，尾 sum8 覆盖
+  [2..7+len]；控制路由 0x4e；cmd 0x21 触控板 / 0x23 背光 0-100 / 0x25 保活 /
+  0x2e 指示灯（caps 0xfd/0xfc、mic 0xf7/0xf3，我方头文件只记 cmd、未记 LED 值，
+  b-report 在案有）。相同。
+- ROM/固件：id 候选 0xc8、命令 0x04/0x05/0x08/0x09、state 0/1/3；镜像 ≥0xa000、
+  头 @0x7fc0「NANO IC」、代码 @0x8000、h+48 长度/h+52 字节和、校验步 -1..-4；
+  头命令 0x06+LE16 0x8140+0x2345/0x40/入口/pid-vid/版本/字和/sum8；数据命令 0x07+
+  BE32 offset/n≤503。调用面时序亦同（reset 后 10/20/5ms、verify 后 10ms、boot 后
+  50ms，NanosicKeyboard.c ROM 段）——同源时序，不构成 yudi 定值。
+- 触控板基础：3 指×6B 自偏移 2、Y 钳位翻转（其值 sheng 盖 3047×2031，他机不借；
+  我方 y_max 参数化正确）、释放报告=报告号+全零。
+分歧/增量（相对我方与钉版 UniXNU）：
+(a) MiAuth 认证面（新）：路由 0x4f 同帧式；cmd 0x31 init（6B 魔数串）/ 0x32 s3t1
+    （4B key_meta+16B challenge）/ 0x33 s5t1（16B token）；认证帧字段：0x24 的
+    auth_state=frame[9]、0x31 的 UID 自 frame+11（16B）、0x32 的 challenge 自
+    frame+25（16B）；驱动侧另认 vendor 0x33 回复，state 0x00/0x01/0x64 时发起
+    init，后接 QTEE devauth+RPMB（QcomDevAuth.c，本轮未审）。注意三点：①其注释
+    自称「WN8012 <-> QTEE」，芯片名与仓名 WN8030 自相矛盾，认证面来源更不可靠；
+    ②驱动内含写死的 key_meta/challenge 字节（本报告不复述、绝不取用）；③UniXNU
+    在案 sheng 只计数不应答亦可用——两说并存，认证是否必需仍未证。yudi 处置不变：
+    探针只记录认证帧原始字节与 frame[9]，不实现认证、不碰 TEE/RPMB。
+(b) 手掌策略（新，Windows 口径）：keep_lone_contact 默认 1——唯一接触无 confidence
+    时反置 confidence 位保单指，多接触才抬起；另有 census 统计与 pointer 报告
+    （0x1a，8B）。我方现行「无 confidence 一律抬起」与钉版 UniXNU 一致；分歧提示
+    真机风险：若 yudi 控制器单指常无 confidence，我方策略会把单指全抬。列探针必采
+    项（原始触控板帧 flags 分布），定值前不改我方件。census/pointer 注释含
+    iPadOS/macOS 表述，疑含钉版之后 Apple 侧代码的再引入，未证，不归功不借用。
+(c) 我方独有且保留：raw1/raw2 留存、y_max 参数化、四闸+时钟闸 fail-closed、
+    固件缺失硬拒。Sharky 无对应闸（Windows 成品驱动），不构成放宽理由。
+
+1.3 独立性判定：非独立，直接后代
+- 同名文件 Wn8030.{c,h}、同函数名/枚举/结构体、文件头 BSD-2-Clause-Patent SPDX
+  与 sheng/I2C9/GPIO62 注释原样保留（Windows 仓内留 iPadOS/macOS 注释）。
+- 量化（归一空白、>12 字符行）：UniXNU 钉版 Wn8030.c 107 行中 101 行在 Sharky
+  逐字存在；Wn8030.h 88 行中 87 行逐字存在。差额即 §1.2 增量与路由参数化。
+- 时间线：仓建 2026-11-27，12-02 提交 QTEE devauth、12-05 才采 AGPL-3.0；
+  codec 主体在先。判定：第二个公开入口存在，第二个独立实现不存在（就本轮所查）。
+  C 线报告「独立交叉核候选」就此销账为否定；803=WN8030、ROM id、原始帧、触控板
+  尺寸、L13C 工作电压、总线速率、认证必需性，全部仍缺。
+
+== 2. U2 对账：gcc-sm8450 USB 偏移 vs 原厂基树 ==
+
+2.1 证据件
+[原厂] 本机 stock-v14/vendor_boot.img 100,663,296 B SHA-256 df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7；
+三 Cape 基树（Cape LTE 06e16991…/Cape b6b6091d…/CapeP 606df4bf…，承 se13-base-raw）
+本轮用我方只读 FDT 解析器直读 USB 节点：ssusb/dwc3/hsphy/ssphy/GDSC/TCSR/xo_board/
+rpmhclk/GCC 九节点去 phandle 后属性哈希三树逐一相同（如 ssusb fbdfad4e1b377242、
+hsphy e7690600a532fc0b）。[原厂] dtbo.img entry40 657,506 B 999e7163… 直读
+fragment@23/24/25/48/49。[主线副本] keyboard-se13-20261211/ref/ gcc-sm8450.c.txt
+cba7d04d…、gcc-sm8450.h.txt 898163d2…、sm8450.dtsi.txt e6ca3cec…（来源链缺口承
+C 线：原报告未记上游 commit/URL，本轮不猜；内容与公开 dt-bindings 头同号旁证见
+https://nxr.netbsd.org/xref/src/sys/external/gpl2/dts/dist/include/dt-bindings/clock/qcom%2Cgcc-sm8450.h ）。
+
+2.2 ID 逐一对账（原厂 DT ID = 主线 dt-bindings ID，14/14 同号）
+ssusb@a600000（基树+fragment@48 同表）：core 0xa9=169 USB30_PRIM_MASTER、
+ iface 0x14=20 CFG_NOC_USB3_PRIM_AXI、bus_aggr 0xc=12 AGGRE_USB3_PRIM_AXI、
+ utmi 0xab=171 USB30_PRIM_MOCK_UTMI、sleep 0xae=174 USB30_PRIM_SLEEP；
+ core_reset 0x1a=26 USB30_PRIM_BCR。
+hsphy@88e3000 qcom,usb-snps-eusb2-phy：ref_clk_src=rpmhclk 0、ref_clk 0x1f=31
+ EUSB3_0_CLKREF_EN；phy_reset 0x15=21 QUSB2PHY_PRIM_BCR。
+ssphy@88e8000（基树+fragment@49 同表，首版砍 USB3 仅登记）：aux 176/pipe 179/
+ pipe_mux 180/ext 7/com_aux 178/ref 0xaf=175 USB3_0_CLKREF_EN；复位 27/29。
+旁证锚：GCC clock-controller@100000 reg 0x100000/0x1f4200 原厂=主线；GDSC 原厂
+ qcom,gdsc@149004（gds-timeout 500、retain-regs、proxy）= GCC+主线 0x49004；
+ core-clk-rate 原厂 200,000,000 / disconnected 133,333,333 / hs 66,666,667 与
+ 主线 master 频表四档中三档逐值相同（多 240M 一档原厂不用）。SM8475 probe 增量
+ （gcc-sm8450.c L3440-）只换 PLL0/4/9 类型、SDCC2/UFS 频表、加 PLL2/3，不碰
+ 任一 USB 时钟/复位/GDSC/频表。结论：主线偏移表的「是哪只钟」已原厂对账闭合；
+ 偏移数值本身仍只有主线一源（原厂 DT 除 GDSC 外不给 GCC 寄存器偏移），明标。
+
+2.3 对账后偏移表（HS 首版最小集；偏移=主线，识别=原厂）
+ GDSC 0x49004（原厂直证）；BCR core 0x49000、QUSB2PHY 0x22000；
+ RCG master cmd 0x49028（mnd8/hid5/hw_clk_ctrl，父 BI_TCXO0/GPLL0_MAIN1/EVEN6）、
+ mock_utmi cmd 0x49040（频表仅 19.2M BI_TCXO÷1）+postdiv 0x49058（只读分频）；
+ branch（BIT0）：master 0x49018、sleep 0x49020、mock_utmi 0x49024、
+ cfg_noc 0x49084、aggre 0x49088（后两 VOTED halt+hwcg bit1）、
+ eusb clkref_en 0x9c00c。USB3 登记：clkref 0x9c010、aux RCG 0x4906c、
+ branch 0x4905c/0x49060/pipe 0x49064、pipe mux 0x49068、BCR 0x60000/0x60008。
+ 未被原厂 DT 引用的主线项：USB_PHY_CFG_AHB2PHY_BCR 0x7a000（无对应桥钟节点；
+ Nord AHB2PHY 桥钟教训见 https://lkml.indiana.edu/2611.1/15930.html ，cape 是否
+ 有同类门控未证，列探针/规格疑问，不预设）。
+
+2.4 TCSR（收窄，未闭合）
+原厂三树 tcsr=syscon@1fc0000/0x30000，主线 qcom,sm8450-tcsr 同址同窗；USB 四节点
++fragment@23/24/25/48/49 均无 TCSR 引用——cape 参考钟使能在 DT 面是 GCC branch
+clkref_en（hsphy 0x9c00c / ssphy 0x9c010），不是 sheng 式 TCSR 写。算术注记：
+U1 sheng 硬编码 0x1fd5000 落在 yudi TCSR 窗口内（+0x15000），但无任何 yudi 证据
+证明该偏移语义相同，禁止借用 +0x118/+0x108。剩缺：clkref_en BIT0 语义只有主线
+branch 模型、真机未读；ref_clk_src（rpmhclk 0=CXO）投票通道属前置③。
+
+2.5 GPLL0（名义值闭合、真机值未证）
+主线内部一致：bi_tcxo=rpmhcc CXO，aux/mock 频表 19.2M=BI_TCXO÷1 定其 19.2MHz
+（xo_board 76.8MHz 原厂=主线，是另一只钟，不混）；master 200M=MAIN÷3、
+66.666667M=EVEN÷4.5、postdiv 2 ⇒ GPLL0 MAIN 名义 600MHz / EVEN 300MHz，
+SM8475 UFS 表 600M=MAIN÷1 同锚。SM8475 增量只把 PLL0 换 LUCID_OLE 寄存器型/
+fixed ops，offset 0、enable 0x62018 BIT0 不变，USB 频表不变。边界：fixed PLL
+实际频率由固件已设 L 值决定、主线只回读——600/300 是频表名义锚，不是 yudi
+真机读数；ABL 是否已锁 GPLL0、我方是否只需投票/开 branch 而不重配 RCG，未证。
+FSEL：eUSB2 参考频在 DT 面=CXO 系（19.2MHz 名义），公开 SNPS 序列有 19.2/38.4
+两档（https://lkml.indiana.edu/2502.2/11283.html ），但 cape PHY 实际参考频与
+分频（clkref 是否再分频）无原厂/真机据，U1「参考钟未证前不得照抄 FSEL」维持；
+且主线 sm8450 hsphy 是 usb-snps-hs-7nm 旧模型（仅 CXO ref、无 clkref），与原厂
+eusb2 节点不同形——PHY 序列选型不能只靠主线 DTSI，明标规格件问题。
+
+2.6 六前置更新（承 U1 §3 / C 线）
+①NXP repeater：本轮原厂直读 fragment@23 nxp,eusb2-repeater@4f、reset pm8350c
+ GPIO7、param-override-seq <0x40 0x6 0x1 0x7 0x65 0x8 0x3 0xa> / -seq-host
+ <0x30 0x6 0x0 0x7 0x64 0x8 0x3 0xa>、fragment@24 usb-repeater 指向它——
+ [参考]升[原厂]，但料号仍未证（PTN3222 仅候选，序列语义未解），仍缺。
+②cape GCC：静态识别闭合（§2.2-2.5），剩编程序列+真机状态，半缺收窄。
+③轨/RPMh：hsphy vdd 880,000uV 原厂直读（qcom,vdd-voltage-level），ssphy 912,000；
+ 轨名/投票/TCS 仍缺。④SMMU 真 SID：原厂 iommus <0x5b 0 0> 同 [参考]，仍缺。
+⑤VBUS：无新据，仍缺。⑥macOS XHCI ABI：无新据，仍缺。
+
+未验证汇总：803=WN8030、认证必需性、单指 confidence 分布、L13C 工作电压、
+GCC 偏移真机读数、RCG/GDSC 编程序列、GPLL0 真机频率、clkref 语义、FSEL、
+AHB2PHY 门控、ABL 上电态、PTN3222 料号、SID/VBUS/XHCI ABI。运行实证：本轮 0
+（只读文本/FDT 解析；FDT 解析是我方脚本读原厂镜像，未运行包内任何代码）。
+实际动作：读 C 线报告/U1/SPEC/我方 codec/b-report；SharkyWoA-sheng 仓检出触发
+执行风险检查后即停 git 操作、未检出子模块、未运行其内容，改 GitHub API 只读取
+NanosicKeyboard 与 UniXNU 钉版文本对照；公开搜索 4 组；直读主线副本与原厂
+vendor_boot/dtbo FDT。未碰 Pad/专机、未发帖、未改 STATUS、未改我方源码。
+
+== 3. 字节数与哈希 ==
+正文（本节之前全部内容）字节数与 SHA-256、及含本节最终文件字节数与 SHA-256，
+以回报为准（自引用哈希不可内嵌）。

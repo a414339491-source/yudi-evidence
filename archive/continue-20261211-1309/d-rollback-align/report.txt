@@ -1,0 +1,58 @@
+yudi 批次2-D 回退脚本写入清单×分区模板离线对齐 + offline_tools 接模板 JSON（2026-12-11，Asia/Shanghai）
+正式账不变：0/4、可刷 0/1、DO NOT BOOT。Pad 冻结未碰、未接设备、未运行回退脚本、
+未传包、未构建镜像、未选变体、未产出可执行命令卡（对齐表只记动作类别/目标/文件，
+零命令行）、未发 PR、未改 STATUS。缺真机分区/anti 读数仍不放行（Dot 7610659283）。
+
+输入身份（实算）：partition-template.json 36,256 B
+d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789（149 项/135 label，
+重名 PrimaryGPT/BackupGPT/last_parti，零值 userdata+last_parti×5）；逐件清单 14,479 B
+382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2（106 文件）；
+scripts-raw.json d1e764feca68626e61e083cb0abc77ef8fc6ba8458e9e39ce22bdbee78421215，
+内含 8 件解码后字节+SHA-256 8/8 命中 106 件清单。另读 b-pr-report（P1）、d-office-report、
+脚本逐行审计、cont-batch-20261211-1239/b-rollback-safety-design-20261211.txt（G0-G8）。
+
+一、对齐结果（align_rollback.py 纯文本解析实跑，alignment-table.txt 逐条）
+映射口径明标为审计假设、非真机验证：精确 label；X_ab→模板 X_a+X_b 双在位才记
+AB_PAIR_PRESENT（本机 ABL 的 _ab 展开语义未证）；crc 目标照字面核。
+- flash_all.bat：查询 4、写入 42、擦除 3、切槽 1、重启 1。写+擦 45 行 =
+  精确 12 + _ab 双在位 31 + 不在模板 2（crclist、sparsecrclist，条件 crc 块；
+  目标名/文件名本批已从哈希原文提取，但条件判定缺陷、是否真执行、虚拟目标语义
+  仍未闭合，G7-① 只闭文本侧）。展开触及模板 69/135 label，逐条带 LUN/模板字节
+  （xbl/xbl_config/multiimg 类 a@LUN1、b@LUN2；vbmeta_system 双槽 LUN0；余多 LUN4，
+  logfs/rescue/super/metadata/userdata/cust/misc 在 LUN0）。
+- 文件：42 引用/42 唯一，全部在 106 件清单内（逐条字节+SHA-256 入表）；非 crc 的
+  40 件模板 filename 字段与脚本文件 40/40 SAME、0 DIFFERS。文件字节均 ≤ 各模板
+  分区字节（userdata 模板 0 不比），但 sparse/展开尺寸未查，≤ 不证装得下。
+- 敏感：按安全设计 §六黑名单展开后机械比对，persist/persistbak/modemst1/2/fsg/fsc/
+  devinfo/frp/keystore/countrycode/secdata/uefivarstore/cdt/ddr/GPT/last_parti 等
+  零命中（四变体同）。misc/logfs/storsec/rescue 四件在写入内、后果未核，逐条标
+  G7-③。包内 images/ 未被 flash_all 引用 55 件，含 persist.img、gpt_*、rawprogram/
+  wipe/patch xml 等（名单入表；文本未引用只是脚本级证据，EDL/rawprogram 路线仍禁）。
+  模板未触及 66/135 label 名单入表。
+- flash_all.sh 与 .bat 写/擦（类别,目标,文件）序列逐条 identical=True，差异仅 .bat
+  多一次 product 查询（查询 4 vs 3）。except_storage 两件同理 identical=True；
+  except = all 减恰 3 行（擦 metadata、写 metadata、写 userdata）、零多余、余序不变
+  （写入 40、擦除 2，仍写 super/cust/misc、切槽重启；保数据可启动性未验证）。
+- flash_all_lock.bat/.sh 只登记禁用（5,154 B 83d67216… / 6,210 B 075c9bc1…，
+  全哈希入表），不做目标表、不列为可选。
+- G7-②（逐件后缀+镜像映射+逐件哈希）文本侧本批已供给，但门未闭：须离线审阅定版
+  + G4 本机分区对照 + sparse 展开口径。
+
+二、offline_tools 隔离新版（本目录 offline_tools.py，原件未改、哈希仍 3a84df6a…）
+getvar-diff 新增 --template partition-template.json：校验 entry_count/unique_labels/
+条目合法性（坏模板 STOP rc=6）；全模板对照逐分区带 LUN，SAME/DIFFERENT 只记录
+不判故障；模板 0（userdata 等）NOT_COMPARED；重名 label（GPT/last_parti）列
+LUNs/大小并 NOT_COMPARED；模板外 label 与模板缺席 label 全名单只记录（getvar
+字段集未验证）；脱敏、manifest、hash-check 不变；无 --template 时保留旧三值回退。
+合成测试实跑 PASS（test_offline_tools.py / test-output.txt）：全模板/零值/重名/
+多余/缺席/坏模板 rc6/参数 rc64/旧版回退/脱敏；另用真模板（149/135）+合成 getvar
+冒烟 rc=0（PrimaryGPT 6 条重名不比、userdata 0 不比、缺席 132/135 只记录）。
+专机现状：批次1-A 已送旧版 offline_tools.py（4,655 B 3a84df6a…）+ partition-
+template.json 至 unlock-day-controlled（17/17 MATCH 在案）；本新版未送专机，
+待下批送达/裁定，本线不自行送（避免与并行线撞）。
+
+三、未证清单（结论上限：离线对齐 + 未证，不放行）
+真机分区表/尺寸/类型/槽位与 anti 读数缺；_ab 展开语义；crc 条件/虚拟目标；
+sparse 展开尺寸；misc/logfs/storsec/rescue 后果；except_storage 可启动性；
+半刷恢复；变体选定+Tom 单独书面批准；脚本 anti 门（空默认 0）禁用、须人工门；
+getvar 字段集未验证。回退仍不可执行、脚本禁用直跑不变。

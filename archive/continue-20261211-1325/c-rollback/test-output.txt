@@ -1,0 +1,42 @@
+PASS 01 input-identities: template149/135 manifest106 scripts8 tpl_sha256=d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789
+PASS 02 script-copies-match-manifest: 8/8 bytes+sha256
+PASS 03 crc-targets-files-all-4-variants: [('WRITE', 'crclist', 'crclist.txt'), ('WRITE', 'sparsecrclist', 'sparsecrclist.txt')]
+PASS 04 crc-query-once-each
+PASS 05 crc-not-template-labels: zero crc labels in 149
+PASS 06 crc-not-template-filenames
+PASS 07 crc-files-in-manifest: crclist.txt 641B d2109bbc328d7227ea4dd72f670996b5ca41e4c58ff44045766ed3c53a638399; sparsecrclist.txt 242B 5f9745e1b8496d173be2dc29873d50491704857fc71d9ea6ccb806c49d296bcb
+PASS 08 crc-block-precedes-all-other-write-erase
+PASS 09 bat-crc-line-has-andand-before-if-errorlevel: L13 query-match && if-stale-errorlevel (
+PASS 10 bat-prior-line-exits-on-anti-match-failure: L11 success is the only fall-through; L12 blank
+PASS 11 bat-no-setlocal-delayedexpansion
+PASS 12 sh-crc-status-immediate: L13 query, L14 tests $? immediately
+PASS 13 except-variants-same-crc-gate-text
+PASS 14 crc-regex-cases: matches 1/10/1x; rejects 0/prefixed/no-space/leading-space/empty
+PASS 15 bat-model-truth-table: {(True, 0): True, (True, 1): False, (False, 0): False, (False, 1): False}
+PASS 16 bat-reachable-stale-is-zero-in-model: IF cmd parse/pipe semantics are as modelled, && is the live gate and the if is redundant on the reachable path
+PASS 17 sh-model
+PASS 18 model-is-not-unit-evidence: crc value, output spelling, ABL acceptance/effect all unmeasured
+PASS 19 ab-row-count: write+erase45 ab31 (write 29, erase 2)
+PASS 20 ab-unique-targets: abl_ab,aop_ab,aop_config_ab,bluetooth_ab,boot_ab,cpucp_ab,devcfg_ab,dsp_ab,dtbo_ab,featenabler_ab,hyp_ab,imagefv_ab,keymaster_ab,modem_ab,multiimgoem_ab,multiimgqti_ab,qupfw_ab,recovery_ab,shrm_ab,tz_ab,uefi_ab,uefisecapp_ab,vbmeta_ab,vbmeta_system_ab,vendor_boot_ab,vm-bootsys_ab,xbl_ab,xbl_config_ab,xbl_ramdump_ab
+PASS 21 ab-repeated-only-boot-imagefv: each erase+write
+PASS 22 no-literal-ab-template-label: so _ab cannot be an exact template label; some host/ABL expansion would be required
+PASS 23 ab-every-pair-exactly-one-a-one-b: 29/29
+PASS 24 ab-pair-bytes-sector-equal: 29/29 nonzero, 4096
+PASS 25 ab-cross-lun-pairs: 4 pairs a@LUN1 b@LUN2; other 25 same LUN
+PASS 26 ab-same-lun-nonoverlap: 25/25 template ranges disjoint
+PASS 27 ab-write-files: 29/29 in manifest
+PASS 28 ab-a-filename-same-b-empty: rawprogram names the file only on _a; _b filename empty 29/29 (D SAME was over non-empty fields)
+PASS 29 ab-file-le-each-slot: package bytes only; sparse/expanded unexamined
+PASS 30 template-pairs-untouched: 33 template pairs, 29 targeted, untouched=['bk41', 'mdtp', 'mdtpsecapp', 'qweslicstore']
+PASS 31 no-orphan-slots
+PASS 32 ab-same-across-variants: except_storage removes no _ab row
+PASS 33 non-ab-exact-rows: rtice,logfs,rescue,storsec,toolsfv,xbl_sc_test_mode,super,metadata,metadata,userdata,cust,misc
+PASS 34 set-active-a-after-writes: text order only
+PASS 35 lock-variants-not-parsed-for-targets: registered disabled in D; not a variant here
+PASS 36 abl-fv-identity
+PASS 37 abl-not-rollback-abl: OTA abl.img in its report=204800B; rollback abl.elf=204120B
+PASS 38 abl-sparsecrclist-literal: neighbours: update crc list failed / update sparse crc list failed
+PASS 39 abl-no-standalone-crc-or-crclist: crclist occurs only as suffix of sparsecrclist; crc\0 only ending a sparse-crc sentence
+PASS 40 abl-utf16-ab-literal: in special partition-name neighbourhood; also ASCII 'Partition %s has slot' at 0xb8366
+PASS 41 abl-has-slot-string
+RESULT PASS 41/41 static/model tests; no device, no script execution, no unit parameter inferred

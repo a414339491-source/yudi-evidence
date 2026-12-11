@@ -1,0 +1,241 @@
+Data 结构自检只读报告（2026-12-10）
+
+结论
+- 原范围中宿主只读挂载、映射、只读状态、APFS UUID/角色/卷组、关键目录、卸载、前后 SHA-256 已由帖 7582188250 覆盖。
+- 唯一原范围未闭合项仍是 Apple `fsck_apfs -n` 原文及退出码：已存 mount-verify.log 中命中 0，本机也无 fsck_apfs；本轮未连租机，因此如实记未做/未验证。
+- 本轮补做的 DBRDISK1 与只读 APFS 解析器结构核查全部通过，但不冒充、不替代 Apple fsck_apfs -n，也不扩成新验收。
+
+权威原范围定位
+- PR #2 帖 7572663510（Dot 工作日志总入口，后续更新段）：“副本来源/受控路径、字节数、前后 SHA-256；只读附加及退出码、映射设备与挂载点；同对象 diskutil 的 APFS 身份/角色/卷组和只读状态；脱敏目录骨架、只读 fsck_apfs -n 原始计数/退出码（仅支持的只读状态，若需卸载先卸载，不强跑、不修复）和完成卸载回执。”
+- 同帖盲审段：“同一已登记副本的受控路径、大小、前 SHA-256 → 明确 -readonly 且无 shadow 的命令、退出码和设备/挂载对应 → 同对象 diskutil 原文（只读、容器、角色、UUID、卷组、加密状态）及脱敏目录骨架 → fsck_apfs -n 原文/退出码（工具要求不挂载时先卸载卷，不强跑、不修复）→ detach 成功 → 后 SHA-256。”
+- PR #2 帖 7582071354：顶层三项口径要求 Data 回原始命令、退出码、设备/挂载映射、只读状态、APFS UUID/角色/卷组、关键目录、只读自检和卸载，再给前后 SHA-256。
+- PR #2 帖 7582188250：已回 macOS 只读挂载等字段；其中 touch/mkdir 写入被拒。
+- PR #2 帖 7582384763：Dot 明确 touch/mkdir 报只读不等价，完整盲审还差 fsck_apfs -n 原文及退出码；先回已保存原日志脱敏片段与哈希，若未做只读结构检查单列未做，勿用写修复。
+- PR #2 帖 7584387193：Data 结构自检仍按原范围待回。
+
+已存原日志脱敏关键片段（用户名已替换为 <user>）
+hdiutil attach -readonly -nomount ~/yudi-day/apfs-check/data-raw.img -> rc=0（帖 7582188250；日志显示 disk5 -> Container disk6 -> disk6s1）
+Container disk6 [REDACTED]
+Size (Capacity Ceiling): 4294967296 B
+Volume disk6s1 [REDACTED]
+APFS Volume Disk (Role): disk6s1 (No specific role)
+Name: Data (Case-insensitive)
+Sealed: No
+FileVault: No
+Volume Data on disk6s1 mounted
+mount_rc=0
+Volume UUID: [REDACTED]
+Media Read-Only: Yes
+Volume Read-Only: Yes (read-only mount flag set)
+Encrypted: No
+FileVault: No
+Sealed: No
+Locked: No
+/dev/disk6s1 on /Volumes/Data (apfs, local, nodev, nosuid, read-only, journaled, noowners, mounted by <user>)
+/Volumes/Data/Users
+/Volumes/Data[REDACTED_PATH]
+/Volumes/Data[REDACTED_PATH]
+/Volumes/Data[REDACTED_PATH]
+touch_rc=1
+mkdir_rc=1
+unmount_rc=0
+detach_rc=0
+SHA_BEFORE_AFTER_IDENTICAL
+
+本轮实际命令与关键原始输出
+$ d=$(mktemp -d /tmp/yudi-data-selfcheck.XXXXXX); chmod 700 "$d"; python3 /tmp/data_structure_selfcheck.py "$d"
+ESP path=[REDACTED_PATH] bytes=71303168 sha256=294279b3af12cd90890cfa6ab8f22b57bf4b495f605dffe11d0393d006fc6e9c
+FAT16 bps=512 sectors_per_cluster=4 reserved=1 fats=2 root_entries=512 sectors_per_fat=136 fat_off=512 root_off=139776 data_off=156160
+FAT dir EFI attr=0x10 cluster=2
+FAT dir UniXNU attr=0x10 cluster=4
+FAT dir Payloads attr=0x10 cluster=5
+FAT file EFI/UniXNU/Payloads/scratch-data.img attr=0x20 first_cluster=12264 clusters=10549 bytes=21602464 sha256=e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3
+DBR magic=DBRDISK1 version=1 page=4096 logical=4294967296 extent_count=8 header_table_bytes=160
+extent[0] logical_offset=0 length=143360 end=143360
+extent[1] logical_offset=1626112 length=28672 end=1654784
+extent[2] logical_offset=1691648 length=57344 end=1748992
+extent[3] logical_offset=1753088 length=18907136 end=20660224
+extent[4] logical_offset=20664320 length=2445312 end=23109632
+extent[5] logical_offset=39940096 length=8192 end=39948288
+extent[6] logical_offset=40345600 length=8192 end=40353792
+extent[7] logical_offset=40542208 length=4096 end=40546304
+DBR parser=core packed_ramdisk.regions result=PASS logical=4294967296 payload_bytes=21602304 table_plus_payload=21602464 file_bytes=21602464 sorted_nonoverlap_aligned_in_bounds_exact_eof=YES
+DBR logical_sha256=d2b1575bf0bed9d0f45af842409de17eae0546555d74d3f5fd405b2244d60546
+logical_temp=/tmp/yudi-data-selfcheck.fbvYxD/data-logical.img bytes=4294967296 mode=0o400
+APFS container_uuid=[REDACTED] block_size=4096 block_count=1048576 checkpoint_xid=8 volumes=1
+APFS volume index=0 name=Data uuid=[REDACTED] role=0x0000 xid=7 physical_block=5636 fs_flags=0x0000000000000001 incompat=0x1 case_insensitive=True sealed=False alloc_blocks=4558
+APFS parser checksums_verified=3 bad=0 cache_hits=0
+ESP sha256_after=294279b3af12cd90890cfa6ab8f22b57bf4b495f605dffe11d0393d006fc6e9c
+rc=0
+注：core packed_ramdisk.logical_hash 对 >2 GiB 逻辑盘返回 seed identity（SHNGSEED2），不是普通整盘 SHA-256；普通整盘 SHA-256 见下方 sha256sum，等于既有展开件 8b94df47...fcd。
+
+APFS 只读解析器 CLI 原始输出
+$ python3 [REDACTED_PATH] info /tmp/yudi-data-selfcheck.fbvYxD/data-logical.img
+/tmp/yudi-data-selfcheck.fbvYxD/data-logical.img: APFS container, block size 4096, 1048576 blocks (4.29 GB)
+  uuid              [REDACTED]
+  newest checkpoint xid 8 (1 container superblocks in the descriptor area)
+  checkpoint desc   base 9850, 48 blocks
+  container omap    block 5637
+  features 0x0  ro-compat 0x0  incompatible 0x2
+  1 volumes:
+    [0] Data                   role 0x0000  xid 7
+         files 573  dirs 2916  symlinks 6233  other 0  snapshots 0
+         incompatible 0x1 case-insensitive  fs flags 0x1
+         omap block 5573  root tree oid 1028  used 4558 blocks (0.02 GB)
+  volume 'Data' file-system tree: 26982 records, 958 nodes, flags 0x42, longest key 115, longest value 308
+  blocks read 10, cache hits 2, checksums verified 10, bad 0
+rc=0
+$ python3 [REDACTED_PATH] ls /tmp/yudi-data-selfcheck.fbvYxD/data-logical.img /
+drwxr-xr-t    0:0               0  9936     .TemporaryItems
+drwxrwxr-x    0:80              0  9929     Applications
+drwxr-xr-x    0:0               0  263      Library
+drwxr-xr-x    0:0               0  3008     System
+drwxr-xr-x    0:80              0  9925     Users
+drwxr-xr-x    0:0               0  9935     Volumes
+drwxrwxr-t    0:80              0  9937     cores
+drwxr-xr-x    0:0               0  17       home
+drwxr-xr-x    0:0               0  8942     mnt
+drwxr-xr-x    0:0               0  9934     opt
+drwxr-xr-x    0:0               0  9938     pkg
+drwxr-xr-x    0:0               0  8943     private
+drwxr-xr-x    0:0               0  16       sw
+drwxr-xr-x    0:0               0  18       usr
+rc=0
+$ python3 [REDACTED_PATH] ls /tmp/yudi-data-selfcheck.fbvYxD/data-logical.img /Users
+-rw-r--r--    0:0               0  9926     .localized
+drwxrwxrwt    0:0               0  9927     Shared
+rc=0
+$ python3 [REDACTED_PATH] ls /tmp/yudi-data-selfcheck.fbvYxD/data-logical.img [REDACTED_PATH]
+-rw-r--r--    0:0               0  9928     .localized
+rc=0
+$ python3 [REDACTED_PATH] census /tmp/yudi-data-selfcheck.fbvYxD/data-logical.img
+
+volume 'Data': 9722 directory entries
+  directories 2916  regular 573  symlinks 6233  other 0
+  d_type counts: d=2916, -=573, l=6233
+  logical bytes in regular files: 18923999 (0.02 GB)
+  decmpfs compression types in use: type 8: 194 files, type 9: 36 files
+  superblock says: files 573, dirs 2916, symlinks 6233, other 0
+  blocks: 968 checksums verified, 0 bad, 21226 cache hits
+rc=0
+
+工具缺失与哈希
+$ command -v fsck_apfs
+rc=1
+$ grep -c fsck_apfs archive/data-mount-verify-20261210/mount-verify.log
+0
+rc=1
+$ sha256sum mount-verify.log sha-before-after.txt packed_ramdisk.py apfs.py selfcheck.py logical-temp
+0ba0fc2fd75e652cdb5208fe777e235cbdcc311481a745630697ada8c20c8a6f  [REDACTED_PATH]
+3ca2bb800a0760c7394187c7229640f921e87d384c77eeed2b5f64ba79871bc2  [REDACTED_PATH]
+efb5fac21ae94dcb1aecd47da2b73a7112b487e43692ac6396858552d27a0e48  [REDACTED_PATH]
+18a7d38016fc4cfef5534159698324a0bdb5a5b1c35cb9c37da6cca5ff26a552  [REDACTED_PATH]
+b56340171053c565004ec8d14b69cf17d51aff7d0049f8881c2eed25d9b25a94  /tmp/data_structure_selfcheck.py
+8b94df47c2a4f40ab9347571f32eed5018fdebf6bdc347cc6c091b0b4b033fcd  /tmp/yudi-data-selfcheck.fbvYxD/data-logical.img
+rc=0
+
+逐项对账
+- 文件字节数/哈希：通过。ESP 71,303,168 B、SHA-256 294279b3...e9c，前后不变；内含 scratch-data.img 21,602,464 B、SHA-256 e7278f2f...a1b3，等于锁定值。
+- DBRDISK1 头：通过。v1、page 4096、logical 4,294,967,296、8 extents。
+- page/logical/extent 表闭合：通过。160 + 21,602,304 = 21,602,464，无尾随字节。
+- 排序/重叠/对齐/边界：core packed_ramdisk.regions 通过，8 区间逐条列于上。
+- APFS 容器：只读解析通过。容器 UUID [REDACTED]，4096 x 1,048,576，checkpoint xid 8，1 卷。
+- Data 卷：Data，UUID [REDACTED]，role 0x0000（No specific role），xid 7，物理块 5636，fs_flags 0x1（UNENCRYPTED；ONEKEY 0x8 未置），case-insensitive，未封印；原 macOS 日志为独立单卷、无卷组、Encrypted/FileVault/Sealed/Locked 均 No。
+- 模板目录与 Users：解析器根目录 14 项；Users 仅 .localized、Shared；Shared 仅 .localized。
+- 解析器全树：census rc=0，9,722 directory entries（dirs 2,916、regular 573、symlinks 6,233、other 0），与超级块计数一致；968 checksums verified、0 bad。
+- 只读性：原 macOS 挂载 Media/Volume Read-Only Yes，touch/mkdir rc=1；本轮 ESP 前后哈希不变，逻辑临时副本 0400 供解析。
+- Apple fsck_apfs -n：未做/未验证。已存日志命中 0，本机 command -v fsck_apfs rc=1；上述解析器结果不等价。
+
+受控副本处置
+- 仅在 0700 临时目录生成 0600 稀疏逻辑副本，解析前改 0400；未提取或输出 ADT/身份值，未上传 .dbr/ESP/逻辑盘本体。
+- 核查后已删除逻辑临时副本并移除临时目录：temp_removed=/tmp/yudi-data-selfcheck.fbvYxD rc=0。
+
+边界
+未新制种子、未换载荷、未组包、未跑 QEMU、未改认证、未连租机、未碰 Pad；未推进实验件。可刷镜像 0/1，DO NOT BOOT 保留。
+
+附：/tmp/data_structure_selfcheck.py 源码（SHA-256 见上）
+#!/usr/bin/env python3
+import hashlib, importlib.util, os, struct, sys
+from pathlib import Path
+
+ESP=Path.home()/"workspace/yudi-prep/desktop-first-20261210/esp-run1.bin"
+TMP=Path(sys.argv[1])
+CORE=Path.home()/"workspace/yudi-prep/darwinboot-src/src/core/drivers/DarwinBoot/Test/packed_ramdisk.py"
+APFS=Path.home()/"workspace/yudi-prep/darwinboot-src/src/device/tools/apfs/apfs.py"
+
+def load(name,path):
+    s=importlib.util.spec_from_file_location(name,path); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+
+def sha_bytes(b): return hashlib.sha256(b).hexdigest()
+
+img=ESP.read_bytes()
+print(f"ESP path={ESP} bytes={len(img)} sha256={sha_bytes(img)}")
+bps,=struct.unpack_from('<H',img,11); spc=img[13]; reserved,=struct.unpack_from('<H',img,14)
+nfats=img[16]; roots,=struct.unpack_from('<H',img,17); fatsz,=struct.unpack_from('<H',img,22)
+fat_off=reserved*bps; root_off=(reserved+nfats*fatsz)*bps; root_bytes=roots*32; data_off=root_off+root_bytes
+print(f"FAT16 bps={bps} sectors_per_cluster={spc} reserved={reserved} fats={nfats} root_entries={roots} sectors_per_fat={fatsz} fat_off={fat_off} root_off={root_off} data_off={data_off}")
+fat=img[fat_off:fat_off+fatsz*bps]
+def chain(c):
+    out=[]
+    while 2 <= c < 0xfff8:
+        if c in out: raise ValueError('FAT cycle')
+        out.append(c); c,=struct.unpack_from('<H',fat,c*2)
+    return out
+def cluster_bytes(c):
+    return b''.join(img[data_off+(x-2)*spc*bps:data_off+(x-1)*spc*bps] for x in chain(c))
+def entries(data):
+    lfn={}
+    for i in range(0,len(data),32):
+        e=data[i:i+32]
+        if not e or e[0]==0: break
+        if e[0]==0xe5: lfn={}; continue
+        if e[11]==0x0f:
+            seq=e[0]&0x1f; raw=e[1:11]+e[14:26]+e[28:32]
+            lfn[seq]=raw.decode('utf-16-le','ignore'); continue
+        if e[11]&0x08: lfn={}; continue
+        if lfn: name=''.join(lfn[k] for k in sorted(lfn)).split('\x00')[0].rstrip('\uffff')
+        else:
+            stem=e[:8].decode('ascii','replace').strip(); ext=e[8:11].decode('ascii','replace').strip()
+            name=stem+('.'+ext if ext else '')
+        clus,=struct.unpack_from('<H',e,26); size,=struct.unpack_from('<I',e,28)
+        yield name,e[11],clus,size
+        lfn={}
+def find(data,want):
+    for x in entries(data):
+        if x[0].lower()==want.lower(): return x
+    raise FileNotFoundError(want)
+cur=img[root_off:root_off+root_bytes]
+for part in ['EFI','UniXNU','Payloads']:
+    n,a,c,s=find(cur,part); print(f"FAT dir {n} attr=0x{a:02x} cluster={c}"); cur=cluster_bytes(c)
+n,a,c,size=find(cur,'scratch-data.img')
+blob=cluster_bytes(c)[:size]
+print(f"FAT file EFI/UniXNU/Payloads/{n} attr=0x{a:02x} first_cluster={c} clusters={len(chain(c))} bytes={len(blob)} sha256={sha_bytes(blob)}")
+assert len(blob)==21602464
+assert sha_bytes(blob)=='e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3'
+magic,version,page,logical,count=struct.unpack_from('<8sIIQQ',blob)
+print(f"DBR magic={magic.decode()} version={version} page={page} logical={logical} extent_count={count} header_table_bytes={32+16*count}")
+packed=load('packed_ramdisk_core',CORE)
+logical2,regions=packed.regions(blob)
+end=0; payload=0
+for i,(off,data) in enumerate(regions):
+    print(f"extent[{i}] logical_offset={off} length={len(data)} end={off+len(data)}")
+    assert off>=end and off%page==0 and len(data)%page==0 and off+len(data)<=logical
+    end=off+len(data); payload+=len(data)
+print(f"DBR parser=core packed_ramdisk.regions result=PASS logical={logical2} payload_bytes={payload} table_plus_payload={32+16*count+payload} file_bytes={len(blob)} sorted_nonoverlap_aligned_in_bounds_exact_eof=YES")
+print(f"DBR logical_sha256={packed.logical_hash(logical,regions)}")
+# Controlled sparse logical copy for the read-only APFS parser.
+out=TMP/'data-logical.img'
+fd=os.open(out,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+with os.fdopen(fd,'wb') as f:
+    f.truncate(logical)
+    for off,data in regions:
+        f.seek(off); f.write(data)
+os.chmod(out,0o400)
+print(f"logical_temp={out} bytes={out.stat().st_size} mode={oct(out.stat().st_mode & 0o777)}")
+apfs=load('yudi_apfs',APFS); cont=apfs.Container(str(out)); vols=cont.volumes()
+print(f"APFS container_uuid={apfs._uuid(cont.nx['uuid'])} block_size={cont.block_size} block_count={cont.nx['block_count']} checkpoint_xid={cont.xid} volumes={len(vols)}")
+for v in vols:
+    print(f"APFS volume index={v.index} name={v.volname} uuid={apfs._uuid(v.vol_uuid)} role=0x{v.role:04x} xid={v.xid} physical_block={v.addr} fs_flags=0x{v.fs_flags:016x} incompat=0x{v.incompat:x} case_insensitive={v.case_insensitive} sealed={v.sealed} alloc_blocks={v.alloc_count}")
+print(f"APFS parser checksums_verified={cont.blocks.cksum_checked} bad={cont.blocks.cksum_bad} cache_hits={cont.blocks.cache_hits}")
+cont.close()
+print(f"ESP sha256_after={sha_bytes(ESP.read_bytes())}")

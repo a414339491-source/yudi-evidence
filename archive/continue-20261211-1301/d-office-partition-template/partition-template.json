@@ -1,0 +1,1568 @@
+{
+ "source": "factory tgz rawprogram0-5.xml, streamed read-only on office PC 2026-12-11; factory template, NOT unit measurement",
+ "tgz_sha256": "00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1",
+ "tgz_bytes": 6778536421,
+ "warning": "userdata grows to fill disk (partition_ext GROW_LAST_PARTITION_TO_FILL_DISK=true); template 0/absent sizes must not be compared as faults; getvar diff records only",
+ "entry_count": 149,
+ "unique_labels": 135,
+ "duplicate_labels": [
+  "BackupGPT",
+  "PrimaryGPT",
+  "last_parti"
+ ],
+ "zero_or_unparsed": [
+  {
+   "lun": 0,
+   "label": "userdata",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "3413504",
+   "filename": "userdata.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 1,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "2262",
+   "filename": "",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 2,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "2262",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 3,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "1344",
+   "filename": "",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 4,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "573888",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 5,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "6656",
+   "filename": "",
+   "physical_partition_number": "5"
+  }
+ ],
+ "non_program_notes": [],
+ "partitions": [
+  {
+   "lun": 0,
+   "label": "switch",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2",
+   "template_bytes": 8192,
+   "start_sector_raw": "6",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "ssd",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "8",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "dbg",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "16",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk01",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "24",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk02",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "32",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk03",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "64",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk04",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "128",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "keystore",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "256",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "frp",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "384",
+   "filename": "frp_erase.mbn",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "countrycode",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "512",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "misc",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "1024",
+   "filename": "misc.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk05",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "2048",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "logfs",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "4096",
+   "filename": "logfs_ufs_8mb.bin",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "ffu",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "6144",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "oops",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "4096",
+   "template_bytes": 16777216,
+   "start_sector_raw": "8192",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "devinfo",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "4096",
+   "template_bytes": 16777216,
+   "start_sector_raw": "12288",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "metadata",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16384",
+   "template_bytes": 67108864,
+   "start_sector_raw": "16384",
+   "filename": "metadata.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk06",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "4096",
+   "template_bytes": 16777216,
+   "start_sector_raw": "32768",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk07",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "36864",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk08",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16384",
+   "template_bytes": 67108864,
+   "start_sector_raw": "45056",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "persist",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16384",
+   "template_bytes": 67108864,
+   "start_sector_raw": "61440",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "persistbak",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16384",
+   "template_bytes": 67108864,
+   "start_sector_raw": "77824",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "mtdblk",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "94208",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "crash_history",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "14848",
+   "template_bytes": 60817408,
+   "start_sector_raw": "102400",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "minidump",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "24576",
+   "template_bytes": 100663296,
+   "start_sector_raw": "117248",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "rawdump",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "76800",
+   "template_bytes": 314572800,
+   "start_sector_raw": "141824",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "cust",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "262144",
+   "template_bytes": 1073741824,
+   "start_sector_raw": "218624",
+   "filename": "cust.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "super",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2883584",
+   "template_bytes": 11811160064,
+   "start_sector_raw": "480768",
+   "filename": "super.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "vbmeta_system_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "3364352",
+   "filename": "vbmeta_system.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "vbmeta_system_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "3364384",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "bk010",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "7104",
+   "template_bytes": 29097984,
+   "start_sector_raw": "3364416",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "mem",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "3371520",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "mbnconfig",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "3372544",
+   "filename": "",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "rescue",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32768",
+   "template_bytes": 134217728,
+   "start_sector_raw": "3380736",
+   "filename": "rescue.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "userdata",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "3413504",
+   "filename": "userdata.img",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "PrimaryGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6",
+   "template_bytes": 24576,
+   "start_sector_raw": "0",
+   "filename": "gpt_main0.bin",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 0,
+   "label": "BackupGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5",
+   "template_bytes": 20480,
+   "start_sector_raw": "NUM_DISK_SECTORS-5.",
+   "filename": "gpt_backup0.bin",
+   "physical_partition_number": "0"
+  },
+  {
+   "lun": 1,
+   "label": "xbl_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "6",
+   "filename": "xbl_s.melf",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "xbl_config_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "2054",
+   "filename": "xbl_config.elf",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "multiimgqti_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "2182",
+   "filename": "multi_image_qti.mbn",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "multiimgoem_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "2190",
+   "filename": "multi_image.mbn",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "apdp",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "2198",
+   "filename": "",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "2262",
+   "filename": "",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "PrimaryGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6",
+   "template_bytes": 24576,
+   "start_sector_raw": "0",
+   "filename": "gpt_main1.bin",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 1,
+   "label": "BackupGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5",
+   "template_bytes": 20480,
+   "start_sector_raw": "NUM_DISK_SECTORS-5.",
+   "filename": "gpt_backup1.bin",
+   "physical_partition_number": "1"
+  },
+  {
+   "lun": 2,
+   "label": "xbl_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "6",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "xbl_config_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "2054",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "multiimgqti_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "2182",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "multiimgoem_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "2190",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "apdp2",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "2198",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "2262",
+   "filename": "",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "PrimaryGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6",
+   "template_bytes": 24576,
+   "start_sector_raw": "0",
+   "filename": "gpt_main2.bin",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 2,
+   "label": "BackupGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5",
+   "template_bytes": 20480,
+   "start_sector_raw": "NUM_DISK_SECTORS-5.",
+   "filename": "gpt_backup2.bin",
+   "physical_partition_number": "2"
+  },
+  {
+   "lun": 3,
+   "label": "ALIGN_TO_128K_1",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "26",
+   "template_bytes": 106496,
+   "start_sector_raw": "6",
+   "filename": "",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "cdt",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "32",
+   "filename": "",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "bk31",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "64",
+   "filename": "",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "ddr",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "320",
+   "filename": "zeros_5sectors.bin",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "bk32",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "832",
+   "filename": "",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "1344",
+   "filename": "",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "PrimaryGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6",
+   "template_bytes": 24576,
+   "start_sector_raw": "0",
+   "filename": "gpt_main3.bin",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 3,
+   "label": "BackupGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5",
+   "template_bytes": 20480,
+   "start_sector_raw": "NUM_DISK_SECTORS-5.",
+   "filename": "gpt_backup3.bin",
+   "physical_partition_number": "3"
+  },
+  {
+   "lun": 4,
+   "label": "uefi_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1280",
+   "template_bytes": 5242880,
+   "start_sector_raw": "6",
+   "filename": "uefi.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "aop_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "1286",
+   "filename": "aop.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "aop_config_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "1414",
+   "filename": "aop_devcfg.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "bk41_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "1542",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "tz_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "2054",
+   "filename": "tz.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "hyp_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "3078",
+   "filename": "hypvmperformance.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "modem_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "40960",
+   "template_bytes": 167772160,
+   "start_sector_raw": "5126",
+   "filename": "NON-HLOS.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "bluetooth_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "46086",
+   "filename": "BTFM.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "mdtpsecapp_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "47110",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "mdtp_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "48134",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "abl_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "56326",
+   "filename": "abl.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "dsp_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16384",
+   "template_bytes": 67108864,
+   "start_sector_raw": "58374",
+   "filename": "dspso.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "keymaster_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "74758",
+   "filename": "keymint.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "boot_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "49152",
+   "template_bytes": 201326592,
+   "start_sector_raw": "75014",
+   "filename": "boot.img",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "devcfg_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "124166",
+   "filename": "devcfg.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "qupfw_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "124230",
+   "filename": "qupv3fw.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vbmeta_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "124262",
+   "filename": "vbmeta.img",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "dtbo_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6144",
+   "template_bytes": 25165824,
+   "start_sector_raw": "124294",
+   "filename": "dtbo.img",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "uefisecapp_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "130438",
+   "filename": "uefi_sec.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "imagefv_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "12288",
+   "template_bytes": 50331648,
+   "start_sector_raw": "130950",
+   "filename": "imagefv.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "shrm_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "143238",
+   "filename": "shrm.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vm-bootsys_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "67109",
+   "template_bytes": 274878464,
+   "start_sector_raw": "143270",
+   "filename": "vm-bootsys.img",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "cpucp_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "210379",
+   "filename": "cpucp.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "featenabler_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "210635",
+   "filename": "featenabler.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vendor_boot_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "24576",
+   "template_bytes": 100663296,
+   "start_sector_raw": "210667",
+   "filename": "vendor_boot.img",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "qmcs",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "7680",
+   "template_bytes": 31457280,
+   "start_sector_raw": "235243",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "qweslicstore_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "242923",
+   "filename": "qweslicstore.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "recovery_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "25600",
+   "template_bytes": 104857600,
+   "start_sector_raw": "242987",
+   "filename": "recovery.img",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "xbl_ramdump_a",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "268587",
+   "filename": "XblRamdump.elf",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "uefi_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1280",
+   "template_bytes": 5242880,
+   "start_sector_raw": "269099",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "aop_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "270379",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "aop_config_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "270507",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "bk41_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "270635",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "tz_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "271147",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "hyp_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "272171",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "modem_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "40960",
+   "template_bytes": 167772160,
+   "start_sector_raw": "274219",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "bluetooth_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "315179",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "mdtpsecapp_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "1024",
+   "template_bytes": 4194304,
+   "start_sector_raw": "316203",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "mdtp_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "317227",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "abl_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "325419",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "dsp_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16384",
+   "template_bytes": 67108864,
+   "start_sector_raw": "327467",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "keymaster_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "343851",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "boot_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "49152",
+   "template_bytes": 201326592,
+   "start_sector_raw": "344107",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "devcfg_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "393259",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "qupfw_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "393323",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vbmeta_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "393355",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "dtbo_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6144",
+   "template_bytes": 25165824,
+   "start_sector_raw": "393387",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "uefisecapp_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "399531",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "imagefv_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "12288",
+   "template_bytes": 50331648,
+   "start_sector_raw": "400043",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "shrm_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "412331",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vm-bootsys_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "67109",
+   "template_bytes": 274878464,
+   "start_sector_raw": "412363",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "cpucp_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "479472",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "featenabler_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "479728",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vendor_boot_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "24576",
+   "template_bytes": 100663296,
+   "start_sector_raw": "479760",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "qweslicstore_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "64",
+   "template_bytes": 262144,
+   "start_sector_raw": "504336",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "recovery_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "25600",
+   "template_bytes": 104857600,
+   "start_sector_raw": "504400",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "xbl_ramdump_b",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "512",
+   "template_bytes": 2097152,
+   "start_sector_raw": "530000",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "dip",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "530512",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "bk42",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "530768",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "splash",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8356",
+   "template_bytes": 34226176,
+   "start_sector_raw": "530896",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "limits",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "539252",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "limits-cdsp",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "539260",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "toolsfv",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "539268",
+   "filename": "tools.fv",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "gsort",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "4096",
+   "template_bytes": 16777216,
+   "start_sector_raw": "539524",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "bk43",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "543620",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "storsec",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "551812",
+   "filename": "storsec.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "uefivarstore",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "551844",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "secdata",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8",
+   "template_bytes": 32768,
+   "start_sector_raw": "551972",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "vm-data",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8356",
+   "template_bytes": 34226176,
+   "start_sector_raw": "551980",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "mdcompress",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5120",
+   "template_bytes": 20971520,
+   "start_sector_raw": "560336",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "connsec",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "565456",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "tzsc",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "565488",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "spunvm",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "8192",
+   "template_bytes": 33554432,
+   "start_sector_raw": "565520",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "rtice",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "128",
+   "template_bytes": 524288,
+   "start_sector_raw": "573712",
+   "filename": "rtice.mbn",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "xbl_sc_test_mode",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "16",
+   "template_bytes": 65536,
+   "start_sector_raw": "573840",
+   "filename": "xbl_sc_test_mode.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "xbl_sc_logs",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "32",
+   "template_bytes": 131072,
+   "start_sector_raw": "573856",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "573888",
+   "filename": "",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "PrimaryGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6",
+   "template_bytes": 24576,
+   "start_sector_raw": "0",
+   "filename": "gpt_main4.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 4,
+   "label": "BackupGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5",
+   "template_bytes": 20480,
+   "start_sector_raw": "NUM_DISK_SECTORS-5.",
+   "filename": "gpt_backup4.bin",
+   "physical_partition_number": "4"
+  },
+  {
+   "lun": 5,
+   "label": "ALIGN_TO_128K_2",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "26",
+   "template_bytes": 106496,
+   "start_sector_raw": "6",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "bk51",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "224",
+   "template_bytes": 917504,
+   "start_sector_raw": "32",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "modemst1",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "256",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "modemst2",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "2304",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "fsg",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "2048",
+   "template_bytes": 8388608,
+   "start_sector_raw": "4352",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "fsc",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "256",
+   "template_bytes": 1048576,
+   "start_sector_raw": "6400",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "last_parti",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "0",
+   "template_bytes": 0,
+   "start_sector_raw": "6656",
+   "filename": "",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "PrimaryGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "6",
+   "template_bytes": 24576,
+   "start_sector_raw": "0",
+   "filename": "gpt_main5.bin",
+   "physical_partition_number": "5"
+  },
+  {
+   "lun": 5,
+   "label": "BackupGPT",
+   "sector_size": 4096,
+   "num_partition_sectors_raw": "5",
+   "template_bytes": 20480,
+   "start_sector_raw": "NUM_DISK_SECTORS-5.",
+   "filename": "gpt_backup5.bin",
+   "physical_partition_number": "5"
+  }
+ ]
+}

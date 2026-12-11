@@ -1,0 +1,18 @@
+# yudi macOS Data defconfig (rebuild-data, Path B): inherits core macOS defaults and the pinned SM8475 fragment.
+# Data binding: frozen project Data volume UUID; build form of booked draft yudi_macos_data_defconfig.v5.draft.
+
+# Prelinked crypto bootstrap (the OS profile's own setting); NativeAES requires the prelinked closure.
+CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+CONFIG_XNU_SOURCE_CORECRYPTO14=y
+
+# The writable Data volume comes from the Data seed's RAM disk.
+CONFIG_XNU_NATIVE_RAM_BLOCK=y
+CONFIG_XNU_OWNER_DATA_MOUNT=y
+CONFIG_XNU_OWNER_DATA_VOLUME_UUID="[REDACTED]"
+CONFIG_XNU_NATIVE_AES=y
+
+# Firmware suspend handoff is not qualified on yudi.
+CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y
+
+# Fileset metadata required by strict prelink.
+CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y

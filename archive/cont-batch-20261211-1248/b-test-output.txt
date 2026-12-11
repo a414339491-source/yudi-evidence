@@ -1,0 +1,64 @@
+ok   P0 v21 original untouched
+ok   P0 f xcheck copy untouched
+ok   P0 g v22 untouched
+ok   P0 v2.2 indeed lacked IMAGE containment
+ok   P v2regress valid  rc=0 ver=2 errors=[]
+ok   P c-qemu valid  rc=0 ver=2.1 errors=[]
+ok   P c-host valid  rc=0 ver=2.1 errors=[]
+ok   P g-qemu valid  rc=0 ver=2.2 errors=[]
+ok   P g-synth-ufs valid  rc=0 ver=2.2 errors=[]
+ok   P f-inside-not-equal valid  rc=0 ver=2.1 errors=[]
+ok   P v2 version kept
+ok   P v2.1 ufs_geometry=missing
+ok   P v2.2 UFSGEO valid, provider_ready=false
+ok   P c-qemu JSON identical to g v2.2 parser
+ok   P g-qemu JSON identical to g v2.2 parser
+ok   N c-neg-double-start.txt still refused  rc=1
+ok   N c-neg-dropped-image-refnv.txt still refused  rc=1
+ok   N c-neg-duplicate-image-refnv.txt still refused  rc=1
+ok   N c-neg-fnv-mismatch.txt still refused  rc=1
+ok   N c-neg-forged-blockio-bytes-refnv.txt still refused  rc=1
+ok   N c-neg-forged-conv-pages-refnv.txt still refused  rc=1
+ok   N c-neg-forged-el-refnv.txt still refused  rc=1
+ok   N c-neg-host-dropped-rsvnode-refnv.txt still refused  rc=1
+ok   N c-neg-host-ext-lie-refnv.txt still refused  rc=1
+ok   N c-neg-host-initrd-inverted-refnv.txt still refused  rc=1
+ok   N c-neg-host-truncated.txt still refused  rc=1
+ok   N c-neg-lines-before-lie.txt still refused  rc=1
+ok   N c-neg-missing-check.txt still refused  rc=1
+ok   N c-neg-missing-end.txt still refused  rc=1
+ok   N c-neg-truncated-midmap.txt still refused  rc=1
+ok   N c-neg-unknown-line-refnv.txt still refused  rc=1
+     c-neg count=16
+ok   N g-neg-ambiguous-identity-claimed.txt still refused  rc=1
+ok   N g-neg-bytes-lie.txt still refused  rc=1
+ok   N g-neg-drop-ufsgeo-v22.txt still refused  rc=1
+ok   N g-neg-duplicate-physical-lun.txt still refused  rc=1
+ok   N g-neg-end-count-lie.txt still refused  rc=1
+ok   N g-neg-fnv-mismatch.txt still refused  rc=1
+ok   N g-neg-identity-without-node.txt still refused  rc=1
+ok   N g-neg-path-sum-lie.txt still refused  rc=1
+ok   N g-neg-present0-nonzero-bytes.txt still refused  rc=1
+ok   N g-neg-serial-line-injected.txt still refused  rc=1
+ok   N g-neg-tail-fields-below-rev.txt still refused  rc=1
+ok   N g-neg-truncated-mid-ufsgeo.txt still refused  rc=1
+ok   N g-neg-ufsgeo-after-map.txt still refused  rc=1
+ok   N g-neg-ufsgeo-under-v21-banner.txt still refused  rc=1
+     g-neg count=14
+ok   B baseline: g v2.2 ACCEPTS forged IMAGE base 0x10000000
+ok   N c-lim-image-now-refused refused  IMAGE [0x10000000,0x10026000) not contained in any code_type=1 memory-map entry
+ok   N f-overflow-1b refused  IMAGE [0x7c73a000,0x7c760001) not contained in any code_type=1 memory-map entry
+ok   N f-wrong-type refused  IMAGE [0x7c73a000,0x7c760000) not contained in any code_type=2 memory-map entry
+ok   N v22-forged-base refused  IMAGE [0x10000000,0x10027000) not contained in any code_type=1 memory-map entry
+ok   N v22-overflow-1b refused  IMAGE [0x7c739000,0x7c760001) not contained in any code_type=1 memory-map entry
+ok   P v22-inside-not-equal valid
+ok   P v22-image-absent valid
+ok   P v21-image-absent valid
+ok   N size-zero refused  IMAGE: size=0 not positive
+ok   N base-1b-before-entry refused  IMAGE [0x7c739fff,0x7c75ffff) not contained in any code_type=1 memory-map entry
+ok   N no-map-entries refused  IMAGE present but no memory-map entries; containment unverifiable
+ok   N straddles-two-type1 refused  IMAGE [0x7c73a000,0x7c760000) not contained in any code_type=1 memory-map entry
+ok   L lim-base-plus-type STILL accepted (code_type has no redundant source)
+ok   L lim-firmware-rev STILL accepted (firmware_rev has no redundant source)
+
+TOTAL 60/60 as expected (L = documented gaps, not parser passes)

@@ -1,0 +1,251 @@
+yudi Data Apple fsck_apfs -n transcript
+scope: existing authorized temporary Data copy only; explicit -readonly; no -shadow option; unmounted volume; no repair; no Pad
+owner_rental_decision: Tom 2026-12-10 19:30 do not renew rental; retain evidence and ESP only; do not transfer full image/system volumes or do extra work to preserve experimental image
+source_dbr: [REDACTED_PATH]
+existing_expanded_copy: [REDACTED_PATH]
+expected_dbr_sha256: e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3
+expected_expanded_sha256: 8b94df47c2a4f40ab9347571f32eed5018fdebf6bdc347cc6c091b0b4b033fcd
+expected_volume_uuid: [REDACTED]
+
+$ date '+%Y-%m-%d %H:%M:%S %Z'
+[stdout]
+2026-12-10 19:32:31 CST
+[stderr]
+[exit_code] 0
+
+$ sw_vers
+[stdout]
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+[stderr]
+[exit_code] 0
+
+$ ls -l [REDACTED_PATH] [REDACTED_PATH]
+[stdout]
+-rw-r--r--  1 chuzu  staff  4294967296 Dec 10 10:31 [REDACTED_PATH]
+-rw-r--r--  1 chuzu  staff    21602464 Dec  9 17:57 [REDACTED_PATH]
+[stderr]
+[exit_code] 0
+
+$ stat -f '%z %N' [REDACTED_PATH] [REDACTED_PATH]
+[stdout]
+21602464 [REDACTED_PATH]
+4294967296 [REDACTED_PATH]
+[stderr]
+[exit_code] 0
+
+$ shasum -a 256 [REDACTED_PATH] [REDACTED_PATH]
+[stdout]
+e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3  [REDACTED_PATH]
+8b94df47c2a4f40ab9347571f32eed5018fdebf6bdc347cc6c091b0b4b033fcd  [REDACTED_PATH]
+[stderr]
+[exit_code] 0
+before_hash_check: dbr=e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3 expanded=8b94df47c2a4f40ab9347571f32eed5018fdebf6bdc347cc6c091b0b4b033fcd
+
+$ hdiutil info | grep -F '[REDACTED_PATH]'
+[stdout]
+[stderr]
+[exit_code] 1
+
+$ hdiutil attach -readonly -nomount [REDACTED_PATH]
+[stdout]
+/dev/disk5          	                               	
+/dev/disk6          	EF57347C-0000-11AA-AA11-0030654	
+/dev/disk6s1        	41504653-0000-11AA-AA11-0030654	
+[stderr]
+hdiutil: WARNING: 'hdiutil attach -readonly -nomount ...' is deprecated. Please use 'diskutil image attach --readOnly --noMount ...' instead.
+[exit_code] 0
+mapping: physical=/dev/disk5 container=/dev/disk6 volume=/dev/disk6s1
+
+$ diskutil info /dev/disk5
+[stdout]
+   Device Identifier:         disk5
+   Device Node:               /dev/disk5
+   Whole:                     Yes
+   Part of Whole:             disk5
+   Device / Media Name:       Disk Image
+
+   Volume Name:               Not applicable (no file system)
+   Mounted:                   Not applicable (no file system)
+   File System:               None
+
+   Content (IOContent):       None
+   OS Can Be Installed:       No
+   Media Type:                通用
+   Protocol:                  Disk Image
+   SMART Status:              Not Supported
+
+   Disk Size:                 4.3 GB (4294967296 Bytes) (exactly 8388608 512-Byte-Units)
+   Device Block Size:         512 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           Yes
+   Volume Read-Only:          Not applicable (no file system)
+
+   Device Location:           External
+   Removable Media:           Removable
+   Media Removal:             Software-Activated
+
+   Solid State:               Info not available
+   Virtual:                   Yes
+
+   This disk is an APFS Physical Store.  APFS Information:
+   APFS Container:            disk6
+
+[stderr]
+[exit_code] 0
+
+$ diskutil info /dev/disk6
+[stdout]
+   Device Identifier:         disk6
+   Device Node:               /dev/disk6
+   Whole:                     Yes
+   Part of Whole:             disk6
+   Device / Media Name:       Disk Image
+
+   Volume Name:               Not applicable (no file system)
+   Mounted:                   Not applicable (no file system)
+   File System:               None
+
+   Content (IOContent):       [REDACTED]
+   OS Can Be Installed:       No
+   Media Type:                通用
+   Protocol:                  Disk Image
+   SMART Status:              Not Supported
+   Disk / Partition UUID:     [REDACTED]
+
+   Disk Size:                 4.3 GB (4294967296 Bytes) (exactly 8388608 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           Yes
+   Volume Read-Only:          Not applicable (no file system)
+
+   Device Location:           External
+   Removable Media:           Removable
+   Media Removal:             Software-Activated
+
+   Solid State:               Info not available
+   Virtual:                   Yes
+
+   This disk is an APFS Container.  APFS Information:
+   APFS Physical Store:       disk5
+
+[stderr]
+[exit_code] 0
+
+$ diskutil info /dev/disk6s1
+[stdout]
+   Device Identifier:         disk6s1
+   Device Node:               /dev/disk6s1
+   Whole:                     No
+   Part of Whole:             disk6
+
+   Volume Name:               Data
+   Mounted:                   No
+
+   Partition Type:            [REDACTED]
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Disabled
+
+   OS Can Be Installed:       No
+   Media Type:                通用
+   Protocol:                  Disk Image
+   SMART Status:              Not Supported
+   Volume UUID:               [REDACTED]
+   Disk / Partition UUID:     [REDACTED]
+
+   Disk Size:                 4.3 GB (4294967296 Bytes) (exactly 8388608 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Volume Used Space:         18.7 MB (18669568 Bytes) (exactly 36464 512-Byte-Units)
+   Container Total Space:     4.3 GB (4294967296 Bytes) (exactly 8388608 512-Byte-Units)
+   Container Free Space:      4.3 GB (4258770944 Bytes) (exactly 8317912 512-Byte-Units)
+
+   Media OS Use Only:         No
+   Media Read-Only:           Yes
+   Volume Read-Only:          Not applicable (not mounted)
+
+   Device Location:           External
+   Removable Media:           Removable
+   Media Removal:             Software-Activated
+
+   Solid State:               Info not available
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk6
+   APFS Physical Store:       disk5
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+
+[stderr]
+[exit_code] 0
+fsck_target: /dev/rdisk6s1 (raw device for unmounted Data volume /dev/disk6s1; fsck_apfs man page says raw device should always be used)
+
+$ ls -l /dev/disk6s1 /dev/rdisk6s1
+[stdout]
+br--r-----  1 chuzu  staff  0x1000019 Dec 10 19:32 /dev/disk6s1
+cr--r-----  1 chuzu  staff  0x1000019 Dec 10 19:32 /dev/rdisk6s1
+[stderr]
+[exit_code] 0
+
+$ /sbin/fsck_apfs -n /dev/rdisk6s1
+[stdout]
+** Checking the container superblock.
+   Checking the checkpoint with transaction ID 8.
+** Checking the space manager.
+** Checking the space manager free queue trees.
+** Checking the object map.
+** Checking volume /dev/rdisk6s1.
+** Checking the APFS volume superblock.
+   The volume Data was formatted by newfs_apfs (3288.41.1) and last modified by apfs_kext (3288.41.1).
+** Checking the object map.
+** Checking the snapshot metadata tree.
+** Checking the snapshot metadata.
+** Checking the fsroot tree.
+** Checking the extent ref tree.
+** Verifying volume object map space.
+** The volume /dev/rdisk6s1 with UUID [REDACTED] appears to be OK.
+** Verifying allocated space.
+** The container /dev/rdisk6 appears to be OK.
+[stderr]
+[exit_code] 0
+unmount: not applicable; attach used -nomount and diskutil confirmed Mounted: No
+
+$ hdiutil detach /dev/disk5
+[stdout]
+"disk5" ejected.
+[stderr]
+hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+[exit_code] 0
+
+$ hdiutil info | grep -F '[REDACTED_PATH]'
+[stdout]
+[stderr]
+[exit_code] 1
+
+$ shasum -a 256 [REDACTED_PATH] [REDACTED_PATH]
+[stdout]
+e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3  [REDACTED_PATH]
+8b94df47c2a4f40ab9347571f32eed5018fdebf6bdc347cc6c091b0b4b033fcd  [REDACTED_PATH]
+[stderr]
+[exit_code] 0
+
+$ diff -u /tmp/yudi-data-fsck-sha-before.txt /tmp/yudi-data-fsck-sha-after.txt
+[stdout]
+[stderr]
+[exit_code] 0
+
+summary: fsck_exit_code=0 detach_exit_code=0 sha_diff_exit_code=0
+未推进实验件；可刷镜像 0/1；DO NOT BOOT 保留。
+
+$ date '+%Y-%m-%d %H:%M:%S %Z'
+[stdout]
+2026-12-10 19:32:58 CST
+[stderr]
+[exit_code] 0

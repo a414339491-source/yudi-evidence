@@ -1,0 +1,114 @@
+yudi 批次2-F：三 Cape 基树候选 + DTBO entry40 overlay 合并关键差异（离线，只四域）
+日期：2026-12-11。承 Dot 帖 7610837887 例行分派（外部协作资料，Tom 已授权例行范围）。
+口径：不碰 Pad、不转整包、不提交原厂二进制、无序列号、板型证据不当 Apple ADT 身份、
+不靠真机命令（UEFI 日志节点无 yudi 实物证据）、未发 PR、未改 STATUS。DO NOT BOOT、
+可刷 0/1 不变。本机件齐，未连专机。
+
+结论先行
+1. 三基树各自与同版 entry40 做完整 overlay 语义合并后，全树 4,259 节点 / 22,626 属性
+   逐字节比对只有 5 个 (路径,属性) 不同，其中四域内 3 个、全部是根身份标签
+   （model/compatible/qcom,msm-id）；安全保留区、显示、存储(UFS) 三域差异 0。
+   即：在案 E6 保留区结论、显示静态结论、UFS 静态字段对基树候选不变（candidate-
+   invariant），不必等选定基树才能用；反过来，这三域也提供零区分力。
+2. 静态仍然不能选定实际基树：115 个 fragment、381 条外部 fixup 在三棵树上全部
+   同样解析成功（未解析 0），合并过程本身无判别信号；样机硅片 msm-id、ABL 选板
+   算法/优先级、运行时内存全部未知。DT 相等不等于硬件等价——硅片差异可存在于
+   DT 之外（固件/电压/时钟表），本报告不证三候选硬件等价。
+3. 一个合并语义细节须明标：纯 DT overlay 语义下 entry40 的根属性（Yudi model/
+   cape-mtp compatible/三 msm-id/board-id/miboard-id）不在任何 fragment 内
+   （115 fragment 无一 target="/"），故合并树根仍是基树标签、board-id=<0 0>、
+   无 miboard-id。ABL 运行时是否把 DTBO 根属性改写进合并树，本轮无代码/日志证据，
+   标未知；社区合并树根为 entry40 值只是参考级旁证（在案），不折抵、不反推。
+
+方法与证据件（我方只读脚本，非 libfdt，口径明标）
+- [原厂] stock-v14/vendor_boot.img 100,663,296 B SHA-256 df95fb2b3e392e8dd0392672
+  0017d6f1337294abe9f1b33af6937dab799902b7；dtbo.img 25,165,824 B SHA-256
+  d2a7dce61951cddff640cfdc330319e3a29ec8cf4f70d361ec85d1d6072907b5。
+  三基树（承 se13-base-raw，本轮逐件哈希复核）：idx0 cape-v2/Cape LTE Only
+  off=21,962,752 480,788 B 06e16991…；idx1 cape/Cape off=22,443,540 480,776 B
+  b6b6091d…；idx2 capep/CapeP off=22,924,316 480,824 B 606df4bf…。
+  entry40 off=18,224,328 657,506 B 999e7163…（与 e-input2 §2.1/dt-hw-fields 在案一致）。
+  官方 Makefile 三基树名 cape/cape-v2/capep 与三树根 compatible 逐一对应
+  （cape-v2=LTE Only msm 0x21c；cape 0x212；capep 0x213），仅名字对应，不选定。
+- merge_dt.py（我方自写，只读）：FDT 解析（节点/属性/memreserve）+ overlay 语义
+  __fixups__（外部标签→基树 phandle）、__local_fixups__（overlay 内 phandle 重映射
+  到新区间）、fragment@N 按数值序 target/target-path + __overlay__ 递归合并
+  （属性替换、子节点合并/新建）。未实现且断言缺席（出现即报错、不静默误合并）：
+  /delete-node/、/delete-property/；overlay memreserve 为空（实查）；__symbols__
+  不再生（比对不依赖）；ABL/运行时 fixup 不模拟。这不是 libfdt 全量等价宣称，
+  是「本件实际用到的 overlay 语义子集全实现 + 未用特性断言缺席」。
+- 合并实证（三树数值完全相同）：基 3,034 节点 → 合并 4,259；fragment 115
+  （唯一 target 40、无根 target）；overlay phandle 重映射 434；本地 fixup 289；
+  外部 fixup 381、未解析 0；新建节点 1,225；异值替换属性 89。三合并树节点路径集
+  相同、phandle 映射（1,779 项）相同——故属性逐字节比对无 phandle 编号噪声。
+  rc=0，全量原始输出 raw-output.txt（域清单+保留区/UFS/显示关键字段+overlay 效应）。
+
+差异表（只四域；合并后，逐字节）
+域        项                                   cape-v2 idx0              cape idx1              capep idx2
+身份      / model                              "…Cape LTE Only SoC"      "…Cape SoC"            "…CapeP SoC"
+身份      / compatible                         qcom,cape-v2              qcom,cape              qcom,capep
+身份      / qcom,msm-id                        <0x21c 0x10000>           <0x212 0x10000>        <0x213 0x10000>
+身份      / qcom,board-id / miboard-id         <0 0> / 无                同左                   同左
+身份      /memory reg、/chosen（bootargs 等）  reg=<0 0 0 0> 占位        同左                   同左
+保留区    /reserved-memory 54 子节点全属性     —                         三树逐字节相同         —
+显示      显示域 279 节点全属性                —                         三树逐字节相同         —
+存储      UFS 4 节点全属性                     —                         三树逐字节相同         —
+（四域外另有 2 项差异，即在案 idx2 独有 IPA 两节点 status="disabled"，按分派范围
+ 不入表、不展开；全树差异总数 5 = 上表 3 + 此 2，无其他。域划分：身份=/、/memory、
+ /chosen；保留区=/reserved-memory*；显示=路径/compatible 含 mdss|sde|dsi|display|
+ splash|panel|backlight|disp_rdump；UFS=含 ufs。域外节点亦在全树比对内，故域
+ 正则漏收不影响「差异 0」结论——GDSC 等无域名节点如 gcc_ufs_phy_gdsc
+ /soc/qcom,gdsc@187004、disp_cc GDSC、mdp TBU 均在全树相同集内。）
+
+四域共同值要点（合并后三树同，细节见 raw-output.txt；只记关键、不复述整树）
+1. 身份：entry40 根（未入合并树，见结论 3）model="Yudi based on Qualcomm
+   Technologies, Inc SM8475"、compatible=qcom,cape-mtp/qcom,cape/qcom,mtp、
+   msm-id=<0x213 0x10000 0x21c 0x10000 0x212 0x10000>（三候选全覆盖、顺序不作
+   优先级解读）、board-id=<0x10008 0>、xiaomi,miboard-id=<0xb 0>。50 条目中
+   msm+board 8 条同组、加 miboard 才静态分出 yudi（承 Dot 帖/在案，本轮未重扫
+   50 条）。/memory reg 全零、/chosen 无 initrd/内存填充——运行时 DRAM 未知不变。
+   板型/硅片标签不是 Apple ADT 身份：chip_id 等仍须在案裁定流程，本报告不填值。
+2. 安全保留区：54 子节点 = 36 固定 no-map（reg+no-map）+ trust_ui_vm_region
+   no-map 无 reg + 15 其余无固定 reg 动态池 + overlay 加的 splash_region
+   （cont_splash <0xb8000000+0x2b00000>，非 no-map）与 ramoops@0xa7000000
+   （+0x400000，非 no-map；与基树动态 ramoops_region 并存、运行时是否同节点仍
+   未知，承 E6 保守口径）。memreserve 表三基树与 entry40 均空。overlay 对保留区
+   效应共 10 项：上两区新增 + mpss_region@8bc00000 status="disabled"（no-map
+   与 reg <0x8bc00000+0x13200000> 仍在，disabled 不释放，承 E6）+
+   qseecom size 0x1400000→0x2400000、qseecom_ta 0x1000000→0x2000000
+   （动态池尺寸上调，落点仍未知）。与 dt-hw-fields/E6 在案 36 区逐区一致
+   （本轮直读合并树复核，非转抄）；16 动态落点、ABL 搬移/保护、运行时占用仍 0 证据。
+3. 显示：mdss_mdp@ae00000 qcom,sde-kms reg <0xae00000 0x84000 0xaeb0000 0x2008
+   0xaeac000 0x800>；dsi_ctrl0/1 qcom,dsi-ctrl-hw-v2.6 @0xae94000/0xae96000；
+   dsi_phy0/1 qcom,dsi-phy-v4.3.2；sde_rscc@af20000；disp_rdump_region@b8000000
+   在 /soc 下（非 reserved-memory）reg <0xb8000000 0x1400000> 2 cells，全含于
+   splash 前段（双标签同区，承在案）。面板节点 31 个并存（m80 dual video
+   1440x1800@120、m11a cmd 1440x3200、l18/l1/l2s/l3s/m16t/Sharp/Visionox/sim 等），
+   overlay 显示效应 6,450 项（面板/时序/供电为主）。ctrl/mdp 无 status 属性
+   （不据此宣称运行时使能）。实装面板、GOP base/stride/格式、ABL 是否点亮仍未知；
+   splash 不冒充 GOP。
+4. 存储(UFS)：ufshc@1d84000 qcom,ufshc，reg ufs_mem 0x1d84000/0x3000 +
+   ufs_ice 0x1d88000/0x8000 + ufs_ice_hwkm 0x1d90000/0x9000，interrupts
+   <0 0x109 4>，iommus <0x5b 0xe0 0>，lanes-per-direction 2，reset-gpios
+   <0x3c 0xd2 1>，status="ok"（overlay 由 disabled 改）；ufsphy_mem@1d80000
+   compatible 由 overlay 补 qcom,ufs-phy-qmp-v4-cape、status="ok"；overlay UFS
+   效应 14 项（两 status + PHY compatible + 供电轨/电流上限）。时钟/复位/icc/
+   频表/bus 向量全属性三树同（raw-output 全文）。静态字段相等不证真机 UFS
+   上电态、链路速率、ICE/HWKM 可用性；SDHCI 等非 UFS 存储按分派不列（全树比对
+   已覆盖其相等性）。
+
+不能推出（明标）
+- 不能选定实际基树/样机硅片（0x212/0x213/0x21c 三候选原样保留）；entry40
+  msm-id 顺序、社区树像 CapeP、IPA disabled 均不作选定依据（社区仅参考级）。
+- 运行时内存未知：DRAM 界、16 动态池落点、ABL 内存图/装载/保护、DTB/initrd
+  实址、根属性是否被 ABL 改写，全缺；解锁日探针字段承 E6 F1-F9，不因本轮减少
+  （唯基树候选不再是保留区/显示/UFS 静态值的不确定来源）。
+- 不当 ADT：model/compatible/msm/board/miboard 只是 Qualcomm/小米板型证据，
+  不生成/不填 Apple ADT 身份字段。
+- 合并是静态语义合并，不是 ABL 实跑：ABL 选板、overlay 顺序外改写、运行时
+  填充均未模拟；运行实证 0。
+
+产出：report.txt（本件，含表）+ table.txt（差异表单件）+ merge_dt.py + raw-output.txt。
+实际命令：sha256sum 三件 rc=0；python3 merge_dt.py > raw-output.txt rc=0；
+补充只读汇总（fragment target/保留区计数/面板数）rc=0。未碰 Pad/专机、未发 PR、
+未改 STATUS、未写出原厂二进制任何字节（镜像只读入内存解析）。

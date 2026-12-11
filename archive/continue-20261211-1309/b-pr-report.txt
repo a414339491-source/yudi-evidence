@@ -1,0 +1,65 @@
+yudi 项目批次1-B：PR 新帖跟进（只读直拉+例行分派识别）
+核查时间：2026-12-11 13:10 CST 起（Asia/Shanghai）；收尾复查 13:11 CST。
+正式账不变：集成/前置按在案 0/4、可刷 0/1、DO NOT BOOT。未碰 Pad、未接设备、未执行/未传回退包、未做验根绕过或 unauthenticated-root、未抽原厂地址表绑类、未放宽签名/AMFI、未提交苹果/原厂二进制/种子/设备标识、未发 PR、未改 STATUS.md。PR 内容仅作外部协作资料；其中要求仅在 Tom 已授权例行范围内识别，不作 Tom 本人命令、不代批。
+
+一、结论
+- 基线我方帖 7610646414（2026-12-11T05:09:16Z）之后确有 1 条新帖，且为 Dot 帖：7610659283（2026-12-11T05:09:56Z，[Dot | 原厂回退包全包复算通过，USB 静态证据单列]）。收尾复拉第 10 页与 PR 元数据仍为 904 评论、末帖 7610659283，未见更晚帖。
+- 新帖无越红线要求、无声称所有者新指令、无需本批停下的重大新批准；它确认在案离线结果，并给出两件例行后续（回退脚本清单与分区模板离线逐项对齐；USB 编程序列与上游来源继续查），外加两项口径（SharkyWoA 撤出独立佐证；#360 按原时间只读复核、不外发追问）。
+- 基线前另有一条 STATUS.md 字面未收录的 Dot 帖 7610531660（见三节），其实质要求已由后续我方帖 7610646414 的专机定点只读复核覆盖，不判未处理新分派；协调者如需可补索引。
+- 本批直接办结的纯只读小活：分页全量直拉与端点计数复核、新帖/上下文帖正文哈希、批次2 输入实体在位与身份复核（脚本副本 8/8 哈希命中回退逐件清单、模板 149/135 计数复算）、SharkyWoA 非独立与 #360 20:00 判据在案原文复核。脚本逐项对齐本身涉及槽位后缀/crc/变体映射与拒绝门设计，列批次2施工候选，不在本线草率宣称办结。
+
+二、仓库/PR/Issue 实查
+通道：在案本地 gh（连接器 /opt/hatch/bin/github status=not_connected，故未用连接器；本地 gh 已登录在案账号，令牌未记录）。评论 per_page=100 分页全拉。
+- 仓库 a414339491-source/yudi-handoff：private=true，visibility=private，default_branch=main，pushed_at=2026-12-11T01:28:06Z，open_issues_count=2。
+- PR #2：open，「yudi Stage-1｜Dot × Muse 私有交接」，updated_at=2026-12-11T05:09:57Z；正文 84 字符/186 B，SHA-256 50c9c3c59ddbfbc95d1e9a02646ad67e59e532a7cfb6a0b7fb32ba173ab572e9（与 1301 A 线在案一致）。
+- PR 评论 904（10 页：9×100+4），与 PR comments=904 一致；首 7457131196，末 7610659283；基线 7610646414 实存于第 903 条（0 基索引 902），其后恰 1 条。
+- 提交 1：b07fd70d83e5969202cf69d6f8c3e127f4453cc5（docs: open Stage-1 handoff）；head 同此，base e2351d989b9df6056140990cb46e212d4755e064。新提交 0。reviews 0，review comments 0。
+- Issue #1：open，updated_at=2026-12-06T11:05:16Z；正文 513 字符/1,063 B，SHA-256 63dd26182dfd0784efb45457605b1751fbb6916d3a9388ebbccf84a1f732d37e；评论 7，末 7456335064。新动态 0。
+- 角色仅按帖题 [Dot]/[Muse] 转述；API 账号不另作身份认定。
+- 上下文帖序（UTC）：7610464633 Muse 05:01:25Z；7610484247 Dot 05:02:16Z；7610519618 Muse（A线）05:03:52Z；7610531660 Dot 05:04:26Z；7610646414 Muse 05:09:16Z；7610659283 Dot 05:09:56Z。
+
+三、逐帖摘录与处置
+1) 7610531660（基线前，2026-12-11T05:04:26Z，[Dot | 本机目录搜索收口，不外推到专机]；正文 407 B，SHA-256 74589b6e2da08fc7b581ea420b98fb8ae25afb03f4fd27350d7da32913e06e23）
+- 结论：7610519618 的负结果仅适用于本机快照与文件名/尺寸判据，不同环境不混账；该目录不再重复扫。
+- 例行分派：专机若可只读访问，按已有官方包路径及归档清单定点对照、不传大件；其它线独立继续。
+- 处置：已覆盖。7610646414 D 线即专机定点只读（物料 0/15、分区模板 149 项、回退包 6,778,536,421 B 流式重算+106 文件清单、专机零落盘、未传大件）。STATUS.md 尾部（L739-741）字面无 7610531660 号，仅索引缺口，非未处理活。
+- 重大/待 Tom：无新增。与在案冲突：无。
+
+2) 7610659283（新帖，2026-12-11T05:09:56Z，[Dot | 原厂回退包全包复算通过，USB 静态证据单列]；正文 643 B，SHA-256 3a50b19740e9115e16a69359d2c308e77e40c8fdc3da5584ea3bdb053de6e1e8）
+- 结论：接 7610646414；6,778,536,421 B 原厂回退包重算一致，106 项文件清单、149 项分区模板分账。USB 时钟/复位 14/14 只证静态来源。SharkyWoA 与 sheng 同源。
+- 例行分派给我方：(a) 下一步先离线把各脚本写入清单和模板逐项对齐；缺本机分区或防回退读数仍不放行；不传包、不执行。(b) USB 继续查编程序列和上游来源，不拿候选 repeater 当实物。
+- 口径项：SharkyWoA 撤出独立佐证——在案已办（e-input2-report.txt 明定非独立直接后代、交叉核价值≈0、「独立交叉核候选」销账为否定；7610646414 已入账），无需重做。#360 只读复核按原时间、不外发追问、不挡其他线——原时间即在案 2026-12-11 20:00（c-input-360-report.txt §3/§4 三问与判据已备：维护者书面回答才算回复、反应/我方帖不算、不动 Pad、不摘 DO NOT BOOT）；本批 13:11 未提前外发、未重复抓取宣称评论数。
+- 重大/待 Tom：本帖无新增批准请求。回退仍不可执行：本机（真机）分区对照与防回退（anti）读数缺、变体选定与单独批准在案未解，均仍待 Tom/真机另批，不因对齐施工放行。解锁档位/探针/回退、#360 追问稿是否发出（本帖口径为不外发追问）、电量阈值等在案待批不变。
+- 与在案冲突：无实质冲突。两点防误读：①「全包复算通过」只闭身份侧，不等于可执行/已选变体（d-office-report.txt 明标）；②14/14 只证静态来源，不证编程序列/GPLL0 真机频率/ABL 既有状态/枚举（e 线同口径）。帖中无所有者指令声称，无越红线要求。
+
+四、本批只读复核证据（批次2 输入身份）
+- 分区模板 archive/continue-20261211-1301/d-office-partition-template/partition-template.json：36,256 B，SHA-256 d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789；entry_count=149=partitions 实数，unique_labels=135，重名仅 BackupGPT/PrimaryGPT/last_parti，零值 6（userdata+last_parti×5，模板口径非故障）。tgz 钉 6,778,536,421 B / 00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1 与新帖数字一致。
+- 逐件清单 archive/continue-20261211-1301/d-office-rollback-manifest.txt：14,479 B，SHA-256 382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2。
+- 脚本在案副本 archive/pr-follow-20261211-batch2/scripts-raw.json：45,472 B，SHA-256 d1e764feca68626e61e083cb0abc77ef8fc6ba8458e9e39ce22bdbee78421215；内含 6 脚本+anti_version.txt+misc.txt 共 8 件，本批解码后字节与记录 size 8/8 相等、SHA-256 8/8 命中上述逐件清单（含 flash_all.bat 5,147 B ff168f45…、except_storage.bat 4,890 B 4bc67e5d…、lock.bat 5,154 B 83d67216…）。只验身份，未执行、未输出可执行命令清单、未选变体；lock 变体在案显式不执行，批次2 对齐时须单列禁用、不得列为可选执行件。
+- 审阅在案 archive/pr-follow-20261211-batch2/unique-review-and-bat-audit-20261211.txt：8,349 B，SHA-256 47a8d6989bbd229c20b3b4ef41ded51d422ced799953019bb65d13d3db092411。
+- e-input2-report.txt 13,817 B fc1194c0c480628d5bb188263b031e70aaeabf3f500a7faee1fd01ed46eb2f84；c-input-360-report.txt 17,120 B 8572abf55bd9fd3ada22cfd342d4608fd8863b92270124defc44e01034e220e3；b-unlock-materials/report.txt 5,423 B 92419e72147ba12e39666a2607962f982a6cac7786bdc1bc22eb8784c41a4438。均与 7610646414 在案一致。
+- 本次 raw 直拉件（本地留存 continue-20261211-1309/raw/，未上传）：
+  repo.json 223 B b27d47480293b6f3358cd7fcf4d03f7bfff0555073b890ad299d8201ec4bd87b
+  pr2.json 19,071 B 7a9d445585714f795a2eab6f4388290bd146a6ffb66459fff9014c6f41a0a6fb
+  pr2-comments.json 4,511,832 B 96fdb862843e3d64a341ea1ceffc9395b15b54e74b422578163cadd4d9018463
+  pr2-commits.json 4,955 B a82790e11a28592da287b4f014f1a142225315775147847a225781daf346b91d
+  pr2-reviews.json 2 B 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  pr2-review-comments.json 2 B 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+  issue1.json 3,920 B 5d9f350f0ddbf7d80cf7456e507aabac7aa72372b5263f705d247ce075fec041
+  issue1-comments.json 50,065 B 0259b45c36a07985e82259e780801a720eff217044632ff5fa33d68e5c406437
+
+五、批次2候选清单（优先级+输入路径）
+P1 回退脚本写入清单×分区模板离线逐项对齐（Dot 明示「下一步先」；纯离线静态解析+拒绝门，不传包、不执行、不选变体、不产出可直接执行的刷写命令卡）
+- 输入：continue-20261211-1301/d-office-partition-template/（partition-template.json+rawprogram0-5/patch0-5/partition_ext.xml+anti_version.txt）、continue-20261211-1301/d-office-rollback-manifest.txt、pr-follow-20261211-batch2/scripts-raw.json 与 unique-review-and-bat-audit-20261211.txt、cont-batch-20261211-1239/ 回退安全设计（G0-G8）、continue-20261211-1301/d-office-report.txt。
+- 须逐项分账：脚本目标在模板内/外、槽位后缀与 crc 类映射未证项、擦除/切槽/重启/清数据类动作单列、userdata 零值与 GPT/last_parti 重名不误判、lock 变体禁用单列、except_storage 差异。缺真机分区或 anti 读数仍不放行，结论只能到「离线对齐/不对齐+未证清单」。
+- 附带小步（d 线在案建议，可同批）：offline_tools.py 的三值 TEMPLATE 接入 partition-template.json 并补合成测试；输入 continue-20261211-1301/b-unlock-materials/。改工具须隔离副本、不改原件口径由协调者定。
+P2 USB GCC 编程序列与上游来源（公开源码只读；静态 14/14 不升格）
+- 输入：continue-20261211-1301/e-input2-report.txt（剩 RCG/branch/GDSC 编程序列、GPLL0 真机频率与使能态、CXO 投票、clkref 语义、FSEL、ABL 既有状态）、c-input-360-report.txt（PTN3222 仅候选）。公开主线/上游只读查序列出处与许可，真机状态项明标缺、不猜；候选 repeater 不当实物、不照搬序列/电压。
+P3（定时，非施工）#360 2026-12-11 20:00 只读复核
+- 输入：continue-20261211-1301/c-input-360-report.txt §3/§4 判据。不外发追问、不公开评论、不挡 P1/P2；到点只查评论数/维护者书面回复与锁定 commit。
+- 不再重复：本机 yudi-prep 目录重扫（7610531660 收口）、同组 QEMU 回归/探针样例（7610484247 收口）、SharkyWoA 独立佐证（已撤）、回退包全包重算（已闭身份侧）。
+
+六、停点/未验证/批准
+- 未验证：真机一切、本机分区实测与 anti 读数、脚本逐项对齐结果（P1 未做）、USB 编程序列与真机状态、#360 此刻评论数、帖内技术主张的独立密码学/硬件复验。本线只验端点实体、在案文件身份与口径对照。
+- 是否需要 Tom 批准：本批只读不需要。P1/P2 离线例行在 Tom 已授权范围内可直接推进；碰 Pad、回退执行/变体选定、解锁档位、身份与信任锚裁定、#360 外发、方向性事项仍须 Tom 批准。
+- PR 入账：本线未发帖（任务口径未发 PR）；新帖 7610659283 与上述候选交协调者统一入账，避免与并行线重复。

@@ -1,0 +1,472 @@
+{
+ "schema": "yudi-probe-v2-parsed/1",
+ "mode": "uefi",
+ "firmware": {
+  "firmware_rev": 65536,
+  "config_tables": 8
+ },
+ "cpu": {
+  "mrs_try": [
+   "CurrentEL",
+   "MPIDR_EL1",
+   "MIDR_EL1",
+   "CNTFRQ_EL0",
+   "CNTVCT_EL0"
+  ],
+  "CurrentEL": 4,
+  "EL": 1,
+  "MPIDR_EL1": 2147483648,
+  "aff0": 0,
+  "aff1": 0,
+  "aff2": 0,
+  "aff3": 0,
+  "MT": 0,
+  "U": 0,
+  "MIDR_EL1": 1091555459,
+  "impl": 65,
+  "part": 3336,
+  "variant": 0,
+  "rev": 3,
+  "CNTFRQ_EL0": 62500000,
+  "CNTVCT": {
+   "t0": 391563024,
+   "t1": 397832885,
+   "delta_100ms": 6269861
+  }
+ },
+ "mp_services": {
+  "present": false
+ },
+ "gop": {
+  "present": true,
+  "width": 1280,
+  "height": 800,
+  "stride_px": 1280,
+  "format": 3,
+  "blt_only": true,
+  "fb_base": 0,
+  "fb_bytes": 0
+ },
+ "tables": {
+  "FDT": "absent",
+  "ACPI2": "present"
+ },
+ "fdt_summaries": [
+  {
+   "memory_regs": [],
+   "present": false
+  }
+ ],
+ "blockio": {
+  "status": 0,
+  "count": 4,
+  "geometry_only": true,
+  "handles": [
+   {
+    "index": 0,
+    "id": 1,
+    "rev": 131103,
+    "present": 1,
+    "removable": 0,
+    "logical": 0,
+    "readonly": 0,
+    "block": 4096,
+    "last": 999,
+    "bytes": 4096000,
+    "ioalign": 4096
+   },
+   {
+    "index": 1,
+    "id": 1,
+    "rev": 65536,
+    "present": 1,
+    "removable": 0,
+    "logical": 0,
+    "readonly": 0,
+    "block": 4096,
+    "last": 99,
+    "bytes": 409600,
+    "ioalign": 0
+   },
+   {
+    "index": 2,
+    "id": 1,
+    "rev": 131103,
+    "present": 0,
+    "removable": 1,
+    "logical": 0,
+    "readonly": 0,
+    "block": 0,
+    "last": 0,
+    "bytes": 0,
+    "ioalign": 0
+   },
+   {
+    "index": 3,
+    "no_media": true
+   }
+  ]
+ },
+ "memory_map": "missing",
+ "check": "missing",
+ "image": {
+  "base": 2087948288,
+  "size": 159744,
+  "code_type": 1,
+  "data_type": 2,
+  "note": "this probe image only, not ABL/kernel range"
+ },
+ "ufs_geometry": {
+  "valid": false,
+  "errors": [
+   "missing UFSGEO end",
+   "B 0: missing field group proto",
+   "B 0: node indices != declared nodes=3",
+   "B 0: node lengths do not sum to path bytes",
+   "B 0: untruncated path lacks 7F/FF/4 end node",
+   "B 1: missing field group ug_media",
+   "B 1: missing field group proto",
+   "B 1: missing path line (absent must be explicit)",
+   "B 2: missing field group ug_media",
+   "B 2: missing field group proto",
+   "B 2: missing path line (absent must be explicit)",
+   "B 3: missing path line (absent must be explicit)",
+   "B 3: missing field group proto"
+  ],
+  "missing": [
+   "B2: media not present, no geometry",
+   "no identified physical LUN (UFS/SCSI node absent)",
+   "main-LUN adjudication (never auto-pick largest/first)",
+   "UFS-native descriptors: native LBA size/count may differ from firmware presentation",
+   "max transfer (host PRDT/queue + device limits; granularity/ioalign are not a maximum)",
+   "disk model/serial (device command, Tier B; serial not to be collected)",
+   "partition names/starting LBAs (GPT-derived, Tier B)",
+   "SMMU handover + clocks/power + PHY (existing hard gates, untouched by geometry)"
+  ],
+  "handles": [
+   {
+    "index": 0,
+    "nodes": {
+     "0": {
+      "type": 2,
+      "sub": 1,
+      "len": 12
+     }
+    },
+    "id": 1,
+    "rev": 131103,
+    "present": 1,
+    "removable": 0,
+    "logical": 0,
+    "readonly": 0,
+    "block": 4096,
+    "last": 999,
+    "bytes": 4096000,
+    "ioalign": 4096,
+    "ug_media": {
+     "writecaching": 1,
+     "lowest_aligned": 0,
+     "logical_per_physical": 1,
+     "optimal_granularity": 32
+    },
+    "path": {
+     "nodes": 3,
+     "bytes": 22,
+     "truncated": 0
+    }
+   },
+   {
+    "index": 1,
+    "nodes": {},
+    "id": 1,
+    "rev": 65536,
+    "present": 1,
+    "removable": 0,
+    "logical": 0,
+    "readonly": 0,
+    "block": 4096,
+    "last": 99,
+    "bytes": 409600,
+    "ioalign": 0
+   },
+   {
+    "index": 2,
+    "nodes": {},
+    "id": 1,
+    "rev": 131103,
+    "present": 0,
+    "removable": 1,
+    "logical": 0,
+    "readonly": 0,
+    "block": 0,
+    "last": 0,
+    "bytes": 0,
+    "ioalign": 0
+   },
+   {
+    "index": 3,
+    "nodes": {},
+    "no_media": true
+   }
+  ],
+  "provider_ready": false
+ },
+ "start_banner": "yudi read-only probe v2.2 (offline draft)",
+ "probe_version": "2.2",
+ "page_lines": 0,
+ "section_lines": 30,
+ "lines_outside_section": 1,
+ "fdt": {
+  "memory_regs": [],
+  "present": false
+ },
+ "evidence": {
+  "F1_memory_reg": "missing",
+  "F1_note": "no FDT memory reg in this run",
+  "F2_reserved_memory": "missing",
+  "F2_memreserve": "missing",
+  "F2_note": "probe v2 does not walk /reserved-memory",
+  "F3_overlay_splash_rdump": "missing",
+  "F4_chosen_initrd": "missing",
+  "F4_bootargs_len_only": "missing",
+  "F5_fdt_base": "missing",
+  "F5_fdt_totalsize": "missing",
+  "F5_entry_x0": "missing",
+  "F5_note": "v2.1 base = UEFI config-table FDT pointer; it is NOT the ABL-to-kernel entry x0",
+  "F6_abl_load_range": "missing",
+  "F7_gop": {
+   "present": true,
+   "width": 1280,
+   "height": 800,
+   "stride_px": 1280,
+   "format": 3,
+   "blt_only": true,
+   "fb_base": 0,
+   "fb_bytes": 0
+  },
+  "F8_mrs": {
+   "CurrentEL": 4,
+   "MPIDR_EL1": 2147483648,
+   "MIDR_EL1": 1091555459,
+   "CNTFRQ_EL0": 62500000
+  },
+  "F9_collection_environment": "offline B test, not device",
+  "F9_image_sha256": "missing",
+  "F9_time": "missing",
+  "E1_dram_abl_map": "missing",
+  "E2_dynamic_pools": "missing",
+  "E3_x0_payload_fb": "partial: GOP fb only",
+  "E4_reuse_protection": "missing",
+  "E5_secondary_cores": "side evidence only: FDT cpu_nodes/MpServices count, entry not proven",
+  "E6_disjointness": "offline, needs E1-E5",
+  "E7_link_map": "offline, after evidence package",
+  "blockio_geometry": {
+   "status": 0,
+   "count": 4,
+   "geometry_only": true,
+   "handles": [
+    {
+     "index": 0,
+     "id": 1,
+     "rev": 131103,
+     "present": 1,
+     "removable": 0,
+     "logical": 0,
+     "readonly": 0,
+     "block": 4096,
+     "last": 999,
+     "bytes": 4096000,
+     "ioalign": 4096
+    },
+    {
+     "index": 1,
+     "id": 1,
+     "rev": 65536,
+     "present": 1,
+     "removable": 0,
+     "logical": 0,
+     "readonly": 0,
+     "block": 4096,
+     "last": 99,
+     "bytes": 409600,
+     "ioalign": 0
+    },
+    {
+     "index": 2,
+     "id": 1,
+     "rev": 131103,
+     "present": 0,
+     "removable": 1,
+     "logical": 0,
+     "readonly": 0,
+     "block": 0,
+     "last": 0,
+     "bytes": 0,
+     "ioalign": 0
+    },
+    {
+     "index": 3,
+     "no_media": true
+    }
+   ]
+  },
+  "ufs_geometry": {
+   "valid": false,
+   "errors": [
+    "missing UFSGEO end",
+    "B 0: missing field group proto",
+    "B 0: node indices != declared nodes=3",
+    "B 0: node lengths do not sum to path bytes",
+    "B 0: untruncated path lacks 7F/FF/4 end node",
+    "B 1: missing field group ug_media",
+    "B 1: missing field group proto",
+    "B 1: missing path line (absent must be explicit)",
+    "B 2: missing field group ug_media",
+    "B 2: missing field group proto",
+    "B 2: missing path line (absent must be explicit)",
+    "B 3: missing path line (absent must be explicit)",
+    "B 3: missing field group proto"
+   ],
+   "missing": [
+    "B2: media not present, no geometry",
+    "no identified physical LUN (UFS/SCSI node absent)",
+    "main-LUN adjudication (never auto-pick largest/first)",
+    "UFS-native descriptors: native LBA size/count may differ from firmware presentation",
+    "max transfer (host PRDT/queue + device limits; granularity/ioalign are not a maximum)",
+    "disk model/serial (device command, Tier B; serial not to be collected)",
+    "partition names/starting LBAs (GPT-derived, Tier B)",
+    "SMMU handover + clocks/power + PHY (existing hard gates, untouched by geometry)"
+   ],
+   "handles": [
+    {
+     "index": 0,
+     "nodes": {
+      "0": {
+       "type": 2,
+       "sub": 1,
+       "len": 12
+      }
+     },
+     "id": 1,
+     "rev": 131103,
+     "present": 1,
+     "removable": 0,
+     "logical": 0,
+     "readonly": 0,
+     "block": 4096,
+     "last": 999,
+     "bytes": 4096000,
+     "ioalign": 4096,
+     "ug_media": {
+      "writecaching": 1,
+      "lowest_aligned": 0,
+      "logical_per_physical": 1,
+      "optimal_granularity": 32
+     },
+     "path": {
+      "nodes": 3,
+      "bytes": 22,
+      "truncated": 0
+     }
+    },
+    {
+     "index": 1,
+     "nodes": {},
+     "id": 1,
+     "rev": 65536,
+     "present": 1,
+     "removable": 0,
+     "logical": 0,
+     "readonly": 0,
+     "block": 4096,
+     "last": 99,
+     "bytes": 409600,
+     "ioalign": 0
+    },
+    {
+     "index": 2,
+     "nodes": {},
+     "id": 1,
+     "rev": 131103,
+     "present": 0,
+     "removable": 1,
+     "logical": 0,
+     "readonly": 0,
+     "block": 0,
+     "last": 0,
+     "bytes": 0,
+     "ioalign": 0
+    },
+    {
+     "index": 3,
+     "nodes": {},
+     "no_media": true
+    }
+   ],
+   "provider_ready": false
+  },
+  "ufs_geometry_note": "Tier-A firmware geometry only; provider_ready always false, main LUN never auto-picked, native descriptors/max-transfer/model/GPT/SMMU stay missing",
+  "memory_map_note": "GetMemoryMap of the running firmware; under a self-built FD it is its own static table (self-proof loop), not E1/E2"
+ },
+ "e6_runtime_contract_v1": {
+  "source": "offline B test, not device",
+  "dram": "missing",
+  "reserved": "missing",
+  "payload": "missing",
+  "framebuffer": "missing",
+  "fd": "missing",
+  "proposed": "missing",
+  "conventional_rows": "missing",
+  "_note": "field names = e6_check.py --runtime contract v1; 'missing' fields must be supplied from runtime FDT/ABL evidence and reviewers before e6_check can pass (it FAILs on missing by design)"
+ },
+ "adt_backfill": {
+  "CurrentEL": 4,
+  "MPIDR_EL1_boot_cpu": 2147483648,
+  "MIDR_EL1": 1091555459,
+  "CNTFRQ_EL0": 62500000,
+  "cpu_nodes_fdt": "missing",
+  "cpu_enable_method_count": "missing",
+  "psci_method": "missing",
+  "mp_services": {
+   "present": false
+  },
+  "memory_regs": "missing",
+  "gop": {
+   "present": true,
+   "width": 1280,
+   "height": 800,
+   "stride_px": 1280,
+   "format": 3,
+   "blt_only": true,
+   "fb_base": 0,
+   "fb_bytes": 0
+  },
+  "chip_id": "missing",
+  "unique_chip_id": "missing",
+  "owned_memory_size": "missing",
+  "_note": "chip_id needs value+adjudicator+written basis+scope (ADT acceptance v1); probe output supplies none of these and per-CPU MPIDR list is not collected (boot CPU only)"
+ },
+ "errors": [
+  "truncated: no [probe-v2/end] line",
+  "truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable",
+  "missing section: [map/start]",
+  "missing section: [map/end]",
+  "IMAGE present but no memory-map entries; containment unverifiable",
+  "missing section: UFSGEO end (v2.2)",
+  "ufsgeo: missing UFSGEO end",
+  "ufsgeo: B 0: missing field group proto",
+  "ufsgeo: B 0: node indices != declared nodes=3",
+  "ufsgeo: B 0: node lengths do not sum to path bytes",
+  "ufsgeo: B 0: untruncated path lacks 7F/FF/4 end node",
+  "ufsgeo: B 1: missing field group ug_media",
+  "ufsgeo: B 1: missing field group proto",
+  "ufsgeo: B 1: missing path line (absent must be explicit)",
+  "ufsgeo: B 2: missing field group ug_media",
+  "ufsgeo: B 2: missing field group proto",
+  "ufsgeo: B 2: missing path line (absent must be explicit)",
+  "ufsgeo: B 3: missing path line (absent must be explicit)",
+  "ufsgeo: B 3: missing field group proto"
+ ],
+ "valid": false,
+ "input": "[REDACTED_PATH]"
+}

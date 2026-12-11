@@ -1,0 +1,218 @@
+yudi 持续推进批次1-C：真输入公开来源核查 + 2026-12-11 20:00 #360复核准备
+日期：2026-12-11 13:01 CST 起。口径：不碰Pad、不反编译原厂闭源件、只用公开来源
+（小米开源内核/GitHub公开仓/Linux主线及公开邮件列表）与本机在案报告原文、不猜
+电压/参数、不公开评论#360、不做验根绕过、不改STATUS、不发帖。触控NT36532本轮跳过。
+DO NOT BOOT、可刷0/1不变。
+
+结论先行
+1. 公开再扫无新格被直接填死：803=WN8030仍未证、L13C工作电压仍缺、SM8475真机
+   host枚举先例仍0。新增价值两件：(a)发现第二个公开WN8030实现入口SharkyWoA
+   （sheng/SM8550，本轮只见仓清单、未审源码），可作codec独立交叉核候选；
+   (b)本机已存主线gcc-sm8450.c副本里USB GCC偏移其实齐全，U1六前置之②可由
+   「全待落」收窄为「偏移有公开源、待U2原厂基树对账+GPLl0/SM8475增量核对」，
+   不是已施工、不是真机实测。
+2. NXP repeater公开候选PTN3222有主线驱动与数据手册，但yudi在案只有
+   nxp,eusb2-repeater@4f，料号未证等于PTN3222，不得照搬序列/电压。
+3. #360页面本轮只读抓取（2026-12-11 05:02 UTC抓取）只见原帖正文、无回复文本；
+   抓取文本不含评论计数，不能据此断言此刻0回复——20:00须按§3判据查评论数。
+
+== 1. 真输入公开来源再扫 ==
+
+1.1 Nanosic/WN8030
+[A] UniXNU-sheng（在案已审，非本轮新发现）
+  来源：https://github.com/UniXNU/UniXNU-sheng @2f02cb9bd32308b359232ce9e5963616b5e906d6
+  （keyboard-main-20261211/b-report.txt钉版；BSD-2-Clause-Patent；sheng SM8550）
+  能补：WN8030候选codec字节级（帧无校验和、0x05/0x06/0x19报告、vendor吸附/
+  加速度/认证帧、控制命令、固件头 NANO IC、ROM id候选0xc8、GENI FIFO模型），
+  已入driver-v2骨架。
+  不能补：803=WN8030、yudi ROM id/原始帧、yudi触控板尺寸、认证是否必需、
+  L13C工作电压、总线速率。他机GPIO/轨/尺寸一概不借。
+[B] UniXNU公开设备页（本轮搜索命中，佐证A的状态口径）
+  来源：https://unixnu.com/devices/sheng-murderd1
+  钉：页面记Source record porting.toml 00ba90984e831e4c6ce30ec3d8a56e6434e9f1af；
+  搜索抓取2026-12-11，页标Last Updated 1 day ago。
+  能补：仅确认sheng键盘device-verified、WN8030/I2C 0x4c的公开表述与A一致。
+  不能补：yudi任何一格；页内sheng电压/GPIO不复述为yudi值。
+[C] SharkyWoA-sheng（本轮新入口，未审源码）
+  来源：https://github.com/SharkyWoA/SharkyWoA-sheng
+  钉：搜索结果记2026-12-10T12:09:51Z、AGPL-3.0、C；README清单列子模块
+  SharkyWoA/NanosicKeyboard＝「Nanosic WN8030 POGO keyboard, touchpad,
+  backlight...」（sheng SM8550 Windows线）。
+  能补：暂只补「第二个公开实现入口存在」这一格（是否独立实现未证）——若后续获准只读审读，可与A的
+  帧/命令/ROM流程逐项交叉核，分歧处即真机探针必采项。注意AGPL-3.0许可
+  口径须先裁定，只审读对照、不默认搬码。
+  不能补：本轮未打开子仓源码，不声称其协议细节；更不能证803=WN8030。
+[D] nanosic,803 / nanosic_driver 公开搜索
+  本轮精确词搜索无相关命中（返回全为无关Nano项目）。小米开源内核侧搜索只见
+  SM8475通用树入口（如 https://deepwiki.com/lowtension/android_kernel_xiaomi_sm8475 ，
+  第三方索引、非小米官方仓原文），未见yudi nanosic源码。
+  能补：无。不能补：803驱动源码——在案仍只有原厂ko存在性（未反编译，红线）。
+  边界：搜索引擎无命中不等于公开仓绝对不存在；GitHub代码搜索全量核未做，记未证。
+
+1.2 SM8475 L13C/GENI公开DTS证据
+[E] 本机主线副本（keyboard-se13-20261211/ref/，2026-12-11 02:48落盘）
+  钉（内容哈希钉版；原报告未记上游commit/URL，此为来源链缺口，不猜URL）：
+  sm8450.dtsi.txt 159,845 B SHA-256 e6ca3cecfb55fbc680f1dd1eb4d005bdf0310997dd167ddc69c35eb21c620c9d
+  gcc-sm8450.c.txt 94,013 B SHA-256 cba7d04d1576dd72a5c7c917e17ef8d9846f45679935cbb8572a8e8e03e3714c
+  i2c-qcom-geni.c.txt 78c1b5f6… / qcom-geni-se.c.txt f8f7fc2a…（全哈希见该目录实算）
+  本轮直读复核：i2c13 i2c@a94000 qcom,geni-i2c、reg 0xa94000/0x4000、
+  GCC_QUPV3_WRAP1_S5_CLK、GIC_SPI 358、interconnects qup-core/config/memory、
+  dmas gpi_dma1——与原厂SE13账（b-report§2）逐项同形。gcc-sm8450.c同表含
+  qcom,sm8475-gcc，SM8475 probe增量只覆盖PLL0/4/9、SDCC2、UFS、PLL2/3。
+  能补：SE13=wrapper1 S5交叉实证（已在案）、GENI时序表、ICC路径名。
+  不能补：L13C工作电压（主线SoC dtsi不给yudi板级轨工作值；原厂DTB只给
+  2.700-3.544V范围+init 2.7V，工作值没给）、总线速率、ABL是否已装SE固件/
+  设DFS、pinctrl实设状态。电压不猜、不用init值冒充工作值。
+[F] 主线SM8475活跃度旁证
+  来源：https://lore.kernel.org/linux-phy/alJ1EGIa8WM-iRRN@baldur/T/
+  钉：2026-06-23 [PATCH 0/8] SM8450 QoL，base-commit 948efecf22e49aa4bf55bb73ec79a0ddcfd38571；
+  作者自述在mainline一块SM8475设备，补丁只涉dispcc/保留区/GPU/PCM/SMMU/QMP。
+  能补：SM8475主线仍在补的背景；QMP v4校准/预加重两补丁为USB3线（首版已砍）参考。
+  不能补：键盘/L13C/GENI/USB host任一格；未合入状态本轮未核。
+
+1.3 dwc3 SM8475 host公开先例
+[G] 主线SM8450 DTSI USB节点（同[E]副本，本轮直读L2624-2690/5440-5520）
+  usb_1 usb@a600000 qcom,sm8450-dwc3+qcom,snps-dwc3、reg 0xa600000/0xfc100、
+  clocks cfg_noc/core/iface/sleep/mock_utmi/xo、assigned mock_utmi 19.2MHz+
+  master 200MHz、SPI133/130/131+PDC14/15/17、USB30_PRIM_GDSC、
+  GCC_USB30_PRIM_BCR、interconnects usb-ddr/apps-usb、iommus=<&apps_smmu 0x0 0x0>、
+  quirks dis_u2_susphy/dis_u3_susphy/dis_enblslpm/dis-u1/dis-u2-entry、
+  hsphy@88e3000 qcom,sm8450-usb-hs-phy、qmpphy@88e8000。
+  能补：U1账的SoC级同形确认（基址/中断/时钟名/目标频率/quirks交集），
+  且主线SID cell同为0——印证U1「SID语义非stream ID、不可借0x40」。
+  不能补：真SID、VBUS、yudi板级repeater/retimer/fsa4480走向、host枚举实证
+  （节点disabled，板级使能不在此件）。
+[H] 主线gcc-sm8450.c USB偏移（同[E]，本轮直读；U1②收窄依据）
+  GDSC 0x49004（与U1[参考]0x49004一致）、USB30_PRIM_BCR 0x49000、
+  QUSB2PHY_PRIM_BCR 0x22000、USB3_PHY_PRIM_BCR 0x60000/DP 0x60008、
+  master RCG cmd 0x49028（频表66.7/133.3/200/240MHz，GPLL0）、
+  mock_utmi RCG 0x49040+postdiv 0x49058、phy_aux 0x4906c、
+  branch master 0x49018/sleep 0x49020/mock_utmi 0x49024、clkref_en 0x9c010。
+  能补：cape GCC偏移/RCG编码的公开源候选表（SM8475同表、增量未覆盖USB）。
+  不能补：TCSR参考钟使能语义、GPLL0在SM8475增量下的实际频率对账、
+  ABL既有上电状态、真机任一读数。施工前须U2原厂基树逐项对账，不平移推测。
+[I] SM8450板级USB先例（邮件列表）
+  来源：https://www.spinics.net/lists/arm-kernel/msg1063065.html （v6.4 qcom pull，
+  2023-04；SM8450 HDK PMIC GLINK使能+role switch、dwc3 port子节点、QMP combo）
+  来源：https://www.spinics.net/lists/linux-arm-msm/msg247532.html （v6.18 qcom DT pull；
+  SM8450 QRD描述PMIC GLINK以加USB Type-C+battery、DWC3扁平化）
+  能补：SM8450 HDK/QRD上pmic-glink+role-switch是主线正路，佐证U1「VBUS/角色
+  靠ADSP charger PD+glink客户端」的结构判断。
+  不能补：SM8475/yudi host枚举实测、yudi VBUS自供与否、macOS XHCI ABI。
+  本轮搜索未见SM8475设备host枚举公开实测报告（记未见，不等于不存在）。
+[J] UTMI顶PIPE钟先例
+  来源：https://lore.kernel.org/lkml/[REDACTED]/T/
+  钉：2026-11-03 [PATCH v2 0/3]，Kaanapali实测DP-only时dwc3切UTMI钟保USB2；
+  提及qcom,select-utmi-as-pipe-clk静态属性。后续v4 2026-11-19。
+  能补：U1c规格件的「HS单路UTMI钟」公开编程模型参考。
+  不能补：SM8475实测、冷启直入host、AppleUSBXHCI行为；补丁合入状态未核。
+[K] NXP repeater候选PTN3222
+  来源：https://www.nxp.com/docs/en/data-sheet/PTN3222HUK.pdf （Rev.2.0 2026-05-06；
+  host/device/dual repeater、I2C、四地址可选、VDD3V3+VDD1V8）
+  主线驱动存在性：phy-nxp-ptn3222（2024-10-17合入记录见
+  https://git.ti.com/cgit/ti-linux-kernel/ti-linux-kernel/log/drivers/phy/Makefile?showmsg=1 ；
+  提交说明称复位态自动协商角色/速率、无需额外编程——该说法属PTN3222，不移 yudi）
+  能补：仅候选登记。yudi[参考]nxp,eusb2-repeater@4f带qcom,param-override-seq
+  与-seq-host两组序列，与「无需编程」表述有张力，更须先证料号。
+  不能补：料号、序列、轨电压、fsa4480是否在路上。证料号路径：U2原厂基树
+  compatible全串/参数序对照，或真机另批只读，红线内不反编译。
+
+六前置更新（承u1-report §3，只收窄不销账）：①NXP repeater——候选PTN3222登记，
+料号未证，仍缺；②cape GCC——偏移公开表齐[H]，待U2对账+TCSR/GPLL0，半缺；
+③轨/RPMh——无新据，仍缺；④SMMU真SID——主线同为0[G]，仍缺；⑤VBUS——
+glink正路旁证[I]，yudi答案仍缺；⑥macOS XHCI ABI——无新据，仍缺。
+
+== 2. #360 现状证据清单 ==
+- 原帖：https://github.com/UniXNU/UniXNU/issues/360 ，2026-12-09T00:08:54Z发布；
+  标题 ADT chip_id for a new board...；三问＝(1)板级[payload.adt] chip_id覆盖
+  是通用规则还是sheng专用 (2)纯QEMU候选阶段支持什么.adt输入 (3)能否不采真机/
+  无unique_chip_id种子。本轮只读抓取只见正文、无回复文本、评论计数未在抓取内。
+- 本机问稿：maintainer-question-draft.md（英文正式版与原帖同文；自查清单在案）。
+  任务单给定：补问稿只留PR草稿未公开发出——本轮未发、未评论。
+- STATUS在案：L57「UniXNU #360 等维护者回复」；L104「#360 仍 0 回复；帖内留了
+  追问稿（只留稿不代发，发不发待所有者定）」（2026-12-09 12:02段）；L219
+  20:00复核三问原文（见§3）；ADT验收v1（帖7539881101）chip_id四件/种子治理。
+- ADT契约：three-lines-20261210/adt-a-bc-contracts.txt——A 2/2静态已锁、B
+  unique-chip-id硬缺、C chip_id硬缺；「#360只是旁证，不是唯一开工门，但无等价
+  一手依据也不能放行」。
+- 生成器源码结论（pr-7572663510.txt L82/133-136）：required缺值在ADT生成阶段
+  报错；非required不写两项，不证明yudi配置允许/加载/授权通过；不因到点填值。
+
+== 3. 20:00三问逐项（STATUS L219原文） ==
+「第 04 步到底读什么；启动链是否硬性要求苹果设备授权；除包脚本 anti 比对之外
+还有哪些回退条件未证——均未验证，待复核时定。」注意：此三问与#360原帖三问
+（chip_id规则/ADT输入/种子）是两组，复核时分开记，不互相折抵。
+
+问1 第04步到底读什么
+ 已知：辅助UUID检查（私仓0897b1d7 tools/step04-uuid-readback.py L15-54）读传入
+  Data UUID+两件ARM64 Mach-O（原生/fileset），每件恰一独立UUID文本；不读OS/
+  SystemOS DMG、不挂APFS、不取文件树（pr-7572663510 L62-63/133-134）。
+  草案v2（step04-formal-entry-v2.py 8,808 B 2faec3ca…，合成10/10）另读合并
+  .config/defconfig按锁定链解析、UUID冲突单列；不计正式通过。
+  上游userdata.py读展开逻辑盘每窗SHA-256；root_policies.py另核策略头/镜像
+  摘要/卷UUID/owner key——三类卷消费已分账（同帖L135-136）。
+ 未知：完整正式04入口/调用链（04.sh源码/调用/日志）、同次可信双件0/2、真实
+  合并.config、缓存选路/吞错/退出码、正式两次组装。正式04仍0/1。
+ 复核查：私仓04入口提交/哈希（本机/专机在案路径）、PR #2最新04回执；
+  判据＝入口源码逐行列读入件+同次双件哈希+退出0才计正式，合成不算。
+
+问2 启动链是否硬性要求苹果设备授权
+ 已知：三项分账（pr-7572663510 L63-64/136）：(a)Apple原始对象独立根链0/2
+  (b)yudi设备个性化认证未建立、参考票据不替代 (c)项目候选放行另审。
+  所查payload.py L148-181、bootimg.py L68-105未声明个性化票据；DarwinBoot.c
+  L1073-1094结构/占位匹配、全文票据关键词无命中；XNU series 67/67四票据词
+  0文件、相关授权标记6文件。X线在案：macOS profile无Apple seal，上游以项目
+  owner-signed root policies逐块验（非Apple ARV通过）；auth-blob仅iPadOS先例。
+ 未知：闭源Kext 0/2分支、六份相关补丁全链定性、目标有效配置+真实验根输入
+  下Apple安全组件是否要求不可得授权。无证据支持「无硬阻塞」，也无实证硬依赖。
+ 复核查：#360回复是否触及种子/授权；锁定core f383c9fa docs/concepts/boot-chain.md
+  与profile原文复读；判据＝逐层（payload/UEFI/DarwinBoot/XNU/闭源）各给源码行
+  或明标未知，文档未提不判无依赖。红线：不做验根绕过、不借身份。
+
+问3 除包脚本anti比对之外还有哪些回退条件未证
+ 已知（unlock-prereq-20261211.txt）：包端anti=1；脚本getvar anti为空默认0自动
+  放行（缺陷，须人工核明确数字<=1）；product门^yudi；flash_all脚本级无persist/
+  GPT/modemst；lock脚本含oem lock禁用；回退包离线闭合（108成员/entry40/6 LUN
+  CRC）；四前置0/4。后补在案（STATUS L721-728）：.bat三脚本审计、anti空默认0/
+  PATH/无哈希/分区未对照→不可执行未选定；回退自写设计G0-G8 dry-run硬拒。
+ 未证清单：本机anti实际值、硬件熔丝/全部防回滚索引（脚本单项比较不证）、
+  本机product/槽位/分区尺寸/UFS容量、包内型号直证（只有codename）、精确tgz
+  URL、ABL/fastboot固件侧隐含行为、EDL/rawprogram是否含persist（不用但未核完）、
+  persist内容与备份、回退实际可刷性、所有者分档批准。
+ 复核查：只查在案报告与批准状态，不接机；判据＝逐项标已证/未证/需真机另批，
+  anti<=1（若将来读到）只满足单项比较，不单凭它确认可回退。
+
+== 4. 20:00要查的URL与判据 ==
+1. https://github.com/UniXNU/UniXNU/issues/360 ——查评论数/维护者回复/关闭状态/
+   标签变化。判据：维护者（非我方）书面回答才算回复；反应表情/我方帖不算。
+   抓取文本无计数时用GitHub页面/API只读核评论数，不评论、不点反应。
+2. 原帖引用三链复读（profile.toml L90-91、sheng board.toml L260-262、
+   docs/devices/sheng.md L94，URL在maintainer-question-draft.md原文内）——
+   判据：锁定commit未变则引用仍有效；上游若已改文档，记新commit再比。
+3. PR #2与Issue #1最新帖（04入口/授权/回退新回执）——判据：只认实体证据
+   （哈希/日志/源码行），转述不算。
+4. 本机在案：STATUS L219、adt-a-bc-contracts.txt、unlock-prereq报告、
+   cont-batch回退设计——判据：三问逐项更新已知/未知，无新据保持未验证。
+20:00是收证点：不动Pad、不摘DO NOT BOOT、不因到点填身份值。
+
+== 5. 若仍无回复的选项（只列不拍板） ==
+A. 继续等：ADT B/C留空，固件/输入/离线线照常推进（STATUS现行口径）。
+B. 所有者批准后发已备追问稿/礼貌顶帖（发不发待所有者定，在案）。
+C. 找等价一手依据：上游文档/源码/其他板公开记录逐项对B/C契约，交Dot裁定
+   是否够「可追溯书面依据」（先例/别机值不能单独当依据，验收v1）。
+D. 缩小问题再问：只问纯QEMU阶段ADT输入一问，降低维护者回复成本（须批准）。
+E. 正式ADT继续阻塞登记、实验线与正式线分账不变，复核点顺延并定下个收证点。
+各选项代价/风险待父代理与所有者裁定，本报告不选。
+
+未验证汇总：803=WN8030、L13C工作电压、总线速率、ROM id/帧、PTN3222料号、
+真SID/VBUS/XHCI ABI、SM8475 host枚举、#360此刻评论数、正式04、授权全链、
+回退可刷性。运行实证：本轮0（只读搜索/抓取/文本直读）。
+实际动作：读STATUS相关段/b-report/se13-report/u1-report/maintainer草稿/
+adt契约/step04语义/unlock-prereq/pr-7572663510相关段；公开搜索10组；只读抓取
+#360一页；直读ref副本USB/GENI/GCC段并实算哈希。未运行仓内代码、未下载源码、
+未碰Pad/专机、未发帖/评论、未改STATUS。
+
+== 6. 字节数与哈希 ==
+正文（本节之前全部内容）：16,864 B
+正文 SHA-256：05ca883e9ec963252a2ad7661bbba9b94ced79bb373e2e47b10fe11b67db615a
+含本节的最终文件字节数与 SHA-256 以回报为准（自引用哈希不可内嵌）。

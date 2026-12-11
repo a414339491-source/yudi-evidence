@@ -1,0 +1,89 @@
+yudi 持续施工A线 offline_tools新版送专机验收+物料总对账（2026-12-11 13:26-13:28 CST，Asia/Shanghai）
+正式账不变：四前置0/4、可刷0/1、DO NOT BOOT。未碰/未接/未查Pad或任何设备，未运行
+adb/fastboot（连version都未跑）、回退/刷机/临时启动/验根绕过，未构建镜像，未猜真机参数，
+未发PR、未改STATUS。只送2个小文本件+专机合成/离线测试。
+
+批1 定位、送达、验收
+新版实体（1309 D线报告明标“本目录 offline_tools.py，原件未改”“本新版未送专机”）：
+源 archive/continue-20261211-1309/d-rollback-align/offline_tools.py
+  7,753 B SHA-256 158e4012e7e793a9140167837b4d9dcdc169ae7c996d098e3f870eb8df20085d
+配套合成测试同目录 test_offline_tools.py（import同目录offline_tools，故两件同送同目录）
+  3,353 B SHA-256 d675cd4d81eca73001b2a5b5378c7b88d8364c8754fddc87427fa13325d8a7fc
+新版增量：getvar-diff --template partition-template.json（模板条目/entry_count/unique_labels
+校验、坏模板STOP rc=6；逐分区LUN、SAME/DIFFERENT只记录、0值与重名NOT_COMPARED、
+模板外/缺席全名单只记录）；脱敏/manifest/hash-check/无--template旧三值回退不变。
+送前实核：工具本体零设备/网络/子进程调用（grep仅命中文件头“No device, network,
+subprocess”一句）；敏感grep仅测试合成夹具 serialno: [REDACTED]（断言被脱敏丢弃），
+无真实序列号/密钥/身份；测试子进程只调sys.executable跑本工具。本机复跑测试rc=0 PASS。
+
+落点定版理由：[REDACTED_PATH]
+（版本化子目录，不覆盖根目录旧版 offline_tools.py 4,655 B 3a84df6a…与旧测试1,899 B
+2cb08494…；旧17件身份完整保留。新版已送达验收≠已裁定替换在用路径，选用见批2缺口①。）
+通道/负载实据：13:26:45 OFFICE-PC空闲5,628/15,762 MB，重活进程（claude/node/python/
+pytest/codex/java/postgres）0，轻传输不撞ERP。首试超长EncodedCommand被SSH拒
+（exec request failed）、次试stdin Broken pipe rc=255；13:27:51先只读查实体确认目标
+目录不存在、旧17件哈希全等，才改“已存在即中止建目录(13:27:58)+scp两件 rc=0”，无覆盖。
+
+专机验收（13:28:15-13:28:16，[REDACTED_PATH] Files\Python312\python.exe=Python 3.12.10，
+全文见同目录 a-office-test-output.txt）：
+- py_compile两件 rc=0；test_offline_tools.py rc=0，PASS template-json(full/zero/
+  duplicate/extra/missing/bad rc6) legacy redact manifest hash-check，敏感合成行丢弃1。
+- 真模板冒烟（专机在位 partition-template.json 36,256 B d6b431ed…+临时合成getvar，
+  非真机读数）rc=0：entries=149 unique_labels=135 (NOT the unit; record only)；
+  persist 67,108,864 LUN0 SAME；userdata模板0 NOT_COMPARED；PrimaryGPT重名6条
+  LUNs[0,1,2,3,4,5] NOT_COMPARED；缺席132/135只记录、模板外0。坏模板{} STOP rc=6。
+- 临时合成目录与__pycache__已清；收尾空闲5,506 MB。逐件双端哈希：新版两件专机重算
+  与本机上列字节+SHA-256逐字一致（2/2 MATCH）。
+
+批2 专机侧物料总对账（13:28:16 Get-FileHash全目录重算）
+19件=旧17件216,060 B + 新版2件11,106 B，合计227,166 B，1个子目录
+offline-tools-v2-20261211；旧17件与1309 manifest机械比对17/17字节+哈希逐字一致，
+多出恰新版2件、零其他增删。逐件（相对 unlock-day-controlled）：
+FILE|01-probe-p1-p10-reconciliation-and-template.txt|4690|0a6257a8f5cc6f1827c2caad46dd591d0b8b2b43c97c0888ee2d36b11cf31743
+FILE|02-anti-card-session-log-rollback-checklist.txt|4588|e2ab451b7bb8f289ca53e7ada8bf2eb7d892922d4c071f2b665a4d07851bfb96
+FILE|05-reboot-archiving-and-command-card.txt|6278|1a4f7ea90c60ae1f0ed9ba3f8598df28c33f236769e11429e2741d4ea551e821
+FILE|command-card-draft.txt|1545|3da6b46ce9f0d4b205ca05c76cb0a11e14bc42c40de4b928fa4b039ed0bb3e08
+FILE|d-office-rollback-manifest.txt|14479|382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2
+FILE|g-probe-parser-v22.py|47554|efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d
+FILE|hash_gate.py|1912|9a0f77685b33d14662ade64ada1305d1f38425a5b6a9dc782af5cfb79bc16a97
+FILE|log-transcript-template-v2.txt|1338|4ebe30b0401e1b96b1826973c928a2cb7e8740e7d4177240718641fbf11f7cba
+FILE|make_1b_commands.py|3709|1e780ea175b6ae9aebe0410d3e8bfc8e9e2cf0b0c7433e7dd4a56611abd6a7a4
+FILE|offline_tools.py|4655|3a84df6a6d96744c6209c80e9376f17d5b92b70b7cb179b5b083a9f744719334
+FILE|offline-gates.py|1362|9d7732e9ca0dd2a5e5883889a490e889a050505a756231e5ffdbfe56a8dfd18d
+FILE|offline-tools-v2-20261211\offline_tools.py|7753|158e4012e7e793a9140167837b4d9dcdc169ae7c996d098e3f870eb8df20085d
+FILE|offline-tools-v2-20261211\test_offline_tools.py|3353|d675cd4d81eca73001b2a5b5378c7b88d8364c8754fddc87427fa13325d8a7fc
+FILE|partition-template.json|36256|d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789
+FILE|probe_parser.py|26236|a1a55570420e8ba1c4713f93e70571fa4166c5929e74b283d10d7d977567e0e7
+FILE|probe_parser_v21.py|32005|ad258302e7c08a9ab0284424fb61209f5539bbfd1ef21dc489a4766dca7046f6
+FILE|rehearse.py|3450|fbedaf61a933abdf2e899b0f28e902823bb8899f993ce497d550cd5a65b7d136
+FILE|test_offline_tools.py|1899|2cb08494585191732e9b2fa5b8eaef20c875f1a04f89ebf749b55595193e8351
+FILE|unlock-day-run-sheet-draft-20261211.md|24104|94756f409627972440f61b46a98f99d2a1054142a2762d31ec07db7352323694
+
+缺口明标（送达侧闭合不等于解锁日就绪）：
+①版本选用未裁：根目录旧版与v2子目录并存，同名offline_tools.py两份——协调者/Dot须明裁
+  执行日用哪条全路径（建议裁v2 158e4012…，但本线不代批、不删旧版）；未裁前命令卡不得
+  只写裸文件名。②批准停点0未发（Tom分档勾选/阈值/有效期），四前置0/4。③六执行子目录
+  01-tier01..06-redacted未建（按命令卡v2执行日首建，本轮故意不预建）。④统一解析器
+  b-probe-parser-unified-v22.py是否替换在用g-probe-parser-v22.py仍待裁、未送；解析器
+  夹具未随送，专机解析器只在1309验过编译。⑤交互式cmd人工粘贴未验；官方解锁工具/
+  驱动/账号登录态、硬件实体/录像试录、电量阈值定版卡Tom现场。⑥真机anti/getvar字段集/
+  分区表全未验证——模板不是本机，差异只记录。⑦回退仍不可执行：crc条件/虚拟目标、
+  _ab展开语义、sparse展开、misc/logfs/storsec/rescue后果、变体选定+单独书面批准未闭
+  （1309 D线45行对齐只闭文本侧）。⑧探针/档3真机镜像与FD冲突另批、单独批准。
+
+解锁日首步清单更新草案（草案，不代批；批准前停点0、不接设备，精确设备命令只认批准后
+下发的命令卡，本草案不复刻设备命令）：
+0 核批准文本（档位/次数/有效期/阈值）——缺一停，不接Pad。
+1 设备接入前先在专机对 unlock-day-controlled 全目录重算字节+SHA-256，与本报告19件
+  清单逐字对；任一不符/多件/缺件硬停回报，不现场修件、不换源凑。
+2 按裁定写死offline_tools全路径+哈希（旧3a84df6a…或v2 158e4012…二选一）；若裁v2，
+  先跑其合成测试确认rc=0并清__pycache__，模板固定用在位partition-template.json
+  d6b431ed…；坏模板rc=6即停。
+3 按命令卡v2建六执行子目录，核python全路径版本、工具对版栏、录像1分钟试录、硬件/
+  电量/官方工具现场栏（卡B），全填死才进下一门。
+4 getvar对照口径写死：模板NOT the unit，SAME/DIFFERENT/缺席/多余只记录不判故障，
+  0值与重名NOT_COMPARED，userdata几何不猜；脱敏输出仍须人工逐行核受控原件，
+  唯一标识不入脱敏件/聊天/PR。
+5 探针、临时启动、回退各自单独批准门不变；回退脚本禁用直跑，crc/_ab未闭前不选变体。
+结论上限：offline_tools新版送达+专机合成验收闭合（缺口9工具/送达侧），真机一切未验证。
+四前置0/4、可刷0/1、DO NOT BOOT不变。

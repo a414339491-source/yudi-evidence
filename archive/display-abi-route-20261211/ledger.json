@@ -1,0 +1,114 @@
+{
+ "build": "26C5035r",
+ "grades": {
+  "A": "public source supplies it",
+  "B": "public source supplies declaration/contract only",
+  "C": "partial, not target-exact",
+  "X": "hard-missing from compliant public sources"
+ },
+ "items": [
+  {
+   "id": "xnu-base-iokit",
+   "grade": "C",
+   "supplied": false,
+   "note": "Technically public in Apple XNU, but APSL 2.0 header bars use to create/enable unlicensed Apple OS copies or circumvent OS licence terms; no legal clearance for this port, and not target ABI"
+  },
+  {
+   "id": "kernel-268-targets",
+   "grade": "C",
+   "supplied": 0,
+   "total": 268,
+   "note": "XNU source defines many base methods, but not target collection vtable order/thunks/PAC diversity/target identity for 483-slot class"
+  },
+  {
+   "id": "iographics-ioframebuffer",
+   "grade": "C",
+   "supplied": false,
+   "note": "public/historical IOFramebuffer is a different class; cannot substitute IOMobileFramebufferLegacy"
+  },
+  {
+   "id": "legacy-class-483",
+   "grade": "X",
+   "supplied": 0,
+   "total": 483
+  },
+  {
+   "id": "offsets-24",
+   "grade": "X",
+   "supplied": 0,
+   "total": 24
+  },
+  {
+   "id": "instance-size",
+   "grade": "X",
+   "supplied": false
+  },
+  {
+   "id": "diversity-4",
+   "grade": "X",
+   "supplied": 0,
+   "total": 4
+  },
+  {
+   "id": "cancel-swaps-pure",
+   "grade": "X",
+   "supplied": false
+  },
+  {
+   "id": "prototypes-type-checked",
+   "grade": "X",
+   "supplied": false
+  },
+  {
+   "id": "ioav-element-fields",
+   "grade": "X",
+   "supplied": false,
+   "note": "extra private field access in upstream macOS branch, values not copied"
+  },
+  {
+   "id": "iosurface-userspace-keys",
+   "grade": "C",
+   "supplied": true,
+   "note": "Public userspace property contract only; not kernel bindings, SDK/OS licence clearance not established"
+  },
+  {
+   "id": "bindings-iosurface-8",
+   "grade": "B",
+   "declared": 8,
+   "supplied": 0
+  },
+  {
+   "id": "bindings-family-5",
+   "grade": "B",
+   "declared": 5,
+   "supplied": 0
+  },
+  {
+   "id": "bindings-ioav-3",
+   "grade": "B",
+   "declared": 3,
+   "supplied": 0
+  },
+  {
+   "id": "bindings-legacy-body-4",
+   "grade": "X",
+   "declared": 0,
+   "supplied": 0
+  },
+  {
+   "id": "upstream-unixnu-contract",
+   "grade": "B",
+   "supplied": true,
+   "note": "BSD-2-Clause-Patent display source/contract; docs require matching prelinked candidate and audit inputs, so not standalone ABI supply"
+  },
+  {
+   "id": "upstream-fixture",
+   "grade": "X",
+   "supplied": false,
+   "note": "binary-derived fixture excluded by task; licence of upstream code does not verify target ABI"
+  }
+ ],
+ "gate_open": false,
+ "kernel_compiled": false,
+ "run": false
+}

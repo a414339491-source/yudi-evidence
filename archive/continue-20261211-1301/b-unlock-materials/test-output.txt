@@ -1,0 +1,18 @@
+PASS getvar-diff(redact/template/diff/missing) manifest hash-check rc 0/4/5/2/3
+pre keys=10 sensitive_lines_dropped=1 conflicting_duplicates=none
+human line-by-line review of the controlled original still required
+pre product=yudi
+pre anti=1
+pre unlocked=no
+pre current-slot=a
+pre is-userspace=no
+pre max-download-size=MISSING
+pre version-bootloader=MISSING
+partition-size keys=3 partition-type keys=1
+part persist size_raw=0x4000000 bytes=67108864 type=MISSING template=67108864 SAME
+part super size_raw=0x2C0001000 bytes=11811164160 type=raw template=11811160064 DIFFERENT(record only, not a fault)
+part userdata size_raw=123456789 bytes=123456789 type=MISSING template=not-documented-locally
+post keys=10 sensitive_lines_dropped=1 conflicting_duplicates=none
+DIFF unlocked: pre=no post=yes
+diff is a record only: any unexpected change = stop and report, no auto-fix
+

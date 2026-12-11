@@ -1,0 +1,53 @@
+yudi（小米 Pad 6 Max 14，SM8475）批次2-E：USB U2 消费者顺序件 + GPLL0 PLL 寄存器只读解码件（离线）
+日期：2026-12-11。DO NOT BOOT；可刷 0/1；USB 可用 0/1。无真机验证，未碰 Pad/专机，未发 PR，未改 STATUS。
+GPL 边界：公开 GPL 源只取寄存器/时序语义事实，代码全部自写，未复制代码；未反编译闭源。
+
+一、结论先行
+1. 消费者件 = 顺序规格 + 硬门 planner（usb_consumer.{h,c}），不是可执行序列：15 项证据任一缺失即拒绝、0 步、0 写；合成全证据也只出 PLAN_ONLY_NOT_EXECUTABLE，复位脉冲/GDSC/PHY 寄存器初始化标 SPEC_ONLY，BCR 永不写。
+2. BCR 极性本轮未证成（见四），故不登记为事实、不写。
+3. PLL 件 = 只读解码（gpll0_decode.{h,c}）：已证的只有使能位与 post-divider 字段；L/alpha/锁定位/寄存器偏移未直读证成，做成证据门描述符，默认未知、绝不硬编码猜测。
+4. mock/合成测试实跑 15/15（test-output.txt），非硬件证据，不关闭 U2。
+
+二、公开消费者语义（直读）
+A. DWC3 Qualcomm glue（2025-04-14 全文件 legacy 快照补丁，drivers/usb/dwc3/dwc3-qcom-legacy.c，blob d3fad0fcfdac33ffbd75933f4803a023423bc4f4；https://lkml.indiana.edu/hypermail/linux/kernel/2504.1/11042.html）
+- probe 顺序：取 optional exclusive resets → assert → 睡 10–1000 µs → deassert → 初始化/使能时钟 → 映射 QSCRATCH → IRQ → （若 qcom,select-utmi-as-pipe-clk）选 UTMI 为 PIPE → 注册 DWC3 core 子设备 → interconnect（usb-ddr/apps-usb 带宽）→ DR mode → 非 host 时 VBUS override → extcon → runtime PM。
+- 时钟按 DT 顺序逐个 prepare/enable，失败反序回退；remove 先拆 core、反序关钟、放 interconnect、assert resets。
+- glue 不显式编 GDSC：GDSC 是 DT power-domain，本轮未直读 genpd attach/power-on 相对 probe 的时点，故 GDSC 与复位的先后未证，不宣称。
+- QSCRATCH 常量为 SDM845 命名、VBUS override 不产生 VBUS 电源、HS 带宽常量（240/700、0/40 MBps）无 cape BCM/TCS 归属证据——三者都不迁移为 yudi 编程值。
+- DWC3 core 内 PHY init 相对 core probe/软复位/host start 的时点本轮未直读，标未证。
+
+B. SNPS eUSB2 PHY（2025-02-23 全文件移动补丁，drivers/phy/phy-snps-eusb2.c，index 4e5914a76；https://lkml.indiana.edu/2502.2/11283.html；该快照 Qualcomm match 仅 qcom,sm8550-snps-eusb2-phy，不证 SM8475/cape 同序同值）
+- init：regulators（vdd/vdda12）bulk enable → repeater init → ref clock enable → assert PHY reset → 睡 100–150 µs → deassert → SoC 寄存器初始化。exit：关 ref → 关 regulators → repeater exit（所示路径不 assert reset）。
+- ref 只接受 19,200,000 / 38,400,000 Hz 并据此编 FSEL/分频——cape 实际 clkref 频率与 PHY 选型未证，不据此选 FSEL，不写任何 PHY 寄存器。
+
+C. GDSC（公开 gdsc.c 直读，blob fa5fe4c2a2ee7786c2e8858f3e41301f639e5d59；https://git.ti.com/cgit/ti-linux-kernel/ti-linux-kernel/tree/drivers/clk/qcom/gdsc.c?h=11.00.09）
+- BIT31 power-on status、BIT2 SW override、BIT1 HW control、BIT0 SW collapse，wait 字段 [23:20]/[19:16]/[15:12]，与批次1-C 一致。通用 init 会清 HW control/override 并编 wait 字段，C 件保守拒绝该做法，本件不改。超时口径（mainline 快照 1500 µs / 2025 补丁线索 2000 µs / 原厂 gds-timeout 500 单位未证）仍未调和。
+
+三、对照 cape 原厂 DT 与分歧（明标）
+原厂（e-input2-report.txt §2 直读三棵 Cape base + DTBO 40）：USB clock/reset ID 与 mainline gcc-sm8450 14/14 一致；GDSC 0x149004 = GCC 0x100000+0x49004；除 GDSC 外 GCC 偏移仍只有 mainline 单源。
+- 原厂 ssusb@a600000 时钟序：core(169) → iface/CFG_NOC(20) → bus_aggr/AGGRE(12) → utmi/MOCK_UTMI(171) → sleep(174)；core_reset=USB30_PRIM_BCR(26)。核心速率 200,000,000 / 133,333,333 / 66,666,667 Hz。
+- mainline sm8450.dtsi 本地副本 usb@a600000 序：cfg_noc → core → iface(AGGRE) → sleep → mock_utmi → xo(GCC_USB3_0_CLKREF_EN)，assigned mock 19,200,000/master 200,000,000，power-domain USB30_PRIM_GDSC，reset GCC_USB30_PRIM_BCR。
+  分歧1：时钟顺序与命名不同，且公开 glue 按 DT 序使能——用哪棵 DT 的序、clkref 归控制器（mainline xo）还是 HS PHY（原厂 eUSB clkref ID 31）未调和，不合并成一条「已证 yudi 序」。批次1-C 的 GDSC→两 RCG→clkref→sleep→mock→cfg_noc→aggre→master 是自拟未证序，且与公开「复位脉冲在时钟前、PHY 自理 ref/repeater 且晚于控制器时钟」存在所有权/顺序张力；本件以 UC_EV_CLOCK_OWNERSHIP 门卡住，不静默背书任何一条。
+  分歧2（PHY 选型）：原厂 hsphy@88e3000 = qcom,usb-snps-eusb2-phy，ref_clk_src=rpmhclk 0、ref_clk=EUSB3_0_CLKREF_EN(31)、phy_reset=QUSB2PHY_PRIM_BCR(21)，带 NXP repeater；mainline phy@88e3000 = qcom,sm8450-usb-hs-phy / qcom,usb-snps-hs-7nm-phy，仅 rpmhcc RPMH_CXO_CLK ref + GCC_QUSB2PHY_PRIM_BCR，无 eUSB clkref、无 repeater。选型不能由 mainline DTSI 定，UC_EV_PHY_SELECTION 门卡住。
+- TCSR：cape 为 syscon@1fc0000/0x30000，USB 节点无 TCSR 引用，ref 使能是 GCC clkref 分支；不借 sheng +0x118/+0x108。
+- USB_PHY_CFG_AHB2PHY_BCR 0x7a000 原厂未引用；公开 Nord 补丁（AHB2PHY 桥时钟关时访问落空）只是风险类比，不证 cape 有同桥，UC_EV_AHB2PHY 门卡住。
+- Repeater：原厂 fragment@23 nxp,eusb2-repeater@4f、reset pm8350c GPIO7、参数覆盖序列存在；料号与序列语义未证（PTN3222 仅候选），不猜。
+- 电压：原厂 HS 880,000 µV / SS 912,000 µV 已登记于前报，但轨名/投票/TCS 归属缺，本件不嵌入、不作用。SMMU iommus <0x5b 0 0> 不证真 SID。
+
+四、BCR 极性：本轮未证成
+直读到的公开材料只到通用 qcom_reset 语义：custom op 优先，否则 assert→延迟（旧版 udelay(1)，后有 custom delay）→deassert；reset map 可带整 mask；de/assert 后回读保写完成（提交 2f8cf2c3f3e3f7ef61bd19abb4b0bb797ad50aaf、eda40d9c583e95e0b6ac69d2950eec10f802e0e8、4a5210893625f89723ea210d7c630b730abb37ad、2cb8a39b6781ea23accd1fa93b3ad000d0948aec，见搜索摘要）。assert 究竟置位还是清位的实现行本轮未直读到（reset.c 全文未取得；一 lore 请求 403 后按规未重试该请求）。故极性不登记为事实；即便证成，yudi 消费者时序未证，仍不写 BCR（core 0x49000 / QUSB2PHY 0x22000 仅沿用 C 件登记）。
+
+五、硬门状态机（usb_consumer.{h,c}）
+15 门：rails/RPMh、CXO vote、GDSC 顺序、GPLL0 实测、时钟所有权、core reset 极性+时序、PHY 选型、PHY ref/FSEL、PHY reset、repeater 料号/协议、AHB2PHY、ABL 快照、SMMU SID、VBUS、XHCI ABI。任一缺 → UC_REFUSED_MISSING_EVIDENCE + missing 位图 + 0 步 + 0 写（write32 回调仅供测试证明从不调用）。全证据（仅合成可达）→ 11 步计划：power domain* → core reset pulse* → controller clocks → PHY regulators → repeater → PHY ref → PHY reset pulse* → PHY init* → core register → interconnect → host start（* = SPEC_ONLY）。该序是公开语义拼合规格，不是 yudi 已证序；执行需另行证据与批准。
+
+六、GPLL0 只读解码（gpll0_decode.{h,c}）
+已证（本地 gcc-sm8450.c 副本 sm8475 分支直读；上游 commit/URL 出处仍为前轮未决缺口，不编造）：gcc_gpll0 offset 0x0、enable_reg GCC+0x62018、enable_mask BIT(0)、parent bi_tcxo；qcom,sm8475-gcc 时 regs 与 ops 均换 LUCID_OLE（fixed ops），out_even 同换 LUCID_OLE postdiv ops；out_even offset 0x0、post_div_shift 10、width 4、表 {0x1→2}。
+未证：LUCID_OLE 的 L/ALPHA/MODE/USER_CTL 偏移、L/CAL_L/RINGOSC_CAL_L mask、alpha 宽度/符号、锁定位、fixed recalc 全语义。公开讨论（https://www.spinics.net/lists/linux-arm-msm/msg160505.html）只证三字段同寄存器、示例组合字 0x4444003e 被讨论为 L 0x3e/CAL_L 0x44/RINGOSC_CAL_L 0x44，不证 mask，未用作 mask 源；其他 PLL 型（DEFAULT/Trion/Zonda 等）偏移不迁移。
+解码口径：使能 BIT0、postdiv [13:10]（code 1→2，其他 code 未知）恒可解；L/lock/速率仅在调用方提供 verified 描述符时解，速率 = 实测 TCXO×(L+alpha/2^width)，alpha 无符号未证或 TCXO 未实测即未知；名义 MAIN 600,000,000 / EVEN 300,000,000 Hz 只作精确相等对照锚，不是默认值、不是实测。Fixed PLL 实际速率取决于固件已编 L/alpha，ABL 状态未知。
+探针候选：YUDI_PLL_PROBE_CANDIDATES 宏内、默认不编入任何探针；仅 enable GCC+0x62018 有具体地址，l_val/alpha/mode_status/user_ctl_postdiv 保持 UNKNOWN，待偏移直证 + 单独批准后才可只读。
+
+七、测试（实跑，cc -std=c11 -Wall -Wextra -Werror）
+15/15 通过：15 门逐一缺失拒绝且 0 步 0 写、零证据拒绝、坏参、合成全证据 plan-only 且 0 写、计划序、复位/PHY init SPEC_ONLY；PLL 默认/未验证描述符未知、合成名义 600/300（合成描述符+TCXO 19,200,000+L31+alpha 0.25，仅验算术）、非名义、禁用/未锁、未知 postdiv code、无实测 TCXO 无速率、alpha 符号未证无速率、坏参。见 test-output.txt。
+
+八、仍缺（不关闭任何一项）
+轨/RPMh、CXO vote、GPLL0 真机状态与 LUCID_OLE 偏移/mask/锁定位直证、BCR 极性直证、GDSC/genpd 时点、DWC3 core PHY 时点、时钟所有权调和、FSEL/PHY 选型、repeater 料号、AHB2PHY、ABL 快照、SMMU SID、VBUS、macOS XHCI ABI。下一步离线可续：取得 reset.c/clk-alpha-pll.c 全文直证极性与 LUCID_OLE 表后回填描述符（仍只读、不写 BCR）。

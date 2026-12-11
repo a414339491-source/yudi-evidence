@@ -1,0 +1,13 @@
+yudi 三基树+entry40 合并差异表（只四域，2026-12-11；口径与不能推出见 report.txt）
+
+域        项                                   cape-v2 idx0              cape idx1              capep idx2
+身份      / model                              "…Cape LTE Only SoC"      "…Cape SoC"            "…CapeP SoC"
+身份      / compatible                         qcom,cape-v2              qcom,cape              qcom,capep
+身份      / qcom,msm-id                        <0x21c 0x10000>           <0x212 0x10000>        <0x213 0x10000>
+身份      / qcom,board-id / miboard-id         <0 0> / 无                同左                   同左
+身份      /memory reg、/chosen（bootargs 等）  reg=<0 0 0 0> 占位        同左                   同左
+保留区    /reserved-memory 54 子节点全属性     —                         三树逐字节相同         —
+显示      显示域 279 节点全属性                —                         三树逐字节相同         —
+存储      UFS 4 节点全属性                     —                         三树逐字节相同         —
+（四域外另有 2 项差异，即在案 idx2 独有 IPA 两节点 status="disabled"，按分派范围
+ 不入表；全树差异总数 5 = 表内 3 + 此 2。静态不能选定实际基树、运行时内存未知、不当 ADT。)

@@ -1,0 +1,13 @@
+{
+  "esp_bytes": 71303168,
+  "esp_sectors": 139264,
+  "esp_sha256": "8bb749711dda95ea94083e7b7574781ee59b51d6217f435478d56c29395fbcb3",
+  "files": {
+    "EFI/BOOT/BOOTAA64.EFI": "c1d1361ed0f1ec3719bbefe7a5e49a45c24372ec04f6d458fad7b6b8720360c9",
+    "EFI/UniXNU/DarwinBoot24.efi": "6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10",
+    "EFI/UniXNU/Payloads/kernel.macho": "c438a9af7910385483079aaac50a0ff3f435074f171cf6bd333af4f4c707b2d9",
+    "EFI/UniXNU/Payloads/kernel.macho.adt": "33d3801b60be60866dea39c846880723fe142abd6c6df80547ab72a190f0a479",
+    "EFI/UniXNU/UniXNUDxe.efi": "41570b65cca0fe6722e0e25aa393c2637466dac859b551caab4c957b2107e417",
+    "EFI/UniXNU/unixnu.toml": "50ccecd70c3e0b20173c48d58bf157ebfa58fecd49e5ed9f596c254436bdae63"
+  }
+}

@@ -1,0 +1,104 @@
+yudi 批次2-A 专机离线可补项（2026-12-11 13:04-13:08 CST，Asia/Shanghai）
+正式账不变：四前置 0/4 全满足，可刷 0/1，DO NOT BOOT，Pad 冻结。
+红线执行：未碰 Pad、未接/未查设备（adb/fastboot 只跑 version）、未改专机
+任何原件（全程只读，脚本经 SSH stdin 内存运行、专机零落盘）、未构建
+真机/可刷镜像、未刷写、未猜参数、无设备标识、未改 STATUS、未发帖。
+先读原文：b-unlock-materials/report.txt、a-pr-report.txt、STATUS.md、
+cont-batch-20261211-1248/c-unlock-materials.txt（缺口 7/9/10 明细）。
+
+通道与负载：主入口 [REDACTED] 第 1 次 proxy closed during CONNECT
+（不作离线结论），第 2 次改在案备用门 officedoor（NAS 2223）一次通，
+后续同门。开工 13:05:17：CPU 1%（6 核 12 线程）、内存空闲 5,736/15,762
+MB、无 claude/node/python/pytest/codex/java/postgres 重活进程，D 盘空闲
+198,472,396,800 B——负载允许，三项全跑含全包重算（本线 1 条重活，未与
+ERP 撞车）。收尾 13:07:51：CPU 9%、空闲 5,639 MB、无残留重活进程。
+
+一、解锁物料送达状态 + python/cmd（缺口 7：送达仍未做，运行环境已验）
+1) 未送达实证：[REDACTED_PATH] 全树递归按名查 15 件（offline-gates.py、
+make_1b_commands.py、hash_gate.py、offline_tools.py、test_offline_tools.py、
+probe_parser.py、probe_parser_v21.py、g-probe-parser-v22.py、rehearse.py、
+log-transcript-template-v2.txt、command-card-draft.txt、
+05-reboot-archiving-and-command-card.txt、unlock-day-run-sheet-draft-20261211.md、
+01-probe-p1-p10-reconciliation-and-template.txt、
+02-anti-card-session-log-rollback-checklist.txt）= 0/15 在位；
+unlock-day-controlled\ 不存在。本轮只读复核、未代送——缺口 7 的「送文件
++建受控目录+逐件对哈希」仍待执行日首步或另行授权的写入批。
+2) 专机在位件现算（字节 | SHA-256）：
+[REDACTED_PATH] | 3024 | 74bb5218efdcc28fb01b1989d6519e8725c33d4c9b0d73dd68739e2248812b50（=本机 flash-prep-README.txt 在案值）
+tools\platform-tools\adb.exe | 8659608 | bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee
+tools\platform-tools\fastboot.exe | 2519704 | f8335c9f07a945aa5226418906f0be42c6349def16643343549174e55ac7c789
+tools\platform-tools\AdbWinApi.dll | 108184 | ed20abfb8b423029a2278d3947c1a1235774afd1b0e0e08405591e6f1d237a49
+tools\platform-tools\AdbWinUsbApi.dll | 73368 | ac658211ac7991ce581f4f2efff86358abdca8eb1bc0f38d7686cbf4215f7c1f
+tools\platform-tools-latest-windows.zip | 8188601 | 89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d
+（工具文件哈希原未在案，本轮补齐。）版本实跑：adb 1.0.41 /
+Version 37.0.3-16887417，fastboot 37.0.3-16887417，与在案一致。
+FirstBoot\boot-yudi.img | 6731776 | ad67e0b6bbf8bceae71b022cf8d905d1d6786e82e5ee6f1a0fbd4c29a92b2ddb（=在案，非可执行件）
+FirstBoot\check-probe-log.py | 2796 | 262b8bfa055a0bad07c22a829cef3681166c5e4957f3f57284b05278c9275c59（缺口12 哈希补齐；仍不用它判截断）
+更正一处：candidates\ 非空——kernel-collection-26C5035r.macho 142,704,640 B、
+kernel-native-26C5035r.macho 25,088,888 B（均 2026-12-09 07:51:43，本轮只记
+字节未算哈希）；c 清单「candidates 空」应读作无合格 macOS 包，内核两件在。
+3) python/cmd 可用性：[REDACTED_PATH] Files\Python312\python.exe = Python 3.12.10
+（64 bit，py 启动器同版；WindowsApps 垫片也在 PATH，命令卡须全路径避垫片）；
+hashlib/tarfile/xml/pathlib/json 导入全过。cmd /c 全路径实跑
+python --version + fastboot --version 成功。离线工具合成测试：本机
+offline_tools.py 原件（4,655 B，SHA-256
+3a84df6a6d96744c6209c80e9376f17d5b92b70b7cb179b5b083a9f744719334，专机侧
+内存内复算一致）经 stdin 内存执行、合成 getvar 夹具 PASS（敏感行丢弃、
+persist SAME、合成 super DIFFERENT 只记录、DIFF unlocked、缺键 MISSING、
+userdata MISSING 明标）。未验：交互式 cmd 窗口人工粘贴（SSH cmd /c 不等同）、
+manifest/hash-check 在专机写临时文件的路径（只读轮不写）、make_1b/hash_gate/
+解析器在专机实跑（文件未送达）。
+
+二、全分区模板取件（缺口 9 余部：本机模板已齐）
+从原厂 tgz 单遍流式只读提取文本件 14 件（rawprogram0-5.xml、patch0-5.xml、
+partition_ext.xml、anti_version.txt="1\n"），逐件字节+SHA-256 与包内成员
+哈希断言一致；其中 12 件 xml 与专机 partition-layout\ 既有副本本轮现算
+哈希逐字相同，layout 的 12 件 gpt_main/backup*.bin 亦与包内成员逐字相同
+（既有提取无漂移）。wipe_rawprogram_PHY*.xml 刻意不拷（只入逐件清单）。
+layout 派生件只记哈希：parse-report.txt 8,481 B
+2cd6122b2c39bcb7b0916e6e42a0223fa13c44e9565aee74edd781765c12e460；
+xcheck-report.txt 2,321 B
+5fc2e356e931bfbfc7fcb4911975358fce2433fd6490a31245373603b3a702ef。
+机读模板 partition-template.json：rawprogram 共 149 条 program 项
+（LUN0/1/2/3/4/5 = 37/8/8/8/79/9，扇区 4096 B）= 132 真分区 + 12
+Primary/BackupGPT + 5 last_parti；唯一 label 135。抽查对在案三值一致：
+persist/persistbak 67,108,864、super 11,811,160,064；userdata 模板 0
+（partition_ext GROW_LAST_PARTITION_TO_FILL_DISK=true，不作对照判据），
+last_parti×5 为 0，JSON 内已明标「出厂模板非本机实测、差异只记录」。
+offline_tools.py 现版 TEMPLATE 仍只含三值——把 JSON 接入 getvar-diff 是
+本机改工具的一小步，本轮未改原件，建议下批做并补合成测试。
+受控副本：continue-20261211-1301/d-office-partition-template/（14 原件
++ partition-template.json 36,256 B
+d6b431ed5e7aa9b267395fb1939f70702a400fc2bdb5506eecf3663f3e9f4789；
+rawprogram0 10,694 d6c0e6e3ee771117c21a11de1927333975671e36f4cdbce0e789f5f5fde3d763、
+rawprogram4 23,001 3c92785fa8b685d8cca207a0c54f3af5dfb9ae0e8bcc8e5d794120ada04b064e、
+partition_ext 23,127 eb3f6053bb6fae73818f057935a0c7e2f902ce9b8c92b2e1076a31099ea5483e，
+余件哈希见逐件清单同名成员）。
+
+三、回退包全包重算 + 逐件清单（缺口 10 身份侧闭合，可执行性不变）
+[REDACTED_PATH]
+单遍流式（压缩流哈希与成员解压哈希同遍，专机零落盘，52.58 秒——缺口 14
+全包哈希耗时有实数：约 1 分钟级，执行日预算按此留余量）：
+字节 6,778,536,421（读满，跑后 stat 与 mtime 2026-12-07 22:26:58 不变）
+SHA-256 00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1
+（= 2026-12-10 在案值，当前全包重算一致）
+MD5 e44fe9dc5b90e94742411302fce37d78（前缀 = 文件名 e44fe9dc5b）
+成员 108 = 文件 106 + 目录 2，文件未压缩合计 8,799,126,448 B，逐件
+size=实读 106/106。逐件清单 d-office-rollback-manifest.txt（14,479 B，
+SHA-256 382344ec0e5739d6e870ef5b645e39e765b598a862b54207574f23b3059e09a2；
+每行 名|字节|SHA-256）。抽查对在案：flash_all.bat 5,147
+ff168f45f0222b56bc76d4565d4be0195314c37164f4fea01fbc45076a9f5f6d、
+flash_all_except_storage.bat 4,890
+4bc67e5dd784b6e60ddf39742d04a04b7ae3f3170610878465b2c0be3400e67d，均一致；
+super.img 7,478,769,472 3de5a4671ec80dcfe666fd8d1a693eebccb179e24e74b8c3bdd1eabfbe9a01e3、
+persist.img 67,108,864 124c1675cf99fd279ae26ed5396c3f6f61af0d6dcaae58ca42b86c44b979b138、
+userdata.img 3,670,340 c250916c2ed8eca61b2afdbb1b994682205646f2be104cafc0e115a0361ab0a8。
+回退仍不可执行：单独批准、变体选定、执行版设计评审、crc/后缀映射等
+缺口 10 其余项未动；脚本禁用直跑不变。包内无型号直证、URL 已失、真机
+比对（缺口 11）不变。
+
+缺口增量：7 环境侧闭（python/cmd/合成测试）、送达侧仍开（0/15+受控目录缺）；
+9 模板侧闭（工具接 JSON 待下批小改）；10 身份侧闭（全包重算+逐件清单+
+工具哈希），可执行性仍开；12 哈希补；14 全包哈希耗时有实数。正式账、
+DO NOT BOOT 不变。未验证：真机一切、交互粘贴、官方解锁工具/驱动、
+candidates 两件哈希、解包落盘耗时（本轮流式不落盘）。

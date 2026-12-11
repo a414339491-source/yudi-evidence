@@ -1,0 +1,38 @@
+# yudi macOS Data defconfig (rebuild-data, Path B1): inherits core macOS defaults and the pinned SM8475 fragment.
+# Data binding: frozen project Data volume UUID; build form of booked draft yudi_macos_data_defconfig.v7.draft.
+# v7 delta vs v6: one added line at the end (board link-stub archive). The
+# predecessor's CONFIG_XNU_SOURCE_CORECRYPTO14=n candidate is NOT used:
+# xnu_env maps the merged config, so =n would set XNU_SOURCE_CORECRYPTO14=0
+# and re-trip the NativeAES prelinked-closure gate (baseline L201).
+
+# Prelinked crypto bootstrap (the OS profile's own setting); NativeAES requires the prelinked closure.
+CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+CONFIG_XNU_SOURCE_CORECRYPTO14=y
+
+# Owner-verified startup chain: the owner Data mount requires authenticated root/cache startup.
+CONFIG_XNU_VERIFIED_ROOT_PROBE=y
+CONFIG_XNU_OWNER_ROOT_AUDIT=y
+CONFIG_XNU_OWNER_ROOT_TRUST=y
+CONFIG_XNU_OWNER_CACHE_MOUNT=y
+CONFIG_XNU_OWNER_CACHE_STARTUP=y
+CONFIG_XNU_OWNER_BOOT_MANIFEST=y
+CONFIG_XNU_NATIVE_VIRTIO_BLOCK=y
+
+# The writable Data volume comes from the Data seed's RAM disk.
+CONFIG_XNU_NATIVE_RAM_BLOCK=y
+CONFIG_XNU_OWNER_DATA_MOUNT=y
+CONFIG_XNU_OWNER_DATA_VOLUME_UUID="[REDACTED]"
+CONFIG_XNU_NATIVE_AES=y
+
+# Firmware suspend handoff is not qualified on yudi.
+CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y
+
+# Fileset metadata required by strict prelink.
+CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y
+
+# Board link stubs: weak no-provider definitions for the RamBlock store,
+# UFS block-authentication and source-corecrypto14 OSKext hooks, whose
+# arm64e $auth_ptr$ references otherwise leave the main link unclosed.
+# The baseline appends XNU_EXTRA_LD_ARCHIVES to LD_KERNEL_ARCHIVES verbatim;
+# cont-v8.sh installs the archive at this path before every run.
+CONFIG_XNU_EXTRA_LD_ARCHIVES="{tree}/build/yudi-link-stubs/libYudiLinkStubs.a"
