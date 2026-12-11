@@ -1,0 +1,37 @@
+yudi Y：8核 IPI/SGI/Edge QEMU 实证（cntfrq=100000，2026-12-11）
+实验账 DO NOT BOOT，可刷0/1，正式双件0/2。不碰Pad；不补AIC IPI猜值、不放宽签名/AMFI/验根、无es_disable、不删检查、不跳BRK；原件/身份字节不动，实验ADT沿用既有EXPERIMENT件；宿主侧gdb断点只观察（不写客体内存）；日志脱敏（无unique-chip-id/种子/设备标识；msgbuf仅有无值的「AMFI: UDID support enabled: 2」）。未发PR、未改STATUS。
+
+结论
+- QEMU上SGI IPI全通，但前提是armcpu-self-ipi=1：基线run22（无此参数）ipi_sent=0/core_sgi全0；单变量加它后（run23）8核自发IPI全被取、SIGPdisabled解除、内核_cpu_signal_internal跨核发IPI，快照ipi_sent=84/ipi_interrupts=83，core_sgi=(23,19,21,16,2,1,1,1)——每核至少取到1，cpu0-4有跨核取数，cpu5-7快照时只有1（无跨核取数实证）。8核全online、无panic、直达_IOFindBSDRoot。
+- Edge（调度器armcpu-edge=1，run24）：_ml_cpu_init_completed实调恰1次（断点命中，lr=ArmCpu::startThread+0x78）、armcpu_cpu_init_completed=1、无panic/断言、IPI 97发97取。但本collection下8核全「processor set 0 of type 0」（ADT的E/P cluster-type未形成多processor set），跨簇Edge矩阵实际未被行使——只证调用链通且不炸，不证跨簇迁移/steal。97 vs 84的差不归因Edge（跑间竞态+断点扰动）。
+- 中断边沿另一义（SPI-IPI边沿触发路由，run25）：QEMU默认不可达。armcpu-spi-ipi=1时8个自发IPI发出、0取（sent=8/interrupts=0/core_sgi全0），与run22同形。定因：源码kIpiSpiBase=1008固定（INTID 1008+核，ArmCpu.cpp:162,203-214边沿触发/group1/优先级0x80），而QEMU virt实读GICD_TYPER=0x037a0008，ITLinesNumber=8即最大INTID 287，1008..1015根本不存在。故QEMU默认配置验不了真机SPI-IPI；SGI在QEMU通也不证明SM8475的ICC_SGI1R能到（上游fuxi/sheng记录SGI不到、须SPI-IPI，异SoC参考，非yudi实证）。正式smp/self-ipi/spi-ipi/edge裁定仍待真机探针+正式侧。
+
+源码实证（同钉core f383c9fad229bee0e9b2161fd05c6eaf78bc858e，ArmCpu.cpp 8cc7acb1…d12030，跑前实算）
+- 认领：probe次核仅smp!=0且逻辑号<8（:390-408，j1/线3在案）；本轮三跑AppleARMCPU均0行复证。
+- IPI：gSelfIpi读armcpu-self-ipi（:579-581）；initCPU次核:790/启动核:819自发signalCPU(this)，注释明记XNU首取IPI才清SIGPdisabled、此前cpu_signal静默跳过（:787-789）——这正是run22 IPI=0的源码解释，本轮run23单变量实证。signalCPU默认dsb ishst+msr icc_sgi1r_el1发SGI0（:910-936，亲和编码）；中断侧INTID0计armcpu_ipi_interrupts/core_sgi并调ipi_handler（:875-882）；kSgiPpiEnable=SGI0|PPI27（:160）。
+- Edge：startThread在最后一次核started且armcpu-edge!=0时调ml_cpu_init_completed并置armcpu_cpu_init_completed=1（:743-752）；=0则Edge矩阵全不许。
+- 旧collection二进制实查：armcpu-self-ipi/armcpu-edge/armcpu-spi-ipi串各1，_armcpu_cpu_init_completed/_armcpu_ipi_interrupts等符号在位（分账不变：12-08件，不冒充同钉构建；行为与同钉源码口径一致是实测结论，非身份声明）。
+
+输入与口径（三跑同，仅boot-args单变量）
+- 旧collection 142,704,640B SHA-256 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（跑前实算）+ UniXNU 108,544B 0a4a17d5… + DarwinBoot 48,128B 9626c588… + kernel-8cpu-qemu-EXPERIMENT.adt 15,524B 5bb330a953d81735d319f733f2f429ec0fc35c7488a5bfe037de51b97811faba（线3构造：cpu0-7 reg0..7/hvc/GIC virt几何/CTRR=1，结构diff在案，身份不动；本轮未重造、未复制身份件）+ scratch-data 21,602,464B e7278f2f…。
+- QEMU：virt,gic-version=3 / cortex-a710,cntfrq=100000 / -m4096 / -smp8 / ramfb / -nic none / -no-reboot / -d int,cpu_reset,guest_errors / -gdb unix sock -S。完整命令见各*-command.txt；运行器run_ipi.py（3770d78d…）自写：harness.make建媒体，RSP断点_panic/_IOFindBSDRoot/ArmCpu::signalCPU/_ml_cpu_init_completed，signalCPU逐次记线程+sender/target对象指针+lr（步过后重装；步过窗内可漏记，计数以客体变量为准），终点读计数变量+8 vCPU PC，QMP pmemsave同run17/20窗口提msgbuf后quit。
+- args基底="-v debug=0x14e keepsyms=1 smp=1 <变量> -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"。
+- cntfrq=100000影响（如实）：相对19.2MHz timebase客体时钟慢192倍，ticket锁12000 tick超时=120ms宿主（线A定案），三跑均无锁超时panic；代价是timer中断极少（三跑8/13/12次）、到_IOFindBSDRoot客体时钟仅0.22-0.47s、等根/超时路径基本不行使，IPI数是启动期下限不是稳态调度量。
+
+实跑证据
+run23-8cpu-selfipi（变量=armcpu-self-ipi=1；QEMU rc=0，43.4s；msgbuf 368行29,539B c41e975ed6d72601d730a10aa1b7985c22645814f0b7ec08fa0b0ee5df0f276e；IRQ1126/DataAbort229/HVC7，BRK/UNDEF/Reboot 0）
+  STOP pc=_IOFindBSDRoot+0 lr=_bsd_init+0x730；signalCPU断点83命中=自发8（8线程各1，lr=_PE_cpu_machine_init+0x74）+跨对象75（lr=_cpu_signal_internal+0x188），distinct senders/targets=8/8
+  _armcpu_smp_running=7 fail/psci_rc全0 conduit=2(hvc)；_armcpu_ipi_sent=84 _armcpu_ipi_interrupts=83（快照时1未取） _armcpu_core_sgi=(23,19,21,16,2,1,1,1) core_timer=(5,2,1,0,0,0,0,0) cpu_init_completed=0
+  _armcpu_gic_boot=(0xffffffff,0x08000001,0x52,0x037a0008,0,0xf8,1,7) 即IGROUPR0全group1/ISENABLER0=SGI0|PPI27/GICD_CTLR/TYPER/IGRPMODR0/ICC_PMR/IGRPEN1=1/SRE=7——GIC寄存器经驱动回读直证（补j线缺口的一半：启动核帧；次核帧未直读，靠每核取到SGI实证）
+  msgbuf: cpu_start 0-7 + cpu1-7 online（0.193378-0.197623），AppleARMCPU 0行；终现场vcpu0在IOFindBSDRoot、余idle
+run24-8cpu-edge（变量再加armcpu-edge=1；rc=0，93.8s；msgbuf 369行29,643B 3c64a307bac12bd321dd1b3e25c4000b6f69025a4b9066e8de7838b951a5e1a8；IRQ1111/DataAbort226/HVC7，BRK/UNDEF/Reboot 0）
+  EDGE hit 1 thread p01.04 lr=ArmCpu::startThread+0x78；_armcpu_cpu_init_completed=1；signalCPU 93命中=自发8+跨85；ipi_sent=97 ipi_interrupts=97 core_sgi=(25,31,20,15,3,1,1,1)；running=7 fail/psci_rc全0；msgbuf多一行resume_cluster_powerdown_locked（run23无；单跑差异，记实不归因）；8核仍全set0/type0
+run25-8cpu-spiipi（相对run23单变量加armcpu-spi-ipi=1；rc=0，57.0s；msgbuf 368行29,539B d6c894bbe13f9ba0a711e711595254aa3bea6451677cf552d867964b1d3eef98；IRQ979/DataAbort231/HVC7）
+  signalCPU仅8自发命中、跨0；ipi_sent=8 ipi_interrupts=0 core_sgi全0；仍8核online直达IOFindBSDRoot（IPI不通不挡启动到等根，与run22一致）；TYPER同0x037a0008
+
+尚未验证
+- 真机一切：SM8475 ICC_SGI1R是否到核、SPI 1008+在真机GIC是否存在/边沿路由、PSCI smc亲和0..0x700、次核redist帧；正式boot-args（smp/self-ipi/spi-ipi/edge）裁定。
+- 跨簇Edge矩阵本体（本件单set/type0未行使；cluster-type为何未形成多set未追，属拓扑/collection口径，另轮）；cpu5-7跨核IPI取数；稳态/用户态调度、IPI延迟、idle唤醒（diag=1未开）；慢时钟多次复跑稳定性（每配置1跑）；ICFGR边沿位未直读（gic_boot不含；SGI投递是行为实证）。
+- 停点仍_IOFindBSDRoot等OS根（本轮断点即停，未判vfs_mountroot；根/验根在正式线）。
+交付：y-8core-qemu/{y-report.txt,run_ipi.py,run23.log,run24.log,run25.log,run2{3,4,5}-*-msgbuf.txt,*-command.txt,*-manifest.txt,*-msgbuf-extract.log}；a-media/runs/run23-8cpu-selfipi|run24-8cpu-edge|run25-8cpu-spiipi/（大镜像/dump已清，运行器可复现）。日志SHA-256：run23.log 63aec646… run24.log 6efa92c7… run25.log 716796ed…。
+正式双件0/2、可刷0/1、DO NOT BOOT。未碰Pad。

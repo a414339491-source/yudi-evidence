@@ -1,0 +1,18 @@
+{
+  "esp_bytes": 67108864,
+  "esp_first_lba": 2048,
+  "esp_sectors": 131072,
+  "esp_sha256": "fae10340522d09af8eb26dc62bac8de7888d4b6194c2da99a9503ad04d309323",
+  "files": {
+    "EFI/BOOT/BOOTAA64.EFI": "c1d1361ed0f1ec3719bbefe7a5e49a45c24372ec04f6d458fad7b6b8720360c9",
+    "EFI/UniXNU/DarwinBoot24.efi": "6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10",
+    "EFI/UniXNU/Payloads/kernel.macho": "f7dc6f2442d5f153faf4e7d6700d508bb2de99ee023138d262a5366aaa5e7ebd",
+    "EFI/UniXNU/Payloads/kernel.macho.adt": "e7c9e3186ff67e70c82c430b124eece54e8183385523caaba1bcac31a42764cd",
+    "EFI/UniXNU/Payloads/scratch-data.img": "67dab8ee16ced0d273960f26388ae8a9b66dc3ce848f9962d0976449dc559000",
+    "EFI/UniXNU/UniXNUDxe.efi": "41570b65cca0fe6722e0e25aa393c2637466dac859b551caab4c957b2107e417",
+    "EFI/UniXNU/unixnu.toml": "0eb0570bbaa4dea59575fb6cc125033de496f990e9a57633aa8250dfd20047b3"
+  },
+  "image": "yudi-loader-synth-aux-dxe.img",
+  "image_bytes": 69206016,
+  "image_sha256": "377826c46b30659eff5db9a97f604268e0ad3d3b462e5319b741fd253a84cc2e"
+}

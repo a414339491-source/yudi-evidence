@@ -1,0 +1,10 @@
+# yudi macOS minimal RamBlock experiment defconfig (2026-12-11, owner-approved single CI run).
+# Experiment only: no owner/probe/Data/virtio chain, no Data binding, no verified-root policy.
+# Judges only whether RamBlock links, strictly prelinks and publishes IOMedia in QEMU. DO NOT BOOT.
+CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+CONFIG_XNU_SOURCE_CORECRYPTO14=y
+CONFIG_XNU_NATIVE_RAM_BLOCK=y
+CONFIG_XNU_NATIVE_AES=y
+CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y
+CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y
+CONFIG_XNU_EXTRA_LD_ARCHIVES="{tree}/build/yudi-link-stubs/libYudiLinkStubs.a"

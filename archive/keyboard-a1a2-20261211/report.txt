@@ -1,0 +1,56 @@
+yudi 键盘 config A1/A2 实据核定（2026-12-11，离线第二批）
+键盘 0/1、可刷 0/1、DO NOT BOOT。未碰 Pad、不写硬件/RPMh、未借值、
+未回帖、未改 STATUS。结论：config 主控定案 A1（MASTER_A1NOC_SNOC）；
+上游 sm8450.dtsi 的 A2 写法对 yudi 作废、不照抄。CMD DB 等其余门不变。
+
+一、新证据：小米官方源码符号原文（此前缺的正是这件）
+MiCode/kernel_devicetree 分支 yudi-t-oss，commit
+150762e24d861fd07d5489f7be0bc35d5c24d455（2023-08-30，"Xiaomi Pad 6
+Max 14 Android T"，与 pr-follow-20261211-1202 取 cape.dtsi 同一 commit；
+cape.dtsi 行3151 #include "waipio-qupv3.dtsi"）。本轮直取
+qcom/waipio-qupv3.dtsi（ref/ 留档，35,593 B）：
+- qupv3_1 @ac0000（行390-398）：snoc-llcc =
+  <&system_noc MASTER_A1NOC_SNOC &gem_noc SLAVE_LLCC>，
+  qup-ddr = <&aggre1_noc MASTER_QUP_1 &mc_virt SLAVE_EBI1>，iommu 0x43。
+- 对照组 qupv3_0 @9c0000 / qupv3_2 @8c0000：同路径一律
+  MASTER_A2NOC_SNOC + aggre2_noc。即官方符号层 _1 独为 A1、_0/_2 同为 A2。
+- yudi 覆盖链无改写：yudi-sm8475.dtsi + xiaomi-sm8475-common.dtsi 无
+  &qupv3_0/1/2 wrapper 覆盖；&qupv3_se13_i2c（nanosic@4c 键盘）只开
+  status/子节点，无 interconnects。
+
+二、在案原厂包 DTB 直读交叉（check_a1a2.py，只读 FDT 解析）
+V14.0.3.0.TMHCNXM vendor_boot.img（SHA-256 df95fb2b…，stock-manifest
+同值）三 Cape 基树（cape-v2/cape/capep，偏移沿 se13-base-raw.txt）
+三 wrapper 路径逐项全同：
+- snoc-llcc：system_noc@1680000 -> gem_noc@19100000 id 0x235；
+  master id _0=0xf、_1=0xe、_2=0xf——_1 独异、_0/_2 相同，与官方
+  符号 A1/A2/A2 图样一一对应，故 0xe=MASTER_A1NOC_SNOC、0xf=A2。
+- qup-ddr：_1 aggre1@16e0000 id 0xa，_0/_2 aggre2@1700000（0x9/0xb），
+  与官方源码 provider 全同（icc2 aggre1 定案再获官方符号背书）；
+  iommu _1=0x43 与源码同，core id 0x28/0x29/0x2a 顺序自洽。
+- yudi overlay DTB（yudi-board.dtb 999e7163…）全树 interconnects
+  节点 0、无 qupv3 wrapper 节点——板级覆盖未改此路径。
+边界明标：qcom,waipio.h 的 #define 数值原文仍未取得（MiCode 代码搜索
+0 命中）；0xe=A1 靠「官方同 commit 符号源码 + 原厂包 DTB 图样/reg/
+iommu/provider 全对位」链定案，不是头文件直读。官方源码 2023-08 与
+V14 包非同一次构建的证明亦无，但 DTB 侧图样独立成立且无反例。
+
+三、对现行硬门的影响（本批未改 icc2/cmddb 代码）
+- icc2 config_master 可凭本报告填 SE13_ICC_CFG_A1、cmddb ready() 填
+  CDB_CFG_A1；A2 分支保留作拒错测试，不再是真实候选。SN3 不再是
+  必需名（A1 必需集 QUP1/SN2/SN0/SH0/MC0/ACV）。
+- 仍硬门、未放行：BCM 名 SN2=qnm_aggre1_noc 只有 P（上游 sm8450.c，
+  本轮复核 SN2/SN3 映射原文），Cape CMD DB 从未读——SN2 在 yudi DB
+  在否、地址/aux 全未证；真实 CMD DB 快照、ABL 既有投票、RPMh 通道、
+  L13C 电压、总线速率照旧缺。ready()/四门在快照到手前维持拒，
+  本定案只关 A1/A2 一门，不出票值、不写任何东西。
+
+测试：check_a1a2.py 实跑 17/17 PASS rc=0（test-output.txt：三基树各
+3 项、基树全同、overlay 零覆盖、官方 _1/_0/_2、include 链、yudi 零
+改写、P SN2/SN3）。
+哈希 SHA-256：
+39d3d3dec0e7839fa251e659bbe34502f2c3a77ad5be437dc1333c74f8504518  check_a1a2.py
+34cc94f900e0b88ef65da537056e737573c6d149a1ef57a4ddc8714e3ef5cac6  test-output.txt
+90ae303e8b542eb15932a0a7241be1cb9e2d21c6834b31c0330f5ad9427b0cfb  ref/waipio-qupv3.dtsi.txt
+360329be97f0803995f5f80db795aa5e2adfdf00bfcbadab84895c9d63da7a5e  ref/qcom-waipio-binding.txt
+键盘 0/1、可刷 0/1、DO NOT BOOT。

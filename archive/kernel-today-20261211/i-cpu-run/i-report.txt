@@ -1,0 +1,47 @@
+yudi 内核 QEMU 换 CPU 越墙实跑（2026-12-11）
+实验账 DO NOT BOOT（真机），可刷 0/1，正式双件 0/2。不碰 Pad；未上传载荷/身份/卷；串口脱敏；无 es_disable、不跳 BRK、不删检查、不放宽签名/AMFI/验根；未改旧 ESP/正式 board/冻结脚本/二进制；不 zip、不新租。放行：Tom 本人 2026-12-11 07:44「已知风险，放行运行 harness 越墙实跑」。
+
+结论
+- ES 墙已越过、lockdown 已越过（hint=0 预判首实证），新停点 = IOKit AppleARMCPU::_validateConfiguration 设备树 CPU 配置无效。vfs_mountroot/根卷/Data 均未到，不报到。
+- 跑了 2 轮正常配置（run14 240s、run15 同客体配置加 QEMU -d int 取异常现场 200s），加 6 个 CPU 模型的裸机 ID 探针。两轮同墙，按纪律停手，不盲试 boot-arg 变体；下一改法在 ADT/board 的 /cpus（正式侧裁定），非本线手改 ADT 凑。
+
+CPU 探针（自写最小裸机件 mrs 到 RAM+pmemsave，virt/gicv3，magic 0xbeef 每跑；全文 cpu-probe.txt）
+- max：MMFR2=0x1221011110011011，VARange=1（h 线分支实证的原值本轮补齐），APA=5。
+- cortex-a710（选中，h 报告首选）：MMFR2=0x1221011110101011，VARange=0；MMFR0=0x0000022200101122，PFR0=0x1201001121110012，ISAR1=0x0010111101211052（APA=5 带 PAC、GPA=1），ISAR0=0x0221111110212120，MMFR1=0x0000000010212122，PFR1=0x121。
+- neoverse-n2 备选（VARange=0、APA=5，未用）；cortex-a76/neoverse-n1/cortex-a55 VARange=0 但本机 QEMU 8.2.2 模型 APA=0 无 PAC，弃。
+
+实跑口径（相对 run13 唯一客体变量：-cpu max -> cortex-a710）
+- 旧 collection 142,704,640 B 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（跑前实算，分账）+ UniXNU 108,544 B + core DarwinBoot 48,128 B + 既有 ADT/initrd（manifest 在 run 目录，种子/身份未打印）；virt,gic-version=3 / -cpu cortex-a710,cntfrq=1000000 / -m 4096 / -smp 1 / ramfb / -nic none / -no-reboot；args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"，无 es_disable。
+- run14 exit=timeout-240s-then-quit rc=0 elapsed=240.5s，serial 2,095 B SHA-256 648f254c730362e0ccdc972e66fbe4ac14c1e79c8b37d040583eafcd57de9d4f，msgbuf 189 行 14,311 B SHA-256 8e3f6dca48b439c7733ce068aacb1ebf2a602eb7d431a79032eabacf7696f298（run13 为 127 行）。
+- run15（同配置，宿主侧 -d int,cpu_reset,guest_errors）200.7s，msgbuf 165 行 12,622 B SHA-256 1e44c029febd250ca969868ac59e7be9ccd39739fc0ce3d000a6c1cc07903efb（行数差为 PMRD 电源事件/布局非确定行），终墙逐行相同。
+- 抓取缺口如实记：TCR_EL1 只有加载器交接时串口值 0x280803518（MMFR0 0x22200101122、PFR0 0x1201001121110012 与探针一致），内核内 TCR 与 _vm_sanitize_addr_size 入参未抓；gdb 断点未做——本机无 gdb/lldb，且 a-media/rsp.py 本轮读取触发执行风险检查，未运行/未复制该脚本，改用 QEMU monitor 寄存器 + -d int 异常日志 + pmemsave msgbuf。ES 返回以 msgbuf 后续行实证（h 判据的或项），非 gdb 返回值。
+
+原始证据（脱敏，run14 msgbuf）
+[    1.609001]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    1.626483]: calling mpo_policy_init for EndpointSecurity
+[    1.626536]: Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+[    1.627331]: Security policy loaded: Guarded vnode policy (vnguard)
+[    1.627395]: no external trust caches found (segment length is zero)
+[    1.627846]: keepsyms boot arg specified; keeping linkedit segment for symbols.
+[    1.633348]: No POST boot-arg set.
+[    1.766707]: IOG flags 0x3 (0x51)
+[    1.804552]: AppleCredentialManager: init: inited KE[1] ...
+[    1.840086]: *** bool AppleARMCPU::_validateConfiguration():
+***    Missing 'interrupts' property for CPU 0
+***    Missing 'function-ipi_dispatch' property for CPU 0
+***    Missing 'function-ipi_dispatch_other' property for CPU 0
+***    CPU id 256 from CPU ordinal 1 'reg' property is out of range [0..7]
+... ordinal 2..7 的 CPU id 512/768/1024/1280/1536/1792 同样 out of range [0..7]
+[    1.841128]: MACH Reboot
+- lockdown 判定：run10/run11b 在 keepsyms 行后立即 MACH Reboot，gdb 定到 _kernel_bootstrap_thread+0x374->_machine_lockdown+0x20->_arm_vm_prot_finalize+0xa0 granular assert；run14/15 越过该行后有 No POST/PMRD/IOG/AppleCredentialManager/IOTimeSync/IOService 电源匹配大段，故 lockdown 已走完、hint=0 预判实证。正式 boot-args 是否关 hint 仍单独裁定，collection 重制修 granule 重叠不变。
+- 新墙现场（run15 -d int）：全程异常只有 IRQ 959、Data Abort 217（页故障正常返回）、Undefined Instruction 1；无 BRK 异常（ES 的 vm_sanitize BRK 与 lockdown granular BRK 均未重演）。末异常 UNDEF ESR 0x2000000、ELR 0xfffffff00b975400（_DebuggerTrapWithState 段，panic trap），终 PC 0xfffffff00bb9a084（_halt_all_cpus 段，与 run14 相同）。panic 串本身未进 msgbuf/串口/屏幕（gPanicBase 未初始化在案），「CPU configuration in device tree is invalid」是二进制内 AppleARMCPU 串、与 msgbuf 末段校验失败紧邻，但未以 gdb 实证为 panic 调用方——按未实证记，不冒充回溯。
+- msgbuf 无 vfs_mountroot/根设备/Data 认领行。
+
+下一停点与改法（依赖已摸清，不再撞门）
+1. ADT/board /cpus：CPU0 缺 interrupts、function-ipi_dispatch、function-ipi_dispatch_other；ordinal 1..7 的 reg 是 256 步长（256..1792），AppleARMCPU 要求 CPU id 在 [0..7]。须正式 board 侧裁定 reg 语义（逻辑 id vs MPIDR 类编码）与 IPI/interrupts 属性来源，实验 ADT 不手改冒充；另 interrupt-controller 缺失行仍在（pe_arm_map_interrupt_controller failed），与 IPI 属性同域一并裁。
+2. 修后同口径复跑（cortex-a710、hint=0、正常配置），预期下一墙 IOKit 平台/GIC 中断或根设备缺失；不放宽签名/AMFI/验根，不禁用安全组件。
+3. 真机各簇 MMFR2 仍无实据（h 线未证项不变）：本轮只证 QEMU max VARange=1、a710=0。
+
+交付
+- 日志 a-media/runs/run14-a710-hint0/ 与 run15-a710-int/（command/exit/serial-redacted/monitor/msgbuf/debug/screen/manifest/toml；大镜像/dump/vars 已清，harness 可复现）；cpu-probe.txt 同本目录。
+DO NOT BOOT（真机）保留，可刷 0/1，正式双件 0/2。

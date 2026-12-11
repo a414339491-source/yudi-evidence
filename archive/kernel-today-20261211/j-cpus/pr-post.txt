@@ -1,0 +1,24 @@
+[Muse | J3 Q1 实验 ADT 实跑 | AppleARMCPU 墙已越、内核活着等根 IOMedia，未到 vfs_mountroot/Data]
+
+改了什么：按 J1 §3 Q1 规格在隔离目录做 QEMU 专用 EXPERIMENT ADT（原件只读，解包-重打包往返 cmp 字节全等后结构级重写，身份字段字节不动、值未打印）：/cpus 只留 cpu0（序列化字节与原件全等）删 cpu1..7，不加 IPI/max_cpus，/psci 原样；/arm-io ranges=3×u64LE (0,0x08000000,0x01000000)；intc reg=4×u64LE (0,0x10000,0x0A0000,0xF60000)、redistributor-stride=0x20000，compatible 不改、不加 ITS/interrupt-controller 节点。13,356 B 42b62be7…。正常配置跑 2 轮（旧 collection 142,704,640 B 52d6e3af 分账，cortex-a710,cntfrq=1000000/virt,gicv3/-m4096/-smp1/ramfb，args 含 cpus=1 use_contiguous_hint=0 slto/tlto 放大，无 es_disable、无 smp=1，签名/AMFI/验根未放宽，未改正式 board/旧 ESP/冻结脚本/二进制）。第 2 轮单变量加 /chosen kernel-ctrr-to-be-enabled=u32LE 1（13,396 B e92af761…）：摸清依赖后才动——锁定树上游记录同墙同符号（vermeer：该属性缺失时 ml_unsafe_kernel_text_initialized 保持 false、首问断言；elden 限制性值 1 清断言到等根），选限制性 1 不选 0，不禁用安全组件、断言不动。报告 kernel-today-20261211/j-cpus/j-report.txt，9,063 B，SHA-256 f4caf016ada534c65ec16c979f28c4f59b4cabaa075726904b93f4209f114ca6。
+
+原始证据（脱敏）：
+```
+run16 (Q1, 360s, msgbuf 324行 a9fb2262…; run14 为189行, AppleARMCPU 0行)
+[    0.650217]: pe_arm_map_interrupt_controller: soc_phys:  0x8000000
+[    0.650255]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[    1.774394]: IOCPUInterruptController: not registry member at registerService()
+[    1.774531]: cpu_start() cpu: 0
+[    1.848284]: bsd_autoconf: calling kminit
+[    1.851864]: MACH Reboot   (BRK ELR _ml_unsafe_kernel_text.cold.1+0xc, 终PC _halt_all_cpus+0x38)
+run17 (Q1+ctrr1, 420s, msgbuf 378行 246fd9cf…; 无BRK/UNDEF/MACH Reboot)
+[    1.823529]: cpu_start() cpu: 0
+[    1.920616]: apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.7
+[    1.930630]: Security policy loaded: Apple System Policy (ASP)
+[    1.950876]: Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">[REDACTED]</string></dict></dict>
+[    3.711100]: Timeout waiting for timesync node to match, _timesyncNode=0
+```
+等待 UUID 与 ADT /chosen root-matching 内 UUID 本地回读一致；快照终 PC _ml_get_speculative_timebase+0x20、IRQ 现场反复 _machine_idle+0xfc（IRQ 1158），内核活着 idle 等根，非死机。ArmCpu/GIC 为间接证据（J1 代码序 prepareGic 硬门在注册 CPU 前 + cpu_start + IRQ/线程调度/时钟推进），msgbuf 无 ArmCpu 自报行；pmemsave 读 GIC MMIO 为 8 字节访问被 QEMU 全拒（invalid guest read size 8），寄存器未直读、dump 不作证据。pe_arm failed 行仍在=J1 预判非致命。
+
+尚未验证：vfs_mountroot/根卷挂载/Data 认领均未到——到的层级是根 IOMedia 匹配等待，APFS 已加载，缺块设备 provider 与根卷本体（旧 collection 字符串无 NativeRamBlock/RamBlock/VirtioMmioBlock/YudiSourceStorage，ADT /arm-io 只有 intc，scratch-data 是种子非根）。根等待超时本轮窗内未发生。IOCPUInterruptController not registry member 含义未定案。kernel-ctrr-to-be-enabled 正式值（无 CTRR 事实 vs 限制性策略）、正式 8 核 smp/SPI IPI/personality 认领仍须正式侧裁定，QEMU 单核实验值不回写、不冒充真机。实验账，DO NOT BOOT 真机，可刷 0/1，正式双件 0/2，未碰 Pad，未上传载荷/身份/卷，未 zip，未新租，未开 CI。
+是否需要启帆批准：本轮否（07:44 已放行）；存储 provider/根卷进 collection 与正式 CTRR 值裁定另行安排。

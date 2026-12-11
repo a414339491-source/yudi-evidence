@@ -1,0 +1,27 @@
+yudi P：最小 RamBlock CI 修断言后单跑（2026-12-11，Tom 本人 08:54 批准、09:00 知情放行继续推送并单跑）
+
+结论先行
+- 单次 workflow_dispatch 已跑完，失败即停、不重试。Run 48686655192（run_number 6）failure，job 01:01:28–01:05:38Z（4m10s），artifacts=0，无产物，故 QEMU 未跑、IOMedia 未判。正式双件 0/2、可刷 0/1、DO NOT BOOT 不变。
+- 进展是实质的：修后的恰一次断言通过，步 2-5 全过（主机/ABI、钉源与 board、最小 defconfig 断言、stubs arm64e 现编）；编译步内 kernel preflight 5 组件在位、未再出现 NativeAES qualified-closure 资格门报错，即 prelinked+SOURCE_CORECRYPTO14 越 AES 资格门在本跑实证；corecrypto-14 两归档、ArmDTPlatform、ArmCpu、RamBlock、SoftwareAES、libpthread 依次构建并进入最终 XNU 链接。
+- 最终停点：最终链接 undefined symbols，CI 可见日志尾部为 NativeRamBlock 引用的 IOBlockStorageDevice 实现符号缺失（_RESERVEDIOBlockStorageDevice30/31、init、doUnmap、构造/析构、getProperty、vtable for IOBlockStorageDevice，源 libRamBlock.a[2](NativeRamBlock.o)），随行 ld: symbol(s) not found for architecture arm64e.kernel、clang++ linker exit 1、unixnu: bash failed (2)、##[error]Process completed with exit code 1。即本最小形只 prepare storage headers、没有把 IOStorageFamily 实现编入链接闭包，RamBlock provider 闭合缺这一件。
+- 日志口径如实记：CI 步 6 只回显脚本尾部，最终 undefined 清单头部不在可见日志内（完整 kernel.log 在已回收 runner 上），故只报可见的 IOBlockStorageDevice 一组，不宣称缺失符号总数。bootstrap pass 阶段曾有 _source_corecrypto14_original/_source_corecrypto14_start_once 两个 undefined，但脚本按设计继续（其后才编 corecrypto 归档），不计最终死因。
+
+改了什么
+- 仓 a414339491-source/yudi-handoff，推送前实查 private=true、default_branch=main；远端 workflow 50,085 B SHA-256 5f7b1676105fffe00174b90c94e60ac250b1a70be0430ff250af3a88e1daf3b0 与上一跑固定版全等后才推。
+- 文件 .github/workflows/claude-rebuild-data.yml，commit 2d86bda62771ea3137076af443da6cf2d2f57d70（50,085 B -> 50,029 B，SHA-256 601948572cb54ef0e9608c3a7eeceadc86468c36d3bd2272c95d4ab02dcb572f）。只改 install-stack.py 内嵌块＋其哈希行：chained fixups 改 count('CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y')==1、不追加；其余原样（静态核见 static-check.txt：11 内嵌哈希全对、defconfig 7 键唯一、两个原追加器恰一次、无 append、YAML 9 步、bash -n、无 allow-missing/skip-prelink、UUID 明文 0）。
+- 不放宽签名/AMFI/验根，未上传载荷/卷/身份/种子/VR bundle/原厂二进制，未碰 Pad。
+
+原始证据（gh 实查，脱敏摘录 run-excerpt-redacted.txt）
+- 触发 2026-12-11T01:01:21Z 单次 gh workflow run 446763637 --ref main，rc=0；run created 01:01:24Z，head_sha=2d86bda6…，event=workflow_dispatch，labels=[macos-26]。链接 [REDACTED_PRIVATE_REPO]
+- 步骤：1 Set up success / 2 Verify host tools success / 3 Resolve pinned sources success / 4 Assert minimal defconfig success / 5 Compile stubs success / 6 Compile and strictly prelink failure（01:01:39–01:05:31Z）/ 7-8 skipped / 9 Record hashes success（无产物）/ 10 Upload success（无文件）/ 11 Complete。artifacts total_count=0。
+- 步 6 内序：kernel preflight: 5 selected components - archive inputs present -> XNU prepare/patch -> bootstrap pass（corecrypto 两符号 undefined，非致命继续）-> prepare storage headers -> archive-01/02 corecrypto-14 -> component-ArmDTPlatform/ArmCpu/RamBlock/SoftwareAES -> archive-07 libpthread -> 最终 build-xnu 链接死于 IOBlockStorageDevice 实现缺失。严格预链接未到达。
+
+下一改法（未执行，须 Tom 新批）
+- 先只读摸清 IOStorageFamily 实现在本钉源里的正式编入方式（组件登记/归档脚本/与 RamBlock 同钉版本），再决定最小实验形是否加该组件；不手写桩顶替 IOBlockStorageDevice（那会假闭合、判不了 IOMedia）。同时建议下一跑让编译步失败时回显完整 undefined 清单（只改日志回显），避免再只见尾部。
+
+尚未验证
+- IOStorageFamily 编入后是否还有下一组缺失符号；严格预链接 fixups；RamBlock 符号步/DarwinBoot 审计；QEMU 正常配置 IOMedia 发布；OS 根卷另线。
+
+是否需要启帆批准
+- 是：任何下一跑须 Tom 新批，本线不自动重试。
+正式双件 0/2、可刷 0/1、DO NOT BOOT。未碰 Pad、仓保持私有。

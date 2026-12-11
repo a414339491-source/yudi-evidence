@@ -1,0 +1,43 @@
+0xc0 soc/interconnect@0
+   compatible b'qcom,waipio-clk_virt\x00'
+   #interconnect-cells ['0x1']
+   qcom,bcm-voters ['0xa8']
+0xc1 soc/interconnect@1680000
+   reg ['0x1680000', '0x1e200']
+   compatible b'qcom,waipio-system_noc\x00'
+   #interconnect-cells ['0x1']
+   qcom,bcm-voters ['0xa8']
+0x49 soc/interconnect@19100000
+   reg ['0x19100000', '0xbb800']
+   compatible b'qcom,waipio-gem_noc\x00'
+   #interconnect-cells ['0x1']
+   qcom,bcm-voters ['0xa8', '0xa9']
+0xa7 soc/interconnect@16e0000
+   reg ['0x16e0000', '0x1c080']
+   compatible b'qcom,waipio-aggre1_noc\x00'
+   #interconnect-cells ['0x1']
+   qcom,bcm-voters ['0xa8']
+0x46 soc/interconnect@1
+   compatible b'qcom,waipio-mc_virt\x00'
+   #interconnect-cells ['0x1']
+   qcom,bcm-voters ['0xa8', '0xa9']
+0xe5 soc/qcom,qupv3_1_geni_se@ac0000
+   compatible b'qcom,qupv3-geni-se\x00'
+   reg ['0xac0000', '0x2000']
+   status []
+0x24 soc/clock-controller@100000
+   compatible b'qcom,cape-gcc\x00syscon\x00'
+   reg ['0x100000', '0x1f4200']
+soc/qcom,qupv3_1_geni_se@ac0000
+compatible b'qcom,qupv3-geni-se\x00'
+reg ['0xac0000', '0x2000']
+qcom,msm-bus,num-paths ['0x3']
+interconnect-names b'qup-core\x00snoc-llcc\x00qup-ddr\x00'
+interconnects ['0xc0', '0x29', '0xc0', '0x240', '0xc1', '0xe', '0x49', '0x235', '0xa7', '0xa', '0x46', '0x200']
+iommus ['0x5b', '0x43', '0x0']
+qcom,iommu-dma-addr-pool ['0x40000000', '0x10000000']
+qcom,iommu-geometry ['0x40000000', '0x10000000']
+qcom,iommu-dma b'fastmap\x00'
+dma-coherent []
+status b'ok\x00'
+phandle ['0xe5']

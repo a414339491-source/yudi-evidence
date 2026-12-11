@@ -1,0 +1,10 @@
+PASS icc-missing-core-zero-plan
+PASS config-missing-zero-plan
+PASS ddr-missing-zero-plan
+PASS noc-unresolved-zero-plan
+PASS plan-100k
+PASS plan-400k
+PASS bad-rate-zero-plan
+PASS path-table
+PASS bad-evidence
+9/9

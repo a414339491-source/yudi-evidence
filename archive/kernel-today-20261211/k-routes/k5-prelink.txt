@@ -1,0 +1,102 @@
+yudi K5：本地 XnuPrelink 输入判定（2026-12-11，只读；未实办、未实跑）
+口径：只读核工具 README/文档/源码文本、e-report、k1/k3/k4、STATUS.md cont-v11 转记、
+candidate-inputs/archives.json、旧 collection fileset 结构。未运行/导入 XnuPrelink 任何代码，
+未制集合、未跑 QEMU、未改二进制/身份/冻结件、未碰 Pad、未上传、未开 CI、未 zip、未发 PR。
+DO NOT BOOT（真机）保留，正式双件 0/2、可刷 0/1。
+
+结论先行
+- 本地输入不齐，首缺且唯一决定性缺件 = 与 profile 钉一致的原厂 kernelcache 本体
+（macos-27.3-26C5035r profile 记 kernelcache_sha256 d1003b51…，解压后的
+kernelcache.release.mac17j）。本机无此实体。按任务第 3 条停在判定：不出集合、不实跑、不盲造。
+- 旧 collection 52d6e3af 不能顶替该输入，也不是「抽 kext 成员就能组齐」：工具的 fileset
+入口收的是整件原厂 MH_FILESET，不是散 kext Mach-O/bundle/plist；旧件是已发射过的产物
+（内核成员已被旧原生件替换、成员已按 roots 裁剪、地址已重定基），与按原厂哈希钉住的
+fixture 和按原厂地址记的配置都不对账。用它再喂一遍不属于工具声明的输入形态，
+即使标 EXPERIMENT-MIXED 也不构成「由在位件合法组齐」，本线不做。
+
+1. 工具声明的输入形态（文本实据）
+- docs/concepts/prelink.md 输入表：原生内核、原厂 kernelcache（IPSW KernelCache 的
+LZFSE 载荷，或等价文件）、[kernel.prelink] roots、slide、early_security_init；
+并明记 kernelcache 可被 profile 以 SHA-256 钉住、「prelink refuses a different
+kernelcache」是构建侧口径。docs/drivers/xnu-prelink.md：arm64e fileset 由
+emit_prelink.py 选 fileset emitter，保留所选 roots 及其依赖闭包；缺映射默认停
+（本线红线亦不用 --allow-missing/--skip-prelink）。
+- emit_prelink.py main()（只读文本，L309 起）：必需参数为原生内核、--prelinked 整件、
+重复 --root、--slide、--output；可选 early-security-init / fileset-map /
+fileset-reference。--prelinked 若为 MH_FILESET（filetype 12）走 fileset 路：
+无现成 map 时按符号名或代码匹配生成配对，map 须与两输入哈希及 matcher 版本一致。
+接口里没有散 kext 目录、bundle、Info.plist、trustcache 参数——kext 闭包与元数据
+全部来自那一件原厂 kernelcache 内部；trustcache 属 profile 的 IPSW fetch/载荷侧，
+不是本工具输入。
+- kits/XnuPrelink/README.md：fileset emitter 把原生件放进集合、只保留所选 roots 与
+依赖；fixtures/ 里的符号锚点按输入哈希钉住（fileset_emit.py 文本 L665-668：
+fixture 的 kernelcache_sha256 与 entry 须与输入一致才适用）。
+- profile（profiles/os/macos-27.3-26C5035r/profile.toml，只记形态不复述参数值）：
+prelink.tool 指 kits/XnuPrelink/emit_prelink.py；kernelcache_sha256 d1003b51…；
+roots 清单在位（含少量! 排除项）；early_security_init 一项在位，地址为原厂
+kernelcache 地址空间的值；注释明记该原厂件保留内核与各 kext 全符号表、map 按名建、
+fileset 不用 slide。fixtures/fileset-26C5035r-symbols.json 的 inputs 同钉 d1003b51…。
+
+2. 本机在位 / 缺失清账
+在位（本线实算或文本实核）：
+- 新原生内核 c438a9af：24,924,728 B，MH_EXECUTE(2)，27 LC，含 chained fixups 与
+split-segment 记录（a-media/extract/kernel.macho；e-report 同账，K4 记其已链入
+NativeRamBlock/NativeAES/VirtioMmioBlock 串）。
+- XnuPrelink 工具实体：kits/XnuPrelink/ 在位（emit_prelink/fileset_* 等，钉 34c80648
+见 component-sources §3）；fixtures 三件在位，含 26C5035r 一件。
+- 配置侧：macOS profile（钉/roots/early_security_init）、defconfig v7 与 cont-v11.sh
+文本在位（K4 格 1）；STATUS.md L172-174 转记 cont-v11：step03 BUILD KERNEL
+RETURNED 0，原生件 c438a9af 与集合 443b94ed（142,704,640 B）同次产出；04 配置段
+过（脚本大小写 grep 假阴）、05 exit 0 严格门过。即 443b94ed 是租机上整链构建
+（编译+prelink）同次产物，本机只有转记与原生件，无集合、无当次 map/日志本体。
+- candidate-inputs/archives.json（535 B）：只是旧 CI 原生链接的四个.a 路径清单
+（corecrypto/ArmDTPlatform/ArmCpu/libpthread，路径为 runner 临时目录），不是
+prelink 输入，归档本体亦不在本机；对本线无补。
+- cachebundle.tgz 本机在位但仅 52,597 B，成员为.cache 头文件清单类（只读列名实核），
+不含 kernelcache。K4 所记「cachebundle 不在本机」应更正为：小件在位、与本线缺件无关。
+缺失：
+- 原厂 kernelcache d1003b51… 本体。实查：yudi-prep 全树无 kernelcache/*.im4p/
+mac17j 命名实体（仅一个他线解压脚本名）；>80 MB 文件全树仅四件（vendor_boot.img、
+ship-stage/src.tar.gz、旧 collection 142,704,640 B、agy.exe），无原厂件容身之处；
+d1003b51 字面只出现在 profile/fixture 与若干 ABI 数据 JSON，无实体登记。
+- 当次 fileset map：无（在到期租机）。此项在原厂件到位时属工具可再生项，不单独算硬缺；
+fileset-reference 为可选件，本机无同代 RELEASE-LTO 参考核，profile 口径为按名匹配，
+不列硬缺。
+- 集合之后仍缺（K4 格 2A，不因本线变化）：OS 根卷解封实体本机缺；provider 运行闭合未证
+（RamBlock store weak stub 等）。即使将来集合出，最多判 provider 发布 IOMedia/Data
+认领，不冒充到根。
+
+3. 旧 collection 为何不能作输入（结构实据，只读解析）
+- 52d6e3af：142,704,640 B，MH_FILESET(12)，94 LC，其中 LC_FILESET_ENTRY 80 件：
+com.apple.kernel 1 件（filetype 2）+ kext 成员 79 件（filetype 11，含 apfs、
+corecrypto、IOStorageFamily、AMFI、sandbox 等 run17 已实见闭包）。
+- 它是产物不是原厂件，四处对不上：
+a) 内核成员已被旧原生件（966426e7 代次，25,088,888 B 那代）替换——原厂内核符号/
+地址不在件内，配对对象不存在；新旧原生件还差一整代配置（旧无 RamBlock/AES/
+Data 绑定/验根链，K4 计数三串皆 0），ABI 代次差如实记，不可互替。
+b) 成员已按当时 roots 裁剪到 80 件并重定基到原生链接地址空间（成员 vmaddr 在
+0xfffffff007… 区），原厂地址空间与被裁成员不可逆丢失。
+c) 26C5035r fixture 按 d1003b51… 哈希钉住，旧件哈希 52d6e3af 不适用该 fixture；
+profile 的 early_security_init 为原厂地址值，与旧件地址空间不对账。
+d) 工具接口不收抽出的散成员（见 §1）；自拼「成员+新核」等于另写一个发射器，
+超出本线「工具实办」口径，且无映射/闭包校验可依，不做。
+- 故「实验混合件」在本线不成立：不是分账标注问题，是输入形态与钉都不满足。
+
+4. 判定与下一步（只报缺口，不施工）
+- 本地 prelink 今天不可办，卡点单一明确：原厂 kernelcache d1003b51… 本体不在本机。
+它在 cont-v11 当次构建环境（租机，已到期）与旧 CI runner 上出现过；本机、candidate-
+inputs、cachebundle 均无。ECS 暂存未查成（K4/g 线缺口仍开口），本线未连 ECS。
+- 本线只下缺件判定，不给取得该件或后续施工的步骤；OS 根卷缺件不变。
+- 本线未触发任何执行风险检查（未运行工具）；无集合、无 QEMU 轮次、无停点新数据，
+run17 停点（Waiting on IOMedia）不变。
+
+原始证据
+$ read k4-rebuild-ci.txt / e-report.txt / k1 / k3（头） [exit0]
+$ cat docs/drivers/xnu-prelink.md docs/concepts/prelink.md kits/XnuPrelink/README.md [exit0]
+$ grep add_argument emit_prelink.py/fileset_emit.py/fileset_match.py; sed emit_prelink.py 309-420 [exit0，只读文本]
+$ cat profiles/os/macos-27.3-26C5035r/profile.toml（参数值不入报告）; fixtures 头 [exit0]
+$ sed STATUS.md 140-200（cont-v11 03/04/05 转记 L172-174） [exit0]
+$ cat candidate-inputs/archives.json; ls cachebundle.tgz + tar tzf 列名 [exit0]
+$ grep -rln d1003b5143ff yudi-prep 文本; find kernelcache/im4p/mac17j; find -size +80M [exit0]
+$ python3 只读解析三件 Mach-O 头/LC 与旧件 80 个 fileset 成员名/类型 [exit0]
+正式双件 0/2、可刷 0/1、DO NOT BOOT。

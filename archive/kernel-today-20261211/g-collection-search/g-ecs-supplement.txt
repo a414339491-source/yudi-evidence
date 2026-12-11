@@ -1,0 +1,29 @@
+yudi 同代 collection ECS 只读补查（2026-12-11）——通道未通，未查成
+任务源：同代 collection 三处搜索报告 g-collection-search.txt（PR #2 帖 7604419302、更正帖 7604431163）的唯一缺口 ECS 暂存；Dot 帖 7593562792。
+实验账，DO NOT BOOT，可刷 0/1，正式双件 0/2；不碰 Pad，未重制，未上传载荷，未 zip，未改未删任何文件，未新开中继，未用租机跳板。
+
+结论
+- ECS 暂存本轮仍未查到：备用门既有入口两次连接均在横幅交换阶段超时（任务上限 2 次，已停手）。因此对 ECS 上有无 443b94ed 同代 collection 不下任何结论——既不报有，也不报缺；三处已搜报缺的结论不变，ECS 缺口仍开口。
+
+判据（复核原报告原文）
+- 同代集合 142,704,640 B、SHA-256 443b94eda51506f6271fe767a0f59ab6e60d0e3eee9b426440ba7ebdb58c2e66（2026-12-10 租机 cont-v11 同次）；同次原生件 24,924,728 B、c438a9af7910385483079aaac50a0ff3f435074f171cf6bd333af4f4c707b2d9。旧件 collection 52d6e3af、native 25,088,888 B 966426e7 不算。
+
+拟查位置（在案核对，未能到达）
+- STATUS.md:96 明记 ECS 中转暂存 /tmp/yudi-copy（22 件 EFI 与日志）；STATUS.md:55/61 记 inputs.tar.gz（44,905,655 B，e34523d6…）+ patch.tar.gz 分块送 ECS、副本 5 处含「ECS 暂存」，本机输送脚本（ship-stage/ship.sh、ship3.sh、ecs-deliver.sh）记该暂存为 /root/dbship（含 inputs/patch/src-final 与 chunks）、源码树 /root/dbsrc；STATUS.md:158 feeds.tgz（332,165,410 B）ECS 打包，pack-ecs.sh 记 /root/feeds.tgz、/root/feedchunks、/root/yudi-feeds、/root/cachebundle.tgz 等。合并只读脚本拟覆盖上述位置深查精确大小（142,704,640 / 24,924,728 / 25,088,888 B）与内核类文件名、/tmp 与 /root 浅层精确大小、六个 tar 归档成员流式哈希——脚本两次均未送达 ECS，一项未执行。
+
+原始证据
+- 第 1 次（约 30 秒，exit 255）首条报错原文：
+  CONNECT status: HTTP/1.1 200 Connection Established
+  Connection timed out during banner exchange
+  Connection to UNKNOWN port 65535 timed out
+- 第 2 次同入口同脚本（约 30 秒，exit 255）：同上三行，另 client_loop: send disconnect: Broken pipe。
+- 入口：ssh -F [REDACTED_PATH] ecsdoor（STATUS.md:140 在案备用门配置文件方式，未用裸选项串）。横幅超时发生在备用门链路上，本轮证据不能定性 ECS 本体离线或哪一跳故障；未做第三次尝试，未换通道绕行。
+- 本机在案核对命令：读 g-collection-search.txt 全文；gh api Dot 帖 7593562792；grep STATUS.md ECS/暂存/中转相关行与输送脚本路径。
+
+尚未验证
+- ECS 全部暂存位置的内容、文件大小与哈希均未验证；inputs.tar.gz 在案为 2026-12-09 旧件包（本机同名包成员已实算 52d6e3af），但 ECS 副本本体本轮未实算，不以在案推定代替实查。
+- 通道故障点未定位（备用门经 NAS 与专机隧道多跳）。
+
+下一步
+- 通道恢复后原脚本可直接重跑（只读、零落盘）；或由协调线裁定改走其他既有入口。本轮无需启帆批准任何新动作；若要新开中继或换非在案通道，需先经启帆批准。
+DO NOT BOOT 保留，可刷 0/1，正式双件 0/2。

@@ -1,0 +1,2 @@
+# timeout 420s (screendump+info registers via monitor before quit)
+[REDACTED_PATH] -M virt,gic-version=3 -cpu cortex-a710,cntfrq=1000000 -m 4096 -smp 1 -drive if=pflash,format=raw,readonly=on,file=[REDACTED_PATH] -drive if=pflash,format=raw,file=[REDACTED_PATH] -drive if=none,format=raw,file=[REDACTED_PATH],id=hd0 -device virtio-blk-pci,drive=hd0,romfile= -device ramfb -display none -serial file:[REDACTED_PATH] -nic none -qmp unix:[REDACTED_PATH],server,nowait -no-reboot -D [REDACTED_PATH] -d int,cpu_reset,guest_errors

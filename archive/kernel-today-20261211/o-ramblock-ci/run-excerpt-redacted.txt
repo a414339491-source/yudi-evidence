@@ -1,0 +1,12 @@
+2026-12-11T00:52:21.7879210Z ^[[36;1mp = root / 'install-stack.py'^[[0m
+2026-12-11T00:52:21.8217430Z ^[[36;1mpython3 "$work/install-stack.py" "$work/core" "$work/device" "$work/guarded-stack.patch"^[[0m
+2026-12-11T00:52:25.7074170Z Submodule path 'drivers/DarwinBoot': checked out '59fcf5d493a579d1a8a81b758a06686ff23f3910'
+2026-12-11T00:52:25.7312040Z Submodule path 'kits/XnuPrelink': checked out '34c80648e10bb08c13c44502e165fab37342049f'
+2026-12-11T00:52:26.5157600Z Submodule path 'drivers/ArmCpu': checked out '7620b6517dd101e13467d1bf7eb27602ea6b2d2a'
+2026-12-11T00:52:27.8932680Z Submodule path 'drivers/RamBlock': checked out '00a6e5dd6bb1709e817e13daec7986308cfb6d0f'
+2026-12-11T00:52:27.9166900Z Submodule path 'drivers/SoftwareAES': checked out 'e060206f9128b40569edf12b46991828fa4633d3'
+2026-12-11T00:52:28.0754980Z Traceback (most recent call last):
+2026-12-11T00:52:28.0756380Z   File "[REDACTED_PATH]", line 17, in <module>
+2026-12-11T00:52:28.0756880Z     assert 'CONFIG_XNU_KERNEL_CHAINED_FIXUPS' not in config.read_text()
+2026-12-11T00:52:28.0757460Z AssertionError
+2026-12-11T00:52:28.0821470Z ##[error]Process completed with exit code 1.

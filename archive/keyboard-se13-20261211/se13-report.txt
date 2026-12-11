@@ -1,0 +1,49 @@
+yudi 磁吸键盘续：SE13 时钟/GCC bring-up 离线施工＋探针键盘项（2026-12-11）
+可刷 0/1，DO NOT BOOT。未碰 Pad。未借电压/GPIO/他机时钟值。
+
+一、公开 SM8475 资料定案（本轮取文本审读，ref/ 在案）
+- Linux gcc-sm8450.c 同表含 qcom,sm8475-gcc；SM8475 probe 增量只覆盖 PLL0/4/9、
+  SDCC2、UFS、PLL2/3，未覆盖 QUPV3 时钟定义。明标：公开驱动同表证据，不等于
+  yudi 真机实测。
+- 原厂 DTB vendor clock ID 与公开头精确对上：0x72=114 GCC_QUPV3_WRAP1_S5_CLK、
+  115 其 SRC、0x88=136 WRAP_1_M_AHB、0x89=137 WRAP_1_S_AHB；公开 DTSI
+  i2c13: i2c@a94000 正用 WRAP1_S5、SPI 358。SE13=wrapper1 S5 交叉实证。
+- 寄存器：RCG cmd 0x28618（mnd16/hid5/parent_map_0/hw_clk_ctrl/DFS 表内）、
+  S5 branch CBCR 0x28610 vote 0x62008 BIT27、M_AHB CBCR 0x28004 BIT20、
+  S_AHB 0x28008 BIT21（AHB hwcg bit1）。19.2MHz=F(19200000,BI_TCXO,1,0,0)，
+  src cfg0、hid 寄存器值 1、mode0、HW_CLK_CTRL BIT20；CMD_UPDATE BIT0 有界轮询。
+- DFS：DFSR 0x14 BIT0；开时 GENI CLK_SEL 选 perf level，Linux 不重编 RCG。
+  本件照此：DFS 开只找 19.2MHz TCXO level，找不到拒；关才配 RCG。
+- GENI 19.2MHz 时序表：100k div7/hi10/lo12/cyc26，400k div2/hi5/lo11/cyc22；
+  SER_M_CLK_CFG 0x48、SCL_COUNTERS 0x278、CLK_SEL 0x7c、FW_REVISION_RO 0x68
+  proto[15:8]=3 I2C。SE 固件本件不装（原厂/ABL 是否已装未证）。
+- QUP core 在公开 DT 走 interconnect MASTER_QUP_CORE_1（RPMh/clk_virt 投票），
+  不是 SE 时钟本身；本件不默认开 core/core_2x 分支，列硬门输入。
+
+二、施工件 se13_clock.{h,c}
+硬门先于任何 MMIO 写：L13C 工作电压缺（当前真实状态）/越原厂 2.7-3.544V 范围、
+rails 未确认、QUP core ICC 未确认、pinctrl 未确认，任一即拒且 0 写。代码不内嵌
+任何电压值（范围是原厂 DTB 约束，非工作值）；不写 RPMh、不改压、不关 DSI 共用 rail。
+序列：M/S AHB 投票+halt 检查（HWCG 跳 halt）-> DFS 判读或 RCG 19.2MHz 配置+update
+轮询 -> S5 branch -> FW proto=3/IF_DISABLE 门 -> CLK_SEL（DFS 时）-> CLK_CFG/SCL。
+总线速率只收调用方有实据的 100k/400k，原厂 DTB 没给、不自行定。
+宿主 mock 测试 6/6（se13-test-output.txt）：L13C 缺 0 写、非 DFS 序列、DFS 选级
+不重编、DFS 无 19.2 拒、SE 固件非 I2C 拒、ICC 缺 0 写。mock 里的电压输入明标
+mock-only，不是板级值。真机时序/ABL 既有状态未验证。
+
+三、探针 v2 键盘 ROM id 项（probe-v2-keyboard-item.txt，默认不编入）
+如实分账：ROM id 含 GCC/GENI 写与 I2C 命令字节，不是纯只读，不得混进严格只读
+默认构建；独立默认关闭项，另批才上机、只读轮落袋后单独跑。只读快照部分可先采；
+批准轮只读 id/state 各一次，不发头/数据/verify/boot/控制命令、不上传固件、
+首轮不 reset。L13C 缺时必然 skipped。
+
+四、driver-v2 测试：未实跑
+driver-v2 的 host_test.c 此前触发执行风险检查，本轮按规不运行、不换述绕过；
+要实跑须用户明确同意后另办。SE13 新件为本轮自写代码，已 mock 实跑 6/6（上）。
+driver-v2 生产闸状态不变：SE13_CLOCK 等仍 0——本件未并入 driver-v2，
+并入须 L13C/ICC/pinctrl/速率实据齐后再裁，不因离线件存在自动开闸。
+
+五、仍缺
+L13C 工作电压实据、QUP core ICC/RPMh 投票路径、TLMM pinctrl 布局或固件已设实据、
+总线速率、ABL 是否已装 SE 固件/设 DFS、真机 ROM id/帧、IOHIDDevice ABI。
+键盘跑通 0/1，可刷 0/1，DO NOT BOOT。

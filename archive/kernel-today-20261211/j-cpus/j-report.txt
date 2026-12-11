@@ -1,0 +1,48 @@
+yudi 内核 QEMU 攻坚 J3：Q1 实验 ADT 施工/实跑（2026-12-11）
+实验账 DO NOT BOOT（真机），可刷 0/1，正式双件 0/2。不碰 Pad；未上传载荷/身份/卷；串口/msgbuf 脱敏；正常配置，无 es_disable、无 smp=1、不跳 BRK、不删检查、不放宽签名/AMFI/验根、不禁用安全组件；未改旧 ESP/正式 board/冻结脚本/二进制/身份字段；不 zip、不新租、不开 CI。QEMU 专用值全部明标 EXPERIMENT，不冒充真机 ADT。放行：Tom 本人 2026-12-11 07:44 命令跑现有内核模拟、放行 harness 越墙实跑。规格以 j1-semantics.txt（16,069 B，SHA-256 6b4188aa062674cd7326542b7ecb860641870de5b964035891b10f79e382d650，跑前实算一致）§3 为准。
+
+结论
+- 跑了 2 轮。Q1 首轮即越过 AppleARMCPU 墙（两轮 msgbuf AppleARMCPU 均为 0 行），ArmCpu 认领判据通过（cpu_start cpu:0，见下间接证据口径），未触发 J1 Q2 分支，未用 core0 改名/personality 侧处理。
+- 第二轮单变量补 /chosen kernel-ctrr-to-be-enabled=u32LE 1（限制性值）后越过 ml_unsafe_kernel_text 断言，跑到 APFS 模块加载 + 根设备认领尝试：msgbuf 明行 Waiting on IOMedia（IOPropertyMatch UUID 与 ADT /chosen root-matching 内 UUID 一致，本地回读 True），快照时内核活着在等（无 BRK、无 MACH Reboot，idle+IRQ 持续）。vfs_mountroot 未到（根 IOMedia 从未出现）、Data 未认领，不报到。
+- 新停点依赖已摸清、非 ADT 几何可解：旧 collection 字符串无 NativeRamBlock/RamBlock/VirtioMmioBlock/YudiSourceStorage，ADT /arm-io 只有 intc 一个设备，QEMU virtio-blk ESP 在内核侧无 provider，initrd scratch-data 是种子非根（a 线在案）。存储 provider/根卷是组件线的事，本线停手，不盲试 boot-arg/ADT 变体。
+
+ADT 施工（隔离目录 j-cpus/，原件只读）
+- 自写 adt_q1.py 结构级解析/重序列化（节点 u32 属性数+u32 子节点数；属性 32B 名+u32LE 长+数据 4 对齐，padding 原样保留）。往返先验：原件 15,484 B 33d3801b60be60866dea39c846880723fe142abd6c6df80547ab72a190f0a479，解包-重打包 cmp 字节全等。
+- Q1 kernel-q1-EXPERIMENT.adt 13,356 B SHA-256 42b62be7f6013b2e01bf1ee37eae884b225dd00b913bf5d255c8c0f5c4488804。改动清单（回读结构 diff，脱敏，全量只有这些）：/cpus 删 cpu1..cpu7（cpu0 序列化字节与原件断言全等：reg u32LE 0、state running、device_type cpu、compatible qcom,kryo、timebase-frequency 19200000、cluster-type 0x45）；/arm-io ranges=3×u64LE (0,0x08000000,0x01000000)；intc reg=4×u64LE (0,0x10000,0x0A0000,0xF60000)、redistributor-stride=u64LE 0x20000；compatible arm,gic-v3/#interrupt-cells/interrupt-controller 标志不改，不加 ITS、不加 interrupt-controller 节点、不加 IPI/max_cpus，/psci 原样（smc）。其余节点/属性含身份字段字节不动，身份值未打印。
+- 第二轮 kernel-q1-ctrr1-EXPERIMENT.adt 13,396 B SHA-256 e92af7612d3da490062022ad28acc91b2f38387f19d42ba1346291dde0ecc1eb：相对 Q1 唯一增量 /chosen 加 kernel-ctrr-to-be-enabled 4B u32LE=1。依据（摸清依赖后才动，非盲试）：锁定树 ship/core 上游记录同墙同符号——vermeer 记 ml_unsafe_kernel_text_init 读该 iBoot 属性、缺失时 initialized 保持 false、首问者断言（machine_routines.c:3379，_ml_unsafe_kernel_text.cold.1+0xc，与本轮 ELR 符号逐字同形）；elden 用限制性值 1 清断言并到 IOFindBSDRoot 等根。本线选 1 不选 0：0 意为无 CTRR/文本硬件可写，1 是限制性声明；不禁用任何安全组件、断言代码不动。正式 board 该填几（SM8475/QEMU 均无 CTRR 的事实 vs 限制性策略）须正式侧裁定，实验值不回写。
+
+实跑口径（两轮同，i 线）
+旧 collection 142,704,640 B 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（跑前实算，分账）+ UniXNU 108,544 B + core DarwinBoot 48,128 B + 实验 ADT + 既有 scratch-data initrd；virt,gic-version=3 / cortex-a710,cntfrq=1000000 / -m4096 / -smp1 / ramfb / -nic none / -no-reboot / -d int,cpu_reset,guest_errors；args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"。harness.py 正常运行（未触发执行风险检查）；msgbuf 自写 extract_msgbuf.py 从 pmemsave 窗口头提取并脱敏，大镜像/dump/vars 已清（harness 可复现）。
+
+第 1 轮 run16-q1-cpu0-gic（360s，timeout-360s-then-quit rc=0，msgbuf 324 行 26,343 B SHA-256 a9fb2262851426900e5219d73e6327c961449b092a83cb44fe9fea621dc6e609；run14 为 189 行）
+[    0.650217]: pe_arm_map_interrupt_controller: soc_phys:  0x8000000
+[    0.650255]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.   <- J1 预判的非致命行，soc_phys 已随 ranges 移到 QEMU 窗
+[    1.774394]: IOCPUInterruptController: not registry member at registerService()
+[    1.774531]: cpu_start() cpu: 0
+[    1.824930]: clock_initialize_calendar system does not have monotonic clock
+[    1.826215]: mbinit: done [64 MB total pool size, (42/21) split]
+[    1.837329]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.（随后 Proceeding，线程调度活）
+[    1.848284]: bsd_autoconf: calling kminit
+[    1.851864]: MACH Reboot
+- 判据判定：AppleARMCPU 校验 0 行（run14 为 10 行+同点死）；cpu_start cpu:0 + IOCPUInterruptController 注册行 + 越过 1.84s 停点进 bsd 网络栈/Skywalk 自测全 PASSED。按 J1 代码序 ArmCpu::start 先 prepareGic/mapGic（PIDR2 架构版=3 硬门）后注册 CPU，故 GIC map 过为间接实证；msgbuf 无 ArmCpu 自报行，不冒充直读。GIC 寄存器直读缺口如实记：pmemsave 读 MMIO 是 8 字节访问，QEMU 全报 gicv3 invalid guest read size 8，dump 为零不可用，已删不作证据；timer 活的旁证=IRQ 1058 次、时间戳推进、dlil 线程全调度。
+- 终现场：全程异常 IRQ 1058/Data Abort 216/Breakpoint 1/UNDEF 1。BRK ELR 0xfffffff00c296d70 = _ml_unsafe_kernel_text.cold.1+0xc（自写 Mach-O 符号表解析 344,497 符号符号化），UNDEF ELR 0xfffffff00b975400=_DebuggerTrapWithState+0xf0，终 PC 0xfffffff00bb9a084=_halt_all_cpus+0x38。panic 串未进 msgbuf（gPanicBase 未初始化在案）；调用方按上游同形记录为首问 ml_unsafe_kernel_text 者，本线无回溯直证，不冒充。
+
+第 2 轮 run17-q1-ctrr1（420s，timeout-420s-then-quit rc=0，msgbuf 378 行 30,911 B SHA-256 246fd9cf0badab4df669fa30d45a1ae5b675af83467f2e85cc8d0c39a6274143）
+[    1.823529]: cpu_start() cpu: 0
+[    1.869329]: bsd_autoconf: calling kminit
+[    1.892511]: lo0: attached
+[    1.920616]: apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.7
+[    1.930630]: Security policy loaded: Apple System Policy (ASP)
+[    1.950876]: Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">[REDACTED]</string></dict></dict>
+[    3.711100]: Timeout waiting for timesync node to match, _timesyncNode=0
+[    3.721882]: Assert: orderedLookup->getCount() > 0 ... IOTimeSyncClockManager.cpp, line: 1137（msgbuf 末行，非致命 AssertMacros 形）
+- 快照时活着：无 BRK/UNDEF/MACH Reboot，异常只有 IRQ 1158/Data Abort 252；终 PC 0xfffffff00bb9c6a4=_ml_get_speculative_timebase+0x20，IRQ 现场 ELR 反复 _machine_idle+0xfc，客体时钟推进到 3.72s（cntfrq 1MHz 慢时钟，420s 宿主）。即内核在 idle 等根 IOMedia，不是死机；根等待超时/panic 在本轮窗内未发生，不预判。
+- vfs_mountroot/根卷挂载/Data 认领：均未到。到的确切层级=IOFindBSDRoot 形根匹配等待（Waiting on IOMedia+root-matching UUID 一致）；APFS 已加载注册，缺的是块设备 provider 与根卷本体。
+
+尚未验证/分账
+- ArmCpu/GIC 为间接证据（cpu_start+IRQ+推进），GICD_CTLR/帧寄存器未直读（pmemsave MMIO 路不通；要直读须 HMP xp 4 字节或裸机探针，另轮）。
+- IOCPUInterruptController: not registry member 一行两轮都在，含义未定案（未挡本轮推进）。
+- kernel-ctrr-to-be-enabled 正式值、正式 8 核 smp/SPI IPI/personality 认领（J1 §4）、cluster E/P、timebase 缩放：正式侧裁定不变，QEMU 单核结果不替代。单 E 核本轮未死在拓扑（J1 风险项本配置未触发）。
+- 下一墙前置：存储 provider（RamBlock/Virtio/UFS 组件线）+ 可认领根卷 + 验根；provider 进 collection 后同口径复跑即可判 vfs_mountroot。旧 collection 与同代/正式件分账不变。
+交付：j-cpus/{adt_q1.py,extract_msgbuf.py,kernel-q1-EXPERIMENT.adt,kernel-q1-ctrr1-EXPERIMENT.adt,q1-adt-verify.txt,q1-ctrr1-verify.txt,run16.log,run17.log,j-report.txt}；a-media/runs/run16-q1-cpu0-gic/ 与 run17-q1-ctrr1/（command/exit/manifest/toml/serial-redacted/monitor/msgbuf/debug/screen）。
+DO NOT BOOT（真机）保留，可刷 0/1，正式双件 0/2。

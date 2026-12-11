@@ -1,0 +1,152 @@
+yudi 内核攻坚 K1：staged kext 外挂存储路线（只读+盘点，2026-12-11）
+口径：未跑 QEMU、未发 PR、未碰 Pad、未改冻结脚本/正式 board/旧 ESP、未开 CI/新租/zip、未上传、身份字段未打印。不放宽签名/AMFI/验根、不跳检查。锁定树本机 archive/darwinboot-src/src/core（B 线在案 core f383c9fa/DarwinBoot 59fcf5d4）+ ship/core 对照 + 上游公开文档 https://unixnu.com/drivers/kexts（与本机 docs 同文）。背景 run17：旧 collection 142,704,640 B 52d6e3af… 到 APFS 加载、Waiting on IOMedia OS 卷 UUID（j-report），无存储 provider。
+
+================================================================
+结论（先说死）
+================================================================
+不能。现有材料不能用 staged kext 给旧 collection 外挂存储实跑认根，且不是「缺个文件」——
+首个硬缺 = 消费方（loader 注入步）根本不存在：UniXNU 只负责把 bundle 读进内存暂存并交接，
+随附 core DarwinBoot（48,128 B 那件的源码）Boot() 第一道门就硬拒 KextCount!=0，
+返回 EFI_UNSUPPORTED，连内核都不读。DarwinBoot24 同拒。上游文档明说 shipped DarwinBoot
+refuses a request with staged kexts，其驱动路线是编译进内核的 built-in drivers。
+即：哪怕今天手里有完美签名、完美 ABI 的 VirtioMmioBlock.kext，写进 toml 也只会把 run17
+从「等根」退回「加载器拒绝、回菜单」。其后还叠着第二、三缺：本机存储 kext 实体 0 件；
+签名/trustcache 与 ABI 门无人兑现（见 §4/§5）。本线无施工单可给；可行方向不在本线
+（built-in 重链/新 collection，属组件线），staged kext 路线应关闭，不要再试 toml 变体。
+
+================================================================
+1. 机制到底怎么工作（源码 文件:行）
+================================================================
+记法：core=darwinboot-src/src/core；Cfg=core/package/UniXNUPkg/Library/UniXNULib/Config.c；
+Kext=同目录 Kext.c；B=同目录 Boot.c；H=core/package/UniXNUPkg/Include/Protocol/UniXNULoader.h；
+C=core/drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c。
+
+1.1 toml 字段（UniXNU 侧真实存在）
+- 入口级 [[entry.kext]]：Cfg:1197-1208，须 type=xnu 且为表数组，否则 KextConfigError。
+- kit 级 [[kext]]：Cfg:1000-1007，须带 entry=<条目 id>。
+- 每项字段 AddKext Cfg:647-724：bundle（必需，须以 .kext 结尾、相对路径无 ./.. 段）、
+  plist（默认 Contents/Info.plist）、executable（默认 ""=无代码 codeless！）、
+  entry（kit 必需/entry 级禁止）、enabled（布尔，false 跳过）。
+  注意文档 kexts.md 说 executable 默认取 CFBundleExecutable——源码不是：Cfg:690 前后
+  TomlGetString(...,"executable","")，不显式写 executable 就只暂存 plist。文档滞后，以源码为准。
+- 路径相对 \EFI\UniXNU（entry 级）或 kit 目录（Cfg:1204/1006）。
+
+1.2 kext 形态与 UniXNU 校验（只做形状，不做信任）
+- 标准 bundle 目录：Contents/Info.plist + 可选可执行文件（kexts.md:15-27）。
+- UniXNUStageKexts Kext.c:100-215：kit kext 在前、entry kext 在后，配置序；重复 bundle
+  路径拒（Kext.c:159）；plist 整文件读入池、空拒（:181）；executable 若有，KextImageValid
+  Kext.c:12-64 只查：≥32B、magic 0xFEEDFACF、cputype 0x0100000C(arm64)、filetype 11
+  (MH_KEXT_BUNDLE)、subtype 低24位 0 或 2、LC 表闭合。注释明示「A loader must enforce
+  its kernel ABI」——不验签名、不解析 plist、不查 OSBundleLibraries、不查版本。
+- 暂存日志 Kext.c:202 `kext %s: staged (%u plist, %u executable bytes)`。
+- 不是 prelink 段、不是 fileset 成员、不是 .a 静态归档：就是未修改的 plist+MH_KEXT_BUNDLE
+  两块内存缓冲（H:28-37 UNIXNU_LOADER_KEXT，注释「staging, not proof of signature
+  validity or successful kernel loading. The loader must validate metadata, dependencies,
+  ABI and its vendor's boot policy」）。
+
+1.3 交接（"handing off N staged kext(s)" 的全部含义）
+- B:71 StageKexts → B:76-80 若 KextCount!=0 且 loader revision 1 则 UniXNU 自己拒 →
+  B:90-92 Request.Kexts/KextCount 填入并打 `xnu: handing off %u staged kext(s) to loader`
+  → B:93 Loader->Boot → B:94 释放缓冲。缓冲只在 Boot() 调用期间有效（H:40-52）。
+- core DarwinBoot 注册的正是 revision 2（C:1453 mLoader={UNIXNU_LOADER_REVISION,Boot}，
+  H:21-22 REVISION=0x00020000），所以 UniXNU 的 rev1 门不会拦——请求会真的递到 DarwinBoot，
+  然后被它自己拒（下条）。「revision 2」只表示结构体带 kext 尾部，不表示接受 kext。
+
+1.4 DarwinBoot 怎么塞进 boot_args/ADT —— 不塞，硬拒
+- C:1010-1014：`if ((Request->KextCount != 0) || (Request->DeviceTree != NULL) || ... ||
+  (DarwinCurrentEl() != 4)) { Print("DARWINBOOT: unsupported inputs or exception level;
+  firmware retained"); return EFI_UNSUPPORTED; }`
+  这是 Boot() 第二条语句，在 ramdisk 布局（C:1015）、读内核（C:1049）、读 ADT 之前。
+- 全文件 Request->Kexts 引用 0 处（本线 grep core DarwinBoot + device DarwinBoot24，
+  exit1 无命中）；boot_args 写入（C:1206-1234：Revision/virtBase/physBase/memSize/
+  deviceTreeP/CommandLine/TrustCache 回填 ADT 占位）无任何 kext 字段；ADT 占位识别
+  （C:290-415）只有 RAMDisk/PackedRAMDisk/TrustCache/GpuAddon/RootPolicies/memory-size/
+  excluded/loader-inputs/outside，无 kext 占位。没有「塞法」可配置。
+- DarwinBoot24（device/drivers/DarwinBoot24/.../DarwinBoot.c:662）同一道门同一拒绝。
+- 上游自带负例测试：core/drivers/DarwinBoot/Test/Validation.c:88-89 设 KextCount=1
+  断言 Boot 返回 EFI_UNSUPPORTED——拒绝是设计行为，有测试钉住，不是 bug。
+- 文档定性 kexts.md:3,13,127：「The shipped DarwinBoot starts prelinked kernels. Its
+  driver integration path is built-in XNU drivers」「A staged bundle requires the loader's
+  injection step before XNU can use it」「refuses a request with staged kexts」。公开站
+  unixnu.com/drivers/kexts 同文（本线 browser.search 核到）。即 staged kext 是给「另一个
+  实现 revision2 且接受 kext 的 loader」预留的协议缝，随附 loader 不实现注入。
+
+1.5 XNU 侧消费方是谁
+- 本链里：没有。kext 缓冲从未进内核窗口/ADT/boot_args，XNU 无从消费；OSKext 预链接段/
+  fileset 是构建期产物（旧 collection MH_FILESET 80 entries，B 线回放），不是运行时外挂口。
+- UniXNU 的真实驱动消费方是构建期：docs/drivers/xnu-drivers.md:5「C++ IOKit class
+  compiled into the kernel… static archive… personality in KernelConfigTables.cpp」；
+  prelink（docs/concepts/prelink.md:3,19-28）把源内核与原厂 kernelcache 组件在构建期
+  绑定。存储 provider 要进旧 collection 这一代，只能走重编/重链/重 prelink，不是外挂。
+- 假设另写一个接受 kext 的 loader（不在本线、且非今日量级）：它须自己实现注入
+  （把 MH_KEXT_BUNDLE 变成 XNU 能认的预链接/集合形态或等效注册）、依赖解析、ABI 与
+  信任策略（H:28-30 注释把这四件全推给 loader）；上游无此实现可借。
+
+================================================================
+2. 签名/信任门（假使有消费方，仍会拒未签/异签）
+================================================================
+- kexts.md:150-154：「AMFI validates the kext against the trust cache and the code
+  signature. A kext that is not trusted fails to load with a code signing error. The
+  trust cache bundle passed to the payload must include the kext CD hash」，且 payload
+  只收 [payload] trust_cache_sha256 列名的 bundle。
+- 本件现状：run17 ADT 无 TrustCache 占位、无 .trustcache 侧车（B 线 §0.2/§4：有文件无占位
+  反而 Compromised Data，C:1086-1095）。即信任锚载荷本身为 0；未签名/自签 kext 的 CDHash
+  不在任何在案 trustcache 里。红线下不放宽 AMFI/不伪造 trustcache，此门无合规绕法。
+- 预链接签名同理：collection 是已成形件，运行时塞入异签代码不在其信任闭包内。
+
+================================================================
+3. ABI/版本门
+================================================================
+- UniXNU 暂存层零 ABI 检查（§1.2）；kexts.md:148 的构建口径还停在 xnu-10063.141.1/
+  iOS 17、iphoneos SDK——与本件 Darwin 25.5.0 collection（B 线内核串）不同代，文档
+  本身不能当本件 ABI 依据。
+- kexts.md:158 依赖解析（OSBundleLibraries 顺序/版本）明示由 loader 做；loader 不存在
+  即无人解析。真到 XNU 层，OSBundleLibraries 版本、KPI、arm64e subtype、C++ IOKit ABI
+  须与 25.5.0 同钉——本机同版目标上下文 0/3（STATUS:502,550 在案，xcrun 缺），
+  连「编一个同 ABI kext」的上下文都没有。此为第三缺，不必等它先死。
+
+================================================================
+4. 实体盘点（本机全树实查；gitlink 空目录不算）
+================================================================
+实查方法：python os.walk [REDACTED_PATH] 全树（跳 .git）：.kext 目录/文件 = 0；
+名含 ram/virtio/ufs/storage/block 的 .a/.o/.macho/.dylib = 0。STATUS.md grep .kext 零命中。
+专机实时未查（理由：§1.4 加载器硬拒与实体有无无关，专机即使有件也改不了判定；
+按任务口径「只在必要时」不经 office-ssh 慢查，如实记未查）。
+
+| 组件 | 源码在案 | 编译实体(.kext/.a/.o) | 备注 |
+|---|---|---|---|
+| RamBlock/NativeRamBlock | ship/core/drivers/RamBlock/NativeRamBlock.cpp 39,516B+4头（00a6e5dd）；darwinboot-src 同名目录空；device 旧副本 25,809B | 0 | built-in 静态件形态设计（weak native_ufs_store_*，STATUS:470,581）；Data 种子 provider，非 OS 根；4GiB direct 须真实 store，后端 0 |
+| VirtioMmioBlock | 0（ship 与 darwinboot-src 两处 gitlink 空目录，4e1013eb，storage-backend 报告:33） | 0 | QEMU virtio 最对口的一件，连源码都不在本机；上游仓存在但本线红线/量级下不克隆不编（且编出也无消费方） |
+| NativeUfs/PongUfsTransport | device/drivers/NativeUfs/（.cpp 25,417B+传输 33,368B+Info.plist 540B） | 0 | Pong 板级耦合+Darwin24/iOS 构建（storage-backend:18），QEMU 无 UFS 硬件，本来就不对口 |
+| ShengUfs | 0（gitlink 空，8f7ea0f2） | 0 | 他机不顶替 |
+| YudiSourceStorage | three-lines…/source-storage-entry/ 草案 .cpp 2,588B/.h 2,210B | 0（目标首错缺 IOKit 头，STATUS:465） | 入口槽位草案，非 provider |
+| 旧 collection 链接输入 | candidate-inputs/archives.json | 仅 corecrypto/ArmDTPlatform/ArmCpu/libpthread 4 归档名 | 实证 collection 从未链入任何存储件，与 run17 字符串 0 命中互证 |
+| 根卷本体 | initrd scratch-data 21,602,464B 是 Data 种子 | OS 根 IOMedia 载荷 0 | 即使有 provider，Waiting 的 OS UUID 卷也无载体在案（j-report 同判） |
+
+================================================================
+5. 判定与首缺排序
+================================================================
+不能外挂。硬缺按触发先后：
+1) 首缺·消费方：core DarwinBoot C:1010 硬拒 KextCount!=0（DarwinBoot24:662 同），
+   注入步上游未实现（kexts.md:13,127；Validation.c:88 负例钉住）。toml 写任何
+   [[entry.kext]]/kit kext 的确切后果：UniXNU 暂存成功（若形状合法）→ handing off 1 →
+   DARWINBOOT: unsupported inputs or exception level; firmware retained → 回菜单，
+   内核零运行。比 run17 更差，不要实跑验证这条（源码+上游测试已闭合）。
+2) 实体：本机存储 .kext/.a/.o 全 0，VirtioMmioBlock 连源码空；专机未查但不影响 1)。
+3) 签名/信任：无 TrustCache 占位/载荷，AMFI 门（kexts.md:152-154）无合规通过材料。
+4) ABI/上下文：同版目标上下文 0/3，文档 ABI 口径异代（xnu-10063 vs Darwin 25.5.0）。
+5) 根卷：OS 卷载体 0，种子非根。
+关闭建议：K1 路线定案不可行，不再派 toml/ADT 变体；存储只能走 built-in 重链+
+新 collection（xnu-drivers.md:5 路线）或等上游出接受 kext 的 loader——均非 staged
+外挂、非今日配置层可达。DO NOT BOOT（真机）保留，可刷 0/1。
+
+原始证据
+$ 读 b-report.txt / j-report.txt / run17 unixnu.toml+serial（handing off 0）[exit0]
+$ grep handing off/KextCount core+device；读 Kext.c/Boot.c/Config.c:647-724,1197-1208/
+  UniXNULoader.h/DarwinBoot.c:995-1055,1453/Validation.c:80-100/DarwinBoot24:655-675 [exit0]
+$ grep Request->Kexts 两 loader [exit1 零命中]
+$ 读 docs/drivers/kexts.md 全文、xnu-drivers.md:1-15、prelink/security grep [exit0]
+$ browser.search UniXNU staged kexts → unixnu.com/drivers/kexts 同文 [exit0]
+$ python os.walk yudi-prep：KEXT 0 / STORAGE_OBJ 0；ls 各 drivers 目录；archives.json [exit0]
+$ grep STATUS.md RamBlock/Virtio/NativeUfs/.kext（.kext 零命中）[exit0]
+专机实时未查（见 §4 理由）；未跑 QEMU、未发 PR、未改任何冻结件、身份值未输出。

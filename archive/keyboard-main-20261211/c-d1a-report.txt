@@ -1,0 +1,32 @@
+yudi D1a fixture 槽位复核（2026-12-11，只读；不碰 Pad、不反汇编、不抽取/上传二进制本体、不生成可移植地址表）
+本报告为 PR 用口径：只记一致/不一致计数与字段名/槽号级差异，不含地址值、偏移值、多样性值或字节内容。
+
+== 对象实查 ==
+- collection：archive/candidate-inputs/kernel-collection-26C5035r.macho，142,704,640 B，SHA-256 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（与 D1 在案一致）。arm64e fileset，80 个成员，顶层 chained fixups（__DATA_CONST/__DATA/__KLDDATA/__BOOTDATA 四段，pointer_format=8，page 16384）。
+- fixture：archive/darwinboot-src/src/sheng/scripts/legacy-display-26C5035r.json，38,878 B，SHA-256 8a11d93ae977953938294f66f2b5c0d9ad3036f4ed0a1b3bced00fc32b023880（一致）。字段 20 个：kernelcache_sha256/collection_slide/vtable/instance_size/slots/base_slots/pure_target/family_text/methods/leaves/prototypes/bindings/checks/display/request/notify/names/caller_diversity/abi/build；abi=macos、build=26C5035r、leaves=[]、caller_diversity={}。kernelcache_sha256 与本机 collection 哈希不同（D1 已记，本轮实算确认）——这正是下述成员级差异的来源。
+- 方法：全部自写只读解析脚本（archive/keyboard-main-20261211/d1a/，macho.py c9825a96…＋verify1-7.py），只解析 Mach-O 头/段/fileset/符号表/chained-fixup 指针描述符与 fixture JSON；未运行/导入 display-input-build-20261211 或仓内任何脚本，未在其中跑 git，未反汇编任何实现。符号面：80 成员共 495,424 符号、定义符号 292,298。
+
+== 裁定 ==
+fixture 对本机 collection 是「同 ABI、不同打包」：槽数/多样性/方法位/绑定几乎全对，但 483 槽目标里 com.apple.kernel 成员的 268 槽地址全不对（非恒定平移），IOMobileGraphicsFamily 的 215 槽全对。结论：多样性与结构可信、目标地址不许盲用——施工若只吃多样性/names/bindings 可走，凡吃 slots 目标或 pure_target 的必须对 52d6e3af… 重生。字段偏移 24 项＋instance_size 在本轮红线内（不反汇编）验不了，定首缺。
+
+== 逐项差异表（fixture vs 本机 collection）==
+1. bindings 20/20 一致。加 fixture collection_slide 后逐一精确落到唯一定义符号起点（不加/反加均 0/20）：IOMobileGraphicsFamily 9（Legacy C2/D2/gMetaClass/__ZTV 本体 4＋vsync/set_refresh/swap_info/relbufinfo/hotplug 别名 5）、IOSurface 8（surface_*）、IOAVFamily 3（ioav_*）。4 个本体名与符号名逐字相同；16 个别名各落单一符号、无歧义。
+2. vtable 位置与槽数一致：fixture vtable = __ZTV 本体＋16 B 头（头两字为零）；自该点 483 个 chained-fixup 描述符全非零、第 484 字为零、其后即 MetaClass vtable 符号——483 槽extent 独立成立。描述符解码自洽性：483/483 目标落 __TEXT_EXEC 且为定义符号起点，addrDiv/key 位全槽一致，链步进除页尾槽 422（链尾）与末槽 482 外全为相邻槽。
+3. slots 目标 215/483 一致、268 不一致，且按成员完美劈开：解码目标属 IOMobileGraphicsFamily 的 215 槽 215/215 一致；属 com.apple.kernel 的 268 槽 0/268（fixture 侧 268 个差值有 251 个不同、非恒定平移，173 个 fixture 目标甚至不落本机任何段）。即两包里 IOMobileGraphicsFamily/IOSurface/IOAV 放置相同、kernel 成员布局不同。D1 的「216 个是定义符号起点」本轮复算一致（215 对上槽＋1 个不一致槽的 fixture 目标恰为另一符号起点）。
+4. slots 多样性 479/483 一致。非 pure 槽 474/474 全对；9 个 pure_virtual 槽对 5，差 4：槽 318/320/361/362（setNotifyTagMaskGated/supportedFrameInfo/factoryPortal/executeFactoryConfigurations）。差因已查明：这 4 槽 fixture 带的是父类 IOMobileFramebuffer vtable 的多样性（fixture 多样性对父类前 379 槽 379/379 全对），而 Legacy 本机 vtable 在这 4 槽改了值——不是随机损坏，是「取父类还是取 Legacy」的口径差，施工前须定版（生成子类覆盖这 4 个方法时调用方期望哪一个，本轮静态数据定不了）。
+5. pure_target 槽位一致、地址不一致：fixture 标 pure 的 9 槽（318/320/361/362/428/429/462/463/470）与本机解码为 ___cxa_pure_virtual 的 9 槽逐一相同；pure_target 地址本身属 kernel 成员、与本机不符（归入第 3 项 268）。
+6. base_slots=272 一致且有实义：IOService vtable 本机正好 272 非零槽＋1 尾零，其多样性与 Legacy 前 272 槽 272/272 相同；父类 IOMobileFramebuffer 379 槽，多样性与 Legacy 对 375/379（差的正是第 4 项 4 槽）。names 211 项恰覆盖槽 272–482、无缺无重。
+7. methods 26：具体方法 17/17 目标一致且解码符号全属 IOMobileFramebufferLegacy 本类（isMainDisplay/getDotPitch/getDisplayDimensions/startHardware/kickSwapQueue/completeCurrentSwap/validateSwap/getRefreshAttributes/applyStateRequest/create_default_fb_surface/setDisplayDevice/setDigitalOutMode/setGammaTable/setColorRemapMode/getColorRemapMode/swapSetColorMatrix/finfoSupportIOSharedQueue）；其余 9 个正好是第 5 项 pure 槽。prototypes 键集与 methods 相同；但 prototypes 里标 =0 的只有 8 个，cancelSwapsAfterTimeout 本机是 pure 槽而原型未标 =0——字段级不一致 1 处，施工生成头时须注意（它仍须被子类实现）。原型签名未做形式化类型核对（具体 17 个只核到类/符号身份，pure 9 个无符号可核）。
+8. checks 6/6 一致：6 个检查点全为 IOSurface 的 surface_* 绑定符号起点，fixture 记录的字节模式与本机逐一相同（只比相等、未反汇编、字节不入报告）。
+9. family_text 一致：起点=IOMobileGraphicsFamily __TEXT_EXEC,__text 段起点，终点=同成员 __auth_stubs 段终点。
+10. names 211：覆盖范围见第 6 项；签名串以 Ev 为主（193/211）。opaque 名后缀与多样性的派生关系本轮未验（须生成类名拼写＋ptrauth 判别式哈希口径，属构建配方侧，不在只读对账内）——但槽多样性本身已在第 4 项直接对本机验过。
+11. 偏移 display 10（current/head/tail/vsync_clients/width/height/default_surface/surface_root/swap_info_time/swap_info_held）＋request 11（rect0/rect1/masks/options/dims/surfaces/next/prev/drop_reasons/swap_info_a/swap_info_b）＋notify 3（async_reference/mask/last_time）：对本机 collection 可验 0/24。只做了 fixture 内部健全性：三组全唯一、display 10/10 落在 instance_size 内、对齐形态正常（8 对齐 8/10、7/11、3/3，其余为 4 对齐或字节级字段形态）。字段偏移只能从实现代码读出，本轮红线不反汇编专有实现，故不验、不背书。
+12. instance_size：未验。gMetaClass 在本机 __DATA,__common（文件内全零、运行期构造），实例大小不在静态数据面；同第 11 项归首缺。
+
+== 首缺与施工前置 ==
+- 首缺一（硬）：display/request/notify 24 个偏移＋instance_size 对 52d6e3af… 无独立证据。两包 kernel 布局既不同、IOMobileGraphicsFamily 放置却逐槽相同，偏移「大概率同」只是推测不是验证；施工前须有合规路线复核（或运行时探针实测），不许因槽位对上就默认偏移对上。
+- 首缺二（口径）：槽 318/320/361/362 多样性取父类还是 Legacy，须定版并留依据；cancelSwapsAfterTimeout 原型未标 =0 一并处理。
+- 前置：凡消费 slots 目标/pure_target 的构建步骤，必须对本机 collection 重生（268/483 目标不符）；只消费 bindings/多样性/names/methods 位的步骤，本轮证据支持直接用，但构建配方到底吃哪几项本轮未读仓内脚本、未定。
+- 未证不变：yudi 运行证据 0；GOP 格式/点亮等启动层首缺同 D1。本轮不解。
+
+证据锚点：collection 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f；fixture 8a11d93ae977953938294f66f2b5c0d9ad3036f4ed0a1b3bced00fc32b023880；D1 报告只纯文本读。未发 PR、未改 STATUS、未碰 Pad、未构建未运行仓内代码。DO NOT BOOT、可刷 0/1 不变。

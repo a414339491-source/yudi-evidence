@@ -1,0 +1,65 @@
+yudi 键盘 config A1 接线（2026-12-11，离线施工线1）
+键盘 0/1、可刷 0/1、DO NOT BOOT。未碰 Pad、不写硬件/RPMh/TCS/BCM、
+无 I2C 传输、无 Nanosic ROM 命令、未借值、未回 PR、未改 STATUS/原件、
+未跑 CI、未运行/绕过 driver-v2 host_test.c。只关 A1/A2 一门。
+
+一、依据（读毕三份前置报告 + icc2，未新增实据）
+- keyboard-a1a2-20261211 17/17：MiCode yudi-t-oss commit
+  150762e24d861fd07d5489f7be0bc35d5c24d455，waipio-qupv3.dtsi
+  qupv3_1 @ac0000 snoc-llcc=MASTER_A1NOC_SNOC、qup-ddr aggre1_noc、
+  iommu 0x43，_0/_2 为 A2+aggre2；原厂 V14.0.3.0.TMHCNXM 三基树
+  _1 master 0xe 独异（_0/_2 0xf）、slave 0x235、aggre1 id 0xa；
+  yudi overlay 零 interconnects 覆盖。上游 sm8450.dtsi A2 写法作废。
+  边界原样保留：qcom,waipio.h #define 原文仍未取得，0xe=A1 靠官方
+  符号+原厂 DTB 图样对位，非头文件直读；2023-08 源码与 V14 非同
+  一次构建的证明亦无。
+- icc2 12/12（DDR aggre1 定案、aggre2/id1=qhm_qup0 不入表）、
+  cmddb 20/20（只读解析、Cape DB 从未读）、se13 时钟 6/6
+  （L13C 缺硬拒）。本件 copies/ 为三件逐字节只读副本（chmod a-w，
+  哈希与原件实核全同，施工后原件复核未动）。
+
+二、新件 se13_a1_wiring.{h,c}（自写胶水）
+- A1 写死为常量、不是调用方输入：API 无 config_master 字段可填错；
+  icc/cmddb 两枚举显式映射（不靠数值巧合相同）。A2/UNPROVEN 只剩
+  se13_a1_check_config_pair() 的拒错路。
+- 漂移门：接线前核 icc 路径表仍对实据（core 0x29、config 0xe/0x235/
+  system_noc、ddr 0xa/aggre1_noc），不对即拒，不把 A1 接到别的拓扑。
+- 计划：真实 CMD DB 快照（NULL=当前真实状态→拒）→ collect →
+  ready(A1) → icc make_plan(A1) → 核 config_sn_bcm="SN2"。必需六名
+  QUP1/SN2/SN0/SH0/MC0/ACV；SN3 永不必需、快照里有也永不入计划
+  （sn3_present_ignored 明标）；A2 形快照（有 SN3 无 SN2）实测被拒。
+  addr/unit/width/vcd 只从快照抄，不算 BCM 票值，只出 1/1/总线kHz
+  请求 kBps。SN2=qnm_aggre1_noc 仍只有 P，在否等真实快照裁。
+- 时钟链：调用方结构体故意无 qup_core_icc_confirmed 字段——该确认
+  只在快照+ready(A1)+三路证据全过后由胶水派生，设旗绕不过；本代码
+  不发任何投票，证据意为固件既有或他处 RPMh 已施加。其后时钟件
+  硬门先于任何 MMIO 写。
+- 可用门 se13_a1_keyboard_usable()：时钟成功不等于键盘可用，真机
+  ROM id/帧、IOHIDDevice ABI 任一缺即拒。错误码：本件 -5x，时钟
+  -2x/icc -3x/cmddb -4x 原样透传。
+
+三、宿主 mock 测试 se13_a1_test.c 实跑 31/31
+gcc 13.3.0，-std=c11 -Wall -Wextra -Werror；ASan+UBSan 31/31 rc=0
+（test-output.txt），普通 -O2 复跑亦 31/31。覆盖：A1 六名无 SN3 过、
+kBps 1/1/400 与 100k、快照值抄录、快照逐字节不变、SN3 在场被忽略、
+A2 形/缺 QUP1/缺 ACV/无快照/三路证据各缺/A2 两侧/UNPROVEN/坏速率/
+坏 magic/空参全拒；当前真实状态 0 写、L13C 缺/越原厂范围/rails 缺/
+pinctrl 缺/ICC 证据缺全 0 写；全 mock 链时钟过；ROM/ABI 缺不可用。
+mock 地址/unit/证据/电压全是编的测试值，明标非板级事实；mock 电压
+只落在原厂 DTB 约束区间内作门测试，不是工作值。
+
+四、仍缺（A1 不放行任何一件）
+真实 CMD DB 快照（SN2 在否、地址/aux）、ABL 既有投票、RPMh 通道与
+投票数学、L13C 工作电压、rails/pinctrl 实据、总线速率、SE 固件/DFS
+既有状态、真机 Nanosic ROM id/帧、IOHIDDevice ABI。driver-v2 生产闸
+不变，本件未并入 driver-v2。键盘 0/1、可刷 0/1、DO NOT BOOT。
+
+文件（字节 / SHA-256）：
+4272 caced31329af484ced48346c1ecdcb64cd86123894ca056af87f12eeb3025bac se13_a1_wiring.h
+3622 5590e766c37e09cd10f6e155084077a2519b0d72bf1732c82b7238d776f15e96 se13_a1_wiring.c
+7192 ea6fed1e4953f7bd20b0197aef076e59076a4c84b2ad40bc31f05e3ca79e631b se13_a1_test.c
+1305 d58768f8331116878e249cf25141b6fbd8bdea18861a38542693e9de352131da test-output.txt
+copies/（与原件同哈希）：se13_clock.c 3110 2bb145c7…、se13_clock.h 2192
+f1e94fe3…、se13_cmddb.c 2682 a48a3cf3…、se13_cmddb.h 3372 35239f54…、
+se13_icc2.c 1811 ec634e8d…、se13_icc2.h 3048 1bc4e9e3…
+测试：31/31 PASS（ASan/UBSan + 普通各一遍），rc=0。

@@ -1,0 +1,127 @@
+yudi 磁吸键盘线 B：公开 codec 精确审读 + SE13 原厂基树 + driver-v2（2026-12-11）
+口径：只读文本审读＋原厂 DTB 自写解析器直读＋新目录自写隔离代码。不碰 Pad、
+不反编译专有件、不移植他机固件、不发 PR、不改 STATUS。DO NOT BOOT 不变。
+被警告目录 display-input-build-20261211 只纯文本读了 k1-report.txt，未运行/
+构建/导入其中任何代码、未在其中跑 git、未复制其文件。下载的公开参考代码
+未运行/构建/测试。本轮自写 host_test.c 亦触发执行风险检查，故未运行/构建
+它——driver-v2 只有静态审读，无宿主实跑证据，明标（见 §3）。
+
+结论先行
+1. codec 缺口已补齐到字节级（sheng 候选）：帧根本没有校验和验证、吸附布局、
+   固件头/数据命令、报告转换全部确切。803=WN8030 仍未证，ROM id 待真机。
+2. SE13 升原厂级：基址 0xa94000/0x4000、SPI 358、gpio48/49 qup13、GCC 时钟
+   ID、L12C 1.8V、L13C 2.7-3.544V（工作电压 DTB 没给）。三 Cape 基树相关
+   节点逐项全同，选板悬念不影响本线。时钟 bring-up（GCC 偏移/SE 固件/分频）
+   仍是真缺口。
+3. driver-v2 已自写（codec+GENI 轮询+规格+测试源码），生产闸保留、固件缺失
+   硬拒；未实跑测试。跑通仍卡：yudi 自有 MCU 固件、SE13 时钟、真机 ROM id/帧。
+
+== 1. 公开 codec 精确审读 ==
+来源钉死：https://github.com/UniXNU/UniXNU-sheng @2f02cb9bd32308b359232ce9e5963616b5e906d6
+许可 BSD-2-Clause-Patent（仓 LICENSE＋各文件 SPDX）。机型 sheng（Xiaomi Pad
+6S Pro，SM8550），porting.toml 记 keyboard device-verified、I2C9 QUP2 SE1
+0x884000、client 0x4c、GPIO62/58/57/56、vreg_l12b_1p8/l13b_3p3——他机值一概不借。
+文件哈希（只读取得，未运行）：Wn8030.c 70ed8093c431e8348c97fc4d5eea85e67bf466c039a06afc44c382407df7ecc2（147 行）；
+Wn8030.h ec0d57479783cdf1694ea9654847299c1c775d465ed00a0e712922da24f74f3b；
+GeniI2c.c c4c38f298f3e0626076ad8829acf9ca38a208ce542ab2055f3a4651ce7babde9；
+GeniI2c.h 82dbf343157f37a883e0843919f360a298984e2c24a978faab6ba0cec6f5ecbe；
+KeyboardProbe.cpp faf829ef33e4f219117344eba41ca44a7cd8ea65e886f21ad0145e6a5213a0bf；
+KeyboardCover.cpp 14b7911138ccbaccf95c602bedc76a0704815eab1b5d8dcc8aaac8d9d01a53f8。
+
+帧校验（纠正 K1 的未知项）：wn8030_parse 不做任何校验和/长度校验——仅
+frame[0]==0x57 且 frame[2]!=0，否则 Invalid。frame[1] 完全不用，frame[2]
+只判非零（疑长度，未证）。即「帧校验」在参考实现里不存在，不许自编；真机
+必须先落原始 68B 帧看 frame[1]/[2] 与尾部。
+分类：frame[3]=0x05 键盘 9B、0x06 consumer 3B、0x19 触控板 21B（报告均自
+frame+3 起、含报告号，直转 HID）；0x22/0x23/0x24 为 vendor，须 frame[5]=0x38、
+frame[6]=0x80，再按 frame[7]：0xa2 吸附（frame[12]&3：3=在、0=离、其余=过渡 -1）；
+0x64 加速度（须 frame[8]=6；12-bit 左对齐 LE16：x=sext12(f10<<4|f9>>4)，
+y/z 同式取负，1/256g）；0x24 认证请求、0x31 AuthInit、0x32 AuthChallenge；
+其余 Other。KeyboardProbe 对认证帧只计数不应答且 sheng 实机可用——yudi
+键盘是否同样不要求认证未证。
+报告转换：键盘/consumer 零转换。触控板 3 指、每指 6B 自偏移 2（flags bit0
+tip/bit1 in-range/bit2 confidence、id、X/Y LE16）：Y 钳到 Y_MAX 后翻转
+（sheng 盖 3047x2031，他机尺寸不借），tip 且无 confidence 的手掌接触清
+bit0/1 抬起。释放报告=报告号＋全零。
+控制命令：67B={0x5c, 0x32,0,0x4e,0x31,0x80,0x38,cmd,len,payload≤57,sum8}，
+sum8 覆盖帧内 [2..7+len]，余下补零到 66B 帧。cmd 0x21 触控板开关、0x23
+背光 0-100、0x25 键盘保活、0x2e 指示灯（caps 0xfd/0xfc、mic 0xf7/0xf3）。
+固件镜像：≥0xa000；头 @0x7fc0 magic "NANO IC"（7B）；代码 @0x8000，长度
+LE32 h+48，代码字节和（32-bit 累加）LE32 h+52；校验步 -1 大小/-2 magic/
+-3 代码长/-4 和。
+头命令 66B（含寄存器）：{0x5c,0x06,magic7,LE16 0x8140 芯片 id,LE32 0x2345
+源,LE32 0x40 目的,LE32 code_size,h[21..24] 入口,h[25..28] pid/vid,h[29..30]
+版本,偏移 53+1 处 LE32 代码 LE32 字和,末字节 sum8(c[1..63])}。
+数据命令 513B：{0x5c,0x07,BE32 offset,BE32 n≤503,代码,补零}——注意数据
+命令大端、头命令小端。ROM：{0x5c,0x04} 读 id=0xc8；{0x5c,0x05} 读 state
+（0 idle/1 header/3 verified）；0x08 verify、0x09 boot。时序（sheng 实机）：
+reset 低 10ms→高 20ms→sleep 高 5ms→读 id；verify 后 10ms；boot 后 50ms；
+吸附期周期 keepalive（0x25=1）。
+GENI（GeniI2c）：prepare 查 FW_REVISION 0x68 proto=3、IF_DISABLE 0x64 bit0=0、
+CLK_CFG 0x48 bit0=1、SCL_COUNTERS 0x278 非零，否则不可用——即参考实现假定
+引导已设时钟/时序（KeyboardProbe 另有 sheng 专属时钟设置分支，SM8550 值不借）。
+FIFO：DMA_MODE 0x258=0，TX/RX PACK0 0x7f8fe、PACK1 0xffefe（8-bit、4/字、
+LSB 先），BYTE_GRAN 0；深度 HW_PARAM_0/1 bits21:16（0 则 16）。命令
+M_CMD0 0x600=(op<<27)|(addr<<9)|(hold?bit2:0)，WRITE=1/READ=2，TX_LEN
+0x26c/RX_LEN 0x270；M_IRQ 0x610：done0/overrun1/illegal2/failure3/cancel4/
+abort5/GP 9-14/RX_WM26/RX_LAST27/TX_WM30；错误位优先于 done；超时
+cancel(M_CMD_CTRL bit2)→abort(bit1)。与 K1 记的公开 Linux 寄存器一致。
+
+803 vs WN8030 证据（不猜）：同厂 Nanosic、同 I2C 0x4c、同四边带脚语义
+（irq/reset/status/sleep）、同 dvdd 1.8V、同类磁吸盖、sheng 固件名
+nanosic/MCU_Upgrade.bin（proprietary-files.txt 钉哈希 9eb72136…，只记名）。
+反面/缺口：yudi 原厂只写 nanosic,803，sheng 仓内检索无 nanosic,803
+compatible（其 DTS 在外部仓，本轮未取）；yudi vdd 初值 2.7V 与 sheng 3.3V
+不同（可能是初值 vs 工作值之差，未证）；dagu 同名 803 无驱动。定案只能靠
+真机 ROM id（候选 0xc8＋头命令芯片 id 0x8140）与 yudi 自有固件头，不符即停。
+
+== 2. SE13 原厂基树（升原厂级） ==
+材料：stock-v14/vendor_boot.img df95fb2b…（14 基 DTB）＋yudi-board.dtb
+999e7163…（entry40）。自写 fdt_audit.py 56b3472b… 只读解析，原文落
+se13-base-raw.txt 83faebbf…。Cape LTE（06e16991…）/Cape（b6b6091d…）/
+CapeP（606df4bf…）三候选的 qupv3_se13_i2c、tlmm（本体属性）、clock_gcc、
+L12C、L13C、se13 pinctrl 逐项全同（脚本比对 True x6）——ABL 选哪棵不影响本线。
+原文要点：
+- /soc/i2c@a94000 qcom,i2c-geni reg <0xa94000 0x4000>，interrupts <0 0x166 4>
+  （SPI 358），clock-names se-clk/m-ahb/s-ahb，clocks <gcc 0x72, gcc 0x88, gcc 0x89>，
+  pinctrl default/sleep，dmas tx/rx，qcom,wrapper-core=qupv3_1_geni_se@ac0000
+  （reg 0x2000，iommus <0x5b 0x43 0>），基树 disabled、overlay fragment@39 置 ok。
+  无 clock-frequency（基树与 overlay 均无）——总线速率 DTB 没给。
+- pinctrl：gpio48/gpio49 function qup13、drive 2、bias-pull-up；sleep 为 gpio
+  无偏置。DTB 不分 SDA/SCL。
+- tlmm /soc/pinctrl@f000000 qcom,cape-pinctrl reg <0xf000000 0x1000000>，
+  interrupts <0 0xd0 4>（SPI 208），gpios-reserved 28-31/36-39（键盘脚不在内）。
+- clock_gcc /soc/clock-controller@100000 qcom,cape-gcc reg <0x100000 0x1f4200>。
+  时钟只有 vendor ID 0x72/0x88/0x89；GCC 寄存器偏移/频率/分频 DTB 无，公开
+  检索本轮未对上 cape vendor ID 名——定缺，不借 mainline SM8475 ID 猜。
+- L12C=pm8350c_l12（ldoc12，rpmh-vrm，pmic5-ldo，set 3）：1.800-1.980V，
+  init 1.8V mode 4。L13C=pm8350c_l13：2.700-3.544V，init 2.7V mode 4。
+  overlay fragment@37/38 只重写同值 min/max。两路同时供 DSI（fragment@89
+  vddio/vci）——键盘不许单独关/改压。工作电压（尤其 L13C）DTB 没给，定缺。
+- overlay 纠正两处旧账：fragment@105 给 nanosic@4c 加 panel=<0xa9>（旧报告
+  说 panel 引用只有社区 DTS，实为原厂）；SE13 SPI 侧 fragment@17 ir-spi 置 ok、
+  fragment@40 又 disabled（顺序应用则终态 disabled，ABL 实际语义未证）。
+- fragment@39/35/29 与旧账一致：nanosic,803@4c，irq50 flags 0x6001（未解码）、
+  reset83/status46/sleep42，vdd L13C/dvdd L12C；42 pull-down、46/83 无偏置、
+  霍尔 10/23 input pull-up；霍尔中断走 smp2p mi_hall。
+
+== 3. driver-v2（自写，未实跑） ==
+archive/keyboard-main-20261211/driver-v2/
+- yudi_keyboard.h a09e80c7… / .c c0873dd6…：原厂板级常量＋候选 codec 纯逻辑
+  （control/image_check/header/data/parse/touchpad/release）。与参考的刻意差异：
+  触控板 y_max 参数化（不用 sheng 2031）；frame[1]/[2] 原样保留；无帧校验和
+  明标；yk_production_ready 固件缺失 -10、闸未清 -11 硬拒。闸：SE13_BASE=1，
+  SE13_CLOCK/FIRMWARE/CHIP_ID/FRAME_LAYOUT=0。
+- geni_poll.h 7fd56fd8… / .c b9574e0b…：有界轮询（非参考的事件机），FIFO、
+  无 DMA，prepare fail-closed，超时 cancel→abort，错误位优先。
+- SPEC.txt 0c7d70be…：前置/ROM 流程/运行期/轮询规格。
+- host_test.c 599a5570…：替身 MMIO＋合成镜像/帧测试源码。未运行：该文件
+  触发执行风险检查，按规矩不运行/构建/导入。故本件无宿主 PASS 证据，只有
+  静态审读；父代理如要实跑，须在合规通道另行安排并复核（注意测试里合成
+  镜像用了宿主 LE memcpy，已在注释标明）。
+
+待办按序：①yudi 自有 vendor/dlkm 找 MCU 固件（只盘点先行）；②SE13 时钟
+bring-up 证据（GCC 偏移/qupv3fw 装载/分频与 SCL counters，或证 ABL 已设）；
+③L13C 工作电压；④真机探针 ROM id/原始帧（另批）；⑤IOHIDDevice ABI。
+未验证：803=WN8030、固件存在性、时钟、L13C 工作电压、总线速率、48/49 分工、
+irq flags 0x6001、driver-v2 实跑、macOS HID ABI、真机一切。

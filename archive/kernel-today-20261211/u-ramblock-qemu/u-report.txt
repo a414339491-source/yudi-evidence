@@ -1,0 +1,38 @@
+yudi U：新实验 kernel QEMU RamBlock 实跑（2026-12-11）
+
+结论先行
+- 一跑判清四项：starter 被匹配并运行、类大小 ABI 门通过、NativeRamBlock 启动并发布可被 IOBlockStorageDriver/BSD 认领的块设备、APFS 认领 disk0 容器到 checkpoint。没有新代码卡点，故未改代码、未开 CI、未复跑。
+- 停点仍是等 OS 根：msgbuf 明行 Waiting on IOMedia UUID [REDACTED]。本跑带的是既有 4 GiB scratch Data 种子，不是 OS 根卷；Data UUID 未出现在 msgbuf，vfs_mountroot/根挂载/桌面均未到。快照时内核活着（无 BRK/UNDEF/MACH Reboot），不是死机。
+- APFS 容器认领后另有一行真实缺口：could not retrieve system-volume-auth-blob from device tree / root hash import error 2。这是 OS 根/验根输入缺口，不绕、不删检查、不把 Data 改成根来冒充。
+
+输入与口径（隔离副本，原件只读，跑前实算）
+- kernel.macho 142,655,488 B SHA-256 91207097a61e050067bb63652bccda011655df2af3c73313c7512c1a971feee8（t-yudi-registration/product/ 实查后复制到 u-ramblock-qemu/input/，副本同哈希）。
+- Q1+CTRR EXPERIMENT ADT 13,396 B e92af7612d3da490062022ad28acc91b2f38387f19d42ba1346291dde0ecc1eb；scratch-data.img 21,602,464 B e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3；UniXNU 108,544 B 0a4a17d5…；core DarwinBoot 48,128 B 9626c588…。
+- 既有 a-media/harness.py 正常配置：virt,gic-version=3 / cortex-a710,cntfrq=1000000 / -m4096 / -smp1 / ramfb / -nic none / -no-reboot / -d int,cpu_reset,guest_errors；args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"。无 es_disable，不放宽签名/AMFI/验根，未碰 Pad。420s，timeout-420s-then-quit rc=0，421.6s；serial 2,095 B，DarwinBoot inputs validated; exiting boot services + hand-off。日志脱敏，大镜像/dump 跑后清理（harness 可复现）。
+
+原始证据（msgbuf 396 行 32,513 B SHA-256 ffcde1df34f527b3e62a5ff5191c38f66c4ad9c99cf4ef88c42db114bf210066；run17 为 378 行）
+[    1.993899]: apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.7
+[    1.1002844]: YudiStorageStart: UniXNUBlockStorageDevice and NativeRamBlock registered
+[    2.194126]: YudiStorageStart: NativeRamBlock started
+[    2.209774]: PMRD: joinAggressiveness IOBlockStorageDriver …
+[    2.332608]: Waiting on … IOMedia … UUID [REDACTED]
+[    2.387609]: dev_init:296: disk0 device accelerated crypto: 0
+[    2.387675]: dev_init:299: disk0 device_handle block size 4096 block count 1048576 features 0 internal
+[    2.388043]: nx_mount:1181: disk0 initializing cache w/hash_size 4096 and cache size 11264
+[    2.398211]: nx_mount:1506: disk0 checkpoint search: largest xid 8, best xid 8 @ 1
+[    2.398307]: nx_mount:1533: disk0 stable checkpoint indices: desc 0 data 0
+[    2.404209]: apfs_extract_root_hash_arm:13743: could not retrieve system-volume-auth-blob from device tree
+[    2.404274]: import_iboot_forwarded_roothash:3706: apfs_extract_root_hash_and_manifest failed with error: No such file or directory (2)
+- 判定链：registered 行在源码序上位于 IOStorageFamily 正常加载、IOBlockStorageDevice metaclass 查得、parent->getClassSize()==sizeof(IOBlockStorageDevice) ABI 门、preModLoad/late init/postModLoad 全过之后，故 starter/家族/ABI 门三项同时实证（任一失败只会打 failed 行，本跑 failed 行 0）。started 行位于 RAMDisk 区间在位、platform provider、alloc/init/attach/start 全过之后。
+- IOMedia 发布：msgbuf 无 IOMedia 自报行，但 IOBlockStorageDriver 加入 + BSD disk0 + 4096×1048576=4 GiB（与 scratch 逻辑容量逐值一致）+ APFS 真读 checkpoint，只有 RamBlock 的 IOMedia 被发布并匹配才能成立；记为发布实证、非直读 registry。卷级 IOMedia/Data UUID 发布未在 msgbuf 出现，不宣称。
+- 无 AES 等待未触发：AppleImage4 策略已加载（no legacy blob / nonce slot error 2 若干行，非致命），disk0 accelerated crypto: 0，推进未停在 IOAESAccelerator；只证本跑路径，不证正式 AES 缺口已解。
+- 终现场：异常只有 IRQ 1283 / Data Abort 255，BRK 0、UNDEF 0、MACH Reboot 0；VM running，终 PC 0xfffffff00bb9c6a4（与 run17 idle 现场同 PC），客体时钟推进到 3.79s，末行仍是 run17 同款非致命 IOTimeSyncClockManager Assert。
+
+卡点定因与下一步
+- 存储 provider 线本实验已闭合到 APFS 容器；剩余卡点不是例行代码修复：①OS 根卷本体不在本跑输入（scratch 是 Data 种子）；②system-volume-auth-blob/root hash 输入缺；③正式验根/Data 绑定仍在正式线。改 root-matching 指向 Data、删 root hash 检查都不做。
+- 下一实跑的前置是合规取得可认领 OS 根输入 + 验根材料后同口径复跑判 vfs_mountroot；在此之前重跑同输入无增量。
+
+尚未验证
+- 卷级 IOMedia/Data UUID 运行时表示、Data 可写/store、OS 根挂载、验根、用户态/桌面、正式 8 核/真机，全部未证。实验件不冒充同代或正式双件。
+正式双件 0/2、可刷 0/1、DO NOT BOOT。未碰 Pad。
+交付：u-ramblock-qemu/{u-report.txt,run18.log}；a-media/runs/run18-t-ramblock/{command,exit,manifest,unixnu.toml,serial-redacted,monitor,msgbuf,debug,screen}。

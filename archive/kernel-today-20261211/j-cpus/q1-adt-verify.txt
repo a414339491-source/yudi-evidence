@@ -1,0 +1,109 @@
+roundtrip OK bytes=15484 sha256=33d3801b60be60866dea39c846880723fe142abd6c6df80547ab72a190f0a479 end=15484
+EXPERIMENT variant=q1 bytes=13356 sha256=42b62be7f6013b2e01bf1ee37eae884b225dd00b913bf5d255c8c0f5c4488804
+{
+ "root_children": [
+  "chosen",
+  "cpus",
+  "psci",
+  "arm-io",
+  "defaults",
+  "options",
+  "product"
+ ],
+ "cpus": [
+  "cpu0"
+ ],
+ "arm_io_ranges": [
+  0,
+  134217728,
+  16777216
+ ],
+ "intc_reg": [
+  0,
+  65536,
+  655360,
+  16121856
+ ],
+ "intc_stride": 131072,
+ "intc_compatible": "arm,gic-v3\u0000",
+ "intc_props": [
+  "name",
+  "compatible",
+  "#interrupt-cells",
+  "interrupt-controller",
+  "reg",
+  "redistributor-stride"
+ ],
+ "psci_props": [
+  "name",
+  "compatible",
+  "method"
+ ],
+ "psci_method": "smc\u0000",
+ "cpu0_props": {
+  "name": [
+   99,
+   112,
+   117,
+   48,
+   0
+  ],
+  "reg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "state": [
+   114,
+   117,
+   110,
+   110,
+   105,
+   110,
+   103,
+   0
+  ],
+  "device_type": [
+   99,
+   112,
+   117,
+   0
+  ],
+  "compatible": [
+   113,
+   99,
+   111,
+   109,
+   44,
+   107,
+   114,
+   121,
+   111,
+   0
+  ],
+  "timebase-frequency": [
+   0,
+   248,
+   36,
+   1
+  ],
+  "cluster-type": [
+   69,
+   0,
+   0,
+   0
+  ]
+ }
+}
+redacted structural diff vs original:
+  /arm-io prop ranges: 24B -> 24B
+  /arm-io/intc prop redistributor-stride: 8B -> 8B
+  /arm-io/intc prop reg: 32B -> 32B
+  /cpus/cpu1 removed
+  /cpus/cpu2 removed
+  /cpus/cpu3 removed
+  /cpus/cpu4 removed
+  /cpus/cpu5 removed
+  /cpus/cpu6 removed
+  /cpus/cpu7 removed

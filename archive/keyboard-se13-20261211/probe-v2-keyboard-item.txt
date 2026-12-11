@@ -1,0 +1,28 @@
+探针 v2 键盘 ROM id 采集项（设计件，默认不编入，另批才上机，2026-12-11）
+DO NOT BOOT。本轮未碰 Pad、未改 probe-v2 源码/镜像哈希。
+
+如实分账（关键）：ROM id 采集不是纯 MMIO 只读。它需要时钟 bring-up 写 GCC/GENI、
+I2C 写命令字节 {0x5c,0x04} 再读、可能还要 reset/sleep GPIO 时序。因此不得混进
+现行「严格只读」探针 v2 默认构建；只能作编译期默认关闭的独立项
+（YUDI_PROBE_KEYBOARD_ROM_ID=0），上机须 Tom 另批、且在只读轮全部完成并录像
+落袋之后单独跑，失败不重试、不扩大。
+
+前置硬门（任一缺即整项不跑，输出 KB skipped <原因>）：
+1 L13C 工作电压有实据（当前缺 -> 本项现阶段必然 skipped）；L12C/L13C 已上电确认；
+  两路同供 DSI，探针不改压、不关 rail、不写 RPMh。
+2 QUP core interconnect 投票与 gpio48/49 pinctrl 已由固件确认在位（探针不猜 TLMM 布局）。
+3 SE13 FW_REVISION_RO(0xa94068) proto=3、IF_DISABLE bit0=0；不装 SE 固件。
+4 时钟走 se13_clock.c 同一序列（19.2MHz TCXO；总线速率须批文写明 100k 或 400k，
+  原厂 DTB 没给，默认建议 100k 求稳但不自行定）。
+
+采集序列（候选协议，sheng WN8030 参考，803=WN8030 未证）：
+- 先只读快照并打印：GCC RCG CMD/CFG/DFSR、三个 CBCR、vote、GENI FW_REV/IF_DISABLE/
+  SER_M_CLK_CFG/SCL_COUNTERS 原值（这部分真只读，可先于批准轮单独采集）。
+- 批准轮才：clock bring-up -> I2C addr 0x4c 写 {0x5c,0x04} 读 id（候选 0xc8）、
+  写 {0x5c,0x05} 读 state；各一次，超时即停并报 M_IRQ 原值。
+- 明确不做：不发头/数据/verify(0x08)/boot(0x09) 命令，不上传固件，不发控制命令
+  （0x21/0x23/0x25/0x2e），不读帧循环，不 reset 除非批文单列（reset 低 10ms 时序
+  是 sheng 实机值，yudi 未证；首轮建议不 reset，读不到就记读不到）。
+- id != 0xc8 不是失败重试理由：照实打印，定案回 Dot/Tom。
+输出行（并入 FNV 校验行序）：KB snapshot ... / KB rom_id=0x.. state=0x.. m_irq=0x..
+/ KB skipped <reason>。无设备唯一标识。

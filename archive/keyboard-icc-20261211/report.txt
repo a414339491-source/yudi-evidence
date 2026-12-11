@@ -1,0 +1,75 @@
+yudi 键盘 ICC（interconnect）路径离线定清（2026-12-11，子任务C第一批）
+键盘 0/1、可刷 0/1、DO NOT BOOT。未碰 Pad、不写 RPMh、未借他机电压值、
+未回 PR、未跑 CI、未运行 driver-v2 host_test。F=原厂实据 P=公开同表 未证明标。
+
+一、路径定清（原厂与公开对照，ID 命名空间绝不混）
+F 原厂（三 Cape 基树 wrapper 节点逐项全同，在案 se13-base-raw.txt；本轮自写
+只读 FDT 解析 stock_fdt_phandles.py 直读 vendor_boot Cape 基树解 phandle，
+stock-fdt-output.txt）：SE 节点 i2c@a94000 本身无 interconnects，只有
+qcom,wrapper-core；三路径全挂 wrapper /soc/qcom,qupv3_1_geni_se@ac0000
+（qcom,msm-bus,num-paths=3，provider #interconnect-cells=1）：
+  qup-core ：clk_virt interconnect@0（qcom,waipio-clk_virt）0x29 -> 同 0x240
+  snoc-llcc：system_noc@1680000（0x1e200）0xe -> gem_noc@19100000（0xbb800）0x235
+  qup-ddr  ：aggre1_noc@16e0000（0x1c080）0xa -> mc_virt interconnect@1 0x200
+各 provider 带 qcom,bcm-voters（gem/mc 两 voter，其余一）。vendor ID
+0x29/0x240/0xe/0x235/0xa/0x200 的符号名（qcom,waipio.h）本机无，未证、不猜名。
+P 公开（本机 ref/sm8450.dtsi.txt 行1634-42/1848-66；ID 出处公开
+dt-bindings/interconnect/qcom,sm8450.h，NetBSD 镜像
+https://nxr.netbsd.org/xref/src/sys/external/gpl2/dts/dist/include/dt-bindings/interconnect/qcom%2Csm8450.h ）：
+wrapper geniqup@ac0000 只挂 qup-core；SE i2c13 挂三路径（2 cells、tag 0）：
+  qup-core   ：clk_virt MASTER_QUP_CORE_1=1 -> SLAVE_QUP_CORE_1=4
+  qup-config ：system_noc MASTER_A2NOC_SNOC=2 -> gem_noc SLAVE_LLCC=12
+  qup-memory ：aggre2_noc MASTER_QUP_1=1 -> mc_virt SLAVE_EBI1=1
+provider 均 qcom,sm8450-*、qcom,bcm-voters=<apps_bcm_voter>（apps_rsc
+rsc@17a00000 下）；clk_virt/mc_virt 无 reg（虚拟，RPMh BCM 投票）。
+对照结论：三路径语义一一对应（core/config≈snoc-llcc/memory≈ddr），
+NoC 基址 F/P 全同；差异三处：①挂载点 F 全在 wrapper、P 在 SE（+wrapper core）；
+②cells 1 vs 2、ID 命名空间不同（P 为 per-provider 小号）；③**DDR master
+所在 NoC 不一致——F=aggre1@16e0000，P dtsi 写 aggre2@1700000，且 P 绑定里
+MASTER_QUP_1=1 属 aggre1 组（QSPI_0/QUP_1/A1NOC…）、aggre2 组 id1 是
+MASTER_QUP_0**。即公开 DTS 此处与原厂及自身绑定分组都对不上（疑公开 DTS
+笔误，但 provider 表 drivers/interconnect/qcom/sm8450.c 本轮未取得原文，
+定未证、不下笔误定论）。离线件把此项列独立硬门 ddr_noc_resolved。
+
+二、带宽投票语义（P，ref/qcom-geni-se.c.txt、i2c-qcom-geni.c.txt、geni-se.h.txt）
+- geni_icc_get：qup-core/qup-config 必备，qup-memory 仅 DT 缺路径
+  （-ENODATA）才可选——F/P 都带 DDR 路径，故本板不算可选。
+- I2C 初始化投票：core=config=GENI_DEFAULT_BW=Bps_to_icc(1000)=1 kBps
+  （Bps_to_icc=x/1000，ICC 单位 kBps），ddr=Bps_to_icc(clk_freq_out)，
+  总线 Hz 当 Bps 传入，即 100k->100、400k->400 kBps；icc_set_bw 每路
+  avg=peak。**I2C 投的是保活小带宽，不是 CORE_2X_* 频率档**（geni-se.h
+  的 CORE_2X_19_2M..236M 阈值表在 I2C/GENI-se ref 里零使用，属 SPI 类
+  消费者语义；不借来给键盘定 core 频率）。
+- 顺序：activate 先 icc_enable 三路、后开时钟、后 pinctrl（失败回滚关 ICC）；
+  deactivate 反序；装 SE 固件前亦 set_bw+enable。投票经 BCM voter->RPMh
+  RSC/TCS 由远端处理器聚合，AP 不直接写 NoC 时钟。
+- 未证：SM8450 BCM 资源名/地址、1 kBps 实际映射到的 core 档位与
+  enable_mask、ABL 是否已替 wrapper1 投过票、tag 0 的睡眠语义对本板影响。
+
+三、与时钟 CBCR vote 的关系（P+F 交叉）
+两套独立投票、不可互相替代：ICC clk_virt 是 RPMh BCM 对 QUP core 域的
+远端投票；GCC CBCR 是 AP 本地 vote 寄存器 0x62008（gcc-sm8450.c：
+wrap1 core_2x BIT18 halt 0x3314c、core BIT19 halt 0x33140、M_AHB BIT20、
+S_AHB BIT21、S5 BIT27，时钟 ID 102/103/136/137/114）。公开 DTS 里 SE 只
+消费 se 时钟、wrapper 只消费 m/s-ahb，core/core_2x（102/103）零消费者
+（ref 全文 0 命中）——即公开 Linux 靠 ICC 保 core 域、不开 core CBCR 分支；
+原厂 DTB 同样只给 SE 0x72/0x88/0x89。se13_clock 现行口径（不开 core/
+core_2x、ICC 列硬门）与此一致，不改。未证：无 ICC 时仅开 CBCR 能否让
+SE 寄存器可达——不试、不猜，维持硬门。
+
+四、离线建模件 se13_icc.{h,c}（纯逻辑，无 MMIO/RPMh/TCS 写路径）
+路径表（F/P 双栏 ID+名）+投票请求计算（1/1/总线kHz kBps，avg=peak）+
+硬门：三路证据（firmware 既有实据或另批 RPMh 已投，当前真实状态全 NONE）、
+ddr_noc_resolved、有实据总线速率（100k/400k），任一缺即报错且计划清零
+（entries=0，下游 0 写，与 se13_clock 的 qup_core_icc_confirmed 闸同向；
+本件未并入 driver-v2/se13_clock，并入时该单旗应换成本件三路+NoC 四门）。
+FIFO 轮询不豁免 DDR 门（无真机实据前不放宽）。宿主测试 se13_icc_test.c
+实跑 9/9（test-output.txt，-Wall -Wextra -Werror）：缺 core/config/ddr、
+NoC 未决、坏速率、坏证据值均零计划；100k/400k 计划值；路径表钉死。
+mock 证据旗明标 mock-only，不是板级事实。
+
+五、仍缺（ICC 线）
+BCM 资源表（sm8450.c provider 原文）、aggre1/2 定案、ABL 既有投票实据
+（真机只读轮可采：GCC vote 0x62008/CBCR halt 位、SE FW_REVISION 可达性，
+只读不投）、RPMh 投票通道本身（另批批准）、L13C 工作电压、总线速率。
+键盘 0/1、可刷 0/1、DO NOT BOOT。

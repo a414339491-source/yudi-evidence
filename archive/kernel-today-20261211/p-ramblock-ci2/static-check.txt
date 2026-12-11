@@ -1,0 +1,50 @@
+embedded PYDATA files: 11
+  device/board.toml 816B 96043ad160c69df7327e7ef16160effdf38da4a3ee2037ac6e2637d456fbe39c hash OK
+  device/feeds.toml 186B a3b69661310c95653bd5373c2c859ab27612223568e153a844cc3d949a6f41da hash OK
+  device/dts/yudi.dts 6235B 376c1a46c343d3cc10b9ace1de215a6161b60025369878121b916f5191b1107e hash OK
+  device/configs/yudi_macos_probe_defconfig 569B d2ff7e0a6f445e9e0034c21eaecbaa94531057d035c16eb35bd44389c9a7de3b hash OK
+  core-observation.patch 626B 486caf7a780c43c2dca818b81047700d60f03350fcb653c54221ee5b5bd0e307 hash OK
+  build-kernel-only.sh 1670B 24cd852e3af9809464970b0b2990a106797548b9876331c6a2e0ab9048bdaed3 hash OK
+  audit.py 3256B 2e3aae108e973cc2f130c98ba1e054afb92df4857107efe154124fca5aae9a6a hash OK
+  darwinboot/Test/parse.py 3225B 77d8e52dd0403e612391a298b3b978bca368b82b1c8ed901ba86d93b8592417e hash OK
+  stage-link-closure.py 2150B ede4c720ad5e628d229a5186880523dc0ef797dc75b086d39975a01ec252e02c hash OK
+  install-stack.py 1054B b1ab0c7d21b3610efb94b9672ec9981f4c1388694bd4ab325b40b817fad34d0e hash OK
+  guarded-stack.patch 4296B 8f4d531a64111440d6c0db3c1619125dd43a4b289674dd6faeadcda145926de5 hash OK
+changed embedded files: ['install-stack.py'] only
+defconfig 7 keys unique: [('CONFIG_XNU_CRYPTO_BOOTSTRAP', '"prelinked"'), ('CONFIG_XNU_SOURCE_CORECRYPTO14', 'y'), ('CONFIG_XNU_NATIVE_RAM_BLOCK', 'y'), ('CONFIG_XNU_NATIVE_AES', 'y'), ('CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP', 'y'), ('CONFIG_XNU_KERNEL_CHAINED_FIXUPS', 'y'), ('CONFIG_XNU_EXTRA_LD_ARCHIVES', '"{tree}/build/yudi-link-stubs/libYudiLinkStubs.a"')]
+CONFIG touches:
+  blob device/configs/yudi_macos_probe_defconfig:4: CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+  blob device/configs/yudi_macos_probe_defconfig:5: CONFIG_XNU_SOURCE_CORECRYPTO14=y
+  blob device/configs/yudi_macos_probe_defconfig:6: CONFIG_XNU_NATIVE_RAM_BLOCK=y
+  blob device/configs/yudi_macos_probe_defconfig:7: CONFIG_XNU_NATIVE_AES=y
+  blob device/configs/yudi_macos_probe_defconfig:8: CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y
+  blob device/configs/yudi_macos_probe_defconfig:9: CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y
+  blob device/configs/yudi_macos_probe_defconfig:10: CONFIG_XNU_EXTRA_LD_ARCHIVES="{tree}/build/yudi-link-stubs/libYudiLinkStubs.a"
+  blob stage-link-closure.py:33: assert config.read_text().count('CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y')==1
+  blob install-stack.py:18: assert config.read_text().count('CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y')==1
+  workflow:129: grep -Fx 'CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"' "$cfg"
+  workflow:130: grep -Fx 'CONFIG_XNU_SOURCE_CORECRYPTO14=y' "$cfg"
+  workflow:131: grep -Fx 'CONFIG_XNU_NATIVE_RAM_BLOCK=y' "$cfg"
+  workflow:132: grep -Fx 'CONFIG_XNU_NATIVE_AES=y' "$cfg"
+  workflow:133: grep -Fx 'CONFIG_XNU_ARMCPU_NO_PLATFORM_SLEEP=y' "$cfg"
+  workflow:134: grep -Fx 'CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y' "$cfg"
+  workflow:135: grep -Fx 'CONFIG_XNU_EXTRA_LD_ARCHIVES="{tree}/build/yudi-link-stubs/libYudiLinkStubs.a"' "$cfg"
+  workflow:136: test "$(grep -c '^CONFIG_' "$cfg")" = 7
+  workflow:137: ! grep -qE '^CONFIG_XNU_(OWNER_|VERIFIED_ROOT|NATIVE_VIRTIO)' "$cfg"
+  workflow:168: grep -E '^CONFIG_XNU_(OWNER_|VERIFIED_ROOT_PROBE|NATIVE_VIRTIO)' "$target/.config" || echo 'none'
+no config.open('a') in any embedded file: OK
+both former appenders: exactly-once assert, simulated against defconfig PASS
+7 keys: no not-in assertion / no append in either script: OK
+fragment arch arm64e common: ['CONFIG_XNU_BUILD_ARCHIVES=y', 'CONFIG_XNU_SOURCE_CORECRYPTO14=y', 'CONFIG_XNU_SOURCE_PTHREAD=y', 'CONFIG_XNU_ARM_DT_PLATFORM=y', 'CONFIG_XNU_ARMCPU=y', 'CONFIG_XNU_NATIVE_ARCH_TIMER=y', 'CONFIG_XNU_NATIVE_PAN=y']
+fragment soc sm8475: ['CONFIG_XNU_ARMCPU=y', 'CONFIG_XNU_ARM_DT_PLATFORM=y', 'CONFIG_XNU_NATIVE_ARCH_TIMER=y']
+fragment os macos: ['CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"', 'CONFIG_XNU_NATIVE_CS_HASH_CACHE=y']
+fragment arch arm64 common: ['CONFIG_XNU_BUILD_ARCHIVES=y', 'CONFIG_XNU_SOURCE_CORECRYPTO14=y', 'CONFIG_XNU_SOURCE_PTHREAD=y', 'CONFIG_XNU_ARM_DT_PLATFORM=y', 'CONFIG_XNU_ARMCPU=y', 'CONFIG_XNU_NATIVE_AES=y', 'CONFIG_XNU_NATIVE_ARCH_TIMER=y', 'CONFIG_XNU_NATIVE_PAN=y']
+fragments: overlapping keys same value only (CORECRYPTO14/CRYPTO_BOOTSTRAP; arm64 also NATIVE_AES); merge=dict later-wins (config.py parse_config, cli.py inputs fragments then defconfig): no conflict
+embedded .py compile: OK
+build-kernel-only.sh bash -n: OK
+YAML parse OK, steps=9: ['Verify host tools and fixed Apple ABI', 'Resolve pinned public sources and check board configuration', 'Assert minimal RamBlock defconfig content', 'Compile board link stubs archive (arm64e)', 'Compile and strictly prelink yudi kernel', 'Check minimal configuration and RamBlock symbols', 'Audit real link inputs and test both binaries with pinned DarwinBoot', 'Record product hashes and upload products', 'Upload kernel products']
+all run scripts bash -n: OK
+no allow-missing/skip-prelink, UUID plaintext 0: OK
+stubs 3426B hash OK
+workflow-new 50029B sha256 601948572cb54ef0e9608c3a7eeceadc86468c36d3bd2272c95d4ab02dcb572f
+install-stack new 1054B sha256 b1ab0c7d21b3610efb94b9672ec9981f4c1388694bd4ab325b40b817fad34d0e

@@ -1,0 +1,34 @@
+yudi Q：IOStorageFamily 本钉源正式编入方式与下一跑草案（2026-12-11，只读；不手写桩、不推送、不跑 CI）
+
+结论先行
+- 纠正 P 的定性措辞：本钉（core f383c9fad229bee0e9b2161fd05c6eaf78bc858e，本地 darwinboot-src/src/core 实查 HEAD 全等）正式设计不是把 IOStorageFamily 实现源码编进原生内核。原厂 IOStorageFamily 留在 prelink collection（macos-27.3-26C5035r profile roots 含 com.apple.iokit.IOStorageFamily 恰 1 次），原生驱动只编公开头、再用 original-bindings 件把父类符号按名绑到 collection 内原厂类。最小形失败的真正缺件是 bindings 相位被砍，不是缺 family 组件。
+- 最小 board 同时砍了两处 bindings：storage（RamBlock）和 AES（SoftwareAES）。可见日志尾部只有 IOBlockStorageDevice 一组；头部不在可见日志，AES 一组按源码推定同在 undefined 内，未实证、不宣称总数。
+- 源码编 family 的另一条路（SOURCE_STORAGE / Sheng source storage）不适合最小实验：它整包绑定 Sheng UFS、签名策略与设备包，见下。下一跑最小改法=恢复两条 bindings archives 条目＋完整日志回显；storage bindings 的派生输入 JSON 当前本机缺失，是否重生成并内嵌私有 CI 须 Tom/Dot 先裁，本线未重生成、未内嵌。
+
+一、本钉全链（实读源码）
+1. 钉源与头：profile [[source]] IOStorageFamily 337.100.1 commit 7edb88fbae296fb7c8ce2f64e115e116e566d51c（feeds.toml 的 e45fbe30 是 legacy 默认，profile 钉优先，kernel.py version_env 注入 UNIXNU_IOSTORAGEFAMILY_COMMIT）。scripts/unixnu/kernel.py:282-285 每跑重验并跑 prepare-storage-headers.py：要求 checkout 全 commit 全等且干净，只拷 *.h 到 build/storage-abi/include/IOKit/storage＋SDK TargetConditionals.h，report qualification=False——头不资格化二进制 ABI。
+2. 组件：components.toml RamBlock 00a6e5dd… dependencies=[]、build=build-arm-driver.py RamBlock、outputs=build/ram-block/libRamBlock.a。build-arm-driver.py 只编 NativeRamBlock.cpp（storage-abi include）并单独 ar 成 libRamBlock.a——组件本身不产 bindings，bindings 必须是 board archives 里紧随其后的独立条目，会重写同一归档为 [NativeRamBlock.o + original-bindings.o]。SoftwareAES 同理。
+3. 配置门：build-xnu-4k-baseline.sh L222-227 RAM_BLOCK=1 且 SOURCE_STORAGE!=1 时只须 NATIVE_AES=1；L733-760 链接：无 virtio 时 force_load libRamBlock.a；有 virtio 时先核两边 bindings.json（对象哈希＋imports 一致），只链 NativeRamBlock.o、别名由 virtio 归档一份提供。最小形无 virtio，故 RamBlock 归档自身必须带 bindings。
+4. core 自带 storage bindings（build-virtio-mmio-bindings.py）era 锁定：读 build/storage-abi/interface-audit.json，要求 live_native_4k、method_slots=190（Darwin23/iOS17 资格），本目标 322 槽用不了——这正是 yudi 本地 build-yudi-storage-bindings.py 存在的原因（其 docstring 明记）。
+5. yudi 本地正式路（cont-v11 实走）：patch-board.py/3/4 记录的 board archives 演进为 …component:RamBlock, component:SoftwareAES, build-software-aes-bindings.py, component:VirtioMmioBlock, build-yudi-storage-bindings.py --component VirtioMmioBlock --extra-object build/ram-block/NativeRamBlock.o, build-yudi-storage-bindings.py --component RamBlock --directory build/ram-block, probe…, libpthread。build-yudi-storage-bindings.py：按符号名精确绑定（非槽号），322 槽逐槽比对并记录 drift，undefined 取对象 kind=1 且名含 IOBlockStorageDevice 的全集，缺一即拒（Unqualified original storage imports），拒 D0/D1、拒 pure virtual；产 original-bindings.o＋bindings.json（unresolved_original_imports=0）。输入 --source 默认 ~/rebuild-rental/yudi-storage-bindings-source.json（make-bindings-source.py 从本机 candidate-inputs 旧 collection 派生：322 槽名/地址＋IOBlockStorageDevice exports＋vtable VA＋collection 哈希）。实查：该 JSON 本机与 /tmp 均缺失（曾在到期租机），生成器两件本机在位。
+6. AES bindings：core scripts/build-software-aes-bindings.py 无 audit 时回退仓内 scripts/data/native-aes-original-bindings.S（实查在位，22 条 .set，IOAESAccelerator gMetaClass/C2/D0/D1/D2＋方法），重写 libSoftwareAES.a=[NativeAES.o+original-bindings.o]。即 AES 一条 CI 内自足、无外部输入。注意其注释：地址属 board.toml 钉的 kernelcache，适用性沿 cont-v11 先例，未在本最小形复验。
+7. 源码 family 路（否决最小形采用）：build-sheng-source-storage.py 明文原厂 IOStorageFamily/APFS 仍留 collection，只编公开 IOBlockStorageDevice.cpp 一件（改 metaclass 注册为 UniXNUBlockStorageDevice、late init、macOS 目标加 TARGET_OS_OSX=1 防 vtable 少 3 槽），但 sources 整包含 Sheng NativeUfs、SourceStorage/RootPolicies/RootBinding、VerifiedRoot、签名策略 manifest+trusted-key（缺 policy-dir 直接拒）、iPadOS>=26 与 arm64e 门、BootLog 等设备包件；CONFIG 侧 XNU_SOURCE_STORAGE=1 还会改变 baseline 的 RamBlock/personality 分支（RAM disk 并入 source storage 归档）。build-sheng-source-drivers.py --with-storage-family 是 Sheng 设备+触控固件的编译审计，同样非 yudi 最小件。两条都不手写桩、但都不是最小改法，且会引入策略/设备包新依赖。
+
+二、undefined 完整可能清单（分账：实证 / 源码推定）
+- 实证（P 可见尾部 8 类，源 libRamBlock.a NativeRamBlock.o）：IOBlockStorageDevice::_RESERVEDIOBlockStorageDevice30/31、init(OSDictionary*)、doUnmap、构造 C2(OSMetaClass const*)、析构、getProperty(OSSymbol const*) const、vtable for IOBlockStorageDevice。
+- 源码推定全集（无对象/无完整日志，不给总数）：(a) RamBlock 对象全部 kind=1 且名含 IOBlockStorageDevice 者=322 槽中未 override 的继承虚方法子集＋C2/D2/gMetaClass/vtable＋显式父类调用 start/stop/free（NativeRamBlock.cpp:192/403/422，本地 device 副本行号，钉源驱动同名）；bindings 生成器开跑时会对真实对象算出确切全集并缺一拒跑，无需预列。(b) SoftwareAES 的 IOAESAccelerator 一组（仓内记录件 22 条 .set 为上界参考，实际 undefined 以 NativeAES.o 为准）。(c) 其余未知：link stubs 已覆盖 store/corecrypto hooks（P 步5 过、尾部未见），但头部未见，不能排除第三组；这正是完整日志回显必须同批加的原因。
+- bootstrap pass 的 _source_corecrypto14_original/_start_once 为设计内非致命（kernel.py bootstrap 容错），不计。
+
+三、下一跑最小改法草案（未执行，须 Tom 新批＋输入裁定）
+1. board archives 只加两条、顺序照 cont-v11 先例（无 virtio/probe）：component:SoftwareAES 后加 "build-software-aes-bindings.py"；其后（libpthread 前）加 "build-yudi-storage-bindings.py --component RamBlock --directory build/ram-block --source <CI 内路径>"。components/defconfig 不变（仍 5 组件、7 CONFIG），不加 SOURCE_STORAGE、不编 family 源码、不手写桩。
+2. 输入两件内嵌 workflow（哈希断言）：build-yudi-storage-bindings.py（本机在位；其 ROOT=parents[1] 且 import kernel_target，须落 tree/scripts/ 下）＋ bindings-source JSON。后者当前缺失：重生成须本机跑 make-bindings-source.py（读 candidate-inputs 旧 collection＋/tmp/reference-names.json，实查 /tmp/reference-names.json 亦缺失，重生成还须先复原参考名表）——派生地址 JSON 内嵌私有 CI 是否合红线（非原厂二进制本体，但为原厂派生地址表），须 Tom/Dot 先裁；不默认上传。替代（未实证）：CI 内从钉住 IPSW 现取 kernelcache 再派生，链更长、archives 相位时序未摸，不作最小案。
+3. 完整日志回显（只改日志）：根因 scripts/unixnu/util.py:63 失败只印 log 尾 30 行。最小改法不动 core：workflow 编译步改 set +e 跑 build-kernel-only.sh、存 rc，失败时对 out/.../logs/kernel.log 回显 undefined 全段（sed -n '/Undefined symbols/,/symbol(s) not found/p'）＋各 logs/*.log 尾部，再 exit rc。注意日志可能含路径/地址，私有仓内回显，入 PR 前脱敏摘录。
+4. 判据不变：单次 dispatch、失败即停；bindings 两步 PASS 行（322 槽/imports 数、AES recorded PASS）→最终链接→严格预链接→nm NativeRamBlock；失败读完整 undefined 首组不重试。
+
+尚未验证
+- bindings 恢复后是否还有第三组缺失；AES 记录地址对本 profile 的适用性（沿先例）；reference-names.json 复原方式；严格预链接 fixups；QEMU IOMedia；OS 根另线。
+- 实验账不变：无 Data 绑定/验根策略不冒充同代或正式双件。
+
+是否需要启帆批准
+- 是，两件：(1) bindings-source JSON 重生成并内嵌私有 CI 的裁定；(2) 下一跑本身。本线只读，未推送未开 CI 未碰 Pad。
+正式双件 0/2、可刷 0/1、DO NOT BOOT。

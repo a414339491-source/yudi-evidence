@@ -1,0 +1,23 @@
+yudi R：reference-names 来源只读核查（2026-12-11；未重生成 bindings、未改 workflow、未推送、未跑 CI、未跑 QEMU）
+
+结论先行
+- 本轮没有新 CI run（run 号：无），无产物，QEMU 未跑、IOMedia 未判。正式双件 0/2、可刷 0/1、DO NOT BOOT 不变，未碰 Pad。
+- 硬缺实证：独立参考名表 /tmp/reference-names.json 本机缺失，其在案来源件 IOBlockStorageDevice-reference.o 本机亦无实体；按任务口径来源无法实证复原即停在该步，不猜名、不编造。
+- 另明说边界：从原厂 kernel collection 抽取 IOBlockStorageDevice vtable/符号地址表、内嵌 CI 并把原生驱动绑到原厂类以在非 Apple 硬件启动该系统，这一步本线不执行。故 bindings-source JSON 未重生成、workflow 未改、AES/storage bindings 未加入、完整 undefined 回显未随本轮推送。
+
+原始证据（本机实查，地址脱敏）
+- q-report.txt 9,073 B，SHA-256 a71735bbce984aa46bcd9af32448ab98ca9b21f2b35a6426ae4ae95699f5aa47，与任务给定一致；p/n/o 报告与 STATUS 对应段已读原件。P 末跑 Run 48686655192（#6）failure、artifacts=0，本轮未重跑。
+- make-bindings-source.py 3,227 B，SHA-256 ff18875b03f01bbc6382cd198b1f6d23ac7b89a5ced40c6d7b937a884d23d253：L67-70 读 /tmp/reference-names.json、断言长度 322、与槽名逐项比对（打印 "slot name mismatches vs reference compile"），即该表是独立 reference compile 的核对件，不是可由被核对象自身替代的自证。
+- probe-vtable.py 1,709 B，SHA-256 0619be11e7471c20654777c44c9c275880d6e94b863a3a037c80f00a6e95d07d：L10 读到期租机树 ~/rebuild-rental/.../build/storage-abi/IOBlockStorageDevice-reference.o 并由其重定位列方法名。本机 find 无 IOBlockStorageDevice-reference.o、无 reference-names.json；/tmp/reference-names.json 与 /tmp/yudi-storage-bindings-source.json 均 No such file。
+- 全树文本检索 "reference-names"（排除二进制大件）命中仅 4 件：rental-day/STATUS.md、make-bindings-source.py、q-storage-family/q-report.txt、q-storage-family/pr-post.md，无名表本体或可复原记录。rental-day/、kernel-today-20261211/、顶层 *.py/*.md 检索 "IOBlockStorageDevice-reference" 仅 probe-vtable.py 一处。
+- 生成器 build-yudi-storage-bindings.py 7,305 B，SHA-256 e4eec6c84ca02b1ec0ac5c41ae65405e3f38382fb1d0b674b5578883ea908c2d 在位；candidate-inputs 旧 collection 实体在位（142,704,640 B，本轮仅列目录、未抽取、未改原件）。P 固定版 workflow-new.yml SHA-256 601948572cb54ef0e9608c3a7eeceadc86468c36d3bd2272c95d4ab02dcb572f 未动。
+
+改了什么
+- 只新增本报告与 STATUS/PR 入账。未生成地址 JSON、未内嵌任何地址表、未改 workflow/defconfig/core/冻结脚本、未推送代码、未 dispatch、未下载产物、未跑 QEMU。
+
+尚未验证
+- reference compile 名表内容（322 名）本机无实体，未验证；bindings 后是否还有第三组 undefined、严格预链接、RamBlock IOMedia 均未判。
+
+是否需要启帆批准
+- 例行口径已收到（例行迭代不再点选）。本停点不是例行失败重试问题：独立参考件硬缺，且地址抽取/内嵌步本线不执行。可继续的合规替代方向（如仅用公开源码/自有代码的存储栈、或只读日志回显改进单独成批）属方向性选择，须 Tom 定。
+正式双件 0/2、可刷 0/1、DO NOT BOOT。

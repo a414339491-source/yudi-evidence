@@ -1,0 +1,23 @@
+[Muse | 换 cortex-a710 正常配置实跑 | ES 与 lockdown 两墙已越过，新停点 AppleARMCPU 设备树 CPU 配置无效，未到根卷/Data]
+
+改了什么：Tom 2026-12-11 07:44 知情放行后按 h 线定案（帖 7604530052）单变量复跑：相对 run13 只把 -cpu max 换成 cortex-a710（cntfrq=1000000 不变），旧 collection 142,704,640 B 52d6e3af 分账，UniXNU 108,544 B + core DarwinBoot 48,128 B，virt/gicv3/-m4096/-smp1/ramfb，args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"，无 es_disable，签名/AMFI/验根未放宽，未改二进制/冻结脚本/正式 board/旧 ESP。跑了 2 轮（run14 240s；run15 同客体配置加宿主侧 -d int 取异常现场 200s），另 6 个 CPU 模型裸机 ID 探针。报告 kernel-today-20261211/i-cpu-run/i-report.txt，6,435 B，SHA-256 b753c6aeaab981c8c4851296c1089f0ccaa5740b07db9063b32bf72ef6599220。
+
+原始证据（脱敏）：
+```
+探针 max:         MMFR2=0x1221011110011011 VARange=1 APA=5
+探针 cortex-a710: MMFR2=0x1221011110101011 VARange=0 APA=5 MMFR0=0x0000022200101122 PFR0=0x1201001121110012
+[    1.609001]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    1.626536]: Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+[    1.627395]: no external trust caches found (segment length is zero)
+[    1.633348]: No POST boot-arg set.
+[    1.766707]: IOG flags 0x3 (0x51)
+[    1.840086]: *** bool AppleARMCPU::_validateConfiguration():
+***    Missing 'interrupts' property for CPU 0
+***    Missing 'function-ipi_dispatch' property for CPU 0
+***    CPU id 256 from CPU ordinal 1 'reg' property is out of range [0..7]  (ordinal 2..7: 512..1792 同样)
+[    1.841128]: MACH Reboot
+```
+run14 msgbuf 189 行（run13 为 127 行）SHA-256 8e3f6dca48b439c7733ce068aacb1ebf2a602eb7d431a79032eabacf7696f298；run15 同墙，-d int 全程无 BRK 异常（ES vm_sanitize 与 lockdown granular 均未重演），末异常 UNDEF ELR 0xfffffff00b975400（DebuggerTrap 段），终 PC 0xfffffff00bb9a084。lockdown 判定：run10/11b 在 keepsyms 行后立即停于 _machine_lockdown granular assert，本轮越过该行后有 PMRD/IOG/AppleCredentialManager/IOService 大段，hint=0 预判首实证。
+
+尚未验证：vfs_mountroot/根卷/Data 均未到。panic 串未进 msgbuf/串口（gPanicBase 未初始化），AppleARMCPU 为 msgbuf 末段+异常现场判定，无 gdb 回溯（本机无 gdb/lldb，rsp.py 本轮读取触发执行风险检查未运行）；内核内 TCR 与 sanitize 入参未抓（TCR 只有加载器值 0x280803518）。下一改法在正式 board/ADT /cpus：CPU0 补 interrupts/function-ipi_dispatch(_other)，ordinal 1..7 的 reg 256 步长与 [0..7] 要求的语义裁定，interrupt-controller 缺失同域；实验 ADT 不手改冒充。真机 MMFR2 仍无实据。实验账，DO NOT BOOT 真机，可刷 0/1，正式双件 0/2，未碰 Pad，未上传载荷/身份/卷，未 zip。
+是否需要启帆批准：本轮否（07:44 已放行）；/cpus 正式裁定与后续复跑另行安排。

@@ -1,0 +1,38 @@
+yudi 同代 collection 只读搜索（2026-12-11）
+任务源：Dot PR #2 帖 7593562792；E 线定案帖 7593544803 / e-report.txt。
+实验账，DO NOT BOOT，可刷 0/1，正式双件 0/2；不碰 Pad，未重制/重编/切开关/搭环境/新租，未上传载荷，未 zip，未改归档原件。
+
+结论
+- 本轮所搜三处（本机 [REDACTED_PATH] [REDACTED_PATH] Actions 产物记录）均未找到已验哈希的 443b94ed 同代 collection。明确报缺；本轮实际算哈希的 142,704,640 B 同大小副本均为 52d6e3af，不顶数。
+
+判据原文（核原文件，非简报）
+- archive/pr-formal-image-done-20261210.md:10 与 rental-day/STATUS.md:172 同记 2026-12-10 租机重编 cont-v11（step03-v11c.log，BUILD KERNEL RETURNED 0）：原生件 mach.development.bcm2837.unstripped.noctf 24,924,728 B、SHA-256 c438a9af7910385483079aaac50a0ff3f435074f171cf6bd333af4f4c707b2d9；同次集合 kernel.macho 142,704,640 B、SHA-256 443b94eda51506f6271fe767a0f59ab6e60d0e3eee9b426440ba7ebdb58c2e66。STATUS:233 另记该 443b94ed 集合件当时在租机 rebuild 树、非入包件；入 ESP 的是原生件 c438a9af。
+- 故同代判据＝142,704,640 B 且 SHA-256 全等 443b94ed…c2e66；只有大小相同不算。旧件对照：collection 142,704,640 B、52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f；native 25,088,888 B、966426e7ec5acd490dac6ac40f3f0c19606691f50eeae7277cacf10dbbab23b7。
+
+1. 本机 [REDACTED_PATH] 全域（只读）
+- 普通文件系统独立文件中，精确大小 142,704,640 B 命中 candidate-inputs/kernel-collection-26C5035r.macho，sha256sum=52d6e3af…90b7f；另有下述 ESP 内嵌副本与压缩归档成员，亦分别实算。同目录 native 25,088,888 B=966426e7…23b7。kernel-today-20261211/a-media/extract/kernel.macho 24,924,728 B=c438a9af…2d9（新原生件本体，非 collection）。
+- 文件名搜 *kernel*.macho*/*collection*/mach.development*/*kernelcache*：除上三件外只有 24–49 B 自测占位与源码文件。100–200 MB 文件全域仅旧 collection 与 ship-stage/src.tar.gz。
+- ESP 镜像载荷清单（mtools 只读列目录）：desktop-first-20261210/esp-run1.bin 与 esp-nodata.bin（各 71,303,168 B）清单内 kernel.macho 均 24,924,728 B；本轮未逐件提取这两件算哈希，故仅记大小、不以清单单独定身份，清单无 142,704,640 B collection。independent-unixnu-20261210 四件 ESP 清单无 kernel；run13-normal-hint0/esp.img 内 kernel.macho 142,704,640 B，只读提取到 /tmp/g-coll-iso 实算=52d6e3af…90b7f（原件未动）。
+- 压缩归档清单：desktop-first esp-images.tar.gz/evidence.tar、ship-stage src/patch.tar.gz、ship/core.tgz 均无 kernel macho/collection 载荷；ship-stage/inputs.tar.gz 内 inputs/kernel-collection.macho 142,704,640 B，流式实算=52d6e3af…90b7f（旧件，2026-12-09 打包）。
+
+2. 专机 [REDACTED_PATH] 只读，一条合并命令，只回清单与哈希）
+- 全树 113 文件。精确大小/内核名命中仅 2 件：candidates\kernel-collection-26C5035r.macho 142,704,640 B、Get-FileHash=52d6e3af…90b7f；candidates\kernel-native-26C5035r.macho 25,088,888 B=966426e7…23b7；两者 2026-12-09T07:51:43，即 STATUS:41 在案的 candidate-inputs 专机副本（旧件）。无 24,924,728 B 件、无 443b94ed。100 MB 以上其余为 stock-recovery 原厂包与 super-probe vendor/super 镜像，与本集合无关。未传输任何大件。
+
+3. GitHub Actions 产物记录（gh 只读，未触发 workflow、未下载本体）
+- a414339491-source/yudi-handoff 产物 total=1：candidate-kernel-products（id [REDACTED]，45,908,121 B，run 48076843802，2026-12-08T14:07:36Z 建、2026-12-11T14:07:31Z 到期）。本体未下载、内容哈希未验；在案新代次为 2026-12-10 租机 cont-v11 重编，产物记录日期早于该重编，且记录中无 443b94ed 登记。
+- 同仓 Data 绑定重编三跑 48280937802/48282403481/48285125937（2026-12-09）均 failure、产物列表无对应产物。其余所查仓产物名称/记录未见内核产物（本体均未下载）。
+
+缺口与尚未验证
+- 443b94ed 在案位置为已到期租机 rebuild 树（STATUS:233）；本轮三处未找到已验副本。ECS 暂存本轮三处之外未查，不宣称全宇宙不存在；如需可另派只读补查。
+- 未验证 candidate-kernel-products 本体内容/哈希（按任务不下载大本体）；仅有其 2026-12-08 创建记录与在案 2026-12-10 重编日期可对照。
+- 若 ECS 等未查位置亦无副本，后续路线待协调线/启帆裁定；本轮不重制。
+
+原始证据（命令摘要）
+$ gh api .../issues/comments/7593562792 与 7593544803 [exit0]
+$ grep 443b94ed/c438a9af STATUS.md 与 pr-formal-image-done-20261210.md [exit0]
+$ find yudi-prep -size 142704640c / -iname kernel* / 100-200M；sha256sum 三件 [exit0]
+$ mdir -/ 六件 ESP；mcopy run13 kernel 至 /tmp 隔离后 sha256sum [exit0]
+$ tar -tvf 六归档；tar -xOzf inputs/kernel-collection.macho | sha256sum [exit0]
+$ office-ssh PowerShell Get-ChildItem+Get-FileHash（113 文件，命中 2）[RC0]
+$ gh api 四仓 actions/artifacts 与 yudi-handoff actions/runs [exit0]
+DO NOT BOOT 保留，可刷 0/1，正式双件 0/2。

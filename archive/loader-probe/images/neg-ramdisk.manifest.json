@@ -1,0 +1,17 @@
+{
+  "esp_bytes": 67108864,
+  "esp_first_lba": 2048,
+  "esp_sectors": 131072,
+  "esp_sha256": "2846baf006ef92d8cebb21941d6e5787fcc6b62ff8e675926cfd8dc49c0189a9",
+  "files": {
+    "EFI/BOOT/BOOTAA64.EFI": "c1d1361ed0f1ec3719bbefe7a5e49a45c24372ec04f6d458fad7b6b8720360c9",
+    "EFI/UniXNU/DarwinBoot24.efi": "6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10",
+    "EFI/UniXNU/Payloads/kernel.macho": "f7dc6f2442d5f153faf4e7d6700d508bb2de99ee023138d262a5366aaa5e7ebd",
+    "EFI/UniXNU/Payloads/kernel.macho.adt": "e7c9e3186ff67e70c82c430b124eece54e8183385523caaba1bcac31a42764cd",
+    "EFI/UniXNU/UniXNUDxe.efi": "41570b65cca0fe6722e0e25aa393c2637466dac859b551caab4c957b2107e417",
+    "EFI/UniXNU/unixnu.toml": "50ccecd70c3e0b20173c48d58bf157ebfa58fecd49e5ed9f596c254436bdae63"
+  },
+  "image": "yudi-loader-synth-neg-ramdisk.img",
+  "image_bytes": 69206016,
+  "image_sha256": "1f33fc42081abff4609e0bda7af23493f0043bbcd30bcf97e20013b30cd64c75"
+}

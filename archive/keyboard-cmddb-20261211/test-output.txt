@@ -1,0 +1,21 @@
+PASS valid collect 7/7, unrelated ignored
+PASS snapshot byte-identical after parse (0 writes)
+PASS config UNPROVEN (real state) refused
+PASS A1 ready
+PASS A2 ready
+PASS no SN3: A1 ok, A2 missing
+PASS missing QUP1 refused
+PASS bad magic
+PASS truncated header
+PASS truncated entries/aux
+PASS header_offset OOB
+PASS cnt overflow/OOB
+PASS duplicate name
+PASS aux len 4 (upstream would accept)
+PASS unit 0
+PASS addr slave bits != BCM
+PASS keyboard name under VRM slave
+PASS unknown slave id
+PASS null arg
+PASS aux offset OOB
+20/20

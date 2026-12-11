@@ -1,0 +1,422 @@
+yudi 内核攻坚 K2：collection 内已有存储类 + QEMU 设备认领路线（2026-12-11）
+实验账 DO NOT BOOT（真机），可刷 0/1，正式双件 0/2。只读 collection 本体，未改二进制/身份字段/冻结脚本/正式 board，未放宽签名/AMFI/验根，不碰 Pad，未上传卷/身份，不开 CI、不 zip、不发 PR。对象：candidate-inputs/kernel-collection-26C5035r.macho 142,704,640 B，SHA-256 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（本线实算，与 run17 manifest 一致，12-08 件分账不变）。基线 run17-q1-ctrr1：378 行 msgbuf，APFS 加载后 Waiting on IOMedia UUID [REDACTED]，无 panic。
+
+结论（先说死因）
+- QEMU 设备认领路线：无候选，不实跑。不是「没试参数」，是认领链在 personality 层整段缺失：collection 里下游存储栈齐全（IOUSBMassStorageDriver→IOSCSI→IOStorageFamily IOMedia→APFS），但没有任何一个 personality 能认领 QEMU virt 能提供的硬件。全部 188 个 prelink personality + 5 个内核静态 personality 里，IOProviderClass=IOPCIDevice 的为 0，带 compatible 键的为 0，IONameMatch 共 22 个且无一是存储/USB 主机/PCI（清单见 §2）。ADT 加节点、QEMU 加设备都变不出 personality——personality 只在 collection 的 prelink plist 和内核静态表里，本线红线不改 collection。故按任务口径不盲试（加 -device nvme/xhci/virtio-blk 跑一轮，msgbuf 判据在静态层已定为必无 provider 行，420 秒换不到新信息）。
+- 最接近的两件都差在同一刀：AppleUSBXHCI 代码在（25 个自有类，含 AppleUSBXHCI 本体），但其 IOKitPersonalities 是空字典 {}（prelink 实读，不是没找到）；IOPCIFamily 代码在（IOPCIHostBridge/IOPCIDevice/IOPCIBridge 等 9 类），但整个 bundle 无 IOKitPersonalities 键。AppleUSBHostPlatformProperties 是 codeless 件（_PrelinkExecutableLoadAddr=9223372036854775807 哨兵）、同样无 personality；AppleUSBXDCI 无 personality。字符串里有 AppleUSBXHCIPCI/AppleAMDUSBXHCIPCI 类名，但符号表零定义（只有字符串残留）。即这代 collection 是按「无 PCI、无 USB 主机认领」裁过的。
+- 非设备路线有一条真发现、一条红线内不能走，交协调线（§4）：内核 IOFindBSDRoot 无条件先调 di_root_ramfile(/chosen)，认 /chosen 的 boot-ramdmg-size+boot-ramdmg-extents，经 IOHDIXController 挂内存盘镜像——这条若通，IOMedia 会在 root-matching 等待之前出现、验根不绕。但施工量不是「ADT 节点+QEMU 参数」：extents 要物理地址而 DarwinBoot 只回写 RAMDisk/PackedRAMDisk 属性、镜像格式（UDIF/raw）未证，属加载器+镜像格式工程，本线不盲试、只报锚点。另一条 RAMDisk→mdevadd+rd=md* 在代码序上排在 root-matching 等待之前，用合成盘走它就是绕开根 UUID 验根，红线不走；且成功时无 msgbuf 行可判（见 §4）。
+
+1. collection 本体（自写 Mach-O 解析，只读）
+- 顶层 Mach-O 64 arm64e，filetype 12（fileset），94 个 load command：LC_FILESET_ENTRY(0x80000035) 80 个、LC_SEGMENT_64 10 个，其余 UUID/版本等 4 个。段：__PRELINK_TEXT 14,385,152 B、__DATA_CONST、__DATA_SPTM、__TEXT_EXEC 58,572,800 B、__PRELINK_INFO（fileoff 137,838,592，3,964,928 B，内含 XML plist 实长 438,816 B）、__DATA、__LINKEDIT、__KLDDATA、__BOOTDATA。文件内另有一份 prelink plist 副本（offset 88,834,048），与 __PRELINK_INFO 份 438,815 B 逐字节相等（实算 True），不存在「另一份藏了 personality」。
+- fileset 80 成员 = com.apple.kernel + 79 个可执行 kext（全清单附录 A）。prelink 字典 87 个 bundle = 上述 79 + 7 个 com.apple.kpi.* + codeless 的 AppleUSBHostPlatformProperties（附录 B，含版本与 personality 数）。
+- 内核成员自有 IOKit 类 174 个（gMetaClass 定义符号口径），自有驱动只有 ArmCpu 与 ArmDTPlatform 两件，其余是 IOKit/libkern 基础设施（IOService/IOPlatformDevice/IODTPlatformExpert/IOPM* 等），无存储类。静态 personality 表（内核 cstring 实读，703 B）共 5 条：ArmCpu（IOPlatformDevice，score 2000）、ArmVirtPlatform（IOPlatformExpertDevice，IONameMatch=linux,dummy-virt，score 10000——但该类全文件只有这一处字符串、无 metaclass 定义，是空 personality）、ArmDTPlatform（IONameMatch=device-tree，score 5000）、IOPanicPlatform（0）、IOExclaveProxy。内核内无其他 'IOClass' 静态表（全文件检索，另一处在 AppleARMPlatform 成员内、内容为 IOPanicPlatform+IOExclaveProxy 两条）。
+- 存储相关自有类（附录 C 全清单，要点）：IOStorageFamily 14 类（IOBlockStorageDevice/Driver、IOMedia、IOMediaBSDClient、IOGUID/IOFDisk/IOApple 分区方案、IOUserBlockStorageDevice 等）；apfs 13 类（AppleAPFSContainer/Scheme/Media/Volume 等）；IOSCSI 两件 12+9 类（IOSCSIPeripheralDeviceNub、Type00/Type07、AppleNVMeTranslationSMARTUserClient——只是 SMART 转译 user client，不是 NVMe 驱动）；IOUSBMassStorageDriver 14 类（BOT/UAS/CBI/UFI 全）；DiskImages 家族（IOHDIXController、KDIRAMBackingStore、KDIUDIFDiskImage、KDIReadWriteDiskImage、KDIFileBackingStore、IODiskImageBlockStorageDeviceIn/OutKernel）；AppleDiskImages2 6 类（AppleDiskImagesController/AppleDiskImageDevice+DIDevice*UserClient，用户态守护进程驱动，字符串 host_get_diskimagesiod_port；run17 msgbuf 有其 controller start 行，但无用户态就没有设备）；AppleEffaceableStorage 2 类、无 personality；AppleARMPlatform 的 NOR 线（AppleARMCFIFlashController/AppleARMSPIFlashController/AppleARMNORFlashDevice，见 §3 pflash 项）；HFS、lifs 文件系统在。
+- 缺席（符号表口径，全部 80 成员 LC_SYMTAB；短词原始字节计数有二进制巧合，不作证据）：AHCI/IOAHCI 0 符号、IONVMe 0、AppleANS/ANS2 0、SDXC/SDHCI 0、NativeRamBlock/YudiSourceStorage/PongUfs 0（RamBlock 子串命中全是 ParamBlock）、usb-drd/dwc3/snps/virtio-mmio/pci-host/gpex/generic-ecam/qemu 原始字节 0。Virtio 只有 IOSerialFamily 一个静态符号 isVirtio + AppleVirtIOAgentDevice 字符串（串口代理名）、virtio 网卡头函数（mbuf GSO），无块驱动。NVMe 符号 44 个全是 AppleNVMeTranslationSMARTUserClient 一类。UFS 命中全是 bufsize 类子串。ACPI 只有 IOBluetoothACPIMethods，无 IOACPIPlatform。SATA 只有 gIOPCICapabilityIDSATAConfigurationSym 一个能力符号。
+
+2. personality 匹配键全账（188 条，附录 D）
+- IOProviderClass 分布要点：IOUSBHostDevice 44、IOHIDInterface 34、IOResources 28、IOMedia 10、AppleARMIODevice 7、IOUSBHostInterface 7、IOPlatformDevice 4、IOService 2、IOPlatformExpertDevice 1、IOBlockStorageDevice 1、IOSCSIProtocolServices 1；IOPCIDevice 0、IOACPIPlatformDevice 0。匹配键：IONameMatch 22 条、IOPropertyMatch 20 条、compatible 0 条。
+- 能认领平台/设备树 nubs 的全部条目（这就是 ADT 节点能喂到的全集）：IOPlatformDevice 4 条 = AppleARMBacklight(backlight)、AppleARMCPU(cpu)、AppleARMSlowAdaptiveClockingManager(sacm)、AppleImage4(defaults)，外加静态 ArmCpu（无名、probe 查 device_type=cpu）；AppleARMIODevice 7 条 = AppleARMCFIFlashController(nor-flash,cfi)、AppleARMNMI(programmer-switch)、AppleARMSoftIICController(iic,soft)、AppleARMWatchdogTimer(wdt,s5l8960x)、AppleM2ScalerCSCDriver(scaler,s5l8960x)、AppleBringUpPMGR(pmgr1,bring-up)、ApplePMGRv2(pmgr2,arch)；IOService 2 条 = gen-aft、cpu-debug-interface；IOPlatformExpertDevice 1 条 = AppleARMPE(AppleARM)。其余 IONameMatch 是 eeprom,i2c / nvram,chrp / nvram,nor / paniclog / backlight,pwm / nor-flash,spi / audio-data,hdmi / iommu-mapper（provider 都是上层自有 nub）。无一存储、USB 主机、PCI、virtio。
+- 存储链 personality（下游齐全、入口全是自有 nub）：IOUSBMassStorage 15 条，入口 IOUSBHostInterface（bInterfaceClass=8，subclass 1/2/3/4/5/6，BOT protocol 80、UAS 98、CBI 0/1）；IOSCSI 入口 IOSCSIProtocolServices→IOSCSIPeripheralDeviceNub→Type00/07；IOStorageFamily 6 条，IOBlockStorageDriver 认 IOBlockStorageDevice（IOPropertyMatch device-type=Generic），分区方案与 IOMediaBSDClient 认 IOMedia；APFS 8 条认 IOMedia（Content Hint EF57347C/7C3457EF/Whole 等）与 AppleAPFSMedia/Volume；DiskImages：IOHDIXController 与 AppleDiskImagesController 都认 IOResources(IOKit)，其下 KDIURL→KDIBackingStore（RAM 后端 KDIURLScheme=ram）→KDIDiskImage→KDIDiskImageNub→IOHDIXHDDriveInKernel，全是控制器自建 nub，ADT 喂不进去。
+- 平台发布侧：ArmDTPlatform（IONameMatch=device-tree，本 ADT 根名即 device-tree，run17 已实证其在岗）自有方法只有 configure/createDeviceNubs/deleteList/excludeList/hasNVRAMProxy/时间。xref 实读（自写 BL/ADRP+ADD 提取）：configure 引 cpus/arm-io/defaults/options/arm-io/rtc/device_type/cpu，createDeviceNubs 只引 arm-io；两函数无 pci/usb/storage/virtio 字符串或调用。arm-io 子节点成 IOPlatformDevice 类 nub（ArmCpu 认领 cpu0 为 run17 实证口径）。AppleARMIODevice 的工厂是 newDeviceWithProvider(AppleARMIO*, IORegistryEntry*)，AppleARMIO 一线挂在 AppleARMPE（IONameMatch=AppleARM）下，本 ADT 根名 device-tree 不触发它——即 AppleARMIODevice 的 7 条 personality 在本平台连 nub 都不会有。ADT 匹配语义到此为止：节点名喂 IONameMatch、属性原样成 registry 属性，没有 compatible 驱动绑定、没有 PCI 枚举、没有 ACPI。
+
+3. QEMU virt 设备逐项对账（本机 qemu-system-aarch64 -device help 实读）
+- virtio-blk-pci / virtio-blk-device(mmio)：无 virtio 块驱动、无 personality。死。
+- nvme、ich9-ahci、sdhci-pci、ufs（全是 PCI）：驱动类本身不存在（§1 缺席），且无 PCI 枚举。双死。
+- qemu-xhci/nec-usb-xhci + usb-storage：唯一「代码差一刀」的——AppleUSBXHCI 代码+IOUSBMassStorage 全链都在，但 XHCI personality 空字典、IOPCIFamily 无 personality（IOPCIHostBridge 无人实例化）、无 ECAM/ACPI 桥描述消费点、ArmDTPlatform 不枚举 PCI。QEMU virt 的 PCIe 是 gpex ECAM，collection 无 gpex/generic-ecam/pci-host 任何痕迹。要通须改 collection 加 personality+写 host bridge 认领，属重编线且超出「已有类认领」。死（如实记：这是重编线可评估的资产，XHCI 是标准 xHCI 驱动、非 Apple 私有硅语义，但其 start 对 provider/中断/DART 的假设本线未深挖，不预判可复用度）。
+- pflash（CFI）：AppleARMCFIFlashController personality 在（nor-flash,cfi），但 provider 是 AppleARMIODevice（本平台不产生，见 §2），且 NOR 线下游只有 nvram/paniclog 两类 personality、AppleARMNORFlashDevice 是 readRegion/writeBytes 形接口，无 IOBlockStorageDevice/IOMedia。双死。
+- ramfb：帧缓冲不是块设备，collection 也无 ramfb 痕迹（run17 显示走 DarwinBoot video）。不相关。
+- USB device 侧 AppleUSBXDCI：无 personality，且是 gadget 侧、QEMU virt 无对应 DWC3。死。
+
+4. 非设备内存盘两条（内核符号+xref 实读，交协调线）
+- _IOFindBSDRoot（4,252 B）代码序：等 IOBSD→解析 rd/rootdev→/chosen→BL _di_root_ramfile（无条件，chosen 在就调）→读 root-matching（有则 matching 定版）→一次性（静态标志）/chosen/memory-map 的 RAMDisk 属性（16 B 形：ldr [x0] 地址、ldr [x0,#8] 大小）→_ml_static_ptovirt→_mdevadd→查 rootDev[0]=='m'(109) 且 [1]=='d'(100)，是则走 _mdevlookup/_mdevgetrange 内存设备根，否则才进 matching 等待（run17 的 Waiting on IOMedia 即此）。
+- 路线甲 boot-ramdmg（真候选、非本线小施工）：_di_root_ramfile（784 B）读 /chosen boot-ramdmg-size（OSData，长度须 8）+boot-ramdmg-extents（OSData，16 B 一条的范围数组，逐条校验长度非零/累计覆盖 size）→IOMemoryDescriptor::withAddressRanges(范围, 条数, options=2050, NULL)→di_load_controller→IOHDIXController setProperty('di-root-ram-file', descriptor)。即 iBoot 风格内存盘镜像，IOMedia 应在 root-matching 等待前出现，UUID 验根不绕、APFS 栈现成。卡点三件，本线均未证、不盲试：①extents 是物理地址范围，而 DarwinBoot 现只回写 RAMDisk/PackedRAMDisk 一对地址+大小（ship/core DarwinBoot.c 只读核：AdtNode 只认这两名，CopyRamdisk 后 WriteUnaligned64 两格），ADT 静态写 extents 须先证布局地址确定性，或改加载器回写 extents；②镜像格式未证（IOHDIX di-root-ram-file 认 UDIF 还是 raw 块镜像，本线没深挖 IOHDIXController::_di_root_image 内部分发）；③根卷本体本机无解封副本（STATUS.md 在案：专机两卷 AEA 在位、解封实体报缺；17.48 GB 实验镜像留租机未回存、Tom 定不续租不保留），scratch-data 是 Data 种子（DBRDISK1，展开 4 GiB，Data UUID 与根 UUID 不同），至多证 provider。建议协调线定级：若 RamBlock 重编线不顺，这条是「不改 collection 出 IOMedia」的唯一已知路，施工=加载器回写 extents（或地址确定性证明）+格式定案+小镜像判别跑。
+- 路线乙 RAMDisk mdev（红线内不走）：现 ADT 是 PackedRAMDisk（RamBlock 约定），改名 RAMDisk 后 DarwinBoot 会展开 DBRDISK1（4 GiB，超 run17 窗口 0xC0000000 与 -m4096，布局必拒或溢出）；换小镜像可让 _mdevadd 成功，但成功无日志行（相关字符串只有 panic 形 'ramdisk params' 与 md 根路径的 BSD root 行），不加 rd=md* 就无 msgbuf 判据；加 rd=md* 则按上代码序绕开 root-matching UUID 等待，合成盘当根=放宽验根，红线明禁。imageboot 的 -rootdmg-ramdisk/-bsdmgroot-ramdisk 字符串在，但 imageboot_setup 有 'rootvnode is NULL'、authenticate_root_with_img4/apticket.der 等串，是根已挂后的镜像 pivot+认证，不是冷启动 provider。
+
+5. 实跑与否
+- 未实跑，理由如上：QEMU 设备候选 0（personality 静态层定案），boot-ramdmg 施工量超本线「小」口径且三件未证，mdev 无判据/触红线。run17 本身已是 virtio-blk-pci 在场（ESP 盘）的实证：内核侧零 provider 行、直等 IOMedia。
+- 未验证/不预判：AppleUSBXHCI 代码对标准 qemu-xhci 的实际可复用度；IOHDIX di-root-ram-file 镜像格式；DarwinBoot 布局地址确定性；ArmDTPlatform nub 的确切类（IOPlatformDevice 为 ArmCpu 认领旁证，未直读 createDeviceNubs 虚调用目标）。
+
+实际命令（只读，退出码 0）：sha256sum/stat/file collection；自写 k2_parse.py（fileset/段）、k2_plist.py/k2_plist2.py/k2_pers.py（prelink/personality）、k2_syms.py/k2_defined.py/k2_scan.py（符号/自有类/缺席）、k2_xref.py/k2_branch.py（BL/ADRP/条件分支 xref）；读 j-report/j1-semantics/run17 manifest+command+msgbuf+serial-redacted、a-media harness.py/adt-structure-redacted、STATUS.md 相关行、ship/core DarwinBoot.c/PackedRamdisk.h 相关段；qemu -device help。脚本在 k-routes/k2_*.py。未运行 QEMU，未改任何载荷。
+DO NOT BOOT（真机）保留，可刷 0/1，正式双件 0/2。
+
+附录 A fileset 成员（80，LC_FILESET_ENTRY 实读；vmaddr/fileoff）
+com.apple.kernel 0xfffffff00719c000 1671168
+com.apple.kec.Libm 0xfffffff007144000 1310720
+com.apple.driver.AppleARMPlatform 0xfffffff007187ee0 1588960
+com.apple.driver.AppleARMWatchdogTimer 0xfffffff007198790 1656720
+com.apple.driver.AppleAudioClockLibs 0xfffffff007377750 3618640
+com.apple.driver.AppleCredentialManager 0xfffffff00739f320 3781408
+com.apple.driver.AppleDiskImages2 0xfffffff0073d19e0 3987936
+com.apple.driver.AppleEffaceableStorage 0xfffffff0073ea8e0 4090080
+com.apple.driver.AppleFDEKeyStore 0xfffffff007418330 4277040
+com.apple.AppleFSCompression.AppleFSCompressionTypeDataless 0xfffffff007418d90 4279696
+com.apple.AppleFSCompression.AppleFSCompressionTypeZlib 0xfffffff007419900 4282624
+com.apple.driver.AppleHIDKeyboard 0xfffffff0074a9e70 4873840
+com.apple.driver.AppleIISController 0xfffffff0074d5720 5052192
+com.apple.security.AppleImage4 0xfffffff0074dd3a0 5084064
+com.apple.driver.AppleInputDeviceSupport 0xfffffff0074f30a0 5173408
+com.apple.driver.AppleM2ScalerCSCDriver 0xfffffff007511cc0 5299392
+com.apple.kext.AppleMatch 0xfffffff00761a7e0 6383584
+com.apple.driver.AppleMobileFileIntegrity 0xfffffff00762f7b0 6469552
+com.apple.driver.AppleMultitouchDriver 0xfffffff00764d940 6592832
+com.apple.driver.ApplePMGR 0xfffffff007656b60 6630240
+com.apple.AppleSystemPolicy 0xfffffff0076f8d40 7294272
+com.apple.driver.AppleTopCaseHIDEventDriver 0xfffffff0078055d0 8394192
+com.apple.driver.usb.AppleUSBCommon 0xfffffff00782bb60 8551264
+com.apple.driver.AppleUSBDeviceMux 0xfffffff00782fce0 8568032
+com.apple.iokit.CoreAnalyticsFamily 0xfffffff007853310 8712976
+com.apple.kext.CoreTrust 0xfffffff007864de0 8785376
+com.apple.iokit.EndpointSecurity 0xfffffff00787fb50 8895312
+com.apple.driver.FairPlayIOKit 0xfffffff007898bb0 8997808
+com.apple.filesystems.hfs.kext 0xfffffff0078d85b0 9258416
+com.apple.iokit.IO80211Family 0xfffffff0078e6420 9315360
+com.apple.iokit.IOAVFamily 0xfffffff0079e1190 10342800
+com.apple.iokit.IOAccessoryManager 0xfffffff007a06190 10494352
+com.apple.iokit.IOAudio2Family 0xfffffff007a2ad40 10644800
+com.apple.iokit.IOBluetoothFamily 0xfffffff007a34e90 10686096
+com.apple.iokit.IOCECFamily 0xfffffff007a4d160 10785120
+com.apple.iokit.IOCryptoAcceleratorFamily 0xfffffff007a4dba0 10787744
+com.apple.driver.IODARTFamily 0xfffffff007a4e760 10790752
+com.apple.iokit.IOGPUFamily 0xfffffff007a647d0 10880976
+com.apple.iokit.IOGraphicsFamily 0xfffffff007a74a60 10947168
+com.apple.iokit.IOHDCPFamily 0xfffffff007a79290 10965648
+com.apple.driver.DiskImages 0xfffffff007a7f640 10991168
+com.apple.driver.DiskImages.FileBackingStore 0xfffffff007a81880 10999936
+com.apple.driver.DiskImages.KernelBacked 0xfffffff007a82100 11002112
+com.apple.driver.DiskImages.RAMBackingStore 0xfffffff007a82e50 11005520
+com.apple.driver.DiskImages.ReadWriteDiskImage 0xfffffff007a834f0 11007216
+com.apple.driver.DiskImages.UDIFDiskImage 0xfffffff007a83b10 11008784
+com.apple.iokit.IOHIDFamily 0xfffffff007a874d0 11023568
+com.apple.iokit.IOMobileGraphicsFamily 0xfffffff007aa05c0 11126208
+com.apple.iokit.IONetworkingFamily 0xfffffff007abc470 11240560
+com.apple.driver.mDNSOffloadUserClient 0xfffffff007af2f90 11464592
+com.apple.iokit.IOPCIFamily 0xfffffff007b06f40 11546432
+com.apple.iokit.IOPortFamily 0xfffffff007b14d80 11603328
+com.apple.iokit.IOReportFamily 0xfffffff007b22a40 11659840
+com.apple.iokit.IOSCSIArchitectureModelFamily 0xfffffff007b237f0 11663344
+com.apple.iokit.IOSCSIBlockCommandsDevice 0xfffffff007b25e00 11673088
+com.apple.iokit.IOSerialFamily 0xfffffff007b2c0b0 11698352
+com.apple.iokit.IOSkywalkFamily 0xfffffff007b2ce80 11701888
+com.apple.iokit.IOSlowAdaptiveClockingFamily 0xfffffff007b33440 11727936
+com.apple.iokit.IOStorageFamily 0xfffffff007b34120 11731232
+com.apple.iokit.IOSurface 0xfffffff007b36a30 11741744
+com.apple.iokit.IOTimeSyncFamily 0xfffffff007bc62f0 12329712
+com.apple.plugin.IOgPTPPlugin 0xfffffff007bd3d40 12385600
+com.apple.iokit.IOUSBDeviceFamily 0xfffffff007bf77a0 12531616
+com.apple.driver.AppleUSBXDCI 0xfffffff007bfd790 12556176
+com.apple.iokit.IOUSBHostFamily 0xfffffff007c14810 12650512
+com.apple.driver.usb.AppleUSBHostCompositeDevice 0xfffffff007c56510 12920080
+com.apple.driver.AppleUSBHostMergeProperties 0xfffffff007c578e0 12925152
+com.apple.driver.usb.AppleUSBHub 0xfffffff007c59f90 12935056
+com.apple.driver.usb.AppleUSBXHCI 0xfffffff007c6a2f0 13001456
+com.apple.driver.usb.IOUSBHostHIDDevice 0xfffffff007c7bea0 13074080
+com.apple.iokit.IOUSBMassStorageDriver 0xfffffff007c7d940 13080896
+com.apple.driver.driverkit.serial 0xfffffff007c82340 13099840
+com.apple.security.Image4 0xfffffff007c83550 13104464
+com.apple.security.quarantine 0xfffffff007c96330 13181744
+com.apple.security.sandbox 0xfffffff007ca4850 13240400
+com.apple.UVCService 0xfffffff007cd59f0 13441520
+com.apple.filesystems.apfs 0xfffffff007d13200 13693440
+com.apple.driver.corecapture 0xfffffff007d6d900 14063872
+com.apple.kec.corecrypto 0xfffffff007d74a90 14092944
+com.apple.filesystems.lifs 0xfffffff007d89ec0 14180032
+
+附录 B prelink bundle（87；版本/personality 数；- = 无 IOKitPersonalities 键，0 = 空字典）
+com.apple.kec.Libm v1 pers=-
+com.apple.driver.AppleARMPlatform v1.0.2 pers=17
+com.apple.driver.AppleARMWatchdogTimer v1 pers=1
+com.apple.driver.AppleAudioClockLibs v600.6 pers=0
+com.apple.driver.AppleCredentialManager v1.0 pers=1
+com.apple.driver.AppleDiskImages2 v598.60.2 pers=1
+com.apple.driver.AppleEffaceableStorage v1.0 pers=-
+com.apple.driver.AppleFDEKeyStore v28.30 pers=1
+com.apple.AppleFSCompression.AppleFSCompressionTypeDataless v1.0.0d1 pers=1
+com.apple.AppleFSCompression.AppleFSCompressionTypeZlib v1.0.0 pers=1
+com.apple.driver.AppleHIDKeyboard v9070.3.1 pers=19
+com.apple.driver.AppleIISController v600.3 pers=-
+com.apple.security.AppleImage4 v7.0.0 pers=1
+com.apple.driver.AppleInputDeviceSupport v1020.1 pers=-
+com.apple.driver.AppleM2ScalerCSCDriver v265.0.0 pers=1
+com.apple.kext.AppleMatch v1.0.0d1 pers=-
+com.apple.driver.AppleMobileFileIntegrity v1.0.5 pers=1
+com.apple.driver.AppleMultitouchDriver v1010.4 pers=2
+com.apple.driver.ApplePMGR v1 pers=2
+com.apple.AppleSystemPolicy v2.0.0 pers=1
+com.apple.driver.AppleTopCaseHIDEventDriver v1020.1 pers=12
+com.apple.driver.usb.AppleUSBCommon v1.0 pers=-
+com.apple.driver.AppleUSBDeviceMux v1.0.0d1 pers=1
+com.apple.iokit.CoreAnalyticsFamily v1 pers=1
+com.apple.kext.CoreTrust v1 pers=-
+com.apple.iokit.EndpointSecurity v1 pers=1
+com.apple.driver.FairPlayIOKit v72.19.0 pers=1
+com.apple.filesystems.hfs.kext v753.60.3 pers=1
+com.apple.iokit.IO80211Family v1200.13.1 pers=0
+com.apple.iokit.IOAVFamily v1.0.0 pers=5
+com.apple.iokit.IOAccessoryManager v1.0.0 pers=-
+com.apple.iokit.IOAudio2Family v1.0 pers=0
+com.apple.iokit.IOBluetoothFamily v9.0.0 pers=3
+com.apple.iokit.IOCECFamily v1 pers=0
+com.apple.iokit.IOCryptoAcceleratorFamily v1.0.1 pers=0
+com.apple.driver.IODARTFamily v1 pers=1
+com.apple.iokit.IOGPUFamily v163.1.4 pers=-
+com.apple.iokit.IOGraphicsFamily v600 pers=3
+com.apple.iokit.IOHDCPFamily v1.0.0 pers=0
+com.apple.driver.DiskImages v493.0.0 pers=1
+com.apple.driver.DiskImages.FileBackingStore v493.0.0 pers=1
+com.apple.driver.DiskImages.KernelBacked v493.0.0 pers=2
+com.apple.driver.DiskImages.RAMBackingStore v493.0.0 pers=1
+com.apple.driver.DiskImages.ReadWriteDiskImage v493.0.0 pers=1
+com.apple.driver.DiskImages.UDIFDiskImage v493.0.0 pers=2
+com.apple.iokit.IOHIDFamily v2.0.0 pers=8
+com.apple.iokit.IOMobileGraphicsFamily v343.0.0 pers=-
+com.apple.iokit.IONetworkingFamily v3.4 pers=2
+com.apple.driver.mDNSOffloadUserClient v1.0.1b8 pers=-
+com.apple.iokit.IOPCIFamily v2.9 pers=-
+com.apple.iokit.IOPortFamily v1.0 pers=-
+com.apple.iokit.IOReportFamily v47 pers=1
+com.apple.iokit.IOSCSIArchitectureModelFamily v565.60.2 pers=2
+com.apple.iokit.IOSCSIBlockCommandsDevice v565.60.2 pers=2
+com.apple.iokit.IOSerialFamily v11 pers=-
+com.apple.iokit.IOSkywalkFamily v1.0 pers=-
+com.apple.iokit.IOSlowAdaptiveClockingFamily v1.0.0 pers=0
+com.apple.iokit.IOStorageFamily v2.1 pers=6
+com.apple.iokit.IOSurface v403.1 pers=1
+com.apple.iokit.IOTimeSyncFamily v1510.9 pers=2
+com.apple.plugin.IOgPTPPlugin v1510.9 pers=2
+com.apple.iokit.IOUSBDeviceFamily v2.0.0 pers=6
+com.apple.driver.AppleUSBXDCI v1.0 pers=-
+com.apple.iokit.IOUSBHostFamily v1.2 pers=2
+com.apple.driver.usb.AppleUSBHostCompositeDevice v1.2 pers=4
+com.apple.driver.AppleUSBHostMergeProperties v1.2 pers=-
+com.apple.driver.usb.AppleUSBHub v1.2 pers=38
+com.apple.driver.usb.AppleUSBXHCI v1.2 pers=0
+com.apple.driver.usb.IOUSBHostHIDDevice v1.2 pers=1
+com.apple.iokit.IOUSBMassStorageDriver v283 pers=15
+com.apple.driver.driverkit.serial v6.0.0 pers=-
+com.apple.security.Image4 v1.0.0 pers=-
+com.apple.security.quarantine v4 pers=-
+com.apple.security.sandbox v300.0 pers=-
+com.apple.UVCService v1 pers=-
+com.apple.filesystems.apfs v3288.60.7 pers=8
+com.apple.driver.corecapture v1.0.4 pers=-
+com.apple.kec.corecrypto v27.0 pers=-
+com.apple.filesystems.lifs v1 pers=1
+com.apple.driver.usb.AppleUSBHostPlatformProperties v1.2 pers=-
+com.apple.kpi.bsd v27.3.0 pers=-
+com.apple.kpi.dsep v27.3.0 pers=-
+com.apple.kpi.iokit v27.3.0 pers=-
+com.apple.kpi.libkern v27.3.0 pers=-
+com.apple.kpi.mach v27.3.0 pers=-
+com.apple.kpi.private v27.3.0 pers=-
+com.apple.kpi.unsupported v27.3.0 pers=-
+
+附录 C 存储/总线相关成员自有类（gMetaClass 定义符号，n_type N_SECT 且值非零；引用父类已剔）
+com.apple.driver.AppleDiskImages2 (6): AppleDiskImageDevice, AppleDiskImagesController, DIDeviceCreatorUserClient, DIDeviceIOUserClient, DIDeviceRequestPool, DIFracturedMemoryMap
+com.apple.driver.AppleEffaceableStorage (2): AppleEffaceableStorage, AppleEffaceableStorageUserClient
+com.apple.filesystems.hfs.kext (1): com_apple_filesystems_hfs
+com.apple.driver.DiskImages (10): IODiskImageBlockStorageDeviceOutKernel, IOHDIXCommandPool, IOHDIXCommandQueue, IOHDIXController, IOHDIXControllerUserClient, IOHDIXHDDrive, IOHDIXHDDriveNub, IOHDIXHDDriveOutKernel, IOHDIXHDDriveOutKernelUserClient, KDIURL
+com.apple.driver.DiskImages.FileBackingStore (1): KDIFileBackingStore
+com.apple.driver.DiskImages.KernelBacked (9): IODiskImageBlockStorageDeviceInKernel, IOHDIXHDDriveInKernel, KDIBackingStore, KDIDiskImage, KDIDiskImageNub, KDIDiskImageNubUserClient, KDIEncoding, KDIObject, KDIShadowedDiskImage
+com.apple.driver.DiskImages.RAMBackingStore (1): KDIRAMBackingStore
+com.apple.driver.DiskImages.ReadWriteDiskImage (1): KDIReadWriteDiskImage
+com.apple.driver.DiskImages.UDIFDiskImage (5): KDISecondaryEncoding, KDIUDIFCacheBuffer, KDIUDIFCacheObject, KDIUDIFDiskImage, KDIUDIFEncoding
+com.apple.iokit.IOPCIFamily (9): IOAGPDevice, IOPCI2PCIBridge, IOPCIBridge, IOPCIConfigurator, IOPCIDevice, IOPCIEventSource, IOPCIHostBridge, IOPCIHostBridgeData, IOPCIMessagedInterruptController
+com.apple.iokit.IOSCSIArchitectureModelFamily (12): AppleSCSISubsystemGlobals, IOSCSICommandGate, IOSCSIHierarchicalLogicalUnit, IOSCSILogicalUnitNub, IOSCSIMultipathedLogicalUnit, IOSCSIPeripheralDeviceNub, IOSCSIPrimaryCommandsDevice, IOSCSIProtocolInterface, IOSCSIProtocolServices, IOSCSITargetDevice, SCSISubsystemGlobalsUserClient, SCSITask
+com.apple.iokit.IOSCSIBlockCommandsDevice (9): AppleNVMeTranslationSMARTUserClient, AppleSATLSMARTUserClient, IOBlockStorageServices, IOSCSIBlockCommandsDevice, IOSCSIPeripheralDeviceType00, IOSCSIPeripheralDeviceType07, IOUserSCSIPeripheralDeviceType00, IOUserSCSIPeripheralDeviceType07, SATLSCSITask
+com.apple.iokit.IOStorageFamily (14): IOAppleLabelScheme, IOApplePartitionScheme, IOBlockStorageDevice, IOBlockStorageDriver, IOBreaker, IODeblocker, IOFDiskPartitionScheme, IOFilterScheme, IOGUIDPartitionScheme, IOMedia, IOMediaBSDClient, IOPartitionScheme, IOStorage, IOUserBlockStorageDevice
+com.apple.driver.AppleUSBXDCI (6): AppleUSBXDCI, AppleUSBXDCIEndpoint, AppleUSBXDCIEventHandler, AppleUSBXDCIIsocTRBBlock, AppleUSBXDCITRBBlock, AppleUSBXDCITRBPool
+com.apple.iokit.IOUSBHostFamily (44): AppleUSB20HostController, AppleUSBHostBufferMemoryDescriptor, AppleUSBHostBusCurrentAllocator, AppleUSBHostBusCurrentClient, AppleUSBHostBusCurrentPool, AppleUSBHostClientBufferMemoryDescriptor, AppleUSBHostController, AppleUSBHostControllerDMACommand, AppleUSBHostControllerIsochEndpoint, AppleUSBHostControllerIsochListElement, AppleUSBHostControllerListElement, AppleUSBHostDARTDMACommand, AppleUSBHostDMABufferMemoryDescriptor, AppleUSBHostDMACommand, AppleUSBHostDeviceIdler, AppleUSBHostDeviceUserClient, AppleUSBHostFrameworkClient, AppleUSBHostFrameworkDeviceClient, AppleUSBHostFrameworkInterfaceClient, AppleUSBHostIORequestPool, AppleUSBHostInterfaceUserClient, AppleUSBHostPort, AppleUSBHostPortInterruptEventSource, AppleUSBHostRequest, AppleUSBHostRequestCompleter, AppleUSBHostRequestPool, AppleUSBHostResources, AppleUSBHostResourcesBusPowerClient, AppleUSBHostResourcesTypeC, AppleUSBHostUserClient, AppleUSBIORequest, IOUSBDevice, IOUSBDeviceUserClient, IOUSBDeviceUserClientV2, IOUSBHostDevice, IOUSBHostIOSource, IOUSBHostInterface, IOUSBHostInterfaceIterator, IOUSBHostPipe, IOUSBHostStream, IOUSBInterface, IOUSBInterfaceUserClient, IOUSBInterfaceUserClientV2, IOUSBInterfaceUserClientV3
+com.apple.driver.usb.AppleUSBXHCI (25): AppleUSB20XHCIPort, AppleUSB20XHCITypeCPort, AppleUSB30XHCIPort, AppleUSB30XHCITypeCPort, AppleUSBXHCI, AppleUSBXHCICommandRing, AppleUSBXHCIDevice, AppleUSBXHCIEndpoint, AppleUSBXHCIEndpointSoftRetry, AppleUSBXHCIInterrupter, AppleUSBXHCIInterrupterMSI, AppleUSBXHCIIsochronousEndpoint, AppleUSBXHCIIsochronousRequest, AppleUSBXHCIIsochronousRequestPool, AppleUSBXHCIIsochronousTransferRing, AppleUSBXHCIPipe, AppleUSBXHCIPort, AppleUSBXHCIRequest, AppleUSBXHCIRequestPool, AppleUSBXHCISparseRequest, AppleUSBXHCISparseRequestPool, AppleUSBXHCIStream, AppleUSBXHCIStreamingEndpoint, AppleUSBXHCITDPool, AppleUSBXHCITransferRing
+com.apple.iokit.IOUSBMassStorageDriver (14): IOUSBMassStorageCBIDriver, IOUSBMassStorageCBIDriverNub, IOUSBMassStorageDriver, IOUSBMassStorageDriverNub, IOUSBMassStorageDriverRequestTimer, IOUSBMassStorageDriverUFIDevice, IOUSBMassStorageDriverUFIStorageServices, IOUSBMassStorageInterfaceNub, IOUSBMassStorageResource, IOUSBMassStorageResourceUserClient, IOUSBMassStorageUASDriver, IOUSBMassStorageUASDriverCommand, IOUSBMassStorageUFIDriver, IOUSBMassStorageUFIDriverNub
+com.apple.filesystems.apfs (13): APFSCryptoContext, APFSOSNumberAtomic, AppleAPFSContainer, AppleAPFSContainerScheme, AppleAPFSGraft, AppleAPFSMedia, AppleAPFSMediaBSDClient, AppleAPFSSnapshot, AppleAPFSUserClient, AppleAPFSVolume, AppleAPFSVolumeBSDClient, CryptoBufferDescriptor, com_apple_filesystems_apfs
+com.apple.filesystems.lifs (4): AppleLIFSUserClient, IOCancelationWrapper, IOWrappedMemoryDescriptor, com_apple_filesystems_lifs
+
+附录 D 全部 prelink personality（188；bundle | 名称 | IOClass | IOProviderClass | IONameMatch）
+com.apple.driver.AppleARMPlatform | AppleARMBacklight | AppleARMBacklight | IOPlatformDevice | backlight
+com.apple.driver.AppleARMPlatform | AppleARMBootPerf | AppleARMBootPerf | IOResources | 
+com.apple.driver.AppleARMPlatform | AppleARMCFIFlashController | AppleARMCFIFlashController | AppleARMIODevice | nor-flash,cfi
+com.apple.driver.AppleARMPlatform | AppleARMCPU | AppleARMCPU | IOPlatformDevice | cpu
+com.apple.driver.AppleARMPlatform | AppleARMFabricTrace | AppleARMFabricTrace | IOService | gen-aft
+com.apple.driver.AppleARMPlatform | AppleARMI2CEEPROM | AppleARMI2CEEPROM | AppleARMIICDevice | eeprom,i2c
+com.apple.driver.AppleARMPlatform | AppleARMLightEmUp | AppleARMLightEmUp | IOService | cpu-debug-interface
+com.apple.driver.AppleARMPlatform | AppleARMNMI | AppleARMNMI | AppleARMIODevice | programmer-switch
+com.apple.driver.AppleARMPlatform | AppleARMNORNVRAM1 | AppleARMNORNVRAM | AppleARMNORFlashDevice | nvram,chrp
+com.apple.driver.AppleARMPlatform | AppleARMNORNVRAM2 | AppleARMNORNVRAM | AppleARMNORFlashDevice | nvram,nor
+com.apple.driver.AppleARMPlatform | AppleARMNORPanicLog | AppleARMNORPanicLog | AppleARMNORFlashDevice | paniclog
+com.apple.driver.AppleARMPlatform | AppleARMPE | AppleARMPE | IOPlatformExpertDevice | AppleARM
+com.apple.driver.AppleARMPlatform | AppleARMPWMBacklight | AppleARMPWMBacklight | AppleARMPWMDevice | backlight,pwm
+com.apple.driver.AppleARMPlatform | AppleARMSFRManifest | AppleARMSFRManifest | IOResources | 
+com.apple.driver.AppleARMPlatform | AppleARMSPIFlashController | AppleARMSPIFlashController | AppleARMSPIDevice | nor-flash,spi
+com.apple.driver.AppleARMPlatform | AppleARMSlowAdaptiveClockingManager | AppleARMSlowAdaptiveClockingManager | IOPlatformDevice | sacm
+com.apple.driver.AppleARMPlatform | AppleARMSoftIICController | AppleARMSoftIICController | AppleARMIODevice | iic,soft
+com.apple.driver.AppleARMWatchdogTimer | AppleARMWatchdogTimer | AppleARMWatchdogTimer | AppleARMIODevice | wdt,s5l8960x
+com.apple.driver.AppleCredentialManager | AppleCredentialManager | AppleCredentialManager | IOResources | 
+com.apple.driver.AppleDiskImages2 | AppleDiskImageDevice | AppleDiskImagesController | IOResources | 
+com.apple.driver.AppleFDEKeyStore | AppleFDEKeyStore | AppleFDEKeyStore | IOResources | 
+com.apple.AppleFSCompression.AppleFSCompressionTypeDataless | com.apple.AppleFSCompression.AppleFSCompressionTypeDataless | com_apple_AppleFSCompression_AppleFSCompressionTypeDataless | IOResources | 
+com.apple.AppleFSCompression.AppleFSCompressionTypeZlib | com.apple.AppleFSCompression.AppleFSCompressionTypeZlib | com_apple_AppleFSCompression_AppleFSCompressionTypeZlib | IOResources | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 ANSI Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 B ANSI Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 B FW UPDATE Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 B ISO Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 B JIS Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 ISO Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2007 JIS Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2008 ANSI Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2008 ISO Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wired Keyboard 2008 JIS Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2007 ANSI Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2007 ISO Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2007 JIS Map | AppleHIDKeyboardEventDriver | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2009 ANSI Map | AppleEmbeddedKeyboard | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2009 B ANSI Map | AppleEmbeddedKeyboard | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2009 B ISO Map | AppleEmbeddedKeyboard | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2009 B JIS Map | AppleEmbeddedKeyboard | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2009 ISO Map | AppleEmbeddedKeyboard | IOHIDInterface | 
+com.apple.driver.AppleHIDKeyboard | Wireless Keyboard 2009 JIS Map | AppleEmbeddedKeyboard | IOHIDInterface | 
+com.apple.security.AppleImage4 | AppleImage4 | AppleImage4 | IOPlatformDevice | defaults
+com.apple.driver.AppleM2ScalerCSCDriver | s5l8720x | AppleM2ScalerCSCDriver | AppleARMIODevice | ['scaler,s5l8960x']
+com.apple.driver.AppleMobileFileIntegrity | AppleMobileFileIntegrity | AppleMobileFileIntegrity | IOResources | 
+com.apple.driver.AppleMultitouchDriver | AppleMultitouchHIDService (0x0D,0x04) | AppleMultitouchHIDService | IOHIDInterface | 
+com.apple.driver.AppleMultitouchDriver | MTUserDevice | AppleMultitouchHIDService | IOHIDInterface | 
+com.apple.driver.ApplePMGR | AppleBringUpPMGR | AppleBringUpPMGR | AppleARMIODevice | pmgr1,bring-up
+com.apple.driver.ApplePMGR | ApplePMGRv2 | ApplePMGRv2 | AppleARMIODevice | pmgr2,arch
+com.apple.AppleSystemPolicy | AppleSystemPolicy | AppleSystemPolicy | IOResources | 
+com.apple.driver.AppleTopCaseHIDEventDriver | DM - USB/SPI - Embedded | AppleDeviceManagementHIDEventService | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Extended Keyboard DM - BT - External | AppleDeviceManagementHIDEventService | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Extended Keyboard DM - USB - External | AppleDeviceManagementHIDEventService | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Extended Keyboard Gen 2 - BT - External | AppleHIDKeyboardEventDriverV2 | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Extended Keyboard Gen 2 - USB - External | AppleHIDKeyboardEventDriverV2 | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Generic Touch - Apple USB | AppleMultitouchHIDService | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Keyboard - USB/SPI | AppleHIDKeyboardEventDriverV2 | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Keyboard DM - BT - External | AppleDeviceManagementHIDEventService | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Keyboard DM - USB - External | AppleDeviceManagementHIDEventService | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Keyboard Gen 2 - BT - External | AppleHIDKeyboardEventDriverV2 | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Keyboard Gen 2 - USB - External | AppleHIDKeyboardEventDriverV2 | IOHIDInterface | 
+com.apple.driver.AppleTopCaseHIDEventDriver | Trackpad HID Bridge - MT | AppleMultitouchTrackpadHIDEventDriver | IOHIDInterface | 
+com.apple.driver.AppleUSBDeviceMux | Apple USB Device Multiplexor | AppleUSBDeviceMux | IOUSBDeviceInterface | 
+com.apple.iokit.CoreAnalyticsFamily | CoreAnalyticsHub | CoreAnalyticsHub | IOResources | 
+com.apple.iokit.EndpointSecurity | EndpointSecurityDriver | EndpointSecurityDriver | IOResources | 
+com.apple.driver.FairPlayIOKit | FairPlayIOKit | com_apple_driver_FairPlayIOKit | IOResources | 
+com.apple.filesystems.hfs.kext | com.apple.filesystems.hfs.kext | com_apple_filesystems_hfs | IOResources | 
+com.apple.iokit.IOAVFamily | AppleARMIISAudioLinkDelegate | AppleIISAudioLinkDelegate | AppleARMIISDevice | audio-data,hdmi
+com.apple.iokit.IOAVFamily | IOAVAudioDriver | IOAVAudioDriver | IOAVAudioInterface | 
+com.apple.iokit.IOAVFamily | IOAVCECService | IOAVCECService | DCPAVCECInterfaceProxy | 
+com.apple.iokit.IOAVFamily | IOAVService | IOAVService | IOAVDevice | 
+com.apple.iokit.IOAVFamily | IOAVSplitDisplay | IOAVSplitDisplay | IOAVSliceVideoInterface | 
+com.apple.iokit.IOBluetoothFamily | Bluetooth Entitlement | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.iokit.IOBluetoothFamily | IOBluetoothHCIController | IOBluetoothHCIController | IOResources | 
+com.apple.iokit.IOBluetoothFamily | MacPro6_1 BRCM20702B0 Hub | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.IODARTFamily | IODARTMapper | IODARTMapper | IODARTMapperNub | iommu-mapper
+com.apple.iokit.IOGraphicsFamily | AppleBacklightDisplay | AppleBacklightDisplay | IODisplayConnect | 
+com.apple.iokit.IOGraphicsFamily | AppleDisplay | AppleDisplay | IODisplayConnect | 
+com.apple.iokit.IOGraphicsFamily | IODisplayWrangler | IODisplayWrangler | IOResources | 
+com.apple.driver.DiskImages | IOHDIXController | IOHDIXController | IOResources | 
+com.apple.driver.DiskImages.FileBackingStore | KDIFileBackingStore | KDIFileBackingStore | KDIURL | 
+com.apple.driver.DiskImages.KernelBacked | IOHDIXHDDriveInKernel | IOHDIXHDDriveInKernel | KDIDiskImageNub | 
+com.apple.driver.DiskImages.KernelBacked | KDIDiskImageNub | KDIDiskImageNub | KDIDiskImage | 
+com.apple.driver.DiskImages.RAMBackingStore | KDIRAMBackingStore | KDIRAMBackingStore | KDIURL | 
+com.apple.driver.DiskImages.ReadWriteDiskImage | KDIReadWriteDiskImage | KDIReadWriteDiskImage | KDIBackingStore | 
+com.apple.driver.DiskImages.UDIFDiskImage | KDIUDIFDiskImage | KDIUDIFDiskImage | KDIUDIFEncoding | 
+com.apple.driver.DiskImages.UDIFDiskImage | KDIUDIFEncoding | KDIUDIFEncoding | KDIBackingStore | 
+com.apple.iokit.IOHIDFamily | HID Game Controller Pointing Driver | IOHIDEventDriver | IOHIDInterface | 
+com.apple.iokit.IOHIDFamily | IOFastPath Support Merger | IOHIDProviderPropertyMerger | IOHIDDevice | 
+com.apple.iokit.IOHIDFamily | IOHIDBTCETimeSyncService | IOHIDBTCETimeSyncService | IOHIDDevice | 
+com.apple.iokit.IOHIDFamily | IOHIDEventServiceUserClient | IOHIDProviderPropertyMerger | IOHIDEventService | 
+com.apple.iokit.IOHIDFamily | IOHIDLibUserClient | IOHIDProviderPropertyMerger | IOHIDDevice | 
+com.apple.iokit.IOHIDFamily | IOHIDResource | IOHIDResource | IOResources | 
+com.apple.iokit.IOHIDFamily | IOHIDSystem | IOHIDSystem | IOResources | 
+com.apple.iokit.IOHIDFamily | R1 Merge | IOHIDProviderPropertyMerger | IOHIDDevice | 
+com.apple.iokit.IONetworkingFamily | IONetworkStack | IONetworkStack | IOResources | 
+com.apple.iokit.IONetworkingFamily | Kernel Debugging Driver | IOKDP | IOKernelDebugger | 
+com.apple.iokit.IOReportFamily | IOReportHub | IOReportHub | IOResources | 
+com.apple.iokit.IOSCSIArchitectureModelFamily | AppleSCSISubsystemGlobals | AppleSCSISubsystemGlobals | IOResources | 
+com.apple.iokit.IOSCSIArchitectureModelFamily | IOSCSIPeripheralDeviceNub | IOSCSIPeripheralDeviceNub | IOSCSIProtocolServices | 
+com.apple.iokit.IOSCSIBlockCommandsDevice | IOSCSIPeripheralDeviceType00 | IOSCSIPeripheralDeviceType00 | IOSCSIPeripheralDeviceNub | 
+com.apple.iokit.IOSCSIBlockCommandsDevice | IOSCSIPeripheralDeviceType07 | IOSCSIPeripheralDeviceType07 | IOSCSIPeripheralDeviceNub | 
+com.apple.iokit.IOStorageFamily | IOAppleLabelScheme | IOAppleLabelScheme | IOMedia | 
+com.apple.iokit.IOStorageFamily | IOApplePartitionScheme | IOApplePartitionScheme | IOMedia | 
+com.apple.iokit.IOStorageFamily | IOBlockStorageDriver | IOBlockStorageDriver | IOBlockStorageDevice | 
+com.apple.iokit.IOStorageFamily | IOFDiskPartitionScheme | IOFDiskPartitionScheme | IOMedia | 
+com.apple.iokit.IOStorageFamily | IOGUIDPartitionScheme | IOGUIDPartitionScheme | IOMedia | 
+com.apple.iokit.IOStorageFamily | IOMediaBSDClient | IOMediaBSDClient | IOMedia | 
+com.apple.iokit.IOSurface | FirstPersonality | IOSurfaceRoot | IOResources | 
+com.apple.iokit.IOTimeSyncFamily | IOTimeSyncClockManager | IOTimeSyncClockManager | IOTimeSyncRootService | 
+com.apple.iokit.IOTimeSyncFamily | IOTimeSyncRootService | IOTimeSyncRootService | IOResources | 
+com.apple.plugin.IOgPTPPlugin | IOTimeSyncDaemonService | IOTimeSyncDaemonService | IOTimeSyncRootService | 
+com.apple.plugin.IOgPTPPlugin | IOTimeSyncgPTPManager | IOTimeSyncgPTPManager | IOTimeSyncClockManager | 
+com.apple.iokit.IOUSBDeviceFamily | Configuration-iBridgeBringup | IOUSBDeviceConfigurator | IOUSBDeviceController | 
+com.apple.iokit.IOUSBDeviceFamily | Configuration-ncmAuxBringup | IOUSBDeviceConfigurator | IOUSBDeviceController | 
+com.apple.iokit.IOUSBDeviceFamily | Configuration-ncmAuxOnlyBringup | IOUSBDeviceConfigurator | IOUSBDeviceController | 
+com.apple.iokit.IOUSBDeviceFamily | Configuration-ncmBringup | IOUSBDeviceConfigurator | IOUSBDeviceController | 
+com.apple.iokit.IOUSBDeviceFamily | Configuration-standardBringup | IOUSBDeviceConfigurator | IOUSBDeviceController | 
+com.apple.iokit.IOUSBDeviceFamily | ReservedInterface | IOUSBDeviceInterfaceReserved | IOUSBDeviceInterface | 
+com.apple.iokit.IOUSBHostFamily | AppleUSBHostResources | AppleUSBHostResources | IOResources | 
+com.apple.iokit.IOUSBHostFamily | AppleUSBHostResourcesTypeC | AppleUSBHostResourcesTypeC | IOResources | 
+com.apple.driver.usb.AppleUSBHostCompositeDevice | AppleUSBHostCompositeDevice | AppleUSBHostCompositeDevice | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHostCompositeDevice | AppleUSBPrinterDevice0 | AppleUSBHostCompositeDevice | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHostCompositeDevice | AppleUSBPrinterDevice1 | AppleUSBHostCompositeDevice | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHostCompositeDevice | InterfaceAssociationClass | AppleUSBHostCompositeDevice | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple Aluminium Keyboard Properties | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple DVI to display port hub | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple Display Properties | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple USB-C Digital AV Multiport Adapter Properties V1 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple USB-C Digital AV Multiport Adapter Properties V2 4.3.2 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple USB-C Digital AV Multiport Adapter Properties V2 4.3.3 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Apple USB-C VGA Multiport Adapter Properties | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleHub5678v1 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB20CameraKitHub | AppleUSB20CameraKitHub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB20Hub0 | AppleUSB20Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB20Hub1 | AppleUSB20Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB30Hub0 | AppleUSB30Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB30Hub1 | AppleUSB30Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB31Hub0 | AppleUSB30Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB31Hub1 | AppleUSB30Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB32Hub0 | AppleUSB30Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSB32Hub1 | AppleUSB30Hub | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBCameraKitHub | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37143 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37144 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37149v1 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37151v1 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37152v307 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37158 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37159 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | AppleUSBHub37174 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Bretford Cart 4-port | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Bretford Cart 7-port | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | GenesysUSB30Hub-GL3520 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | GenesysUSB30Hubs | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Kinesis Keyboard Hub | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | LG USBC External Hub | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Lenovo VL820 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | Personality1 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | ThunderboltDisplay2011-InternalHub | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | USBHub8193-61699 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | VIA Labs VL820 | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.AppleUSBHub | ViaVL210Hubs | AppleUSBHostMergeProperties | IOUSBHostDevice | 
+com.apple.driver.usb.IOUSBHostHIDDevice | Generic Keyboard | IOUSBHostHIDDevice | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageCBIDriverNub_0 | IOUSBMassStorageCBIDriverNub | IOUSBMassStorageInterfaceNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageCBIDriverNub_1 | IOUSBMassStorageCBIDriverNub | IOUSBMassStorageInterfaceNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageCBIDriver_0 | IOUSBMassStorageCBIDriver | IOUSBMassStorageCBIDriverNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageCBIDriver_1 | IOUSBMassStorageCBIDriver | IOUSBMassStorageCBIDriverNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageDriver | IOUSBMassStorageDriver | IOUSBMassStorageDriverNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageDriverNub | IOUSBMassStorageDriverNub | IOUSBMassStorageInterfaceNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageInterfaceNubMMC | IOUSBMassStorageInterfaceNub | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageInterfaceNubQIC-157 | IOUSBMassStorageInterfaceNub | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageInterfaceNubRBC | IOUSBMassStorageInterfaceNub | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageInterfaceNubSCSI | IOUSBMassStorageInterfaceNub | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageInterfaceNubSFF-8070i | IOUSBMassStorageInterfaceNub | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageInterfaceNubUFI | IOUSBMassStorageInterfaceNub | IOUSBHostInterface | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageResource | IOUSBMassStorageResource | IOResources | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageUASDriver | IOUSBMassStorageUASDriver | IOUSBMassStorageDriverNub | 
+com.apple.iokit.IOUSBMassStorageDriver | IOUSBMassStorageUFIDriver | IOUSBMassStorageUFIDriver | IOUSBMassStorageCBIDriverNub | 
+com.apple.filesystems.apfs | AppleAPFSContainer | AppleAPFSContainer | IOMedia | 
+com.apple.filesystems.apfs | AppleAPFSContainerScheme | AppleAPFSContainerScheme | IOMedia | 
+com.apple.filesystems.apfs | AppleAPFSContainerSchemeWholeDisk | AppleAPFSContainerScheme | IOMedia | 
+com.apple.filesystems.apfs | AppleAPFSDiags | AppleAPFSContainerScheme | IOMedia | 
+com.apple.filesystems.apfs | AppleAPFSMediaBSDClient | AppleAPFSMediaBSDClient | AppleAPFSMedia | 
+com.apple.filesystems.apfs | AppleAPFSRecovery | AppleAPFSContainerScheme | IOMedia | 
+com.apple.filesystems.apfs | AppleAPFSVolumeBSDClient | AppleAPFSVolumeBSDClient | AppleAPFSVolume | 
+com.apple.filesystems.apfs | com.apple.filesystems.apfs | com_apple_filesystems_apfs | IOResources | 
+com.apple.filesystems.lifs | com.apple.filesystems.lifs | com_apple_filesystems_lifs | IOResources | 

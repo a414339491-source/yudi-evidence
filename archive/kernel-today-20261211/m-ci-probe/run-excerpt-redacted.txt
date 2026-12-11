@@ -1,0 +1,12 @@
+probe	Set up job	2026-12-11T00:36:59.3469460Z ##[group]Operating System
+probe	Set up job	2026-12-11T00:36:59.3469940Z macOS
+probe	Set up job	2026-12-11T00:36:59.3470340Z 26.7.3
+probe	Set up job	2026-12-11T00:36:59.3470780Z 25G342
+probe	Set up job	2026-12-11T00:36:59.3538510Z Image: macos-26-arm64
+probe	Verify host tools and fixed Apple ABI	2026-12-11T00:37:00.0718210Z ^[[36;1mxcodebuild -version | grep -Fx 'Build version 17F113'^[[0m
+probe	Verify host tools and fixed Apple ABI	2026-12-11T00:37:00.1971700Z Build version 17F113
+probe	Verify host tools and fixed Apple ABI	2026-12-11T00:37:03.0460700Z Apple clang version 21.0.0 (clang-2100.1.1.101)
+probe	Compile and strictly prelink yudi kernel	2026-12-11T00:37:09.8507180Z Build version 17F113
+probe	Compile and strictly prelink yudi kernel	2026-12-11T00:39:04.2452690Z NativeAES currently requires the qualified original AES/crypto prelink closure
+probe	Compile and strictly prelink yudi kernel	2026-12-11T00:39:04.2453310Z unixnu: bash failed (1); full log: [REDACTED_PATH]
+probe	Compile and strictly prelink yudi kernel	2026-12-11T00:39:04.2539500Z ##[error]Process completed with exit code 1.

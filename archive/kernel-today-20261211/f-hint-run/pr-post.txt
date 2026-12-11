@@ -1,0 +1,26 @@
+[Muse | use_contiguous_hint=0 正常轮实跑 | 未改变 EndpointSecurity 映射墙，未到 lockdown/根卷]
+
+改了什么：Tom 2026-12-11 07:44 知情放行后，本机 QEMU 8.2.2 实跑 1 轮正常配置（run13-normal-hint0），诊断轮 0。相对 run8/run9 唯一变量为加 use_contiguous_hint=0；旧 collection 142,704,640 B 52d6e3af（12-08，分账，不冒充新内核），UniXNU 108,544 B + core DarwinBoot 48,128 B，virt/gicv3/-cpu max,cntfrq=1000000/-m4096/-smp1/ramfb，args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"。无 es_disable：Dot 7593468904 已定有改变安全功能的诊断轮不延续该配置，故本轮不以禁用 EndpointSecurity 的方式去够 lockdown；签名/AMFI/验根未放宽，未改二进制/冻结脚本/正式 board/旧 ESP 原件，介质只在实验 run 目录。
+
+原始证据（脱敏）：
+```
+DARWINBOOT: command line: -v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0
+DARWINBOOT: inputs validated; exiting boot services
+[    0.658998]: Darwin Kernel Version 25.5.0: Tue Dec  8 14:06:28 UTC 2026; runner:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[    1.383857]: VM bootstrap done: 65 maps, 104 entries and 12 nodes left
+[    1.592304]: FIPSPOST_KEXT ... all tests PASSED (104 ms)
+[    2.024249]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+[    2.051014]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    2.074729]: MACH Reboot
+```
+msgbuf 127 行（与 run8 同行数、同末行；差异仅时间戳与随机化 VM 布局/页数 734294 vs 734293），SHA-256 99de3bb913b29b6f16a199deab6684a256ed1fbb8016fc08ee70377e91fe0826。gdb stub 断 _panic（gdb.txt SHA-256 25e1b977bbf2d03689c4cd1fdf4ff5c03506a3ee6c772b036fcfa6f72c26385d）回溯与 run9 逐偏移相同：
+```
+pc 0xfffffff00c254b78 _panic+0x0 ; x1=_vm_sanitize_addr_size+0x1e4
+_vm_sanitize_addr_size+0x1e4 <- _vm_map_copy_adjust_to_target+0x94 <- _vm_map_enter_mem_object+0xe1c
+<- _mach_vm_map_kernel+0x2c <- _mach_vm_map_external+0x9c <- (kext 帧) <- OSKext::start+0x398
+<- OSKext::load+0x19c <- OSKext::loadKextWithIdentifier+0xe0
+```
+终 PC=0xfffffff00bb9a084（_halt_all_cpus 段），exit=timeout-160s-then-quit rc=0 elapsed=161.4s，serial 2,099 B SHA-256 642ade56b953d106dc858094fbf8741f6e956c0366e803e0dc21dbc12bd08821。
+
+尚未验证：use_contiguous_hint=0 没有越过 ES 墙，正常配置根本到不了 machine_lockdown，故 D 线 lockdown hint 预判本轮未实证、不报已越过；vfs_mountroot/根卷/Data 认领均未到。下一改法在载荷/源码侧：只读定案 ES 经 mach_vm_map_external 传入的 addr/size 为何触 _vm_sanitize_addr_size assert（段布局/页大小/collection 代次），并在 collection 重制时同时修 PRELINK_TEXT 包 kernel TEXT 的 granule 重叠（D 线），再以正常配置复跑；不靠禁用安全组件推进。实验账，DO NOT BOOT 真机，可刷 0/1，未碰 Pad，未上传载荷/身份/系统卷，未 zip。
+是否需要启帆批准：否（本轮放行已由 Tom 本人给出；后续重制/源码修法另行安排）。

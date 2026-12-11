@@ -1,0 +1,56 @@
+yudi 键盘 ICC 第二批C：sm8450 provider 表原文定案（2026-12-11）
+键盘 0/1、可刷 0/1、DO NOT BOOT。未碰 Pad、不写 RPMh、未借电压、未跑 CI、未回 PR。
+
+一、出处（公开原文，ref/ 留档）
+torvalds/linux v6.12，commit adc218676eef25575469234709c2d87185ca223a
+（GitHub API 核 tag），raw.githubusercontent.com/torvalds/linux/v6.12/ 下：
+drivers/interconnect/qcom/{sm8450.c 1908行,sm8450.h,icc-rpmh.c,icc-common.c,
+bcm-voter.c}、include/dt-bindings/interconnect/qcom,sm8450.h、
+arch/arm64/boot/dts/qcom/sm8450.dtsi。v6.12 无 sm8475.dtsi（404 实查）——
+provider 表是 SM8450 的，yudi 是 Cape/SM8475，适用边界见下。
+
+二、DDR NoC 定案：aggre1（第一批硬门 ddr_noc_resolved 关闭）
+- provider 表 sm8450.c：aggre1_noc_nodes[MASTER_QUP_1=1]=&qhm_qup1
+  （行1546，节点行30-37，link SLAVE_A1NOC_SNOC，1ch/4B）；aggre2_noc_nodes
+  [1]=&qhm_qup0（行1568，MASTER_QUP_0=1，link SLAVE_A2NOC_SNOC）。
+  绑定分组同此。原厂 F 亦 aggre1@16e0000——三方一致。
+- 公开 dtsi「<&aggre2_noc MASTER_QUP_1 0 &mc_virt SLAVE_EBI1 0>」共 14 处
+  （全部 QUP1 SE，i2c13 行1685 在内，v6.12 仍在）：icc-rpmh.c 按表下标建
+  onecell data->nodes[i]，id 1 进 aggre2 表实际解析为 qhm_qup0——即公开
+  DTS 如写投的是 QUP0 的 DDR 路，不是拓扑备选，是 DTS 笔误（表内可证，
+  非推测）。我方件绝不照抄该 phandle。
+- 边界：aggre1 定案靠 F（原厂 Cape DTB）+SM8450 表汇合，NoC 基址 F/P 全同；
+  BCM 名只有 P，Cape CMD DB 未读，不称板级事实。
+
+三、BCM 资源名（P，sm8450.c；地址/aux 不在源码）
+- core：QUP1（keepalive、vote_scale=1，节点 qup1_core_slave，行1429-35）。
+- DDR（改正后链 qhm_qup1->qns_a1noc_snoc->qnm_aggre1_noc->qns_gemnoc_sf
+  ->qnm_snoc_sf->qns_llcc->llcc_mc->ebi）：SN2（qnm_aggre1）、SN0
+  （keepalive,qns_gemnoc_sf）、SH0（keepalive,qns_llcc）、MC0
+  （keepalive,ebi）+ACV（enable_mask 0x8,ebi）；aggre1 provider 的
+  BCM 表为空（行1541-42），qhm_qup1 本身无 BCM。
+- config：未证（新硬门）。P 全部 QUP SE 的 qup-config 一律
+  MASTER_A2NOC_SNOC=2（→SN3+SN0+SH0），但 QUP1 自家 master 在 A1
+  （MASTER_A1NOC_SNOC=1→SN2）；A2 路在 provider 里真实存在，表定不了；
+  原厂 system_noc id 0xe 无符号表（qcom,waipio.h 本轮再搜仍未取得；
+  本机 cape.dtsi 只 #include 它、QUP 节点不在该文件）。疑与 DDR 同源
+  拷贝，但明标未证、不下笔误定论。定案需 waipio.h 原文或真机只读实据。
+- 关键缺口定清：BCM 地址与 aux（unit/width/vcd）由 cmd_db_read_addr/
+  cmd_db_read_aux_data 按名读固件 CMD DB（icc-rpmh.c 行156-180），源码里
+  没有——任何 RPMh 投票实现前必须先只读取得 yudi CMD DB，本批未取。
+  bcm-voter.c：keepalive BCM 在 Linux voter 里 AMC/WAKE 票底 1、
+  enable_mask 类走 one-hot——是 Linux 行为，不当板级事实；1 kBps core
+  请求经 vote_scale=1 与 CMD DB unit 换算，实际档位仍未证。
+
+四、硬门件更新 se13_icc2.{h,c}（纯逻辑，无 MMIO/RPMh 写路径）
+DDR provider 改常量 aggre1_noc（不收输入、无从填错，dtsi 的 aggre2/id1
+=qhm_qup0 明注不入表）；删 ddr_noc_resolved，新增 config_master 硬门
+（UNPROVEN=当前真实状态/A1→SN2/A2→SN3，须有实据才许填）；三路证据、
+速率门、1/1/总线kHz kBps、FIFO 不豁免 DDR 均不变；BCM 名入路径表；
+不算 BCM 票值（CMD DB 未读）。测试 se13_icc2_test.c 实跑 12/12
+（-Wall -Wextra -Werror，test-output.txt）。第一批 se13_icc 留作历史，
+并入 driver 时用本件四门（core/config/ddr 证据+config_master）。
+
+五、仍缺
+config 主控 A1/A2 实据、yudi CMD DB（BCM 地址/aux，只读）、ABL 既有投票
+实据、RPMh 通道（另批批准）、L13C 电压、总线速率。键盘 0/1、DO NOT BOOT。

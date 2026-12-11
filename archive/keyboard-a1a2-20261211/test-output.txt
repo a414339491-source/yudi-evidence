@@ -1,0 +1,28 @@
+base[0] qupv3_0_geni_se@9c0000 iommu=['0x5b', '0x5a3', '0x0'] {'qup-core': ('interconnect@0', '0x28', 'interconnect@0', '0x23f'), 'snoc-llcc': ('interconnect@1680000', '0xf', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@1700000', '0x9', 'interconnect@1', '0x200')}
+base[0] qupv3_1_geni_se@ac0000 iommu=['0x5b', '0x43', '0x0'] {'qup-core': ('interconnect@0', '0x29', 'interconnect@0', '0x240'), 'snoc-llcc': ('interconnect@1680000', '0xe', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@16e0000', '0xa', 'interconnect@1', '0x200')}
+base[0] qupv3_2_geni_se@8c0000 iommu=['0x5b', '0x483', '0x0'] {'qup-core': ('interconnect@0', '0x2a', 'interconnect@0', '0x241'), 'snoc-llcc': ('interconnect@1680000', '0xf', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@1700000', '0xb', 'interconnect@1', '0x200')}
+PASS base0 snoc provider 
+PASS base0 _1 id distinct, _0==_2 _0=0xf _1=0xe _2=0xf slave=0x235
+PASS base0 ddr _1 aggre1@16e0000 _0/_2 aggre2@1700000 
+base[1] qupv3_0_geni_se@9c0000 iommu=['0x5b', '0x5a3', '0x0'] {'qup-core': ('interconnect@0', '0x28', 'interconnect@0', '0x23f'), 'snoc-llcc': ('interconnect@1680000', '0xf', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@1700000', '0x9', 'interconnect@1', '0x200')}
+base[1] qupv3_1_geni_se@ac0000 iommu=['0x5b', '0x43', '0x0'] {'qup-core': ('interconnect@0', '0x29', 'interconnect@0', '0x240'), 'snoc-llcc': ('interconnect@1680000', '0xe', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@16e0000', '0xa', 'interconnect@1', '0x200')}
+base[1] qupv3_2_geni_se@8c0000 iommu=['0x5b', '0x483', '0x0'] {'qup-core': ('interconnect@0', '0x2a', 'interconnect@0', '0x241'), 'snoc-llcc': ('interconnect@1680000', '0xf', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@1700000', '0xb', 'interconnect@1', '0x200')}
+PASS base1 snoc provider 
+PASS base1 _1 id distinct, _0==_2 _0=0xf _1=0xe _2=0xf slave=0x235
+PASS base1 ddr _1 aggre1@16e0000 _0/_2 aggre2@1700000 
+base[2] qupv3_0_geni_se@9c0000 iommu=['0x5b', '0x5a3', '0x0'] {'qup-core': ('interconnect@0', '0x28', 'interconnect@0', '0x23f'), 'snoc-llcc': ('interconnect@1680000', '0xf', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@1700000', '0x9', 'interconnect@1', '0x200')}
+base[2] qupv3_1_geni_se@ac0000 iommu=['0x5b', '0x43', '0x0'] {'qup-core': ('interconnect@0', '0x29', 'interconnect@0', '0x240'), 'snoc-llcc': ('interconnect@1680000', '0xe', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@16e0000', '0xa', 'interconnect@1', '0x200')}
+base[2] qupv3_2_geni_se@8c0000 iommu=['0x5b', '0x483', '0x0'] {'qup-core': ('interconnect@0', '0x2a', 'interconnect@0', '0x241'), 'snoc-llcc': ('interconnect@1680000', '0xf', 'interconnect@19100000', '0x235'), 'qup-ddr': ('interconnect@1700000', '0xb', 'interconnect@1', '0x200')}
+PASS base2 snoc provider 
+PASS base2 _1 id distinct, _0==_2 _0=0xf _1=0xe _2=0xf slave=0x235
+PASS base2 ddr _1 aggre1@16e0000 _0/_2 aggre2@1700000 
+PASS 3 bases wrapper paths identical 
+overlay interconnects nodes: []
+PASS overlay no qupv3 wrapper node 
+PASS official _1 A1+aggre1+iommu0x43 
+PASS official _0/_2 A2+aggre2 
+PASS cape.dtsi includes waipio-qupv3 
+PASS yudi/common no &qupv3_1 wrapper override 
+PASS yudi se13_i2c no interconnects 
+PASS P sm8450 SN2=qnm_aggre1 SN3=qnm_aggre2 
+17/17 PASS

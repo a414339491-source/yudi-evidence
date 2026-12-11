@@ -1,0 +1,57 @@
+yudi V：Data 卷 root-matching 诊断轮 QEMU 实跑（2026-12-11，明标实验、不计正式）
+
+结论先行
+- 单变量诊断判清：只把 QEMU 专用 EXPERIMENT ADT 的 /chosen root-matching UUID 改指 scratch Data 卷后，卷级 IOMedia 被精确匹配（Got boot device …/Data@1、BSD root: disk1s1），APFS 进入 apfs_vfsop_mountroot 并打印 mount-complete volume Data；随即验根门拦下——root hash authentication is required，下一行 MACH Reboot。不是活着等待，不是 OS 根，不是正式进度；用户态/launchd/桌面均未到。
+- 第一条关键拦截/报错行（容器认领期，先于 boot device）：[    2.432979]: apfs_extract_root_hash_arm:13743: could not retrieve system-volume-auth-blob from device tree（紧随 root hash import error 2）。终局拦截行：[    2.470983]: is_root_hash_authentication_required:611: disk1s1 Root Volume, root hash authentication is required。
+- 未补 auth-blob、未删检查、未放宽签名/AMFI/验根、无 es_disable；验根如实拦截。mount-complete 只证 APFS 卷级挂载动作完成到该日志点，不证 vfs_mountroot 整体成功返回（msgbuf 无 vfs_mountroot 字面行，认证门在其后终局）。
+
+Data UUID 复核与大小写依据（不只凭任务消息）
+- 本地原记录：data-mount-verify-20261210/mount-verify.log:198「Volume UUID: [REDACTED]」；STATUS.md 制种/挂载段同值（冻结小写形式 [REDACTED]，挂载实读大写）；three-lines-20261210/kernel/data-uuid-case/data-uuid-case-20261211.txt：种子 fsck/mount 与生成器 runtime.py:28 .upper() 均为大写，消费端 NativeRamBlock IOPropertyMatch/strcmp 精确匹配、无大小写归一化，内核 IOMedia 属性大小写当时未证。
+- 故本轮用大写 36 字符 [REDACTED]。实跑 Waiting on 该大写值后 Got boot device，补上运行时实证：本实验路径卷级 IOMedia UUID 属性与大写精确匹配成立（不外推正式件）。
+
+输入与口径（隔离副本，原件只读，跑前实算）
+- kernel.macho 142,655,488 B SHA-256 91207097a61e050067bb63652bccda011655df2af3c73313c7512c1a971feee8（t-yudi-registration/product/ 原件复制到 v-data-root-diag/input/，副本同哈希；u/input 大件此前已清理，故回源原件）。
+- 原 Q1+CTRR EXPERIMENT ADT 13,396 B e92af7612d3da490062022ad28acc91b2f38387f19d42ba1346291dde0ecc1eb；诊断 ADT 13,396 B SHA-256 86b1a177a42675afa40214b7846deb9f5928366138a8579924a97e62ce2fe14a（kernel-q1-ctrr1-data-root-DIAG-EXPERIMENT.adt）。
+- scratch-data.img 21,602,464 B e7278f2feb78edc39f54b13852eec36c30a1914017195fa16d06a1373101a1b3（a-media/extract/ 原件隔离副本）；UniXNU 108,544 B 0a4a17d5d799f32f1213ddbdcef178dff6338cfcdd34e7bf141728654e6aebc4；core DarwinBoot 48,128 B 9626c588940b51dc1dd601fe958928458b4379cdb8697c3dc1469c8fb5758a3c。
+- 同 run18 正常配置 a-media/harness.py：virt,gic-version=3 / cortex-a710,cntfrq=1000000 / -m4096 / -smp1 / ramfb / -nic none / -no-reboot / -d int,cpu_reset,guest_errors；args="-v debug=0x14e keepsyms=1 cpus=1 -no_slto_panic slto_us=100000000 tlto_us=100000000 use_contiguous_hint=0"；pmemsave 窗口同 run18（1073741824, 402653184）。420s 照 run18，timeout-420s-then-quit rc=0，421.7s；serial 2,095 B，inputs validated / hand-off。客体在 2.47s 已 MACH Reboot，宿主仍跑满窗口以保同口径。未碰 Pad，未改上游冻结脚本。
+
+ADT diff 证据（adt-diff.txt，make_adt_diag.py；身份值未打印）
+- 结构级解析（复用 j-cpus/adt_q1.py 解析/序列化，往返字节全等先验）只替换 /chosen root-matching 内唯一旧 UUID [REDACTED] → [REDACTED]。
+- 同长 13,396 B；UUID 字段偏移 9583..9618（含，36 字符），实际变化 29 字节（相同字符含连字符不变），变化偏移全在字段内；字段外字节逐字节全等（脚本断言 True）。结构 diff 只有「/chosen prop root-matching: 171B -> 171B」。
+- 其余含身份字节不动；/chosen boot-uuid 与 apfs-preboot-uuid 仍为原 OS UUID（回读断言 True）——本轮严格单变量只动 root-matching。
+
+原始证据（msgbuf 417 行 34,664 B SHA-256 1207da0251ae95549b9d4df3cf576b3d45537c9d72be058a97c8b6e962b0649d；run18 为 396 行）
+[    2.013228]: YudiStorageStart: UniXNUBlockStorageDevice and NativeRamBlock registered
+[    2.218532]: YudiStorageStart: NativeRamBlock started
+[    2.366680]: Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">[REDACTED]</string></dict></dict>
+[    2.416204]: dev_init:299: disk0 device_handle block size 4096 block count 1048576 features 0 internal
+[    2.427197]: nx_mount:1506: disk0 checkpoint search: largest xid 8, best xid 8 @ 1
+[    2.432851]: is_arv_enabled:3538: ================ ARV enabled ================
+[    2.432979]: apfs_extract_root_hash_arm:13743: could not retrieve system-volume-auth-blob from device tree
+[    2.433042]: import_iboot_forwarded_roothash:3706: apfs_extract_root_hash_and_manifest failed with error: No such file or directory (2)
+[    2.440321]: Got boot device = IOService:/NativeRamBlock/IOBlockStorageDriver/Native Owned RAM block storage Media/AppleAPFSContainerScheme/AppleAPFSMedia/AppleAPFSContainer/Data@1
+[    2.440457]: BSD root: disk1s1, major 1, minor 2
+[    2.443428]: hfs_mountroot failed: 13
+[    2.443487]: apfs_vfsop_mountroot:3156: apfs: mountroot called!
+[    2.457465]: fs_lookup_root_snapshot_name:375: disk1s1 failed to get root-snapshot-name from DT
+[    2.457672]: apfs_vfsop_mount:2914: disk1s1 failed to find named root snapshot: Need authenticator (81)
+[    2.457789]: apfs_log_op_with_proc:3290: disk1s1 mounting volume Data, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[    2.458507]: handle_mount:893: disk1s1 vol-uuid: [REDACTED] block size: 4096 block count: 1048576 (unencrypted; flags: 0x1; features: 1.0.2)
+[    2.460464]: nx_volume_group_update:706: disk1s1 Volume Data role 0x0 is not a System or Data volume
+[    2.461087]: apfs_log_op_with_proc:3290: disk1s1 mount-complete volume Data, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[    2.470712]: is_root_hash_authentication_required_osx:445: disk1s1 Release kext with internal build: 0, ARV disabled: 1, booting xid: 0
+[    2.470983]: is_root_hash_authentication_required:611: disk1s1 Root Volume, root hash authentication is required
+[    2.471863]: MACH Reboot
+
+停点定性
+- 卷级 IOMedia/Data UUID：出现且匹配（Waiting 大写 Data UUID → Data@1/disk1s1，handle_mount vol-uuid 同值）；OS UUID 84581E99 在 msgbuf 0 行。
+- mountroot：apfs_vfsop_mountroot 1 行、mount-complete 1 行；vfs_mountroot 字面 0 行，整体成功返回未证。HFS 先试失败 13 为正常文件系统轮试，非终局。
+- 验根拦截：auth-blob 缺（error 2）+ root-snapshot-name 缺/Need authenticator (81) + 终局 root hash authentication is required → MACH Reboot。panic 串未进 msgbuf（仅 gPanicBase 未初始化 2 行，在案），不编造 panic 文本。
+- 终现场：异常 IRQ 1121 / Data Abort 247 / UNDEF 1（ELR 0xfffffff00b975400），BRK 0；终 PC 0xfffffff00bb9a084，QEMU VM status running（-no-reboot 下客体已停在终局，非 idle 等根；run18 idle PC 为 0xfffffff00bb9c6a4）。launchd 0 行。
+- 与 run18 对照：去时间戳 diff 显示根等待前仅地址/时序噪声，Waiting UUID 换值后 run18 的 timesync 尾段被上述 boot device→mountroot→验根终局整段替代，单变量归因干净。
+
+尚未验证
+- OS 根卷挂载、合规 auth-blob/root hash/root-snapshot 输入下验根通过、vfs_mountroot 整体返回、Data 可写/store/持久性、用户态/桌面、正式 8 核/真机，全部未证。本诊断不宣称为 OS 根或正式进度；实验件不冒充同代/正式双件/可刷。
+正式双件 0/2、可刷 0/1、DO NOT BOOT 不变。未碰 Pad；未发 PR、未改 STATUS。
+日志脱敏（unique-chip-id/种子/设备标识不入报告；msgbuf 扫描仅 AMFI UDID support 功能行、无标识值）；大镜像/dump/vars/原始 serial 跑后已清理，harness+make_adt_diag.py 可复现。
+交付：v-data-root-diag/{v-report.txt,run19.log,msgbuf.txt,serial-redacted.log,adt-diff.txt,make_adt_diag.py,kernel-q1-ctrr1-data-root-DIAG-EXPERIMENT.adt,command.txt,manifest.txt,exit,monitor.txt,debug.log,unixnu.toml}；a-media/runs/run19-v-data-root-diag/ 同轮运行目录（含 screen.ppm）。

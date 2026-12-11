@@ -1,0 +1,32 @@
+PASS 1 A1 six, no SN3: plan ok, SN2, 6 BCMs
+PASS 2 request kbps 1/1/400 avg=peak, no vote value field used
+PASS 3 BCM order/addr/unit copied from mock snapshot
+PASS 4 snapshot byte-identical after plan (0 writes to it)
+PASS 5 SN3 present: ignored, never in plan
+PASS 6 A2-shaped snapshot (SN3, no SN2) refused
+PASS 7 missing QUP1 refused
+PASS 8 missing ACV refused
+PASS 9 no snapshot (current real state) refused
+PASS 10 core evidence NONE refused
+PASS 11 config evidence NONE refused
+PASS 12 ddr evidence NONE refused
+PASS 13 config pair A1/A1 only
+PASS 14 icc A2 refused
+PASS 15 cmddb A2 refused
+PASS 16 UNPROVEN refused
+PASS 17 unevidenced bus rate refused
+PASS 18 100k mock: ddr request 100 kBps
+PASS 19 bad magic refused
+PASS 20 null args refused
+PASS 21 CURRENT REAL STATE: refused, 0 writes
+PASS 22 L13C missing: refused, 0 writes
+PASS 23 voltage below stock range: refused, 0 writes
+PASS 24 rails unconfirmed: refused, 0 writes
+PASS 25 pinctrl unconfirmed: refused, 0 writes
+PASS 26 no flag bypass: ICC evidence missing, 0 writes despite mock gates
+PASS 27 full mock chain: clock ok, writes>0, SN2 plan
+PASS 28 ROM id missing: keyboard not usable
+PASS 29 IOHID ABI missing: keyboard not usable
+PASS 30 clock failure propagates
+PASS 31 all mock-evidenced: usable gate passes (mock only)
+31/31 PASS

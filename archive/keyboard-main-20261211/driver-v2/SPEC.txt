@@ -1,0 +1,35 @@
+yudi 磁吸键盘 driver-v2 规格（2026-12-11，隔离件，DO NOT BOOT）
+证据分级：板级值=原厂（vendor_boot 三 Cape 基树相关节点全同＋DTBO entry40）；
+协议=sheng WN8030 候选（UniXNU/UniXNU-sheng @2f02cb9，BSD-2-Clause-Patent），
+yudi 未证 803=WN8030。
+
+上电/总线前置（未解决，驱动在此前必须 fail-closed）
+1. SE13 时钟：GCC@0x100000，vendor ID se-clk 0x72/m-ahb 0x88/s-ahb 0x89；
+   DTB 无 GCC 寄存器偏移/频率/分频。GENI SE 固件（qupv3fw）是否已由 ABL
+   装载到 SE13、CLK_CFG/SCL_COUNTERS 是否已设，未证。gp_prepare 查 proto=3、
+   IF_DISABLE bit0=0、CLK_CFG bit0=1、SCL_COUNTERS!=0，不齐即 GpErrNotReady。
+2. rail：dvdd L12C 1.8V 初值；vdd L13C 初值 2.7V、范围 2.7-3.544V，工作
+   电压 DTB 没给（sheng 他机 3.3V 不借）。两路同时供 DSI 显示（fragment@89），
+   不许为键盘单独关/改压而不核显示。RPMh 投票通道本件不含。
+3. pinctrl：gpio48/49 qup13 pull-up 2mA（DTB 不分 SDA/SCL）；sleep42 pull-down；
+   46/83 无偏置；霍尔 10/23 input pull-up。TLMM 寄存器布局本件不含。
+4. 时序候选（sheng 实机，他机）：reset 低睡 10ms→reset 高 20ms→sleep 高 5ms→
+   ROM id；verify 后 10ms；boot 后 50ms。yudi 只作探针起点，不作定值。
+
+ROM 流程（候选）：写 {0x5c,0x04} 读 0x5c 得 id（候选 0xc8，不符即停）；
+{0x5c,0x05} 读 state=0；头命令 66B→state=1；数据命令 513B/块（503B 代码）；
+{0x5c,0x08}→state=3；{0x5c,0x09} boot。固件必须是 yudi 自有件，缺失硬拒
+（yk_production_ready -10），绝不移植 sheng MCU_Upgrade.bin。
+
+运行期：irq50 边沿或轮询→写 0x4c 读 68B 帧；报告 5/6/0x19 直转 HID
+（触控板 Y 上限须 yudi 实测后传入，不用 sheng 2031）；吸附 0xa2；认证帧
+0x24/0x31/0x32 参考实现只计数不应答，yudi 键盘是否要求认证未证。
+帧无校验和验证（参考 codec 只有 0x57＋frame[2]!=0），真机先落原始帧。
+
+GENI 轮询：FIFO 8-bit packing 0x7f8fe/0xffefe，无 DMA；TX 水位喂、RX 水位/
+last 排空；每阶段有界轮询，超时 cancel→abort；错误位 overrun/illegal/
+failure/GP_IRQ(9..14) 即总线错。轮询时 GIC 线须屏蔽/未挂（prepare 按参考
+开了 M_IRQ_EN＋SE bit2，此语义 yudi 未证）。
+
+IOHIDDevice 发布方不在本件：macOS collection ABI 审计后另施工。
+四闸＋时钟闸全清前不得进生产镜像。

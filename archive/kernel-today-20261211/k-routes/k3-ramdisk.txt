@@ -1,0 +1,47 @@
+yudi 内核攻坚 K3：ramdisk/initrd 路线消费方定案（2026-12-11，只读）
+口径：只读锁定源码（darwinboot-src/src/core DarwinBoot、ship/core/drivers/RamBlock）+ b/j/c 报告 + STATUS/data-packed-mode + candidate-inputs 旧 collection 本体字符串实查。未跑 QEMU、未改二进制/ADT/身份/冻结脚本/正式 board、未碰 Pad、未上传、未发 PR、未 zip；不放宽签名/AMFI/验根、不跳检查。卷 UUID 脱敏不复述。DO NOT BOOT（真机）保留。
+记法：C=drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c；P=同目录 PackedRamdisk.h；N=ship/core/drivers/RamBlock/NativeRamBlock.cpp。
+
+结论（三分法）：不能实跑。= 消费方硬缺（packed 路）+ 容量判死（dense OS 根路）双判，任一单独成立即堵死今日路线；不给施工单。
+- 硬缺组件/符号：旧 collection 内 NativeRamBlock/RamBlock/PackedRAMDisk/DBRDISK1 全 0——DarwinBoot 现行 packed .dbr 的唯一已证消费方不在该 collection 里。
+- 容量：owned 0xC0000000 = 3,221,225,472 B = 3 GiB（纠正任务口径的 4GiB 说法；4 GiB 是 Data 种子 logical，不是窗口）。initrd 输入文件硬上限 256 MiB、dense 展开须整个塞进 3 GiB 窗口；在案 OS 卷约 14.5 GB 且解封副本本机缺实体，两道门都过不了。
+- Apple 原生 ramdisk 痕迹在 collection 里存在（见 §2），但本机无同钉 XNU 源码证其语义，且即使按最宽假设也只可能消费 dense RAMDisk，仍被上一条容量判死；boot-args 层无已证合法替代（§4）。
+
+1. DarwinBoot 怎么放内存、写什么
+- 属性：只认 /chosen/memory-map 下 RAMDisk 或 PackedRAMDisk 恰一、16B、须全零占位（C:334-342 认名与长度，C:379-382 路径须 Depth2 memory-map，C:1077-1082 成对/零值门）。属性名本身是开关：PackedRAMDisk 置 KeepPacked=TRUE（C:336-339），且载荷必须真 packed 否则 Compromised Data（C:1074）。
+- 格式门（P:14-43 RamdiskLayout）：输入文件 >256 MiB 直接拒（P:20，dense/packed 不分）；非 DBRDISK1 按 dense、Expanded=文件长；DBRDISK1 须 v1/page 4096/logical 0< x <=1 TiB 且 4K 对齐/extents<=65536/排序非重叠/表+载荷精确闭合。
+- 布局（C:645-663 PlaceImage）：内核段 -> boot_args（16KiB 对齐）-> ADT（+4K）-> ramdisk（4K 对齐）-> TrustCache/Addon/Policy。RamdiskBytes = KeepPacked?文件长:展开长（4K 对齐，C:1137）；Used > WindowSize-2MiB（BLOCK_SIZE=SIZE_2MB，C:26）即 Bad Buffer Size 拒（C:1201-1204）。
+- 回填（C:1224-1228）：KeepPacked 原样 CopyMem .dbr 文件；否则 CopyRamdisk 展开（P:46-62，省略区为已清零 RAM）。ADT 16B 占位写两个 u64LE：[0]=ramdisk 物理址，[8]=KeepPacked?文件长:展开长（RamdiskBytes）。
+- boot_args 本体无 ramdisk 字段（BootArgs.h 全结构：Revision/Version/VirtualBase/PhysicalBase/MemorySize/TopOfKernelData/Video/MachineType/DeviceTree/CommandLine/BootFlags/MemorySizeActual）；C:1211-1222 写 Rev/Ver=2、MemorySize=MemorySizeActual=窗口、TopOfKernelData=Address+Used（ramdisk 在 Used 内、被保留）、DeviceTree=VA、CommandLine 原样。ramdisk 的唯一交接通道就是 ADT memory-map 那 16B。
+
+2. XNU 原生消费方在旧 collection 里在不在（本体实查）
+实体：candidate-inputs/kernel-collection-26C5035r.macho，142,704,640 B，SHA-256 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f（本线实算，与 run17 在案件一致）。方法：只读字节计数+可打印串提取；计数含符号表/串表重复，只作在/不在判据，不作调用链证明。
+- 不在（0）：NativeRamBlock、RamBlock、PackedRAMDisk、DBRDISK1、IOBSDRoot、ram://、-rootdev、mdstrategy/md_open/mdinit、VirtioMmioBlock、YudiSourceStorage、scratch-data。
+- 在：RAMDisk 2（串境：root-matching/boot-uuid-media 邻近，带 "ramdisk params @%s:%d" 2 与 "BSD root: %s, major %d, minor %d" 4）、_IOFindBSDRoot 9/IOFindBSDRoot 15、_bsd_init 7、_vfs_mountroot 10、root-matching 2、Waiting on 8、IOMedia 495、IOBlockStorageDevice 229、com.apple.filesystems.apfs 39、IODTFreeLoaderInfo 4、memory-map 15、md0 20（串境多为 rd/md0 相邻的 boot-arg 判定串与 bsd_init.c 邻近）、rootdev 18、rd 判定串多处、IOHDIXController 113/AppleDiskImageController 2/di-root-image 12/imageboot_mount_ramdisk 2/-bsdmgroot-ramdisk 2/-rootdmg-ramdisk 2/darwinos-ramdisk 5、_bsd_rooted_ramdisk、_is_ramdisk_environment。
+- 判定边界（如实分层）：①Apple 侧确有 RAMDisk 属性名与 ramdisk 根相关代码痕迹，不是「原生消费方全缺」；②但同钉 XNU 树本机不在位（b 报告 §5 在案），core patches 内 grep RAMDisk/IOFindBSDRoot 无消费方源码——RAMDisk 16B 的确切语义（物理址/长度口径、触发条件、与 root-matching 的先后）本线无源码可证，不凭串境猜；③IOHDIX/imageboot 一组是磁盘镜像/镜像根痕迹，无任何本地证据显示它读 DarwinBoot memory-map 的 PackedRAMDisk 或 initrd 缓冲，不列为本链消费方；④run17 实跑旁证：现行 ADT 是 PackedRAMDisk、collection 该串 0，内核停在 Waiting on IOMedia（OS 卷 UUID，脱敏）无 provider——与「packed 无消费方」一致。
+
+3. UniXNU 设计消费方缺席时 initrd 是不是死内存
+- 设计链（源码在、集成缺）：NativeRamBlock::start() 读 /chosen/memory-map 的 PackedRAMDisk/RAMDisk 16B（N:356-367），门：bytes 非零且 <=0x80000000（2 GiB）、物理址 4K 对齐、落在 gPhysBase/gPhysSize 内（N:370-371）；packed 时 ramPackedLayout 解 DBRDISK1、logical>2 GiB 走 isBig 稀疏导入（N:376-392），类为 IOBlockStorageDevice 子类（N:67,351），这才可能往上长 IOMedia。4 GiB Data .dbr 的已定口径是 packed+isBig+读写 store，无 store 写 NotReady、后端 0（data-packed-mode 报告，STATUS 在案）。
+- 对旧 collection：该类与 PackedRAMDisk/DBRDISK1 串全 0，即无已证代码会读那 16B packed 占位或 .dbr 本体。加载器照样把 .dbr 拷进窗口、计入 Used/TopOfKernelData 保留（C:1218,1225），内核侧无人认领——在这一组合里就是保留着的死内存：占窗口、不产 IOMedia、不解 Waiting。措辞边界：这是「无已证消费方+实跑无 provider」的组合判定；不声称已反汇编证明全内核无匿名引用。
+
+4. boot-args 层有没有已证合法替代
+- 无已证替代，本线不给开关配方。证据面：rd/rootdev/md0 判定串在、-rootdev 0、ram:// 0；但触发语义、与 ADT root-matching（run17 已实见内核按它等 IOMedia）的优先级、dense RAMDisk 格式口径，本机均无同钉源码可核（§2②）。只认源码/符号证据的口径下，串存在 != 路线成立。
+- 即使假设原生 dense ramdisk 根语义存在且可达，§5 容量仍单独判死 OS 根；故今日不存在「改个 boot-arg 就能实跑」的合法小施工单。涉及镜像根/认证的开关一律不试、不猜（红线：不放宽验根/AMFI）。
+
+5. 容量与根镜像本体（直接判死项）
+- 窗口：ADT darwinboot-memory-size=0xC0000000=3 GiB（b/c 报告在案，run1/run17 owned 实见）；dense 路 Used（内核约 142.7 MB collection 跨度+args/ADT+展开 ramdisk）须 <=3 GiB-2 MiB（C:1201）。约 14.5 GB OS 卷展开量级超窗口约 4.5 倍，加载器层直接 Bad Buffer Size，到不了内核。
+- 文件门：initrd 输入 <=256 MiB（P:20）。dense OS 镜像文件本身即超；packed 文件也须 <=256 MiB 且只装非零页——OS 卷解封副本本机缺实体（任务在案口径；STATUS 亦记解封实体缺），非零页量无从实测、更无从证明能塞进 256 MiB，且 packed 消费方在 collection 里为 0（§2），双重不成立。
+- 现行 .dbr 是 4 GiB logical Data 种子（21,602,464 B 文件，b/data-packed-mode 在案），不是 OS 根卷；就算消费方在，它解的是 Data 侧、不是 run17 等的 OS 卷 IOMedia。根镜像本体缺+消费方缺+容量超，三项各自独立堵死。
+- 不提改窗口/改上限/换载荷凑数：窗口是正式件口径，256 MiB/Used 门是锁定源码硬门；要动任一都属另行裁定的新实验设计，不是本线只读定案能开的施工单。
+
+6. 给协调线的去向（不施工、只指路）
+- ramdisk 线今日到此为止：缺的是组件与实体，不是配置。真正前置仍是存储 provider 进同代 collection（RamBlock 类+store 后端，或块设备 provider 线）+ 可认领根卷本体+验根，与 j 报告「下一墙前置」一致；provider 到位后同口径复跑判 vfs_mountroot。
+- 若将来要验 Apple 原生 dense RAMDisk 语义，前置是拿到同钉 XNU 消费方源码定语义，且载荷只能是 <=256 MiB 文件、展开塞得进窗口的小镜像实验——与 OS 根无关，须单独裁定，本报告不预授权。
+
+原始证据
+$ grep/sed DarwinBoot.c PackedRamdisk.h BootArgs.h NativeRamBlock.cpp（行号如上）[exit0]
+$ python3 只读实查 collection：142704640 B / 52d6e3af...b7f / 术语计数与 ramdisk 串提取（如 §2）[exit0]
+$ 纯文本读 b/j/c 报告、STATUS grep、data-packed-mode [exit0]
+$ grep core patches RAMDisk/IOFindBSDRoot：无消费方源码命中 [exit0]
+未跑 QEMU、未改任何冻结/正式件、种子/身份/卷 UUID 未输出。
+DO NOT BOOT（真机）保留，可刷 0/1。

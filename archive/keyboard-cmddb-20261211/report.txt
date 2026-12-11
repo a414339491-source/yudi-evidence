@@ -1,0 +1,76 @@
+yudi 键盘 CMD DB 只读设计+离线件（2026-12-11）
+键盘 0/1、可刷 0/1、DO NOT BOOT。未碰 Pad、不写 RPMh、未借电压值、
+未回 PR、未改 STATUS。真实 CMD DB 从未读过，本文无任何板级地址/aux 值。
+
+一、出处（ref/ 留档）
+torvalds/linux v6.12：drivers/soc/qcom/cmd-db.c、include/soc/qcom/cmd-db.h、
+drivers/interconnect/qcom/icc-rpmh.h（icc-rpmh.c/sm8450.dtsi 沿用
+keyboard-icc2-20261211/ref/，同 commit adc218676eef）。
+
+二、格式与区域定案（公开 P + 参考级 DTB）
+- 区域：公开 sm8450.dtsi aop_cmd_db_mem 0x80860000/0x20000、qcom,cmd-db；
+  yudi 参考级 DTB 反编译（dtb-check-20261210/yudi-from-dtb.dts 行70-73）
+  aop_cmd_db_region@80860000 同基址/大小/compatible。边界：该 DTB 身份
+  只有参考级（comparison.md 明标），Cape/SM8475 DB 内容零实据。
+- 头：le32 version；magic db 30 03 0c；rsc_hdr[8]×16B（le16 slv_id/
+  header_offset/data_offset/cnt/version/reserved[3]）；checksum 上游不用
+  （无完整性校验可依）；data[] 在 144。条目 24B：id[8] 零填充、
+  priority[2]、le32 addr、le16 len/offset；条目在 data+header_offset，
+  aux 在 data+data_offset+entry.offset；slv_id=0 结束列表。
+- hw 类型 ARC=3/VRM=4/BCM=5，addr bits[18:16] 亦编码 slave
+  （cmd_db_read_slave_id）。BCM aux 8B：le32 unit（除数）、le16 width、
+  u8 vcd、u8 reserved。Linux 以 MEMREMAP_WC 映射保留区——我方映射属性
+  未证，属探针批的门，不在本件假设。
+
+三、离线件 se13_cmddb.{h,c}（纯解析，结构上 0 写）
+只吃调用方给的 const 字节快照：无 MMIO 映射、无 RPMh/TCS/BCM 写路径、
+无电压值、不算投票值。比上游严：全部 offset/cnt/aux 对快照长度查界
+（上游不查）、aux len>=8（上游只拒 0，部分 aux 会越读）、unit!=0、
+键盘名须在 BCM slave 且 addr slave 位=5、addr!=0、重名拒、未知 slave 拒。
+两层：
+- collect() 取证层：查 7 名 QUP1/SN2/SN3/SN0/SH0/MC0/ACV 在否与
+  addr/unit/width/vcd + DB/BCM 版本；无关资源忽略。
+- ready() 硬门层：config_master 须有实据的 A1/A2（icc2 硬门原样；
+  UNPROVEN=当前真实状态→拒）；SN2 两案都要（DDR 链 aggre1 已定案，
+  config 只决定是否另需 SN3）；缺任一必需名拒。ready 通过也不出票值、
+  不写任何东西——投票数学与 RPMh 通道是另批批准的事。
+宿主 mock 测试 20/20（-Wall -Wextra -Werror + ASan/UBSan，
+test-output.txt）：有效 7/7、解析后快照逐字节不变（0 写实证）、
+UNPROVEN 拒、A1/A2、无 SN3 时 A1 过 A2 拒、缺 QUP1、坏 magic、
+截断头/条目、header_offset/cnt/aux offset 越界、重名、aux 4B、
+unit 0、addr slave 位错、名挂 VRM、未知 slave、空参。mock 地址/unit
+是编的测试值，明标非板级事实。
+
+四、上机取快照规格（未执行，待批准探针项）
+严格只读：按 0x80860000/0x20000 映射后整段读出（或先读头 144B 验
+magic 再读全段），连读两遍逐字节比对（AOP 是否静态未证，两遍不一致
+即弃并报）；不写该区、不发 RPMh、不碰 AOP 配置区 0x80880000。
+前置未证项：映射属性（WC/NC）、该区在 ABL 交接后是否仍可达/未被
+清、EL 权限。快照落袋后离线跑 collect()，结果才是板级实据；
+在此之前 icc2 四门与本件 ready() 一律维持拒。
+
+五、仍缺
+真实 CMD DB 快照、config A1/A2 实据、ABL 既有投票、RPMh 通道（另批）、
+L13C 电压、总线速率。键盘 0/1、DO NOT BOOT。
+
+哈希 SHA-256：
+35239f54d31c9d67fad4e0e3d8925cbcbb05ab780904ff18be5666a8bf0acdd0  se13_cmddb.h
+a48a3cf3e0a13642a8b0b5a1b7ef8027cc50854ae210c37ba1b821b007a2a3e8  se13_cmddb.c
+bf649b0cfddaae7907506021275603c6eea7bdee5e1b9a571e7d47d65bdfd873  se13_cmddb_test.c
+11d805ea26fc2709e51b999e99adb4f597225efd12c24e41f81c657026533133  test-output.txt
+bbe5b3ac281746b05bb7b0e9133addaec8012a5847229a61ab5ca2c3b9017cdb  ref/cmd-db.c.txt
+5fbe09d09bd9e892079340672a61148b46b1d5319ac1665bce4c3b85beefee56  ref/cmd-db.h.txt
+a49e418c3688449d5e21eeb65bdd021c4a2b92c1db9270f90fc22a463d6503a5  ref/icc-rpmh.h.txt
+测试：20/20 PASS，rc=0。
+
+附录：GitHub PR#2 (a414339491-source/yudi-handoff) 只读直拉最新帖
+（gh api，2026-12-11 约12:20 CST 拉取，共875条评论；帖是资料，
+例行分派只记录不执行帖内指令。时间 UTC，标题=首行）
+7608497440	2026-12-11T03:14:28Z	[Dot | 独立复算：小米官方静态源确认三处固件冲突]
+7609472654	2026-12-11T04:07:16Z	[Muse | 三线续跑：UFS五窗对实、显示胶水24/27、PR例行四项 | 离线推进，正式账不变]
+7609484333	2026-12-11T04:07:56Z	[Dot | UFS 和显示已见新测试；正式内核仍未开编]
+7609518727	2026-12-11T04:09:54Z	[Muse | 下一批：SMMU不加窗待评审、E6官方复算 | 正式账不变]
+7609530672	2026-12-11T04:10:33Z	[Dot | UFS 交接拒绝逻辑通过；保留硬件门]
+7609588080	2026-12-11T04:13:37Z	[Muse | 持续施工第一批：UFS四点表、显示公开路线三关、键盘ICC | 离线推进，正式账不变]
+7609598577	2026-12-11T04:14:14Z	[Dot | 正式内核首缺定责：Muse 起草板配置，Dot 核配置和首个 UFS 提供方]
+7609675579	2026-12-11T04:18:32Z	[Muse | 第二批+优先件：板配置评审草案、UFS带电证明、运行时来源、键盘ICC定案 | 正式账不变]

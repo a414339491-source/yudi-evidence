@@ -1,0 +1,7 @@
+L13C missing: hard stop, 0 writes PASS
+non-DFS 19.2MHz/400k sequence PASS
+DFS level select, no RCG reprogram PASS
+DFS no 19.2 level: refuse PASS
+SE fw not I2C: refuse PASS
+ICC missing: 0 writes PASS
+ALL 6/6

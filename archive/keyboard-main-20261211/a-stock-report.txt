@@ -1,0 +1,123 @@
+yudi 磁吸键盘线 A — 专机原厂线刷包 vendor/dlkm 键盘实体只读盘点
+日期: 2026-12-11 (CST, 约 10:34-10:47)  主机: [REDACTED] (专机, WSL2 Ubuntu 26.04.1, 内核 [REDACTED]-microsoft-standard-WSL2)
+红线执行: 不改原件; 未运行包内任何脚本/二进制; 未反编译专有驱动/固件 (仅文件名/大小/哈希/file 魔数识别 + 明文配置 rc/manifest/modules.* 文本); 未移植他机固件; 不碰 Pad; 提取副本只存专机 yudi 区, 不进 Git/PR 本体。
+
+================ 结论 (先行) ================
+键盘固件与驱动实体都在原厂包内, 找到了:
+1. 驱动: vendor_dlkm_a /lib/modules/nanosic_driver.ko, 431,456 B,
+   SHA256 51c3ced276a3ff33bf67fdef3be5e5df4fde08153b6f5e0b18995c9f8294b345
+   modules.alias 明文三行对上 DT: alias of:N*T*Cnanosic,803 / of:N*T*Cnanosic,803C* / i2c:nanosic,803 -> nanosic_driver
+   modules.load 第 320/321 行 (共 321 行): nanosic_driver.ko, 末行 xiaomi_hall.ko; 不在 modules.blocklist。
+2. 固件: vendor_a /etc/MCU_Upgrade.bin, 86,516 B,
+   SHA256 5ccf944ae86179393b4374b27a30237e8acd37e1ad6557b91e3666717cc3b5ff  (file: data)
+   另有一份 vendor_a /etc/Keyboard_Upgrade_0x21.bin, 108,928 B,
+   SHA256 65426a35e4c3e652214f201a2caf3c53e451f664d9f8e9321a23da37b0e665bb  (file: data)
+   注: 两份 .bin 各自对应哪颗 MCU (803 侧 / 键盘侧) 本线未做二进制分析, 不下定论; 仅名字与位置实体。
+3. HAL 一套: vendor.xiaomi.hardware.keyboardnanoapp@1.0 (service/client/.so/rc/manifest), 见下表。
+   rc 明文给出驱动用户态接口: /dev/nanodev0, /sys/class/nanodev/nanodev0/_version176x 与 _version803x (两颗芯片版本号节点)。
+4. odm_a 无任何键盘/nanosic 命中; vendor 内无 .ko (count=0)、无 keylayout/keychars/.idc。
+
+================ 负载 / ERP 避让 ================
+2026-12-11T10:34:26+08:00 专机实查: CPU Load=3% (6 核 12 线程), 内存 Total 15.39GB / Free 5.47GB, D 盘 Free 185.0GB。
+Windows 重活进程扫描 (python/node/claude/pytest/docker/qemu/tar/7z 等): 只有 vmmemWSL + 两个 wsl 壳, 无 ERP 开发线/全量复跑在跑。
+WSL 内 10:38 load average 0.00/0.00/0.00, ERP uvicorn 容器进程在但 %CPU 0.1-0.2 (空闲服务, 非重活)。
+判定: 无重活并行冲突 (上限 2 条, 本线为唯一重活且全程 nice -n 10 单线程)。重活仅两遍顺序读: tar 列表 70.1s + tgz sha256 56.2s, 结束 load 0.95/0.41/0.16; 分区 sha256 同样 nice。未全量展开 tgz/super。
+中继抖动如实记: office-ssh 多次 rc=255 (proxy closed / banner timeout), 只读命令重试后成功; tgzverify 一班 WSL_EXIT=0 后 ssh Broken pipe (SSH_EXIT=255), 班内 tar_exit=0 / sha_exit=0 输出完整。
+
+================ 原厂包实体 (本线独立复验) ================
+路径: [REDACTED_PATH]
+大小: 6,778,536,421 B (与任务给定一致), mtime 2026-12-07T22:26:58+08:00
+本线 sha256sum (sha_exit=0): 00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1  == 任务给定哈希, 一致。
+本线 tar -tvzf 只读列成员 (tar_exit=0, 108 条, 清单存专机 [REDACTED_PATH]):
+  images/super.img        7,478,769,472 B  2023-08-04 20:13
+  images/cust.img           378,191,972 B
+  images/vm-bootsys.img     252,035,460 B
+  images/boot.img           201,326,592 B
+  images/recovery.img       104,857,600 B
+  images/vendor_boot.img    100,663,296 B
+  images/NON-HLOS.bin        94,523,392 B
+  images/persist.img         67,108,864 B
+  images/dtbo.img            25,165,824 B
+  包内无独立 vendor/vendor_dlkm 成员 (都在 super.img 内); flash_*.sh/.bat/.py 等脚本只列名, 未运行。
+
+================ super 逻辑分区与来源链 (诚实分层) ================
+本线未重新解 super: 复用专机 [REDACTED_PATH] 既有单分区提取件 (2026-12-09 触控线留档 RUN-LOG.md)。
+来源链证据 (本线回读核对, 非本线字节级重导):
+- RUN-LOG.md:4 源即上述 tgz; :10-11 只解 super.img 一个成员 = 7,478,769,472 B (与本线 tar 列表逐字节同数), Android sparse, 逻辑 11,811,160,064 B;
+  :15 vendor_dlkm_a 按 LP extent 定点读 (offset 14,653,440x512, 57,688 扇区); :40 odm_a/vendor_a 同法 (vendor offset 9,793,536x512)。
+- lp.json 本线解析 (lp_parse_exit=0): format sparse, geometry_checksum_ok True, tables_checksum_ok True, header_checksum_ok False (既有留档原样, 本线未深究);
+  super 块设备 11,811,160,064 B; _a 槽: odm_a 48,152,576 / product_a 3,689,926,656 / system_a 793,956,352 / system_ext_a 479,309,824 /
+  vendor_a 2,487,885,824 (sector 9,793,536, 4,859,152 扇区) / vendor_dlkm_a 29,536,256 (sector 14,653,440, 57,688 扇区) / mi_ext_a 450,560。
+- 三个镜像文件大小与 LP 逐一相等; 均为 EROFS (file 实测: compat SB_CHKSUM MTIME, blocksize=12, incompat LZ4_0PADDING;
+  vendor uuid [REDACTED], dlkm uuid [REDACTED], odm uuid [REDACTED])。
+- 分区镜像 SHA256 (本线, img_sha_exit=0):
+  vendor_a.img       475da4beab200aae1b4b5f354f37a3d79631af2d9711e54719255eeeab288da8
+  vendor_dlkm_a.img  a4a9010f5da6358dca5704003f4ca8af8f30be4102023c58708ed5f6e64523c1
+  odm_a.img          6f3763b8ab5296a9fa87a543513b8271e8b1cfb92032956c7b93a6fa5719c248
+残余不确定: 若要字节级闭环, 需从 tgz 重解 super.img 并按 extent 重导三分区对哈希 (约 7.5GB 落盘 + 两遍读); 本线按"避免全量展开"未做, 上面链条为大小/extent/留档三方一致。
+另注: super-probe\vendor_dlkm_files.txt 现存内容只有 1 行 "/super-probe" (已损坏/被覆盖, 与 RUN-LOG 所述 328 条不符); 本线清单全部为挂载实查, 不依赖该文件。
+
+================ 只读盘点方法与退出码 ================
+WSL 内核原生 erofs (grep /proc/filesystems 命中, exit 0; fsck.erofs/dump.erofs/7z 均 MISSING, 无需装)。
+mount -t erofs -o ro,loop 三分区: mount_dlkm=0 mount_vendor=0 mount_odm=0 (mount 输出确认 ro)。
+计数: vendor files=4329 links=277 dirs=260; dlkm files=324 links=0 dirs=4; odm files=51 links=0 dirs=11。
+名扫 find -iname '*nanosic*'/'*nanoapp*'/'*keyboard*'/'*MCU_Upgrade*'/'*pogo*': 三分区 find_exit=0。
+宽扫 *hall*/*pogo*/*dock*: 仅 vendor /etc/sensors/config/sns_oem_hall.json (1,202 B) + dlkm xiaomi_hall.ko。
+明文 grep -rInE 'nanosic|keyboardnano|MCU_Upgrade|Keyboard_Upgrade' vendor/etc (-I 跳二进制): 命中只在 rc/manifest/selinux 上下文 (nanoapp_exec, vendor_hal_keyboardnanoapp_hwservice 等), etc 内无引用两份 .bin 文件名的明文配置。
+查完 umount 三挂载 exit=0, erofs 挂载残留 0 (grep exit=1)。
+
+================ 命中实体全表 (名称/大小/SHA256) ================
+vendor_dlkm_a:
+  431456  /lib/modules/nanosic_driver.ko
+          51c3ced276a3ff33bf67fdef3be5e5df4fde08153b6f5e0b18995c9f8294b345
+          file: ELF 64-bit LSB relocatable, ARM aarch64, BuildID[sha1]=23c5cb0218a386dbed46f4c6022215726b18638c, not stripped
+   33656  /lib/modules/xiaomi_hall.ko   (霍尔, 相邻实体, 一并登记)
+          4039f331dcd7da5f198087eb1e851cac1b33bb44f7ac05592e1f4c21f4e9b289
+          file: ELF 64-bit LSB relocatable, ARM aarch64, BuildID[sha1]=ee276a7bd242478038ed256d3718fcfa778fbd77, not stripped
+vendor_a:
+   86516  /etc/MCU_Upgrade.bin
+          5ccf944ae86179393b4374b27a30237e8acd37e1ad6557b91e3666717cc3b5ff
+  108928  /etc/Keyboard_Upgrade_0x21.bin
+          65426a35e4c3e652214f201a2caf3c53e451f664d9f8e9321a23da37b0e665bb
+  121200  /lib64/[REDACTED]
+          89b9db60a49f1722d535ffe467a3f884c3d6662651db6f7b409299b353c32534
+   16320  /bin/hw/vendor.xiaomi.hardware.keyboardnanoapp@1.0-service
+          c9d63dfb71962e306bff4a50220316385c158b8d01c6f4c6a43b36994eb30608
+   16208  /bin/hw/vendor.xiaomi.hardware.keyboardnanoapp@1.0-client
+          d7b1a287770d14f899944f6ade488d0bc55237d2ab8d78d30734f19f13f0a7fd
+     597  /etc/init/[REDACTED]
+          64c10bad75622dffa5be41d8519673edc45c63a131f3637b77792e9eaa8528ce
+     341  /etc/vintf/manifest/vendor.xiaomi.hardware.keyboardnanoapp@1.0_manifest.xml
+          e4518b6db7ad741fd0495912e4c029484b3c0cea81d3e0598c71f301e67fa793
+odm_a: 0 命中。
+
+modules.dep 明文依赖 (dlkm):
+  /vendor/lib/modules/nanosic_driver.ko: qti_battery_charger_main.ko pmic_glink.ko pdr_interface.ko qmi_helpers.ko
+    rproc_qcom_common.ko qcom_smd.ko qcom_glink_smem.ko qcom_glink.ko panel_event_notifier.ko
+  /vendor/lib/modules/xiaomi_hall.ko: (无依赖)
+  解读 (仅依赖名层面): nanosic 驱动挂充电器主模块 + PMIC glink + 面板事件通知, 与"磁吸键盘供电/合盖联动"方向吻合, 细节未验。
+
+rc 明文全文 (597 B):
+  on boot
+      chown system system /dev/nanodev0
+      chmod 0664 /dev/nanodev0
+      chown system system /sys/class/nanodev/nanodev0/_version176x
+      chmod 0664 /sys/class/nanodev/nanodev0/_version176x
+      chown system system /sys/class/nanodev/nanodev0/_version803x
+      chmod 0664 /sys/class/nanodev/nanodev0/_version803x
+  service nanoapp /vendor/bin/hw/vendor.xiaomi.hardware.keyboardnanoapp@1.0-service
+      class late_start / user system / group system / seclabel u:r:nanoapp:s0 / onrestart restart nanoapp
+manifest: HIDL vendor.xiaomi.hardware.keyboardnanoapp 1.0, IKeyboardNanoapp/default, hwbinder。
+selinux 明文另见 INanoappCallback 接口名 (vendor_hwservice_contexts:148)。
+
+================ 提取副本 (受控) ================
+专机 [REDACTED_PATH] 下 9 个文件 (vendor\ 与 vendor_dlkm\ 按原路径), cp_fw=0 cp_all=0,
+副本 sha256sum exit=0 且与上表一致 (上表哈希即对副本所算, 大小与挂载源 find 输出逐一相等)。
+同目录另有 tgz-members.txt 与本线脚本 tools/mounttest/inventory/collect/tgzverify/provenance .sh。
+本机未落副本; 未进 Git/PR; 未改 STATUS。
+
+================ 未做 / 缺口 ================
+- product_a/system_a/system_ext_a/mi_ext_a 未挂 (任务口径 vendor/dlkm 为主, odm 顺带已查); 框架侧键盘应用/设置若需要, 另线定点提取 (product 3.69GB, 需从 super 重导, 专机现无该分区镜像)。
+- super 字节级重导闭环未做 (见来源链残余不确定)。
+- .bin/.ko/.so 内部协议、固件版本、0x21 含义: 按红线未分析。
+- vendor_boot 无 nanosic 为任务给定背景, 本线未复查 (与 dlkm 加载位置自洽: modules.load 末尾, 非一阶段)。

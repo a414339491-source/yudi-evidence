@@ -1,0 +1,63 @@
+yudi 内核 QEMU 攻坚 J1：/cpus 与 interrupt-controller 语义（2026-12-11，只读研究）
+实验账 DO NOT BOOT（真机），可刷 0/1，正式双件 0/2。不碰 Pad，未改正式 board/旧 ESP/身份字段/任何载荷，未上传，未 zip，未新租，未开 CI；ADT 只本地只读结构检查，身份值未读未写。专机未用（本机锁定树 ship/core 在位）。
+
+结论先行（施工线看这段即可动手）
+1. 这堵墙不是「ADT 缺 Apple IPI 属性、补上就行」。锁定设计里 /cpus 的消费者是自有 ArmCpu（GICv3+架构 timer），不是闭源 AppleARMCPU（Apple AIC 语义）。生成器故意不写 interrupts/function-ipi_dispatch(_other)，reg 写 MPIDR 亲和。给 QEMU 编 AIC 的 IPI 号无源码依据、且即使骗过校验，AppleARMCPU 后续会按 AIC 编程，QEMU virt 没有 AIC——此路否决，不编值。
+2. AppleARMCPU 出现的原因是认领竞争：其 personality IONameMatch=cpu（前缀匹配 cpu0..cpu7）、IOProbeScore=100（collection 内 plist 实读）；ArmCpu personality IOPlatformDevice、score 2000，但 probe 对次核在 smp 未开时主动返回 nullptr（ArmCpu.cpp:401-407）。本轮 boot-args 有 cpus=1、无 smp=1，于是 cpu1..7 七个 nub 只有 AppleARMCPU 一个候选，必被认领并全表校验 panic——与 boot 核 GIC 成败无关。另 boot 核 ArmCpu::start 先 prepareGic（:619），现 ADT GIC 是 SM8475 地址，QEMU 上 mapGic 的 GICD_PIDR2 架构版检查（:464-466，要求 =3）预判不过、start 返回 false，boot 核也可能落到 AppleARMCPU。两条都指向同一修法。
+3. QEMU 专用实验 ADT 最小修法（规格见 §3）：只留 cpu0（属性一字不改）+ /arm-io/intc 改 QEMU virt GICv3 地址。不加 interrupt-controller 节点、不加 IPI 属性、不改 reg 语义。预期 ArmCpu 以 2000 分赢 cpu0、编 GIC+timer PPI27、注册 CPU；若仍见 AppleARMCPU 校验，即实证匹配顺序问题（上游 sirius 有此先例），转 §3 备选并单独裁定，不要回头编 IPI 值。
+4. pe_arm_map_interrupt_controller failed 是预期内的非致命早期行，上游已钉参考 d1x 明记「early mapping path、does not stop timer delivery」；UniXNU 全线节点名就是 intc，ArmCpu README 明记其在 QEMU virt 上起 CPU/GIC/timer。不要为消这行加 interrupt-controller 节点（风险见 §2）。
+
+证据锚点
+- i 报告（run14/15 msgbuf）：AppleARMCPU 校验 10 行、pe_arm soc_phys=0x17000000 failed、cortex-a710/-smp 1/cpus=1/hint=0。
+- 生成器 ship/core/scripts/unixnu/devicetree.py SHA-256 25281602036d0788ccfb6dafab316db9e12a66a348ab5c9677c2812fce3e5011；ArmCpu.cpp 8cc7acb1cbdc20017647cd62c265d209cc0dfa1793c0b1c060fbd1acd6d12030（与 three-lines adt-cpu-psci-nodes.txt 在案哈希一致）。
+- collection candidate-inputs/kernel-collection-26C5035r.macho（142,704,640 B，52d6e3af…，i 线同件）只读字符串/plist：ArmCpu 静态在核内（__ZN6ArmCpu* 全套、personality IOProbeScore=2000、boot-arg 串 smp/armcpu-skip-gic/armcpu-spi-ipi/redistributor-stride/arm,gic-v3 各在位，与锁定源码口径一致）；AppleARMCPU personality IONameMatch=cpu/IOProbeScore=100/IOProviderClass=IOPlatformDevice；_validateConfiguration 全部 *** 校验串（§1）。
+- 现 ADT（a-media/extract/kernel.macho.adt，15,484 B）自写解析器只读 /cpus、/psci、/arm-io：见 §1/§2 实值。QEMU virt 地址：c-layout dumpdtb 实测 + 本线复解析 virt dtb /intc@8000000、/cpus、/psci、/timer。
+
+1. /cpus 语义（已证/参考/未知分开）
+ADT 编码通则（devicetree.py:14-21 已证）：节点 = u32LE 属性数+u32LE 子节点数；属性 = 32B 名+u32LE 长+数据 4 对齐；name 是首属性。整数一律小端（与 FDT 大端 cell 相反，生成器 cells() 读大端、写 ADT 全 struct '<'）。
+锁定设计（生成器 :378-406 + ArmCpu 消费点，已证）：
+- 节点名 cpu0..cpuN-1（按启用顺序编号，与 FDT 名无关）；/cpus 本身无属性（除 name）。
+- reg：4B u32LE = FDT CPU reg 首区间的亲和值（MPIDR 类），须 fit u32。yudi 现值 0/0x100/…/0x700（Affinity1 步长，原厂静态已锁，three-lines C2）。消费者：ArmCpu::probe 读 u32 并 ml_get_cpu_number(id) 换逻辑号（:392-407）；start 以 phys_id 注册（:596-598,633-635）；次核上线校验 MPIDR 低 16 位与 reg 一致（:776）；SGI 目标按亲和（:962 注释明例 0x100=core1）。XNU 拓扑层（ml_get_cpu_number/cluster）同读 reg（three-lines 消费者段；XNU 机器层源码本机不在位，此句为在案报告+ArmCpu 调用面证据，非本线直读 XNU 源码）。
+- state：字符串 running\0（首核）/waiting\0；device_type：cpu\0（4B，ArmCpu probe 硬查长 4+memcmp）；compatible：FDT 原样透传（yudi qcom,kryo\0；ArmCpu 不读 compatible）；timebase-frequency：4B u32LE，每核复制 /cpus 唯一 cell（yudi 0x124f800=19,200,000）；cluster-type：可选，4B u32LE 整数字符 'E'=0x45/'P'=0x50（yudi cpu0-3 E、cpu4-7 P），XNU 拓扑读、ArmCpu 经 topology 取（:247-255）。
+- interrupts / function-ipi_dispatch / function-ipi_dispatch_other：生成器不写、ArmCpu 不读（全文件检索无此三名）。IPI 是代码内定的：GIC SGI 0（kSgiPpiEnable=SGI0|PPI27，:110,159-160），或 armcpu-spi-ipi=1 时 SPI 1008+逻辑核（:162）；timer 硬编码虚拟 PPI 27，不读 timer 节点。故锁定路线下三属性「正确值」= 不存在。
+- PSCI：多核才必需根 /psci（method smc/hvc）；单核生成器不导出 psci（:401-406）。ArmCpu 次核/睡眠才读 method。
+AppleARMCPU 语义（闭源；仅 collection 字符串+msgbuf，已证到此为止）：
+- reg 被当逻辑 CPU id，须在 [0..7]（本轮实测；7 来自 max_cpus 还是核数-1 未知——现 /cpus 无 max_cpus 属性而校验未报缺它，字符串里有 max_cpus/「Max CPU count is zero」/「Actual CPU count (%d) greater than max (%d)」，缺省来源未知）。
+- 每核必需 interrupts、function-ipi_dispatch、function-ipi_dispatch_other（缺一报错，实测）；校验串还证：interrupts 至少 3 个整数且 interrupts[2]=interrupts[0]+1；两 function-* 分别须等于 interrupts[0] 与 interrupts[2] 之一（哪对哪，字符串不定）；「Expected ipi_dispatch %d for CPU %d」即每核有期望的 AIC IPI 编号公式；「CPU doesn't use AIC IPI's but function-ipi_dispatch defined」证这是 AIC 语义；属性长度有硬查（「Length for CPU %d '%s' property is %d should be %d」），确切长度/元素宽（u32?）字符串不给。
+- 未知（无源码依据，不猜）：interrupts 元素数/宽度/各槽含义、IPI 期望公式、max_cpus 缺省、compatible/cluster 在 Apple 侧要求。候选排序亦不给——因为即使凑齐，AppleARMCPU::start 后续按 AIC/Apple PMGR 编程，QEMU virt 与 SM8475 都没有 AIC，这条路在校验之后必死；上游已钉设备（sirius/gtaxllte/rmx1971/shennong 文档，参考非 yudi 值）无一例是补 Apple 属性过墙，全是让 ArmCpu 拥有 /cpus。
+
+2. interrupt-controller vs /arm-io/intc
+- 现 ADT（实读）：/arm-io ranges=3×u64LE (0, 0x17000000, 0x1000000)；intc compatible=arm,gic-v3\0（11B）、#interrupt-cells=3（u32LE）、interrupt-controller 空标志、reg=4×u64LE (0x100000,0x10000, 0x180000,0x200000) 即窗内偏移、redistributor-stride=0x40000（u64LE）。物理 = 0x17100000+0x10000 / 0x17180000+0x200000（SM8475 原厂，three-lines N3）。
+- 生成器规则（:192-204,253-255 已证）：arm-io 窗 base=min 寄存器址向下 16MiB 对齐（须非零，XNU 读作 SoC base——msgbuf soc_phys=0x17000000 即此）、size=顶向上 16MiB 对齐-base；ranges=(0,base,size) u64LE；子节点 reg=物理-base 的 (offset,size) u64LE 对。
+- ArmCpu::mapGic 硬门（:412-475 已证）：路径恰 /arm-io + /arm-io/intc；ranges 恰 24B；intc reg 恰 32B（两窗）；compatible 恰 11B arm,gic-v3；窗1 size≥0x10000、窗2 size≥0x20000；两窗须落在 ranges 内；stride 若在须 u64 且 ∈{0x20000,0x30000,0x40000} 否则置 0（置 0 时按 GICR_TYPER 位推 0x20000/0x40000，:506）；映射后读 distributor+0xffe8（PIDR2）架构版须 =3，否则整体 false。redistributor 帧按本核 MPIDR 亲和对 GICR_TYPER 高 32 位选（:494-509），不靠 ADT 核序。
+- XNU 早期 pe_arm_map_interrupt_controller：二进制有裸串 interrupt-controller 与 found/failed 两行；现 ADT 节点名 intc 故 failed（它按节点名找，不是认 compatible/标志——intc 带 interrupt-controller 空标志仍 failed，实证）。其认的 compatible/reg 语义本机无 XNU 机器层源码，未知；但不需知道：d1x 已钉参考明记该行在 GIC 编程前出现、之后 gicd/gicc 读数有效、不停 timer；本轮 msgbuf 该行后内核继续跑到 IOKit（非致命实证）。加一个名叫 interrupt-controller 的节点会让早期 XNU 真去映射/可能编程它（BCM2837 机器层的 GIC/AIC 假设未知），与 ArmCpu 后续 initDistributor 冲突风险实打实（sirius 参考：ArmCpu 重跑 quiesce 覆盖固件已编程状态曾致全核无中断）。规格：不加、不改名，这行留着。
+- QEMU virt GICv3（c 线 dumpdtb + 本线复解析已证）：dist 0x08000000+0x10000、redist 0x080A0000+0xF60000、ITS 0x08080000+0x20000、compatible arm,gic-v3、#interrupt-cells=3、psci method=hvc、timer PPI 11/10 等（虚拟 timer INTID 27 在内）。redist 每帧 0x20000（c 报告；0xF60000/0x20000=123 帧自洽）。QEMU cpu reg 为 0/1/…（Affinity0），-smp 1 时 boot 亲和 0，与 yudi cpu0 reg=0 对上。
+
+3. QEMU 专用实验 ADT 修正规格（可直接施工；仅实验副本，明标 EXPERIMENT，不回写 board/DTS/正式 ADT）
+做法：以现 ADT 为母本做结构级重写（解析-改-重序列化，编码按 §1 通则；其余节点/属性字节原样保留，含 chosen/product 等，身份字段不动不打印）。不要改生成器、不要新造 DTS。
+Q1（主规格，一版两改，理由同源：让 ArmCpu 唯一认领+给它真 GIC）：
+ a) /cpus 只留 cpu0，删 cpu1..cpu7 子节点（/cpus 子节点数 8->1）。cpu0 六属性一字不改：reg u32LE 0、state running\0、device_type cpu\0、compatible qcom,kryo\0、timebase-frequency u32LE 19200000、cluster-type u32LE 0x45('E')。不加 interrupts/function-*/max_cpus。
+    依据：-smp 1 只有亲和 0 一核；次核 nub 是 AppleARMCPU 的必得猎物（ArmCpu probe smp 未开弃权）；生成器单核形态即如此。风险：XNU 拓扑/调度对单 E 核的假设未知（上游 QEMU virt 先例在 ArmCpu README 一句，核数未记）——若死在拓扑/Edge，再单变量试 cluster-type='P' 或删 cluster-type，不要首版就改。
+ b) /psci 保留原样（smc）。依据：最小改动；单核 ArmCpu 不读它（次核/睡眠才读），生成器单核虽不导出，但删它多一个未知变量。风险低；若早期 XNU 因 psci 发 SMC（-d int 见 EC=0x17），第二版删 /psci 或改 method=hvc\0（QEMU dtb 实值）。
+ c) /arm-io ranges 改 3×u64LE (0, 0x08000000, 0x01000000)。依据：生成器窗口规则套 QEMU 两窗（min 0x08000000 已 16MiB 对齐；顶 0x080A0000+0xF60000=0x09000000）。风险：soc_phys 变 0x08000000，早期 XNU 按 SoC base 的映射随之移——这正是要的（旧值在 QEMU 是 PCIe 低 MMIO 窗，c 线）；arm-io 只有 intc 一个设备，无连带。
+ d) /arm-io/intc reg 改 4×u64LE (0x000000, 0x10000, 0x0A0000, 0xF60000)；redistributor-stride 改 u64LE 0x20000（或删该属性让 TYPER 推断，二选一，首选写 0x20000 与 c 线实测一致；-smp 1 时帧在 offset 0，stride 实际不参与）。compatible/#interrupt-cells/interrupt-controller 标志不改。不加 ITS（ArmCpu 不读，reg 恰两窗是硬门，加第三窗直接 false）。
+ e) boot-args/QEMU 维持 i 线口径不变：cortex-a710,cntfrq=1000000 / -smp 1 / gic-version=3 / cpus=1 hint=0 等；不加 smp=1（无次核）、不加 armcpu-skip-gic/armcpu-spi-ipi。timebase 19.2MHz vs cntfrq 1MHz 的慢时钟缩放是 i 线既有口径，本版不动（改了多变量）。
+ 判据：msgbuf 无 AppleARMCPU 校验行、越过 1.84s 停点继续 IOKit/bsd_init；timer 活的旁证=时间戳继续推进/IRQ 计数。pe_arm failed 行仍在=正常，不要当失败。
+Q2（Q1 仍见 AppleARMCPU 校验时才用，判别+备选排序）：
+ 先判别：校验行若只剩 CPU0 缺三属性（无 ordinal 1..7），证 ArmCpu 没赢 cpu0 或 start 失败。二分：(i) 查 GIC 是否真编上（monitor 读 0x08000000 GICD_CTLR/0x080A0000 帧；ArmCpu enableGic 后 CTLR 应带 ARE+Grp1）——没编=mapGic/prepareGic 仍失败，回查 ADT 字节（ranges/reg 长、compatible 11B）与 PIDR2；(ii) GIC 编了仍校验=匹配顺序（sirius 参考先例：score 2000 甚至 +40000 都没赢，Apple 先 start）。
+ 备选 1（ADT 内，未证）：cpu0 改名避开 cpu 前缀（如 core0）。依据：ArmCpu probe 只看 device_type+reg、不看名；AppleARMCPU 靠 IONameMatch=cpu 前缀。风险：XNU 拓扑层是否按 cpu%d 名找核未知（二进制有 cpu%d 串 1 处，归属未定）——可能拓扑 0 核更早死。只作实验判别，不进正式。
+ 备选 2（ADT 外，须单独裁定）：上游 gtaxllte/rmx1971/sirius 记录的 personality 侧处理让 ArmCpu 拥有 /cpus。属载荷/构建侧改动，不在本 ADT 规格内，本线不施工、不展开步骤；要走先经 Tom/Dot 裁定并分账（正式构建同样面对此问题，见 §4）。
+ 否决项：补 AIC IPI 属性、reg 改 0..7（破坏 MPIDR 亲和语义，ArmCpu 次核/帧选择全错）、加 interrupt-controller 节点、smp=1 配 -smp 1（ArmCpu 会认领不存在的核并 PSCI 拉核失败）、armcpu-skip-gic=1 当主规格（无中断无 timer，至多作判别探针且须明标诊断）。
+
+4. 分账：QEMU 实验可调 vs 真机须裁定
+QEMU 实验可调（本规格内）：核数裁到 1、arm-io 窗/GIC 地址/stride 换 virt 值、psci 保留或删、cluster-type 判别变体。全部是「实验机几何」，不冒充 yudi 硬件值。
+真机/正式须裁定（本线不动）：正式 ADT 8 核亲和 0..0x700 与 SM8475 GIC 地址不变；但正式构建同有认领问题——smp=1 时 ArmCpu 认领全核（sheng 参考口径 smp=1+armcpu-spi-ipi=1），smp 未开则次核必被 AppleARMCPU 认领 panic。正式 boot-args 是否 smp=1、SPI IPI 是否需要（SM8475 ICC_SGI1R 实效未知）、personality 侧是否处理、cluster E/P 映射（three-lines 在案待裁）、timebase 缩放，均须正式侧裁定+真机探针，QEMU 结果不替代。
+未知项清单：AppleARMCPU 三属性长度/公式/max_cpus 缺省（闭源，且已判不需要）；pe_arm_map_interrupt_controller 认的节点语义（无机器层源码，已判不喂）；XNU 拓扑是否依赖 cpuN 名/单 E 核可否；ArmCpu vs AppleARMCPU 在本 collection 的实际匹配顺序（Q1 一跑即判）；QEMU cortex-a710 boot MPIDR 实值（预判亲和 0，Q1 若帧选不到先查它）；真机 MMFR2/PSCI 应答/GIC 亲和（在案不变）。
+
+实际命令（只读，退出码均为 0，grep 0 命中处已如实记）
+- 读 i/a/b/c/d/e/h 报告相关段、STATUS.md 相关行、three-lines adt-cpu-psci-nodes.txt
+- sed devicetree.py:1-120,180-480；ArmCpu.cpp:380-680 + 关键词检索；ArmCpu Info.plist/README；profiles/os/macos profile.toml
+- 自写 python 解析现 ADT /cpus+/psci+/arm-io（身份未读）、c-layout virt dtb /intc+/cpus+/psci+/timer
+- strings/grep collection：ArmCpu/AppleARMCPU personality、*** 校验串、interrupt-controller、boot-arg 串；grep core docs AppleARMCPU/pe_arm（sirius/gtaxllte/rmx1971/d1x/sheng 参考）
+- grep patches/profiles pe_arm/interrupt-controller：0 命中（机器层源码本机不在位，如实记）
+未运行 QEMU/锁定源码/脚本，未改任何文件（本报告除外）。DO NOT BOOT（真机）保留，可刷 0/1，正式双件 0/2。

@@ -1,0 +1,38 @@
+yudi W：CI profile 现取 IPSW 与 OS 根卷路线只读盘点（2026-12-11）
+
+结论先行
+- 条件性结论：磁盘量级看似够，既有代码也有按成员取件和 OS/SystemOS window 的登记；但现行 CI 实跑只现取 kernelcache，从未在 CI 触及 OS/SystemOS DMG 或 .aea，且 workflow 没有 OS 步骤、没有相关外部工具的安装/断言、没有成员级 SHA 钉。故不能记为「CI 已能提供 OS 卷」，只能记为「容量样本够、链未实证」。
+- 即使 OS 本体将来合规在 CI 内出现，也不能自动补齐正式验根：项目自有策略头、信任锚、verification、完整哈希表及其消费方仍缺；U 跑缺的 Apple system-volume-auth-blob/root hash 也不是 OS 文件本身，本盘点无证据证明它可由既有 profile fetch 得到。实验/正式分账，正式双件 0/2、可刷 0/1、DO NOT BOOT 不变。
+- 本报告不提供 AEA 解封、认证材料提取/生成或绕过验根的操作步骤，不输出密钥/种子/设备标识；未跑 CI、未下载、未解封、未碰 Pad。
+
+1) 既有链实查
+- 钉源：darwinboot-src/src/core/profiles/os/macos-27.3-26C5035r/profile.toml。IPSW 为 Apple CDN 官方 HTTPS 地址（长 URL 不抄），UniversalMac_27.3_26C5035r_Restore.ipsw，Mac17,11 / 27.3 / 26C5035r / k114cap；已知总长 27,206,093,542 B。profile [ipsw] 只有 url/product/version/build/device_class/chip_id/board_id/fetch，无 [ipsw.sha256] 成员钉；T board.toml 亦未补。
+- fetch 登记五项：KernelCache、DeviceTree、StaticTrustCache、Cryptex1,SystemTrustCache、Cryptex1,AppTrustCache。OS/SystemOS 不在 fetch；另在 [userdata] windows 登记 OS、Cryptex1,SystemOS（optional）、Cryptex1,AppOS（optional），[root] 有 OS/SystemOS/App 镜像 SHA-256 钉（OS 40d8282e…）。
+- scripts/unixnu/ipsw.py 明文：远程 IPSW 永不整包下载。RangeFile 先 HEAD/探针，再以 8 MiB 块 HTTP Range 读 ZIP 目录和所需成员，校验 206、Content-Range、Content-Length，单区间重试上限在代码内；成员抽取可至多 64 路并行预取该成员压缩区间。Ipsw 初始化读 BuildManifest.plist（STATUS 在案文件 36,512,180 B；网络压缩字节未登记），核 version/build/product，并按 device_class+Erase+chip/board 选 identity。成员缓存仅 runner 本地 out/ipsw/<build>/，workflow 无 actions/cache，故跨 run 不保留。
+- 校验：extract 流式算 SHA-256、核文件大小并写 JSON 记录；但只有配置存在成员钉时才比对，本 profile 无此钉。kernelcache 另有解压后 d1003b51… 硬钉，kernel.py prelink 前再算一次。OS 新鲜取件路径在 ipsw.py 内未见把最终镜像直接回算到 [root] 40d8282e… 的硬门（缓存 raw 形有此核对；userdata 只记录窗口摘要，root_policies 是策略件校验），这是明确缺口，不能把「官方 URL+manifest 匹配」冒充卷哈希已验。
+- 现行 CI：t-yudi-registration/workflow-new.yml，workflow_dispatch、contents:read、macos-26、timeout 30 分钟、Xcode 26.6。T run-full.log 中 ipsw: 只有 01:32:26Z 一行 remote，随后约 8 秒进入以 out/ipsw/26C5035r/kernelcache.decompressed 为输入的 prelink；无 extracting、DeviceTree/TrustCache、OS/SystemOS/.aea 行。原因与代码一致：kernel-only 只在 prelink 缺 kernelcache 时调用 Ipsw，profile fetch 五项只由 release deps / ipsw fetch 路径消费，本 workflow 未走该路。
+- AEA：钉源代码存在 .aea 分支和 macOS 系统工具+外部辅助工具依赖，但 workflow 只补 cmake/ninja/unifdef/llvm 且只断言 compression_tool，未安装/断言该辅助工具，也未断言系统 AEA 工具；runner 是否预装、版本及网络可达性均未验证。本报告只记存在性与缺口，不记用法。
+
+2) 容量 / 时限账
+- runner 磁盘实据（非规格猜测）：T run 48690377004，2026-12-11T01:28:38Z，df -h 显示 /System/Volumes/Data 320Gi、Used 206Gi、Avail 94Gi、69%。这是单次样本且为构建前读数；94 GiB 名义约 100,931,731,456 B，df 人类读数本身有舍入，未来 runner 可用空间未验证。
+- 已知逐项：IPSW 总长 27,206,093,542 B（既有链不落整包）；OS AEA 11,408,506,880 B；OS 镜像 14,493,417,472 B；SystemOS AEA 2,483,027,968 B；SystemOS 镜像 2,917,138,432 B；T kernel.macho 142,655,488 B；native 24,853,664 B；历史组装镜像样本 17,482,924,544 B。kernelcache 解压字节、源码/构建树峰值、ZIP 成员 compress_size、App 尺寸均无本地实据，不填数。
+- 落盘峰值（只算已列大件，不含构建树/临时 partial 的额外副本）：OS AEA+镜像 25,901,924,352 B（24.123 GiB）；再加 T 两产物 26,069,433,504 B（24.279 GiB）。OS+SystemOS 两形态 31,302,090,752 B（29.152 GiB）；加 T 两产物 31,469,599,904 B（29.308 GiB）。若再同时保留历史量级组装镜像一份，45.591 GiB（48,952,524,448 B）。相对 94Gi 样本仍有约 48Gi 名义余量，但构建树峰值未测、partial 与最终件在代码中以改名衔接而非长期双份，工具自身临时空间未验证，故只判「样本下大件账可容纳」，不保证任一未来 runner。
+- 下载量：不是 27.206 GB 整包；为 ZIP 目录+BuildManifest+所选成员压缩区间。OS AEA 文件大小 11,408,506,880 B 不等于已证网络字节（compress_size 未在本地记录），重传/Range 块对齐亦未计。
+- 时限：workflow 30 分钟。T job 01:28:17-01:33:00Z 共 4m43s，编译+prelink 步 4m03s；K4 在案旧成功跑约 4m19s/4m43s，容量失败跑曾各排队约 15 分钟零步。kernelcache 约 8 秒不能外推 11.4 GB 成员：其字节与链路吞吐均未登记。OS 传输+处理+全卷哈希能否在剩余约 25 分钟内完成，未验证。
+- artifact：本地记录无 GitHub artifact 上限实据，不猜。现行 workflow retention-days=3，只上传 kernel.macho、native、link-inputs、archives.json。按原厂二进制不外传原则，OS 若只在同一 job 内消费则不依赖 artifact 上限；跨 job/跨 run 则既有链无合规载体（无 cache，artifact 又被红线排除）。
+
+3) 组包 / 验根材料分账
+CI 内已实证可得：钉住 profile 的 kernelcache（哈希硬钉）、自编 native/collection 实验件。代码登记但本 CI 未实证：fetch 其余四项、OS/SystemOS/App windows。
+仍缺正式输入（STATUS/K4/U 一致）：唯一 macOS board/闭包定版；项目自有策略头、信任锚、verification、完整哈希表与 yudi RootPolicies/存储消费方；TrustCache 正式闭合；RamBlock HOB/真实区间；完整 04 串联；Data 绑定。U 的 system-volume-auth-blob/root hash error 2 仍开口，profile 还注明该 OS 形 Sealed: No、无 snapshot，不能假定卷内自带可直接消费的 Apple 认证 blob。
+未验证：CI 内 OS 成员压缩大小/吞吐/工具在位、最终镜像回算 40d8282e…、卷 UUID 前缀 84581E99 与运行时候选的一致性复核、App 是否纳入、构建树峰值、30 分钟内闭合、QEMU 根挂载。OS 本体最多解「根卷字节缺席」一格，不折抵策略/锚/消费方，也不证明 vfs_mountroot。
+
+4) 红线核对与下一跑边界
+- 现行 workflow 头和上传清单符合：不上传本机卷/载荷/身份/种子，原厂 kernelcache 不进 artifact，单次手动 dispatch、never auto-retry，contents:read。注意 T 产物 collection 含 prelink 成员这一既有形态应继续按私有仓既有裁定管理，本盘点不扩大其分发。
+- 如将来另有合规授权评审，草案至少须先过治理门：单次 dispatch 且失败即停；开跑前记录 df 精确字节和剩余时限；成员与最终镜像都必须有预先钉住的哈希硬门；大件只在同 job 临时目录、结束即随 runner 销毁；artifact 白名单只含小文本结论/自有产物且逐项审计；日志不打印长 URL、密钥、种子或设备标识；超时/空间/哈希任一失败不重试、不降级检查。本文不给取卷、解封或认证材料施工步骤。
+
+首缺
+- 就「CI 提供 OS 本体」而言，首缺是已授权且实证的 CI OS 步骤闭合（工具在位+成员/最终哈希硬门+时限实测），现为 0 次实跑；就正式验根而言，首缺仍是策略头/信任锚/verification/完整表及消费方整组，OS 本体不能替代。
+
+原始证据
+- 已读 u/k4/k5/l/q/t/r/s 报告与 rental-day/STATUS.md 相关段；实查 core profile.toml、scripts/unixnu/{ipsw,kernel,cli,userdata,root_policies}.py、T workflow-new.yml/board.toml/run-full.log/run.json。URL 只核 scheme/host/文件名，日志长 URL 脱敏。容量为本地整数复算。
+正式双件 0/2、可刷 0/1、DO NOT BOOT。未发 PR、未改 STATUS。

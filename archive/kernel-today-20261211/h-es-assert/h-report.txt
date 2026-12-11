@@ -1,0 +1,50 @@
+yudi EndpointSecurity 映射断言只读定案（2026-12-11）
+实验账 DO NOT BOOT（真机），可刷 0/1，正式双件 0/2。只读分析：未实跑 QEMU、未重制/重编、未改载荷/配置/冻结脚本、未用 es_disable、未放宽签名/AMFI/验根、未碰 Pad、未上传载荷、未 zip、不新租。旧 collection 52d6e3af 分账，不冒充新内核。
+
+结论（定案）
+- ES 墙不是 addr/size、对齐、段布局或页粒度错配，而是 QEMU -cpu max 暴露的 ID_AA64MMFR2_EL1.VARange（bits 19:16）非零，撞 XNU vm_sanitize.c:643 的硬断言「VARange 掩码必须为 0」。断言在 48 位 VA 边界检查之前，只读 CPU ID 寄存器，与本次映射数值无关。
+- 因此同一 collection 在 -cpu max 上必重演；只重制 collection（包括修 lockdown granule 重叠）越不过 ES 墙。ES 与 lockdown 不是同一根因。
+- 未证项只剩两个且不影响本定案：run9/run13 未采集 MMFR2 原值（分支实证其 VARange 非零，确切值未知）；真机各簇 MMFR2 本轮材料无实据，正式线须另核（见下）。
+
+三方对账
+1. gdb 现场（run9/run13 逐偏移相同）
+- _panic 时 x1=_vm_sanitize_addr_size+0x1e4；回溯 _vm_map_copy_adjust_to_target+0x94 <- _vm_map_enter_mem_object+0xe1c <- _mach_vm_map_kernel+0x2c <- _mach_vm_map_external+0x9c <- kext 五帧 <- OSKext::start+0x398。run13 monitor 终态 Q04 低半含描述符 0xfffffff007eb2890，与下方 .desc.2 一致。
+- run13 唯一变量 use_contiguous_hint=0 后停点不变（F 线）；两跑 command 均 -cpu max,cntfrq=1000000。msgbuf 均停 vnode cache/ASP 后 MACH Reboot，vfs_mountroot/根卷/Data 未到。gdb 未抓 ID 寄存器与 sanitize 入参，故确切 MMFR2/内部 size 不在日志里——但机器码分支补齐了判定（下）。
+2. collection 实体只读解析（142,704,640 B，SHA-256 52d6e3af4ba44197eef518b64f732354a86dd3875124caa735177d1005890b7f，本轮实算）
+- _vm_sanitize_addr_size+0x1d0 起：mrs x8, ID_AA64MMFR2_EL1；tst x8,#0xf0000；b.eq 正常路（+0xd8，eor start/end 后 lsr #48 做 48 位边界检查）；不相等则装描述符 _vm_sanitize_addr_size.__desc.2（0xfffffff007eb2890）并在 +0x1e4 BRK #0xbffc。描述符解码：vm_sanitize.c:643，条件为 MMFR2 的 VARange 掩码等于 0。停点恰在该 BRK，即实跑时 tst 非零——这是 VARange 非零的直接实体证据，不靠 QEMU 机型常识推断。
+- 到达该 BRK 前数值检查已全过：调用方 _vm_map_copy_adjust_to_target 以 w5=536（0x218，bits 3/4/9）调用；mask 由目标 map 页移位（map+68，map 为空时 PAGE_SHIFT_CONST）算出。bit8 的 size & mask 检查未进错误路、size 非零、start+size 无进位溢出、页取整后区间为正，随后 bit4 存未取整 end、bit9 进 48 位检查才撞 ID 断言。任一数值不合格都会走 +0x160 返回错误 4，而不是这个 BRK。
+- ES 帧符号化：_esk_kext_start+0x278 -> EndpointSecurityEventManager::create+0x5d0 -> spar::DataParkSender::create+0x3c -> spar::DPSParkOuter::create+0x98 -> spar::VMMap::map(void const*,unsigned long,int)+0x10c。实参：DPSParkOuter 传 size=48、prot=3；VMMap::map 先为该 48 字节堆对象建内存对象，再调 mach_vm_map_external：地址槽初始化 0、size=48、mask=0、flags=1（ANYWHERE）、offset=0、copy=0。即映射的是堆对象、由内核选址，不映射任何 kext 段；48 字节在 enter 内部已成页粒度 copy（bit8 对齐检查已过为证，确切内部 size 未采集）。
+- 段布局：顶层十段 vm/vmsize 全部 16KiB 对齐；__PRELINK_TEXT [0x0700c000,0x07dc4000) 包 kernel __TEXT [0x0719c000,0x07338000)（D 线实数，本轮复核）。ES 成员子段是 fileset 常规紧排（__TEXT 0x0787fb50+0x12218、__TEXT_EXEC 0x0a1e9f40+0xd6018、__DATA 0x0cc01348+0x368、__DATA_CONST 0x08443458+0x1af58，VA 低 32 位），与本次 ANYWHERE 堆映射无交。内核 4KiB 页（D 线 helper 步长 0x1000），顶层 16KiB 对齐同时满足 4KiB。
+3. 锁定源码口径
+- B 线在案：同钉 XNU 树 xnu-12377 本机不在位（只有 core patches），本轮不新拉不明来源；断言条件以二进制描述符（文件/行号/表达式）+机器码为准，这比源码转述更贴实跑实体。core patches/xnu-12377 全表 grep MMFR2/VARange 仅 arm64-ccidx-cache-info.patch 读 CCIDX [23:20]，无 VARange 处理补丁；native-4k-user-abi.patch 只改页移位口径，与本断言无关。
+- 新原生件 c438a9af 实体内同一 VARANGE 断言串恰 1 处（旧 collection 亦 1 处）：当前代次未修此项，同代 collection 重制后在 -cpu max 上预判同墙。
+
+嫌疑分账
+- 段布局/对齐：排除。顶层全 16KiB 对齐；映射对象是 48 字节堆、ANYWHERE，非段。
+- 4KiB/16KiB 页粒度：排除为触发因。size 对齐/非零/无溢出检查在断言前已过；断言只测 ID 寄存器。
+- collection 代次/patch：不是旧件独有。新原生件同断言、锁定 patch 无 VARange 处理；重制本身不修。
+- QEMU 内存窗口/ADT 地址：窗口与 ADT 排除（地址由内核选、断言不读地址）；QEMU CPU 机型定案为根因（-cpu max 的 VARange 非零）。
+- 加载器放置：排除。已深跑到 AMFI/Sandbox/ES start，ID 寄存器与放置无关。
+
+修法清单（分账，别混成一件事）
+A. QEMU 实验线（越 ES 墙的单变量）：换 VARange=0 且带 PAC 的 CPU 机型。本机 QEMU 8.2.2 二进制含 cortex-a710 机型（strings 实核），可作首选候选，但其 MMFR2/PAC/其余特性本轮未实测、不保证够 XNU 用；-cpu max 无 lva 开关串（strings 无独立 lva 属性）。下轮先抓 ID_AA64MMFR2_EL1 证 VARange=0 再判启动深度；相对 run13 只改 CPU 机型（保留 use_contiguous_hint=0、正常配置、无 es_disable），这样 ES 与 lockdown 两墙一跑可分辨。
+B. 正式/源码线：先取得真机各簇 MMFR2 实据（本轮材料无；不凭机型常识断言）。若真机 VARange=0，源码不用动，本墙纯属 QEMU 机型假墙；若非零，须在 XNU 源码侧加非 Apple 补丁——48 位边界检查应按内核实际配置的 VA 宽度（TCR）判定，而不是按硬件能力上限断言；不许在二进制跳 BRK、不许简单删检查了事，补丁须带边界用例（跨 48 位、end 恰 2^48、高半内核地址）。
+C. collection 重制线（lockdown，独立根因）：按 D 线修 __PRELINK_TEXT 包 kernel __TEXT 的 granule 不一致（不包，或重叠区两遍同 granule），制包验收加「PRELINK_TEXT 与 kernel TEXT 重叠+granule 一致」检查；不要指望它修 ES，也不要靠正式关 hint 掩盖（正式 boot-args 另行裁定）。
+D. 重制验收一并加：新 collection 内 VARange 断言是否仍在（源码未补丁时应在）、顶层段 16KiB 对齐、ES 成员在位——静态门只防回退，不替代实跑。
+
+下一轮精确抓取清单（本轮未跑；须另行批准后执行）
+- 启动前/gdb 首停：ID_AA64MMFR2_EL1、ID_AA64MMFR0_EL1、ID_AA64PFR0_EL1、TCR_EL1 原值。
+- 断 _vm_sanitize_addr_size（或其 +0x1d0）：x0-x7、栈上 size 指针、*start/*end/*size、flags w5、mask x3、目标 map+68 页移位；断 OSKext::start 返回与 _machine_lockdown 入口、_panic。
+- msgbuf 全文与 run13 127 行对照。
+
+验收判据（正常口径）
+- 越 ES：MMFR2 VARange=0 实据 + 无 _vm_sanitize_addr_size BRK + ES 的 OSKext::start 返回（gdb）或 msgbuf 越过 vnode cache/ASP 行出现后续子系统行。仅 msgbuf 变长不算，须停点后移实据。
+- 再往后分账报：lockdown 是否走完（hint=0 预判首实证）、IOKit 平台/GIC、vfs_mountroot/根卷/Data——未到就不报到。不禁用安全组件、不放宽签名/AMFI/验根。
+
+原始证据
+$ 读 f/a/d/e/b 报告、run9/run13 gdb.txt+msgbuf+command+monitor、PR #2 帖 7593447191/7593468904/7604446876、STATUS 相关段 [exit0]
+$ python3 只读解析 collection：142704640 52d6e3af…、顶层十段 16KiB 对齐、80 fileset、kernel/ES 段与符号如上 [exit0]
+$ libLLVM-20 反汇编 _vm_sanitize_addr_size/_vm_map_copy_adjust_to_target/_vm_map_enter_mem_object 调用点/spar::VMMap::map/DPSParkOuter::create；描述符 7eb2890=vm_sanitize.c:643 VARange==0 [exit0]
+$ grep core patches MMFR2/VARange：仅 CCIDX 补丁；新旧两件 VARANGE 串各 1；QEMU 二进制 strings 含 cortex-a710、无独立 lva 属性 [exit0]
+未运行 QEMU/harness，未改任何载荷/配置/冻结件，ADT 种子/身份未打印。
+DO NOT BOOT（真机）保留，可刷 0/1，正式双件 0/2。

@@ -1,0 +1,417 @@
+[    0.653222]: do_cacheid() - 131072 bytes WB cache (I:65536 D:65536 (separate)), 8-way assoc, 64 bytes/line
+[    0.653292]: [processor_init] processor 0 belongs to processor set 0 of type 0
+[    0.655483]: pmap_bootstrap: CTR_EL0=0x49444c004 L1Ip=3 IminLine=64 icache_pipt_state=1
+[    0.657110]: kprintf initialized
+[    0.657153]: initialize_screen: b=13C7A0000, w=00000320, h=00000258, r=00000C80, d=00000000
+[    0.657287]: pe_arm_init_interrupts: args: 0xfffffff00c8c6fa0
+[    0.657335]: pe_arm_map_interrupt_controller: soc_phys:  0x8000000
+[    0.657369]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[    0.657417]: pe_arm_init_debug: failed to find cpu-debug-interface
+[    0.657520]: Darwin Kernel Version 25.5.0: Fri Dec 11 01:31:51 UTC 2026; runner:ios-obj/DEVELOPMENT_ARM64_BCM2837
+[    1.206234]: pmap_startup() init/release time: 526793 microsec
+[    1.206291]: pmap_startup() 734306 page entries, 0 of them excluded memory, 1 unused
+[    1.206417]: vm_page_bootstrap: 734306 free pages, 52126 wired pages
+[    1.213622]: VM bootstrap: 67 maps, 128 entries and 16 nodes available
+[    1.213678]: Enable all vm_debug options with boot-arg vm_debug=1
+[    1.214122]: Maximum number of VM swap files: 5
+[    1.214565]: zones                   : 0xfffffff1148a3000 - 0xfffffff5148a3000 (16G)
+[    1.214633]: bufferhdr               : 0xfffffff5148a3000 - 0xfffffff514fb9000 (7M)
+[    1.214688]: kmem_data_private_range : 0xfffffff514fb9000 - 0xfffffff67e31a000 (5G)
+[    1.214744]: ipc_kernel_map          : 0xfffffff67e31a000 - 0xfffffff68031a000 (32M)
+[    1.214799]: compressor              : 0xfffffff68031a000 - 0xfffffff88040c000 (8G)
+[    1.214853]: kmem_data_shared_range  : 0xfffffff88040c000 - 0xfffffff9e976d000 (5G)
+[    1.214908]: mb                      : 0xfffffff9e976d000 - 0xfffffff9ed76d000 (64M)
+[    1.214963]: zone_meta               : 0xfffffff9ed76d000 - 0xfffffff9f2018000 (72M)
+[    1.215017]: gIOKitPageableFixed     : 0xfffffff9f2018000 - 0xfffffffa52018000 (1536M)
+[    1.215073]: kmem_io                 : 0xfffffffa52018000 - 0xfffffffa92018000 (1024M)
+[    1.215129]: kmem_ptr_range_0        : 0xfffffffa92018000 - 0xfffffffbfb37a000 (5G)
+[    1.215184]: bsd_pageable            : 0xfffffffbfb37a000 - 0xfffffffbff4fc000 (65M)
+[    1.215239]: ipc_kernel_copy_map     : 0xfffffffbff4fc000 - 0xfffffffbffcfc000 (8M)
+[    1.215359]: vm: "vm_compressor_mode" is 4
+[    1.216018]: zone_init: map VM    0xfffffff1148a3000:0xfffffff1ae23b000 (2457M, 2457M usable)
+[    1.216133]: zone_init: map RO    0xfffffff1ae23b000:0xfffffff1e1578000 (819M, 819M usable)
+[    1.216232]: zone_init: map GEN0  0xfffffff1e1578000:0xfffffff27af11000 (2457M, 2457M usable)
+[    1.216331]: zone_init: map GEN1  0xfffffff27af11000:0xfffffff3148aa000 (2457M, 2457M usable)
+[    1.216426]: zone_init: map GEN2  0xfffffff3148aa000:0xfffffff3ae243000 (2457M, 2457M usable)
+[    1.216521]: zone_init: map GEN3  0xfffffff3ae243000:0xfffffff447bdc000 (2457M, 2457M usable)
+[    1.216694]: zone_init: map DATA  0xfffffff447bdc000:0xfffffff5148a3000 (3276M, 3276M usable)
+[    1.216802]: zone_init: metadata  0xfffffff9ed77d000:0xfffffff9f177d000 (64M)
+[    1.216860]: zone_init: metabits  0xfffffff9f177d000:0xfffffff9f2008000 (8M)
+[    1.216912]: zone_init: extra     0:0 (0B)
+[    1.217819]: Unable to find vm tag  for btlog
+[    1.218280]: VM bootstrap done: 65 maps, 104 entries and 12 nodes left
+[    1.270249]: IOKit IOMD setownership ENABLED
+[    1.270295]: ATM subsystem is initialized
+[    1.273027]: standard timeslicing quantum is 10000 us
+[    1.273077]: standard background quantum is 2500 us
+[    1.273256]: Scheduler: Default of clutch
+[    1.273302]: Setting scheduler priority decay band limit 18
+[    1.274053]: Firehose configured: 16 chunks, 8 io pages
+[    1.274117]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[    1.274169]: OSLog stream verification: 0
+[    1.274294]: Long logs support configured: size: 16384
+[    1.275357]: Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+[    1.275441]: [trap_telemetry] trap_telemetry_init
+[    1.275591]: mig_table_max_displ = 90 mach_kobj_count = 381
+[    1.276048]: BANK subsystem is initialized
+[    1.277023]: debug_log_init: Error!! gPanicBase is still not initialized
+[    1.283454]: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+[    1.283570]: debug_log_init: Error!! gPanicBase is still not initialized
+[    1.283653]: kdp_core zlib memory 0x7000
+[    1.284224]: Registered coredump handler for kernel
+[    1.284258]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[    1.284353]: Initializing serial KDP
+[    1.285823]: iBoot version: 
+[    1.285859]: iBoot Stage 2 version: 
+[    1.500047]: corecrypto_kext_start (tracing disabled)
+[    1.500133]: FIPSPOST_KEXT [28702095] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+[    1.500458]: FIPSPOST_KEXT [28708611] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_hmac
+[    1.500901]: FIPSPOST_KEXT [28717121] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_integrity
+[    1.501893]: FIPSPOST_KEXT [28735974] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_indicator
+[    1.502033]: FIPSPOST_KEXT [28738638] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_ecb
+[    1.502133]: FIPSPOST_KEXT [28740537] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_cbc
+[    1.510530]: FIPSPOST_KEXT [28900064] fipspost_run_post:107: PASSED: (8 ms) - fipspost_post_rsa_sig
+[    1.560785]: FIPSPOST_KEXT [29854915] fipspost_run_post:107: PASSED: (49 ms) - fipspost_post_ecdsa
+[    1.562802]: FIPSPOST_KEXT [29893227] fipspost_run_post:107: PASSED: (1 ms) - fipspost_post_ecdh
+[    1.563033]: FIPSPOST_KEXT [29897622] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_ccm
+[    1.563199]: FIPSPOST_KEXT [29900786] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_gcm
+[    1.563337]: FIPSPOST_KEXT [29903409] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_cmac
+[    1.563448]: FIPSPOST_KEXT [29905516] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_hkdf
+[    1.586310]: FIPSPOST_KEXT [30339876] fipspost_run_post:107: PASSED: (22 ms) - fipspost_post_pbkdf
+[    1.586574]: FIPSPOST_KEXT [30344897] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_drbg_hmac
+[    1.586691]: FIPSPOST_KEXT [30347120] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_kdf_ctr
+[    1.586819]: FIPSPOST_KEXT [30349567] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+[    1.586963]: FIPSPOST_KEXT [30352279] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_aes_xts
+[    1.587355]: FIPSPOST_KEXT [30359750] fipspost_run_post:107: PASSED: (0 ms) - fipspost_post_drbg_ctr
+[    1.587484]: FIPSPOST_KEXT [30362023] fipspost_post:229: all tests PASSED (86 ms)
+[    1.588205]: corecrypto_kext_start completed successfully
+[    1.641921]: IONVRAM.cpp:start:1447 - ...
+[    1.642704]: IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+[    1.642827]: IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[    1.642963]: IONVRAMCHRPHandler.cpp:unserializeImage:487 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x800, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[    1.643120]: IONVRAMCHRPHandler.cpp:unserializeVariables:584 - _commonSize 0x800, _systemSize 0
+[    1.643257]: IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+[    1.645326]: ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+[    1.645772]: memory outside the span: 0 pages adopted, 0 refused
+[    1.646039]: vm: creating swapout thread
+[    1.646239]: vm: creating swapfile creation thread
+[    1.646468]: vm: creating swapfile GC thread
+[    1.647497]: lockdown_mode: lockdown mode in nvram is off
+[    1.655806]: Darwin Image4 Extension Version 7.0.0: Fri Oct 30 01:13:25 PDT 2026; root:AppleImage4-374~17088/AppleImage4/RELEASE_ARM64E
+[    1.655915]: calling mpo_policy_init for AppleImage4
+[    1.655956]: Security policy loaded: AppleImage4 hooks (AppleImage4)
+[    1.656649]: AppleImage4: no legacy blob present
+[    1.656837]: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+[    1.657556]: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+[    1.657742]: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+[    1.657930]: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+[    1.658123]: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+[    1.658310]: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+[    1.658493]: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+[    1.658716]: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+[    1.658910]: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+[    1.659112]: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+[    1.659296]: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+[    1.659517]: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+[    1.660259]: AppleImage4: root power domain not yet available: 19
+[    1.670417]: AMFI: UDID support enabled: 2
+[    1.670492]: AMFI: queried model name from device tree: Mac17,11
+[    1.670591]: calling mpo_policy_init for AMFI
+[    1.670640]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+[    1.678903]: calling mpo_policy_init for Sandbox
+[    1.679470]: Applied builtin kext configuration.Security policy loaded: Seatbelt sandbox policy (Sandbox)
+[    1.683183]: calling mpo_policy_init for Quarantine
+[    1.683293]: Security policy loaded: Quarantine policy (Quarantine)
+[    1.685515]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    1.694817]: calling mpo_policy_init for EndpointSecurity
+[    1.694876]: Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+[    1.695589]: calling mpo_policy_init for vnguard
+[    1.695643]: Security policy loaded: Guarded vnode policy (vnguard)
+[    1.695706]: no external trust caches found (segment length is zero)
+[    1.696090]: keepsyms boot arg specified; keeping linkedit segment for symbols.
+[    1.698627]: No POST boot-arg set.
+[    1.707197]: PMRD: PMTraceWorker 0x93c0f03b7bbe1d87
+[    1.709469]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[    1.717140]: PMRD: power event 7 args 0x93c0f03ae230eca7 0x0
+[    1.717213]: PMRD: power event 7 args 0x93c0f03ae230e527 0x0
+[    1.719903]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[    1.720205]: IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+[    1.720290]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[    1.720334]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[    1.720511]: IOServicePH::systemPowerChange to 0x30
+[    1.721557]: IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+[    1.721613]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[    1.721653]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[    1.721731]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[    1.721843]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[    1.721876]: PMRD: Force re-evaluating aggressiveness
+[    1.721915]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[    1.722030]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[    1.722072]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.722123]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[    1.722242]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.722284]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[    1.722390]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.722460]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0, _aotNow 0
+[    1.722505]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 60008)
+[    1.722624]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[    1.722670]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.722753]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x60008
+[    1.722794]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.802587]: IOG flags 0x3 (0x51)
+[    1.834727]: ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+[    1.834820]: ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+[    1.834876]: ACMTRM: isFastSimTarget: isFastSim = NO.
+[    1.834922]: AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=YES) -> true.
+[    1.835046]: AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+[    1.837019]: IOTimeSyncRootService::probe TimeSyncTime not ready yet
+[    1.858921]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[    1.859046]: MAC Framework successfully initialized
+[    1.887216]: using 14924 buffer headers and 9510 cluster IO buffer headers
+[    1.888241]: AMFI: developer mode is force enabled on this platform
+[    1.897722]: Warning: arc4random not implemented
+[    1.897810]: Warning: arc4random not implemented
+[    1.897848]: Warning: arc4random not implemented
+[    1.908895]: AppleARMBootPerf: Error: profile handoff region not found (1)
+[    1.908950]: AppleARMBootPerf: Error: failed to publish profile data (1)
+[    1.909138]: AppleARMSFRManifest: Starting
+[    1.909185]: AppleARMSFRManifest: Error: Failed to open reg-entry /chosen/secure-boot-hashes
+[    1.909283]: AppleARMSFRManifest: Error: Failed to find property boot-manifest-hash
+[    1.909334]: AppleARMSFRManifest: Error: Failed to find manifest hash
+[    1.909378]: AppleARMSFRManifest: Error: Failed to locate manifest information
+[    1.909451]: AppleARMSFRManifest: Error: Failed to find entry /chosen/iBoot
+[    1.909504]: AppleARMSFRManifest: Error: Failed to publish sfr manifest
+[    1.909674]: AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+[    1.909729]: AppleCredentialManager: initImpl: called, KE[1].
+[    1.909939]: ACMFirstResponderKernelService: init: called, .
+[    1.910004]: ACM: init: called, .
+[    1.910117]: ACMTRM-S: init: called, starting PersistentStore service.
+[    1.910236]: ACMTRM-A: init: called, starting TRM Analytics service.
+[    1.910314]: ACMTRM-C: init: called, starting AccessoryCache service.
+[    1.910439]: ACMTRM: init: called, starting TRM service [BUILT: Oct 30 2026, 01:23:00].
+[    1.910529]: ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+[    1.910585]: ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+[    1.910667]: ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+[    1.910725]: ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+[    1.910779]: ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+[    1.910836]: ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+[    1.910891]: ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+[    1.910945]: ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+[    1.911023]: ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+[    1.911113]: ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+[    1.911170]: ACMTRM: initU32FromBootArg: trm_change_policy_mode = 0xffffffff <--- not found.
+[    1.911228]: ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+[    1.911303]: ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+[    1.911366]: ACMTRM: initU32FromBootArg: trm_analytics_period = 0xffffffff <--- not found.
+[    1.911424]: ACMTRM: initU32FromBootArg: trm_acc_cache_size = 0xffffffff <--- not found.
+[    1.911481]: ACMTRM: initU32FromBootArg: trm_acc_cache_expiration = 0xffffffff <--- not found.
+[    1.911538]: ACMTRM: initU32FromBootArg: trm_relaxed_period_timeout = 0xffffffff <--- not found.
+[    1.911600]: ACMTRM: initU32FromBootArg: trm_unlocked_period_timeout = 0xffffffff <--- not found.
+[    1.911663]: ACMTRM: initU32FromBootArg: usb_standard_mode_timeout = 0xffffffff <--- not found.
+[    1.911722]: ACMTRM: initU32FromBootArg: trm_policy_timeout = 0xffffffff <--- not found.
+[    1.911780]: ACMTRM: initU32FromBootArg: usb_standard_mode_lock_timeout = 0xffffffff <--- not found.
+[    1.911844]: ACMTRM: initU32FromBootArg: trm_grace_period_timeout = 0xffffffff <--- not found.
+[    1.911905]: ACMTRM: initU32FromBootArg: trm_keep_enabled_during_apple_setup = 0xffffffff <--- not found.
+[    1.911969]: ACMTRM: initU32FromBootArg: itrm_hyst_period_timeout = 0xffffffff <--- not found.
+[    1.912027]: ACMTRM: initU32FromBootArg: itrm_grace_period_timeout = 0xffffffff <--- not found.
+[    1.912168]: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.912273]: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.912374]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.912500]: AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~Cb4ougBP0kvqmUmX8SxtXVBi3slopXiTpJ_DEio/Library/Caches/com.apple.xbs/TemporaryDirectory.2cdWJY/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeKernelService.cpp:3155
+[    1.912730]: ACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+[    1.912783]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.912904]: ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+[    1.912963]: ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+[    1.913003]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.913116]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.913220]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.913344]: AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~Cb4ougBP0kvqmUmX8SxtXVBi3slopXiTpJ_DEio/Library/Caches/com.apple.xbs/TemporaryDirectory.2cdWJY/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeKernelService.cpp:3181
+[    1.913519]: ACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+[    1.913575]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    1.913716]: ACMTRM: prop___set: TRM_PolicyTimeout = 604800.
+[    1.913800]: ACMTRM: prop___set: TRM_PolicyReason = Unrestricted(0).
+[    1.913866]: ACMTRM: prop___set: G/PolicyReason = Unrestricted(0).
+[    1.913959]: ACMTRM: prop___set: TRM_RelaxedPeriodTimeout = 259200.
+[    1.914032]: ACMTRM: prop___set: TRM_UnlockedPeriodTimeout = 86400.
+[    1.914107]: ACMTRM: prop___set: HIDRM_PolicyEnabled = No(0).
+[    1.914167]: ACMTRM: prop___set: I/PolicyReason = Unrestricted(0).
+[    1.914230]: ACMTRM: prop___set: TRMDomain_Generic = 1.
+[    1.914321]: ACMTRM: _mapAndPublish: ---> TRM state changed (4/1/0) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255, RAW: U(0) -(255).
+[    1.914478]: ACMTRM: _mapAndPublish: ---> HIDRM state changed (1) while LOCKED(1), enabled=0 E=255/255.
+[    1.914576]: ACMLockdownModeKernelService: init: called, .
+[    1.914618]: ACMLockdownModeKernelService: init: returning, result = true.
+[    1.914670]: AppleCredentialManager: initImpl: KE[1] INITED.
+[    1.914716]: AppleCredentialManager: initImpl: returning, KE[1] -> true.
+[    1.914770]: AppleCredentialManager: startImpl: called, KE[1].
+[    1.914902]: ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+[    1.915293]: ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+[    1.915349]: ACMLockdownModeKernelService: start: called, .
+[    1.915391]: ACMLockdownModeKernelService: start: returning, result = true.
+[    1.915542]: AppleCredentialManager: startImpl: initializing power management.
+[    1.915644]: AppleCredentialManager: startImpl: will join SEPManager's PM tree in getSEPEndpoint().
+[    1.915929]: AppleCredentialManager: startImpl: registering notifications.
+[    1.916015]: AppleCredentialManager: startImpl: KE[1] STARTED.
+[    1.916061]: AppleCredentialManager: startImpl: returning, KE[1] -> true.
+[    1.916125]: AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+[    1.916246]: [0 (ctx)] virtual bool AppleDiskImagesController::start(IOService *)::163: kext version: 598.60.2
+[    1.917102]: virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+[    1.917161]: virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+[    1.919853]: Registered CoreAnalyticsHub functions with xnu.
+[    1.919895]: virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+[    1.919958]: virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+[    1.921128]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x70064
+[    1.921173]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.921259]: PMRD: joinAggressiveness AppleFDEKeyStore 0x93c0f03b7bbc2567
+[    1.921825]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x80064
+[    1.921868]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.921925]: PMRD: power event 7 args 0x93c0f03ae2307927 0x0
+[    1.921994]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x90064
+[    1.922142]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.925775]: IOCPUInterruptController: not registry member at registerService()
+[    1.925913]: cpu_start() cpu: 0
+[    1.928170]: AMFI: finished: 1 1
+[    1.928393]: PMRD: power event 7 args 0x93c0f03ae230e8e7 0x0
+[    1.928471]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0xa0064
+[    1.928620]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    1.931964]: **** [IOBluetoothFamily][start] -- completed successfully for HIDShim
+[    1.942268]: IOTimeSyncRootService::probe TimeSyncTime not ready yet
+[    1.943052]: clock_initialize_calendar system does not have monotonic clock
+[    1.944199]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[    1.944347]: mbinit: done [64 MB total pool size, (42/21) split]
+[    1.945843]: New aio workqueue implementation selected
+[    1.946350]: SK: netagent is enabled by default for this platform
+[    1.947289]: DLIL: running SUM16 self-tests ... PASSED
+[    1.955240]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[    1.955845]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[    1.956628]: igmp_init: initializing
+[    1.956992]: mld_init: initializing
+[    1.957537]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 81920], usr_buf_seg_size 16384
+[    1.960245]: SK[0]: nx_fsw_prov_init               initializing com.apple.nexus.flowswitch
+[    1.960301]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff00c8a3fa0 (com.apple.nexus.flowswitch) dom flowswitch
+[    1.960372]: SK[0]: nx_upipe_prov_init             initializing com.apple.nexus.upipe
+[    1.960415]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff00c8a5650 (com.apple.nexus.upipe) dom upipe
+[    1.960479]: SK[0]: nx_kpipe_prov_init             initializing com.apple.nexus.kpipe
+[    1.960523]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff00c8a6068 (com.apple.nexus.kpipe) dom kpipe
+[    1.960589]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif
+[    1.960632]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff00c8a4a48 (com.apple.nexus.netif) dom netif
+[    1.960697]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif.compat
+[    1.960742]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff00c8a4b58 (com.apple.nexus.netif.compat) dom netif
+[    1.961012]: SK[0]: ch_redzone_init                __ch_umd_redzone_cookie: 0xb05676e634019a1b
+[    1.961320]: SK[0]: netns_init                     initializing global namespaces
+[    1.961394]: SK[0]: netns_init                     initialized netns
+[    1.961527]: SK[0]: protons_init                   initialized protons
+[    1.961575]: SK[0]: flowidns_init                  initialized flow ID namespace
+[    1.961627]: Skywalk: running self-tests
+[    1.961658]: Skywalk: sk_copy64_8 ... PASSED
+[    1.961702]: Skywalk: sk_copy32_8 ... PASSED
+[    1.961745]: Skywalk: sk_copy64_16 ... PASSED
+[    1.961788]: Skywalk: sk_copy32_16 ... PASSED
+[    1.961833]: Skywalk: sk_copy64_20 ... PASSED
+[    1.961878]: Skywalk: sk_copy64_24 ... PASSED
+[    1.961922]: Skywalk: sk_copy64_32 ... PASSED
+[    1.961966]: Skywalk: sk_copy32_32 ... PASSED
+[    1.962008]: Skywalk: sk_copy64_40 ... PASSED
+[    1.962052]: Skywalk: sk_copy64_64x ... PASSED
+[    1.962112]: Skywalk: sk_copy64_32x ... PASSED
+[    1.962161]: Skywalk: sk_copy64_8x ... PASSED
+[    1.962206]: Skywalk: sk_copy64_4x ... PASSED
+[    1.962253]: Skywalk: sk_zero_16 ... PASSED
+[    1.962297]: Skywalk: sk_zero_32 ... PASSED
+[    1.962345]: Skywalk: sk_zero_48 ... PASSED
+[    1.962391]: Skywalk: sk_zero_128 ... PASSED
+[    1.962477]: Skywalk: memcmp mask ... PASSED
+[    1.966046]: bsd_autoconf: calling kminit
+[    1.987637]: ifclassq instance 0xfffffff3149ea000 createdigmp_domifattach: called for ifp lo
+[    1.987961]: igmp_domifattach: allocated igmp_ifinfo for ifp lo
+[    1.987997]: mld_domifattach: called for ifp lo0
+[    1.988042]: mld_domifattach: allocated mld_ifinfo for ifp lo0
+[    1.988078]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[    1.988214]: lo0: attached
+[    1.988443]: SK[0]: nxdom_prov_ext_init            initializing com.apple.feth
+[    1.988487]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff3ae1cc160 (com.apple.feth) dom netif
+[    1.988612]: SK[0]: nxdom_prov_ext_init            initializing com.apple.headless
+[    1.988653]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff3ae1cab80 (com.apple.headless) dom netif
+[    1.989069]: SK[0]: nxdom_prov_ext_init            initializing com.apple.utun
+[    1.989112]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff3ae1cac60 (com.apple.utun) dom netif
+[    1.989206]: SK[0]: nxdom_prov_ext_init            initializing com.apple.ipsec
+[    1.989259]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff3ae1cc940 (com.apple.ipsec) dom netif
+[    1.989589]: SK[0]: nxdom_prov_ext_init            initializing com.apple.redirect
+[    1.989631]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff3ae1cae20 (com.apple.redirect) dom netif
+[    1.989741]: kctl_test_init ctl_sendsize 262144 ctl_recvsize 2097152kctl_test_register: OK kctlref 0xb000b kctlid b ctl_sendsize 262144 ctl_recvsize 2097152skip attaching fsw to lo0 using legacy TX model
+[    1.990628]: Reinit'd ND information for interface lo0
+[    1.996529]: com.apple.AppleFSCompressionTypeDataless kmod start
+[    1.1000389]: com.apple.AppleFSCompressionTypeZlib kmod start
+[    2.004848]: apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.7, apfs-3288.60.7, 2026/10/30
+[    2.005085]: ktriage_register_subsystem_strings: set subsystem 7 strings
+[    2.010859]: GK status: enabledPer file changetime scans: enabledIOTimeSyncRootService::probe TimeSyncTime not ready yet
+[    2.013228]: YudiStorageStart: UniXNUBlockStorageDevice and NativeRamBlock registered
+[    2.218532]: YudiStorageStart: NativeRamBlock started
+[    2.231412]: com.apple.AppleFSCompressionTypeDataless load succeeded
+[    2.231920]: com.apple.AppleFSCompressionTypeZlib load succeeded
+[    2.232033]: Setting up notifier for CoreAnalyticsHub
+[    2.232917]: calling mpo_policy_init for ASP
+[    2.232954]: calling mpo_policy_initbsd for ASP
+[    2.233052]: ASP: NVRAM pointer initialized
+[    2.233324]: ASP: No recovery key set
+[    2.233384]: Security policy loaded: Apple System Policy (ASP)
+[    2.233964]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0xb0064
+[    2.234008]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.234092]: PMRD: joinAggressiveness IOBlockStorageDriver 0x93c0f03ae23b1017
+[    2.235479]: cryptoAlloc:629: Using 64 buffers with size 16384, 512 buffers size 65536
+[    2.256828]: AppleSystemPolicy has been successfully startedPMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0xc0064
+[    2.257017]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.257098]: PMRD: joinAggressiveness AppleSystemPolicy 0x93c0f03a48845ec7
+[    2.257657]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0xd0064
+[    2.257701]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.271095]: PMRD: power event 7 args 0x93c0f03ae230f567 0x0
+[    2.271174]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0xe0064
+[    2.271328]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.283633]: PMRD: power event 7 args 0x93c0f03ae230ef27 0x0
+[    2.283716]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0xf0064
+[    2.283875]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    2.307889]: IOSurface allowing global lookups (with warnings)
+[    2.350534]: apfs_sysctl_register:1328: done registering sysctls.
+[    2.354895]: IOTimeSyncRootService::probe TimeSyncTime not ready yet
+[    2.366680]: Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>IOPropertyMatch</key><dict ID="2"><key>UUID</key><string ID="3">[REDACTED]</string></dict></dict>
+[    2.410219]: swcrypto_threadpool_init:1130: Starting ThreadPool
+[    2.410277]: swcrypto_threadpool_init:1152: 4 threads would be used for the ThreadPool
+[    2.411316]: specread_work_queue_init:155: number of threads used for specread work queue 3
+[    2.416102]: dev_init:296: disk0 device accelerated crypto: 0 (compiled @ Oct 30 2026 01:13:02)
+[    2.416204]: dev_init:299: disk0 device_handle block size 4096 block count 1048576 features 0 internal 
+[    2.416724]: nx_mount:1181: disk0 initializing cache w/hash_size 4096 and cache size 11264
+[    2.427197]: nx_mount:1506: disk0 checkpoint search: largest xid 8, best xid 8 @ 1
+[    2.427294]: nx_mount:1533: disk0 stable checkpoint indices: desc 0 data 0
+[    2.432851]: is_arv_enabled:3538: ================ ARV enabled ================
+[    2.432908]: import_iboot_forwarded_roothash:3701: importing root hash (basesystem ? 0)...
+[    2.432979]: apfs_extract_root_hash_arm:13743: could not retrieve system-volume-auth-blob from device tree
+[    2.433042]: import_iboot_forwarded_roothash:3706: apfs_extract_root_hash_and_manifest failed with error: No such file or directory (2)
+[    2.440321]: Got boot device = IOService:/NativeRamBlock/IOBlockStorageDriver/Native Owned RAM block storage Media/AppleAPFSContainerScheme/AppleAPFSMedia/AppleAPFSContainer/Data@1
+[    2.440457]: BSD root: disk1s1, major 1, minor 2
+[    2.442589]: spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x3), isssd is (1)
+[    2.443060]: bufattr_get_apfs:8758: Volume not mounted
+[    2.443165]: disk1s1: device is not readable.
+[    2.443243]: hfs_mountfs: buf_meta_bread failed with 13
+[    2.443319]: hfs_mount: hfs_mountfs returned error=13 for device unknown-dev
+[    2.443428]: hfs_mountroot failed: 13
+[    2.443487]: apfs_vfsop_mountroot:3156: apfs: mountroot called!
+[    2.444774]: spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x3), isssd is (1)
+[    2.447128]: dev_init:296: disk1 device accelerated crypto: 0 (compiled @ Oct 30 2026 01:13:02)
+[    2.447191]: dev_init:299: disk1 device_handle block size 4096 block count 1048576 features 0 internal solidstate
+[    2.447499]: nx_mount:1181: disk1 initializing cache w/hash_size 4096 and cache size 11264
+[    2.455272]: nx_mount:1506: disk1 checkpoint search: largest xid 8, best xid 8 @ 1
+[    2.455352]: nx_mount:1533: disk1 stable checkpoint indices: desc 0 data 0
+[    2.456711]: er_state_obj_get_for_recovery:8480: disk1s1 No ER state object for volume Data - rolling is not happening, nothing to recover.
+[    2.457465]: fs_lookup_root_snapshot_name:375: disk1s1 failed to get root-snapshot-name from DT
+[    2.457534]: apfs_find_named_root_snapshot_xid:2153: disk1s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+[    2.457610]: apfs_find_named_root_snapshot_xid:2191: disk1s1 The global payload bytes pointer is NULL
+[    2.457672]: apfs_vfsop_mount:2914: disk1s1 failed to find named root snapshot: Need authenticator (81)
+[    2.457789]: apfs_log_op_with_proc:3290: disk1s1 mounting volume Data, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[    2.458507]: handle_mount:893: disk1s1 vol-uuid: [REDACTED] block size: 4096 block count: 1048576 (unencrypted; flags: 0x1; features: 1.0.2)
+[    2.460363]: handle_mount:906: disk1s1 setting dev block size to 4096 from 512
+[    2.460464]: nx_volume_group_update:706: disk1s1 Volume Data role 0x0 is not a System or Data volume
+[    2.461087]: apfs_log_op_with_proc:3290: disk1s1 mount-complete volume Data, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[    2.470712]: is_root_hash_authentication_required_osx:445: disk1s1 Release kext with internal build: 0, ARV disabled: 1, booting xid: 0
+[    2.470983]: is_root_hash_authentication_required:611: disk1s1 Root Volume, root hash authentication is required
+[    2.471863]: MACH Reboot

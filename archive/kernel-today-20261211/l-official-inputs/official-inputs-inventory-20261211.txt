@@ -1,0 +1,32 @@
+yudi 官方输入归档盘点（2026-12-11；Dot PR #2 帖 7605399338）
+口径：只在已有授权归档只读核对原厂同版 kernelcache 与 OS 根卷副本。未重传、未解封、未切安全、未跑 CI、未碰 Pad、未下载本体。
+
+结论
+- 原厂同版 kernelcache：报缺。三处归档均无已验实体。
+- OS 根卷：封存原件已保存（专机 AEA，本轮实算哈希一致）；解封可用副本报缺。两形态分开记，AEA 不冒充可挂根副本。
+
+判据（锁定 profile macos-27.3-26C5035r）
+- 来源：Apple 官方 UniversalMac_27.3_26C5035r_Restore.ipsw（macOS 27.3 / build 26C5035r，Mac17,11，k114cap；profile fetch 含 KernelCache）。
+- kernelcache：kernelcache.release.mac17j 解压后，SHA-256 d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9。profile/fixture 未记字节数，本轮不猜大小。
+- OS 根卷解封件：141-22233-021.dmg，14,493,417,472 B，SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70，SHA-384 1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef，卷 UUID [REDACTED]。
+
+逐处实查
+1. 本机 [REDACTED_PATH] 全树：kernelcache/*.im4p/mac17j/*.aea/*.ipsw 实体 0；.dmg 仅 27/33 B 自测占位；>80 MB 仅 agy.exe、旧 collection 142,704,640 B（52d6e3af，产物非原厂）、src.tar.gz、vendor_boot.img。d1003b51 只出现在 profile/fixture/ABI JSON。
+2. 专机：[REDACTED_PATH] 仅 ipsw-26C5035r 一目录，共 3 文件——141-22233-021.dmg.aea 11,408,506,880 B、141-22145-021.dmg.aea 2,483,027,968 B（SystemOS，附记）、fetch-os-status.json 385 B。[REDACTED_PATH] 与 [REDACTED_PATH] 递归查 *kernelcache*/*.im4p/*.dmg/*.ipsw（及 flash-prep *.aea）零命中。
+   - OS AEA 本轮 certutil 实算 SHA-256 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434，与入账值及 fetch-os-status.json 逐字一致；该记录 stage=done、file_size=expected 11,408,506,880、CRC32 计算=中央目录 52d83cc7、magic AEA1、2026-12-09 00:15:41。来源即上钉住 IPSW 的 OS 成员区间取得件（在案）。
+   - SystemOS AEA 入账 SHA-256 00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d（本轮只核大小，未重算；非本件判据）。
+3. ECS 既有暂存（/tmp/yudi-copy 660K、/root/dbship 379M、/root/dbsrc 372M，本轮通道通）：递归查 kernelcache/im4p/dmg/aea/ipsw 及 >80 MB，仅 src-final.tar.gz 108,508,634 B 与一个他线解压脚本名，两件均无。
+4. GitHub yudi-handoff 唯一产物 candidate-kernel-products 45,908,121 B（2026-12-08 run 48076843802）：workflow 上传清单只有 kernel.macho/noctf/link-inputs/archives.json，无 kernelcache/OS 卷；本体未下载。
+
+历史位置（不计在位）
+- kernelcache 曾在旧 CI runner 与租机 cont-v11 构建环境出现；OS 解封件曾在租机 ~/yudi-vols/out-os/141-22233-021.dmg（大小/哈希如上，制种与组装实测在案）。租机已到期、未保留。
+
+尚未验证：kernelcache 字节数（无实体无登记）；AEA 本轮未解封，解封后是否逐字等 40d8282e 钉须将来实办时验（历史同件解封曾等钉，在案）。正式双件 0/2、可刷 0/1、DO NOT BOOT。环境后置不变。
+
+原始证据
+$ gh api .../comments/7605399338; .../7605386873 [exit0]
+$ find yudi-prep kernelcache/im4p/dmg/aea/ipsw + -size +80M; grep d1003b51/40d8282e [exit0]
+$ office-ssh dir /s /b [REDACTED_PATH] + 递归模式查 [exit0，零命中]
+$ office-ssh certutil -hashfile 141-22233-021.dmg.aea SHA256 [exit0，b7dbb5c6…d434]
+$ ssh ecsdoor find 三暂存 模式+>80M [exit0，ECS_DEEP_DONE]
+$ gh api actions/artifacts [exit0，唯一 candidate-kernel-products]

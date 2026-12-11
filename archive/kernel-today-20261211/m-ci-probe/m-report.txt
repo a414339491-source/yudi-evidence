@@ -1,0 +1,35 @@
+yudi M：CI 资格门探针单跑（2026-12-11，Tom 本人 08:35 批准「CI探针单跑」）
+
+结论先行
+- 单次 workflow_dispatch 已跑完并按纪律停手，不重试第二跑。Run 48683123278（run_number 4）failure：环境三门（macOS arm64 / Xcode 17F113 / 引号修复后配置解析）全过，死在编译步 AES 资格门，与 K4 预判逐字一致。无产物（artifacts total_count=0），不出集合，正式双件 0/2、可刷 0/1、DO NOT BOOT 不变。
+- 第一条报错原文：NativeAES currently requires the qualified original AES/crypto prelink closure
+  随行：unixnu: bash failed (1); full log: .../logs/kernel-bootstrap.log；##[error]Process completed with exit code 1.
+
+改了什么（最小改动，仅 1 字符）
+- 仓：a414339491-source/yudi-handoff（推送前实查 private=true，default_branch=main）。
+- 文件：.github/workflows/claude-rebuild-data.yml（workflow id 446763637，claude-rebuild-data）。
+- 缺陷实体（只读实核）：第 66 行 board.toml 哈希断言少收尾单引号：
+  assert hashlib.sha256(data).hexdigest() == '96043ad160c69df7327e7ef16160effdf38da4a3ee2037ac6e2637d456fbe39c
+  （行内单引号计数=1）。修复=行尾补 1 个单引号，计数=2；文件 45,206 B -> 45,207 B。
+- 未改其他任何逻辑/参数/门槛：不改配方（仍 v2 Path B：CRYPTO_BOOTSTRAP="source"+NATIVE_RAM_BLOCK/NATIVE_AES/Data 绑定，内嵌 blob 未动）、不放宽签名/验根/AES 资格门、无 --allow-missing/--skip-prelink、不删依赖、不改冻结脚本。K4 的 RamBlock 单件探针形未采用——本轮批准口径为只修引号的资格门探针，新配方需另批。
+- diff：m-ci-probe/ci-probe.diff 1,740 B SHA-256 dd00024dd87c5e39f7b050adbf990c9b31b2752dfa827645b8d0004f89a336ee（上下文含仓内既有 board blob，新增内容仅 1 个引号字符；不含载荷/卷/身份/种子/密钥新增）。
+- Commit：4d0c0350eb0d00c2422a2f76e44e096bdbe388b1（GitHub 实查 stats additions=1/deletions=1，仅该 1 文件）。
+
+原始证据（gh 实查，日志脱敏摘录 run-excerpt-redacted.txt）
+- 触发：2026-12-11T00:36:53Z 单次 gh workflow run 446763637 --ref main，rc=0；run created 00:36:56Z、job started 00:36:59Z（排队约 3 秒，本轮无 12-09 容量取消）、completed 00:39:09Z，job 2m10s，head_sha=4d0c0350…，event=workflow_dispatch。
+- 链接：[REDACTED_PRIVATE_REPO]
+- 步骤：1 Set up success / 2 Verify host tools and fixed Apple ABI success / 3 Resolve pinned public sources and check board configuration success / 4 Assert Data defconfig content success / 5 Compile and strictly prelink failure / 6-7 skipped / 8 Record product hashes success（无产物）/ 9 Upload skipped。
+- 资格门各关：
+  ① macOS arm64 PASS：runner labels=[macos-26]，Image: macos-26-arm64（20261207.0551.1），macOS 26.7.3 / 25G342；步 2 硬断言 test "$(uname -s):$(uname -m)" = Darwin:arm64 通过（set -e 下步 success）。
+  ② Xcode PASS：DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer；日志实印 Build version 17F113（步 2 与步 5 各一次）、Apple clang version 21.0.0 (clang-2100.1.1.101)；iPhoneOS SDK 26.5 / Python>=3.11 / compression_tool 断言同在步 2 通过（无单独版本印行，以断言通过计）。
+  ③ 引号/配置 PASS：步 3（原 v2 必死 SyntaxError 处）success，钉源检出+board/feeds/dts/defconfig 内嵌哈希断言全过；步 4 defconfig 内容断言 success。v2 配方至此首次真跑（12-09 两跑零步 cancelled）。
+  ④ AES 资格门 FAIL（停点）：步 5 编译约 1m55s，libfirehose_kernel INSTALL SUCCEEDED 后即报 NativeAES currently requires the qualified original AES/crypto prelink closure，exit 1。与租机同配方死点、K4 伤 2 逐字一致——CI 环境不是卡点，缺的是 qualified original AES/crypto prelink closure 输入。
+  ⑤ cont-v11 预制归档 未测到/不在场：现行 workflow 不含 cachebundle.tgz、libVirtioMmioBlock.a、libVerifiedRootProbe.a、libYudiLinkStubs.a（K4 实账：不在仓、不在本机、在到期租机，含卷派生材料按红线不上传）；本跑在 AES 门即停，未触及这些件的消费点，不宣称实测其缺口形态，仅确认 v2 配方无它们且过不了 AES 门。
+- 产物：artifacts total_count=0，无下载、无大载荷回本机；完整日志读后已删，仅留脱敏摘录（无令牌/种子/身份）。
+
+尚未验证
+- RamBlock 单件形（不带 AES）是否过 RamBlock 资格门（K4 偏悲观，未跑）；qualified AES/crypto prelink closure 的合法来源与重制法；cont-v11 四件预制归档重制；账号 Actions 额度实扣（本跑 job 2m10s，量级见 K4，未查账单）；provider 运行发布 IOMedia、OS 根卷（另线）均不在本探针范围。
+
+是否需要启帆批准
+- 本轮已按批准办结，无待批。后续任何新一跑（改配方/RamBlock 单件/重试）须 Tom 新批，本线不自动重试。
+正式双件 0/2、可刷 0/1、DO NOT BOOT。未碰 Pad、仓保持私有、未上传载荷/卷/身份/种子、未改冻结脚本。

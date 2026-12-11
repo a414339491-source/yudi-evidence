@@ -1,0 +1,13 @@
+PASS real-state-core-missing
+PASS config-missing
+PASS ddr-missing-fifo-no-waive
+PASS cfg-master-unproven-gates
+PASS plan-100k-a1-sn2
+PASS plan-400k-a2-sn3
+PASS ddr-provider-constant-aggre1
+PASS bcm-table
+PASS ids-not-mixed
+PASS bad-rate-zero
+PASS bad-cfg-master
+PASS bad-evidence
+12/12

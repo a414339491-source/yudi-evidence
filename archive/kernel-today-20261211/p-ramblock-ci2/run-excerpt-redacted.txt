@@ -1,0 +1,33 @@
+210: == kernel preflight: 5 selected components - archive inputs present
+211: == kernel: XNU
+212: == kernel: prepare XNU ac9718fb1af6
+358: == kernel: bootstrap pass for compile records and kernel headers
+378: Undefined symbols for architecture arm64e.kernel:
+379:   "_source_corecrypto14_original", referenced from:
+381:   "_source_corecrypto14_start_once", referenced from:
+383: ld: symbol(s) not found for architecture arm64e.kernel
+390: == kernel: prepare storage headers
+392: == kernel: archive-01-build-corecrypto-14
+394: == kernel: archive-02-build-corecrypto-14
+396: == kernel: component-ArmDTPlatform
+398: == kernel: component-ArmCpu
+400: == kernel: component-RamBlock
+402: == kernel: component-SoftwareAES
+404: == kernel: archive-07-build-libpthread-kernel
+407:       vtable for NativeRamBlock in libRamBlock.a[2](NativeRamBlock.o)
+408:   "IOBlockStorageDevice::_RESERVEDIOBlockStorageDevice30()", referenced from:
+409:       vtable for NativeRamBlock in libRamBlock.a[2](NativeRamBlock.o)
+410:   "IOBlockStorageDevice::_RESERVEDIOBlockStorageDevice31()", referenced from:
+411:       vtable for NativeRamBlock in libRamBlock.a[2](NativeRamBlock.o)
+412:   "IOBlockStorageDevice::init(OSDictionary*)", referenced from:
+413:       vtable for NativeRamBlock in libRamBlock.a[2](NativeRamBlock.o)
+414:   "IOBlockStorageDevice::doUnmap(IOBlockStorageDeviceExtent*, unsigned int, unsigned int)", referenced from:
+415:       vtable for NativeRamBlock in libRamBlock.a[2](NativeRamBlock.o)
+416:   "IOBlockStorageDevice::IOBlockStorageDevice(OSMetaClass const*)", referenced from:
+419:   "IOBlockStorageDevice::~IOBlockStorageDevice()", referenced from:
+423:   "IOBlockStorageDevice::getProperty(OSSymbol const*) const", referenced from:
+424:       vtable for NativeRamBlock in libRamBlock.a[2](NativeRamBlock.o)
+425:   "vtable for IOBlockStorageDevice", referenced from:
+430: ld: symbol(s) not found for architecture arm64e.kernel
+437: unixnu: bash failed (2); full log: [REDACTED_PATH]
+438: ##[error]Process completed with exit code 1.
