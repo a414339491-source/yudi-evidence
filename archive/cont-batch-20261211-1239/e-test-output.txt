@@ -1,0 +1,62 @@
+adt-static-table rows 52 {'F': 24, 'R': 10, 'M': 18}
+ok   table 52 = F24/R10/M18 as reported
+F01 F root model | Yudi based on Qualcomm Technologies, Inc SM8475
+F02 F root hardware compatible | qcom,cape-mtp/cape/mtp
+F03 F xiaomi,miboard-id/board-id | <0xb 0> unique50 / <0x10008 0>
+R01 R 基树idx0/1/2 | CapeP/LTE/Cape 未定样机
+R02 R 社区DTB/运行时值 | 高度一致无来源链
+R07 R other-board candidate (value not restated) | reference only, never write
+M01 M B unique-chip-id | 硬缺:来源治理契约
+M02 M C chip_id | 硬缺:取值+裁定人+依据+范围
+M07 M ABL选板/硅片/V1 subtype | 运行时
+M08 M OS root compatible首项 | 裁定
+M10 M 唯一macOS board/owned/excluded/outside | 真实表
+M11 M adt-name节点集裁定 | 消费者:仅cpus/psci/intc已定位; UFS R1属性名/SE13消费者缺
+M12 M 低址窗导出路 | SE13/GCC/clkref <16MiB 撞arm-io base=0门
+ok   F01 model static F
+ok   F02 compatible is SoC/MTP generic, not yudi-unique
+ok   M01 unique / M02 chip_id hard-missing
+ok   R07 other-board candidate reference-only
+ok   ABL selection M, base tree R (runtime board unproven)
+external yudi_low_map/windows callers: []
+ok   0 callers outside batch2: no live consumer wired to low-io
+dup ufs gcc/clkref yudi_ufs_board_values.c ['0x00187000', '0x0019c000']
+ok   parallel definition exists: ufs gcc/clkref
+dup se13 base/vote se13_clock.h ['0x000a94000', '0x62008']
+ok   parallel definition exists: se13 base/vote
+dup keyboard se13 yudi_keyboard.h ['0xa94000']
+ok   parallel definition exists: keyboard se13
+ok   Liuqin exact-match = ADT metadata values, no model/compatible check
+ 
+ok   audit harness builds -Werror
+win se13-i2c    0xa94000+0x4000 grade=F consumer=se13-keyboard shared=0
+win se4-spi     0x990000+0x4000 grade=F consumer=(none) shared=0
+win gcc-qup1    0x128000+0x1000 grade=R consumer=se13-keyboard shared=0
+win gcc-qup0    0x127000+0x1000 grade=R consumer=(none) shared=0
+win gcc-vote    0x162000+0x1000 grade=R consumer=se13-keyboard shared=1
+win gcc-ufs     0x187000+0x1000 grade=C consumer=ufs shared=0
+win gcc-clkref  0x19c000+0x1000 grade=C consumer=ufs shared=0
+ok   table: 5 named-consumer, 2 none, 1 shared
+ok   FINDING self-asserted consumer+bool board maps (no evidence type)
+ok   FINDING double-map same window: backend called 2nd time, no cache/refuse
+ok   FINDING vote: 2nd real consumer gets E_CONSUMER, never reaches claim
+ok   vote owner can only be table consumer
+ok   FINDING vote after claim: still E_CONSUMER not E_VOTE (claim is vacuous)
+ok   FINDING failed map leaves vote claimed, no rollback/release
+ok   FINDING two state structs both claim+map vote page
+ok   FINDING validate accepts base+bytes wrapping to 0
+ok   FINDING offset accepts phys near 2^64 (phys+4 wraps below window end)
+16K se13-i2c    [0xa94000,0xa98000) claimed 0x4000
+16K se4-spi     [0x990000,0x994000) claimed 0x4000
+16K gcc-qup1    [0x128000,0x12c000) claimed 0x1000
+16K gcc-qup0    [0x124000,0x128000) claimed 0x1000
+16K gcc-vote    [0x160000,0x164000) claimed 0x1000
+16K gcc-ufs     [0x184000,0x188000) claimed 0x1000
+16K gcc-clkref  [0x19c000,0x1a0000) claimed 0x1000
+ok   16KiB-rounded spans still pairwise disjoint
+ok   FINDING 5 GCC windows would expand beyond claimed 0x1000 at 16KiB
+ok   vote bits SE13 vs QUP0 disjoint (RMW race, not bit clash)
+13/13 passed
+ 
+ok   audit harness all passed
+FAILS []

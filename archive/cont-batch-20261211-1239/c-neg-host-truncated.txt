@@ -1,0 +1,100 @@
+[probe-v2/start] HOST-TEST v2.1 (FDT+checksum logic only)
+FDT total=1058616 ver=17 struct_off=56 struct_sz=995488 strings_off=995544 strings_sz=63072
+FDT base unavailable-host
+FDT boot_cpuid_phys=0x0
+FDT model Yudi based on Qualcomm Technologies, Inc SM8475
+FDT compatible[0] qcom,cape-mtp
+FDT #address-cells=2
+FDT #size-cells=2
+FDT chosen initrd-end=0xb7fff404
+FDT chosen initrd-start=0xb6938000
+FDT chosen/bootargs present len=1052 (content withheld)
+FDT mem-attr ddr_manufacturer_id=0xff
+FDT mem-attr ddr_device_type=0x8
+FDT mem-attr ddr_size=0xc
+FDT memory reg_len=96
+FDT mem-reg base=0x80000000 size=0x6a000000
+FDT mem-reg base=0xf1400000 size=0xec00000
+FDT mem-reg base=0x800000000 size=0x39900000
+FDT mem-reg base=0x900000000 size=0x180000000
+FDT mem-reg base=0x840000000 size=0xc0000000
+FDT mem-reg base=0x839f00000 size=0x1e00000
+FDT rsv-node 0 hyp_region@80000000
+FDT rsv 0 flag no-map
+FDT rsv 0 reg base=0x80000000 size=0x600000
+FDT rsv-node 1 xbl_dtlog_region@80600000
+FDT rsv 1 flag no-map
+FDT rsv 1 reg base=0x80600000 size=0x40000
+FDT rsv-node 2 xbl_ramdump_region@a6b80000
+FDT rsv 2 flag no-map
+FDT rsv 2 reg base=0xa6b80000 size=0x280000
+FDT rsv-node 3 aop_image_region@80800000
+FDT rsv 3 flag no-map
+FDT rsv 3 reg base=0x80800000 size=0x60000
+FDT rsv-node 4 aop_cmd_db_region@80860000
+FDT rsv 4 compatible0 qcom,cmd-db
+FDT rsv 4 flag no-map
+FDT rsv 4 reg base=0x80860000 size=0x20000
+FDT rsv-node 5 aop_config_region@80880000
+FDT rsv 5 flag no-map
+FDT rsv 5 reg base=0x80880000 size=0x20000
+FDT rsv-node 6 tme_crash_dump_region@808a0000
+FDT rsv 6 flag no-map
+FDT rsv 6 reg base=0x808a0000 size=0x40000
+FDT rsv-node 7 tme_log_region@808e0000
+FDT rsv 7 flag no-map
+FDT rsv 7 reg base=0x808e0000 size=0x4000
+FDT rsv-node 8 uefi_log_region@808e4000
+FDT rsv 8 flag no-map
+FDT rsv 8 reg base=0x808e4000 size=0x10000
+FDT rsv-node 9 smem_region@80900000
+FDT rsv 9 flag no-map
+FDT rsv 9 reg base=0x80900000 size=0x200000
+FDT rsv-node 10 cpucp_fw_region@80b00000
+FDT rsv 10 flag no-map
+FDT rsv 10 reg base=0x80b00000 size=0x100000
+FDT rsv-node 11 cdsp_secure_heap_region@80c00000
+FDT rsv 11 flag no-map
+FDT rsv 11 reg base=0x80c00000 size=0x4600000
+FDT rsv-node 12 video_region@85700000
+FDT rsv 12 flag no-map
+FDT rsv 12 reg base=0x85700000 size=0x700000
+FDT rsv-node 13 slpi_region@88000000
+FDT rsv 13 flag no-map
+FDT rsv 13 reg base=0x88000000 size=0x1900000
+FDT rsv-node 14 cdsp_region@89900000
+FDT rsv 14 flag no-map
+FDT rsv 14 reg base=0x89900000 size=0x2000000
+FDT rsv-node 15 ipa_fw_region@8b900000
+FDT rsv 15 flag no-map
+FDT rsv 15 reg base=0x8b900000 size=0x10000
+FDT rsv-node 16 ipa_gsi_region@8b910000
+FDT rsv 16 flag no-map
+FDT rsv 16 reg base=0x8b910000 size=0xa000
+FDT rsv-node 17 gpu_microcode_region@8b91a000
+FDT rsv 17 flag no-map
+FDT rsv 17 reg base=0x8b91a000 size=0x2000
+FDT rsv-node 18 spss_region_region@8ba00000
+FDT rsv 18 flag no-map
+FDT rsv 18 reg base=0x8ba00000 size=0x180000
+FDT rsv-node 19 spu_tz_shared_mem@8bb80000
+FDT rsv 19 flag no-map
+FDT rsv 19 reg base=0x8bb80000 size=0x60000
+FDT rsv-node 20 spu_modem_shared_mem@8bbe0000
+FDT rsv 20 flag no-map
+FDT rsv 20 reg base=0x8bbe0000 size=0x20000
+FDT rsv-node 21 mpss_region@8bc00000
+FDT rsv 21 flag no-map
+FDT rsv 21 reg base=0x8bc00000 size=0x13200000
+FDT rsv 21 status disabled
+FDT rsv-node 22 cvp_region@9ee00000
+FDT rsv 22 flag no-map
+FDT rsv 22 reg base=0x9ee00000 size=0x700000
+FDT rsv-node 23 camera_region@9f500000
+FDT rsv 23 flag no-map
+FDT rsv 23 reg base=0x9f500000 size=0x800000
+FDT rsv-node 24 adsp_region@9fd00000
+FDT rsv 24 flag no-map
+FDT rsv 24 reg base=0x9fd00000 size=0x3100000
+FDT rsv-node 25 xbl_sc_region@a6e00000
+FDT rsv 25 flag no-map

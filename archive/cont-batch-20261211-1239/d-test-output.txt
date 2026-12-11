@@ -1,0 +1,21 @@
+PASS synthetic 2 LUN + logical valid
+PASS geometry never provider_ready
+PASS missing main-LUN hard gate kept
+PASS missing max-transfer hard gate kept
+PASS capacity overflow refused
+PASS last+1 overflow refused
+PASS bytes mismatch refused
+PASS non-pow2 block refused
+PASS missing UG media refused
+PASS missing path line refused
+PASS missing handle refused
+PASS duplicate physical LUN refused
+PASS identity without UFS node refused
+PASS rev2 field below revision refused
+PASS path sum mismatch refused
+PASS bad end node refused
+PASS end counts lie refused
+PASS unparsed UG line refused
+PASS SCSI node + old rev na valid
+PASS unidentified disks valid but missing
+20/20 passed

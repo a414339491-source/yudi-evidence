@@ -1,0 +1,66 @@
+[probe-v2/start] yudi read-only probe v2.1 (offline draft)
+firmware_rev=0x10000 config_tables=8
+MRS try CurrentEL
+CPU CurrentEL=0x4 EL=1
+MRS try MPIDR_EL1
+CPU MPIDR_EL1=0x80000000 aff0=0 aff1=0 aff2=0 aff3=0 MT=0 U=0
+MRS try MIDR_EL1
+CPU MIDR_EL1=0x410fd083 impl=0x41 part=0xd08 variant=0 rev=3
+MRS try CNTFRQ_EL0
+CPU CNTFRQ_EL0=62500000
+MRS try CNTVCT_EL0
+CPU CNTVCT t0=380769045 t1=387036821 delta_100ms=6267776
+MP protocol absent
+GOP 1280x800 stride_px=1280 format=3 BltOnly
+GOP fb_base=0x0 fb_bytes=0
+TABLE FDT absent ACPI2 present
+FDT absent
+IMAGE base=0x7c73a000 size=155648 code_type=1 data_type=2
+BLOCKIO handles status=0x0 count=2 (geometry only, no content read)
+B 0 id=0 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+B 0 block=512 last=131071 bytes=67108864 ioalign=0
+B 1 id=0 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+-- page: press any key (auto in 10s) --
+B 1 block=512 last=524287 bytes=268435456 ioalign=0
+[map/start] status=0x0 bytes=1776 desc_sz=48 desc_ver=1
+M type=7 start=0x40000000 pages=16384 attr=0x8
+M type=4 start=0x44000000 pages=32 attr=0x8
+M type=7 start=0x44020000 pages=14293 attr=0x8
+M type=4 start=0x477f5000 pages=34 attr=0x8
+M type=3 start=0x47817000 pages=55 attr=0x8
+M type=4 start=0x4784e000 pages=1700 attr=0x8
+M type=3 start=0x47ef2000 pages=4 attr=0x8
+M type=4 start=0x47ef6000 pages=257 attr=0x8
+M type=3 start=0x47ff7000 pages=3 attr=0x8
+M type=4 start=0x47ffa000 pages=6 attr=0x8
+M type=7 start=0x48000000 pages=214842 attr=0x8
+M type=1 start=0x7c73a000 pages=38 attr=0x8
+M type=9 start=0x7c760000 pages=16 attr=0x8
+M type=5 start=0x7c770000 pages=128 attr=0x8000000000000008
+M type=6 start=0x7c7f0000 pages=368 attr=0x8000000000000008
+M type=5 start=0x7c960000 pages=80 attr=0x8000000000000008
+M type=6 start=0x7c9b0000 pages=160 attr=0x8000000000000008
+M type=5 start=0x7ca50000 pages=240 attr=0x8000000000000008
+M type=7 start=0x7cb40000 pages=7374 attr=0x8
+M type=4 start=0x7e80e000 pages=2154 attr=0x8
+-- page: press any key (auto in 10s) --
+M type=7 start=0x7f078000 pages=1 attr=0x8
+M type=4 start=0x7f079000 pages=1 attr=0x8
+M type=7 start=0x7f07a000 pages=8 attr=0x8
+M type=4 start=0x7f082000 pages=249 attr=0x8
+M type=7 start=0x7f17b000 pages=4 attr=0x8
+M type=4 start=0x7f17f000 pages=6 attr=0x8
+M type=7 start=0x7f185000 pages=1 attr=0x8
+M type=4 start=0x7f186000 pages=2226 attr=0x8
+M type=7 start=0x7fa38000 pages=112 attr=0x8
+M type=3 start=0x7faa8000 pages=888 attr=0x8
+M type=5 start=0x7fe20000 pages=144 attr=0x8000000000000008
+M type=7 start=0x7feb0000 pages=16 attr=0x8
+M type=6 start=0x7fec0000 pages=288 attr=0x8000000000000008
+M type=7 start=0x7ffe0000 pages=31 attr=0x8
+M type=4 start=0x7ffff000 pages=1 attr=0x8
+M type=11 start=0x4000000 pages=16384 attr=0x8000000000000001
+M type=11 start=0x9010000 pages=1 attr=0x8000000000000001
+[map/end] entries=37 conventional_pages=253066 largest_conventional_pages=214842
+[probe-v2/check] lines_before=62 fnv1a32=0xfa5294e0
+[probe-v2/end]

@@ -1,0 +1,84 @@
+yudi 离线子任务 C：探针 v2.1 端到端联调（2026-12-11）
+DO NOT BOOT，可刷 0/1 不变。绝未碰 Pad；本机 QEMU/AAVMF 模拟＋宿主同源码；
+探针只读口径不变、未加任何写操作、未改探针/解析器原件；未回帖、未改 STATUS。
+
+一、实跑（新鲜跑，非复用在案日志冒充）
+1) QEMU：c-run-qemu.sh（复刻 adt-probe-batch2-20261211/run-qemu-v21.sh，输出改道
+   c-* 不覆盖在案日志）实跑在案 yudi-probe-v21.efi 15,872 B
+   sha256 c45612cb8495221340db033cbe98ff5bc3340ffabc640dfcff72b98ba1c5479d。
+   探针跑到 end 后固件进 UiApp 空转，timeout 40 收尾 qemu_rc=124（预期，stderr
+   71 B 仅 timeout SIGTERM 一行）。串口 c-qemu-serial.log 21,653 B
+   sha256 802d1521bb2e75bf7bbec22e7974b4ac9fb87b9e0072b33edaab1287dfa1b6f2。
+   空白数据盘 256MiB 跑前=跑后 sha256 a6d72ac7…06484（模拟内未写数据盘；
+   ESP/VARS 由固件动，不在此断言内）。
+   实跑证据行：
+   [probe-v2/start] yudi read-only probe v2.1 (offline draft)
+   CPU CNTVCT t0=380769045 t1=387036821 delta_100ms=6267776
+   TABLE FDT absent ACPI2 present / FDT absent
+   IMAGE base=0x7c73a000 size=155648 code_type=1 data_type=2
+   [map/end] entries=37 conventional_pages=253066 largest_conventional_pages=214842
+   [probe-v2/check] lines_before=62 fnv1a32=0xfa5294e0
+   [probe-v2/end]
+   与在案日志逐行比：66 行段仅 2 行不同（CNTVCT 活值＋随之变的 check），其余
+   64 行全同——新鲜跑与在案互证，FNV 不同（0xfa5294e0 vs 在案 0x70c04b2b）
+   正是 CNTVCT 不同的必然结果，不是异常。
+2) 宿主：gcc -DPROBE_HOST_TEST 同源码 yudi-probe-v21.c（sha256 de86d2bb…3ce669；
+   rc=0，3 条 -Wmisleading-indentation 警告在 put_u/cells_v，c-host-build.log
+   留痕、非逻辑错）对参考 yudi.dtb（参考级、非真机实物）实跑：242 行 8,914 B，
+   [probe-v2/check] lines_before=240 fnv1a32=0xf1db49f8，与在案 host-fdt-v21.txt
+   逐字节相同。
+
+二、联调对账（c-e2e-test.py，解析器走 CLI 子进程＋独立复算，不听解析器自述）
+解析器 probe_parser_v21.py sha256 ad258302…7046f6，未改。
+测试 37/37 如预期（正例 18＋负例拒收 16＋局限演示 3；L 行是明标缺口不是通过）。
+正例要点：
+- 两路 CLI 均 rc=0 valid=true errors=[]（c-qemu.json 8,573 B、c-host.json）。
+- 独立 FNV-1a/32 重实现复算：QEMU 段 66 行/lines_before 62（分页行 2 不计）/
+  0xfa5294e0；宿主 242/240/0xf1db49f8；与探针 check 行、解析器 computed 三方一致。
+- 字段交叉（原始行重数）：IMAGE 0x7c73a000+155,648 == 内存图唯一 type1 条目
+  （38 页×4096=155,648）；map 37/253066/214842 重数一致；BlockIO 两盘
+  bytes=(last+1)×512；CNTVCT delta=t1-t0=6,267,776（CNTFRQ/10=6,250,000，合理）；
+  宿主 ext 重数 54 节点/38 固定 reg/0 memrsv/8 cpu-reg，F4 initrd
+  0xb6938000..0xb7fff404，F2 54、e6 reserved 38；v2 在案日志回归仍 valid。
+- 新行型覆盖（如实收窄）：v2.1 新 17 型中新鲜跑只真见 12 型——QEMU 仅 image
+  1 型（AAVMF FDT absent，同 v2 在案），宿主 11 型（base_host/bootcpu/rsv-node/
+  rsv-reg/flag/val/str/initrd/cpu-reg/mem-attr/ext）。5 型任何新鲜跑都没动态
+  见过：fdt_base（只在 UEFI+FDT present 分支，真机前无动态证据）、fdt_memrsv
+  （参考件 0 条）、fdt_memrsv_trunc、fdt_memreg_trunc、image_absent。解析器对
+  这 5 型只有正则在案、本轮未证；真机若出现即首见，须按首见对待。
+- missing 明标（JSON evidence 里字符串 "missing"，无猜值）：QEMU 15 项
+  （F1/F2×2/F3/F4×2/F5 基址+totalsize+x0/F6/F9 sha+time/E1/E2/E4）；宿主 14 项
+  （F5 基址+x0/F6/F7/F8×4/F9×2/E2 实际分配址/E3/E4/blockio）。F9 两项是调用方
+  可传参（--image-sha256/--time）本轮未传，故明标 missing，非探针缺字段；
+  F5 x0、F6 ABL 装载区、E4 复用保护仍是真 missing，与 batch2 报告一致。
+
+三、负例 16/16 拒收（rc=1 且 valid=false，样本 c-neg-*.txt/.json 全留）
+截断类：QEMU 中途截断（map 中间）、宿主截断、缺 end、缺 check、双 start 歧义。
+校验类：FNV 改 0xdeadbeef、lines_before 61≠62。
+伪造且 FNV/行数已重算正确（攻击者级，拒收只能靠交叉校验）9 例全拒：
+conventional_pages=999999、EL=2 与 CurrentEL 矛盾、BlockIO bytes=999、
+注入未知行 "CHIP_ID [REDACTED] trust-me"、重复 IMAGE、删 IMAGE（v2.1 必备）、
+宿主 ext 53≠54、initrd 倒置、删 rsv 节点 53（ext 对不上）。
+
+四、新查出的局限（3 条演示，本轮价值所在）
+自洽伪造解析器看不见、照单全收（rc=0 valid=true，c-lim-*.txt）：
+1) IMAGE base 伪造 0x7c73a000→0x10000000＋FNV 重算 → 接受。解析器内 IMAGE
+   不与内存图交叉；本轮外部 P6 检查能抓（伪造值≠type1 条目）。建议（未擅自改
+   解析器，待裁定）：解析器加「IMAGE 区间须被某条 code_type 内存图条目包含」
+   ——用包含不用全等，因真固件可能合并相邻同型条目，QEMU 的唯一全等不可
+   外推真机；加之前真机日志必须跑本轮外部检查。
+2) firmware_rev 伪造＋FNV 重算 → 接受。日志内无冗余源，无解：FNV 只是转录
+   校验、不是认证。真机证据可信度只能来自采集链本身（F9 环境/sha/时间＋
+   拍照/串口原件），不许把「解析器 valid」当「字段为真」。
+
+五、尚未验证
+真机一切未采；UEFI+FDT present 路（fdt_base 等 5 型）无动态证据；-dtb 外来
+DTB 路本轮未重跑（在案 0 字节，如实沿用、不当通过）；探针只读是代码口径＋
+模拟数据盘未变，未做逐行写 API 审计（grep 见 Stall/FreePool 句柄数组，无
+SetVariable/块写/ExitBootServices 调用）；真机屏显分页/转录成本照 batch2。
+离线不需要批准；探针上机、解析器 IMAGE 交叉补丁仍须另批/另裁。
+
+文件（本目录 c- 前缀）：c-run-qemu.sh、c-qemu-serial.log 21,653B、c-qemu-stderr.log、
+c-qemu-section.txt、c-host-fdt.txt 8,914B sha256 475214f6…403c7、c-host-build.log、
+c-e2e-test.py sha256 c5f9f4f6…cc7d、c-test-output.txt sha256 f230545d…e734、
+c-qemu.json/c-host.json/c-v2regress.json、c-neg-* 16 组、c-lim-* 2 组、c-report.txt。

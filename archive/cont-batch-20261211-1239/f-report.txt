@@ -1,0 +1,36 @@
+yudi 离线第二批 F 报告（2026-12-11）
+不碰 Pad、不回帖、不改 STATUS、不选回退变体、不执行任何回退。DO NOT BOOT，可刷 0/1 不变。
+
+一、探针解析器 IMAGE 包含交叉校验（隔离副本）
+副本 f-probe-parser-v21-image-xcheck.py 33,673 B SHA-256 e635992ad8314449fac54bb64c6f7be8b78b30c9736373e4c1787b7cd89a13e1
+原件 adt-probe-batch2-20261211/probe_parser_v21.py 未改，测试 P0 实算仍 ad258302…7046f6；
+diff 仅 _validate 内新增 24 行（381a382,405），无其他改动。
+规则：IMAGE 在场时 [base, base+size) 须被某一条所声明 code_type 的内存图条目包含
+（包含不用全等，真固件可能合并相邻同型条目）；size≤0 拒；无内存图条目则明标
+「containment unverifiable」拒，不静默放行。
+
+测试 f-test.py（4,295 B b575bce8…0229e6）27/27 如预期，rc=0，
+输出 f-test-output.txt 1,754 B df0ec211…57cf50：
+- 正例仍过：c-qemu、c-host、v2 在案回归三路 rc=0 valid；严格内含合成例
+  （base 内移 0x1000、size 100000，FNV 重算）过——证包含而非全等。
+- 负例：c-neg 16/16 仍全拒；c-lim-image-base-refnv（伪造 base 0x10000000＋FNV
+  重算）原件接受（基线实跑证）、副本现拒：「IMAGE [0x10000000,0x10026000) not
+  contained in any code_type=1 memory-map entry」rc=1；size 超条目尾 1 B 拒；
+  同区间声明 code_type=2 拒。
+- 明标局限（L 行，接受≠通过）：①firmware_rev 伪造＋FNV 重算仍接受——日志内
+  无冗余源，解析器内无解，FNV 只是转录校验不是认证，可信度只能来自采集链；
+  ②新查明残口：base＋code_type 一起伪造进 type7 条目仍接受（code_type 本身无
+  冗余源）；③真机未验：若真装载器代码/数据分拆使 ImageSize 超出 code_type
+  条目，本规则会误拒——副本只证机制，并入原件须另裁定，三条都写进副本注释。
+
+二、回退证据分开一页表
+f-rollback-evidence-table.txt 4,023 B SHA-256 10d951dafa5c111741e2ae01353c075febd6640a114315167d85cf6c832867d4
+依据仅 b-report.txt＋pr-follow-20261211-batch2 审阅 §四，12 行（包身份/脚本原文/
+设备标识/anti/镜像齐全性/分区表/crc/写入后果/变体差异/工具链/现场条件/执行
+载体），每行左包内引用、右实机缺证据。结论：包内只证脚本自洽、42 引用件齐、
+差异清楚；本机 anti/型号/分区对照、写入后果、半刷、全包哈希重算、工具哈希、
+电量、单独批准全缺。不选变体、不执行、包内自洽不读作适用本机。
+
+文件（本目录 f- 前缀共 35 件含本报告）：上述四件＋f-*.json 测试产物＋
+f-inside-not-equal/f-overflow-1b/f-wrong-type/f-lim-base-plus-type 合成样本。
+尚未验证：真机一切；包含规则对真固件装载布局的适用性；回退一切实机项。

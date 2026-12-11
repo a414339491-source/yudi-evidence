@@ -1,0 +1,30 @@
+ok   P0 original parser untouched (sha256 ad258302...7046f6)
+ok   P c-qemu still valid  rc=0 errors=[]
+ok   P c-host still valid  rc=0 errors=[]
+ok   P c-v2regress still valid  rc=0 errors=[]
+ok   N c-neg-double-start.txt still refused  rc=1
+ok   N c-neg-dropped-image-refnv.txt still refused  rc=1
+ok   N c-neg-duplicate-image-refnv.txt still refused  rc=1
+ok   N c-neg-fnv-mismatch.txt still refused  rc=1
+ok   N c-neg-forged-blockio-bytes-refnv.txt still refused  rc=1
+ok   N c-neg-forged-conv-pages-refnv.txt still refused  rc=1
+ok   N c-neg-forged-el-refnv.txt still refused  rc=1
+ok   N c-neg-host-dropped-rsvnode-refnv.txt still refused  rc=1
+ok   N c-neg-host-ext-lie-refnv.txt still refused  rc=1
+ok   N c-neg-host-initrd-inverted-refnv.txt still refused  rc=1
+ok   N c-neg-host-truncated.txt still refused  rc=1
+ok   N c-neg-lines-before-lie.txt still refused  rc=1
+ok   N c-neg-missing-check.txt still refused  rc=1
+ok   N c-neg-missing-end.txt still refused  rc=1
+ok   N c-neg-truncated-midmap.txt still refused  rc=1
+ok   N c-neg-unknown-line-refnv.txt still refused  rc=1
+     c-neg count=16
+ok   B baseline: ORIGINAL accepts forged IMAGE base 0x10000000
+ok   N forged IMAGE base NOW refused by containment  rc=1 IMAGE [0x10000000,0x10026000) not contained in any code_type=1 memory-map entry
+ok   P strict-interior IMAGE passes (containment, not equality)
+ok   N size 1B past entry end refused
+ok   N same range under code_type=2 refused
+ok   L firmware_rev forgery STILL accepted: no redundant source in log, unfixable in parser
+ok   L base+code_type forged together into a type7 entry STILL accepted (code_type has no redundant source)  conv_start=0x40000000 pages=16384
+
+TOTAL 27/27 as expected (L = documented gaps, not parser passes)

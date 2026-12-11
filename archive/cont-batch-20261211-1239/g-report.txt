@@ -1,0 +1,95 @@
+yudi 离线第二批 G：UFS 几何 Tier A 被动探针隔离 C 实现+解析器同批扩+QEMU（2026-12-11）
+DO NOT BOOT，可刷0/1，存储六接口0/6，UFS provider 0/6 不变。绝未碰 Pad、零 MMIO、
+零设备命令、零块内容；不回帖、不改 STATUS；v2.1 探针/解析器与 D 件原件全未动
+（D 测试复跑仍 20/20）。依据 d-report.txt 行型/界检，编译环境没卡：zig 0.17.1
+aarch64-uefi 实编+本机 QEMU 8.2.2/AAVMF 实跑，不需降级宿主级联调。
+
+一、隔离实现 g-probe-v22.c（v2.1 de86d2bb… 隔离副本，横幅 v2.2，B 行逐字不变）
+UFSGEO 段在 BLOCKIO 后、[map/start] 前，计入既有行数/FNV：
+- UG media：WriteCaching（归一 0/1）+ revision 门在调用方——rev<0x20001 时
+LowestAlignedLba/LogicalBlocksPerPhysicalBlock 根本不求值、rev<0x2001F 时
+OptimalTransferLengthGranularity 不求值（三元短路），不读结构尾外，低版报 na。
+- UG path/node：DevicePath 只走骨架，每节点只读 4 字节头 type/sub/len；载荷
+一律不打印，除两种精确身份形状外连读都不读——HD 分区 GUID/厂商载荷无从泄漏。
+UFS 3/25/6 pun/lun u8、SCSI 3/2/8 u16LE；恰一个精确节点才发身份行，0 个或
+多个（歧义）不发、不猜；近似形状（UFS len7/SCSI len10）不认。
+- 界检：handles 走 ≤256（头仍报真 count，超限日志被解析器显式拒）、节点 ≤32、
+路径 ≤1024B、len<4/越 cap/无结束节点即 truncated=1 停；指针空/无协议报 absent。
+如实边界：无结束节点的坏路径最多读起点后 1024B，UEFI 无分配界可查，头注已写明。
+- UG proto：blockio2/diskio/partinfo/sfs/diskinfo 只查 HandleProtocol 存在性，
+返回指针不解引用、五种结构一律不声明；BlockIO 仍截到 Media，Reset/Read/Write/
+Flush 成员不存在。grep 实查 WriteBlocks|ReadBlocks|FlushBlocks|SetVariable|
+ExitBootServices(|OpenProtocol(|->Reset(|Identify|Inquiry 零命中（rc=1）。
+GUID 逐个对 EDK2/gnu-efi 头核过（BlockIo2 a77b2472、DiskIo ce345171、
+PartitionInfo 8cf2f62c、SFS 964e5b22、DiskInfo d432a67f MdeModulePkg.dec、
+DevicePath 09576e91），且 QEMU 动态互证（下）。
+构建：zig cc -target aarch64-uefi -Os -Wall -Wextra -ffreestanding -nostdlib rc=0
+零警告（g-efi-build.log 空），EFI 17,408 B PE32+ Aarch64（模拟件，未入任何镜像）；
+宿主 gcc -DPROBE_HOST_TEST 同源码 rc=0（3 条 v2.1 既有 misleading-indentation）。
+
+二、解析器 g-probe-parser-v22.py（v2.1 ad258302… 隔离副本，D 校验器内嵌）
+8 新行型+版本/顺序门：v2.2 UEFI 必须有 UFSGEO start/end 且在 BLOCKIO 后、
+[map/start] 前；UFSGEO 出现在 v2/v2.1 横幅下报错；旧日志无段仍读、几何 missing；
+BLOCKIO status!=0 几何 missing 不硬验。evidence 挂 ufs_geometry。
+对 D 的五处显式适配（头注全列，D 原件不动）：
+1)logical_per_physical=0 改 missing 不整拒——QEMU 实证
+EDK2 ScsiDisk/Partition 报 rev=0x2001f 而 lpp=0、granularity=0，D 原规会把
+真固件日志整份拒掉；0=固件没填，与 D 已认的 granularity=0 同类。
+2) present=0：bytes 必须 0，跳 block/容量/lowest sanity（D 会拿 0 比
+(last+1)*block，空可移动槽必误拒）；revision 门照验。
+3) no-media：探针仍发 path+proto，两者必备且路径照验（D 整 handle 跳过）。
+4) >1 精确身份节点：歧义记 missing，日志若声称身份则报错。
+5) 上述版本/顺序/status 门。
+provider_ready 恒 false；主 LUN 从不自动选（无此字段）；固件几何不冒充原生；
+原生描述符/最大传输/型号序列号/GPT 分区/SMMU+时钟电源+PHY 硬 missing 原样。
+
+三、实跑证据
+1) QEMU（g-run-qemu.sh；合成盘：virtio ESP 64MiB、virtio 空白 256MiB、
+virtio-scsi GPT 128MiB lun=2（假 deadbeef GUID，g-make-synthetic-gpt.py）、
+QEMU UFS 控制器+2 空白 LU 64/32MiB；timeout 60 rc=124=探针 end 后固件空转，
+stderr 71B 仅 SIGTERM）。101 行段、lines_before=95、fnv1a32=0xac6959be 独立
+复算一致，解析器 CLI rc=0 valid=true errors=[]。关键行实录：
+BLOCKIO handles status=0x0 count=4
+UG 0 media writecaching=0 lowest_aligned=0 logical_per_physical=0 optimal_granularity=0
+UG 0 node 2 type=3 sub=2 len=8 / UG 0 scsi pun=0 lun=2 （=配置 lun，动态对上）
+UG 0 proto blockio2=1 diskio=1 partinfo=0 sfs=0 diskinfo=1
+UG 1 node 3 type=4 sub=1 len=42（GPT logical HD 骨架）proto …partinfo=1…
+UG 2 proto …sfs=1…（ESP）/ UFSGEO end identified=1 physical=3 logical=1
+容量四盘=合成值逐一对上（128MiB/(262110-2048+1)*512/64MiB/256MiB）；假 GUID
+deadbeef/444455556666 在日志零出现；四张合成数据盘跑前=跑后 sha256 全同
+（data a6d72ac7…、scsi 4c6c1760…、ufs0 3b6a07d0…、ufs1 83ee4724…，测试内复核）。
+AAVMF 没带 UfsDxe：QEMU UFS 两 LU 根本没成 BlockIO（count=4、
+零 ufs 行）——UFS 节点 3/25/6 的 UEFI 动态证据本轮没有，只有宿主合成+SCSI
+同代码路径动态互证；真机固件用 UFS/SCSI/厂商节点仍未知。
+2) 宿主 C 单元（g-ug-host-test.c include 探针同源码，非复刻）：rev1 全 na/rev2
+仅 granularity na/rev3 全+wc 归一、UFS pun0 lun3、SCSI u16LE pun258 lun5+HD
+骨架且载荷字节零打印、absent、len<4 截断、1024B cap、32 节点 cap、双身份
+无身份行、近似形状不认、厂商+end-instance。
+3) g-e2e-test.py 41/41 rc=0（g-test-output.txt），第一条报错：无。正例含宿主
+13+QEMU 11+v2.1 回归（c-qemu 旧日志 valid、几何 missing）+合成全日志
+2xUFS+旧 rev+present0+no-media；负例 14/14 拒（多为 FNV/行数已重算的伪造级）：
+v2.2 丢 UFSGEO、v2.1 横幅带 UFSGEO、重复物理 LUN、无节点背书身份、路径和谎、
+end 计数谎、低版带尾字段、注入 serial 行、bytes 谎、present0 非零 bytes、
+FNV 谎、歧义身份声称、UFSGEO 挪到 map 后、段中截断（样本 g-neg-* 全留）。
+
+四、尚未验证 / 批准
+真机一切（固件是否枚举 UFS、节点形状、revision、LUN 数、屏显分页——本轮
+QEMU 4 handle 已 +31 内容行，真机分区多时转录成本须在批准轮预算）；UFS 节点
+UEFI 动态（AAVMF 无 UfsDxe）；handles>256/坏路径真固件形态；Tier B（PartitionInfo
+载荷/GPT/DiskInfo 命令）与 Tier C（MMIO）未做。FNV 只是转录校验不是认证
+（c 局限照旧）。离线不需启帆批准；探针加行上机、Tier B/C 均另批。
+
+五、文件（字节 SHA-256；本报告自身哈希见交付回报；g-neg-* 14 组、g-qemu-reparse/
+g-synth-ufs/g-v21-regress 样本在同目录）
+g-probe-v22.c 31295 b97147bfaa15aa8e72ad76c15b7e27b930d299baa77326ccad88b341631b9b85
+g-probe-v22.efi 17408 43c9909eea0f5e8a316faae8379dbe1d7781059b816d806d39b3879d68315b9f
+g-probe-parser-v22.py 47554 efcac4d2c650d60ceb9294f794b06f6eab99889716377512b36842b4e8262f9d
+g-ug-host-test.c 2714 b4a97857238d8cbf6810825ff95bd27f090aac593550483dac4b06f9be203f61
+g-ug-host-output.txt 2347 7dc47e9254eef5ef3472701895b33c6e1d6029f92409bdf15e54af21a1da2f24
+g-run-qemu.sh 2228 18d8468275bdec1c7ddc9bd3bbdaa388adcdcc3be43fe465dd770990332414fe
+g-make-synthetic-gpt.py 1518 668dc2ae69e2358b7e43d0ec4cdb1f2cc4685a3099350d73c3f39bb6247d4df3
+g-qemu-serial.log 30599 cfc5266eb78ad972b1fa3adab1c400efb4d62c4231b2a9d83e952323137c683d
+g-qemu-section.txt 4546 60e648c6eb1c8df8fdd120ceab56cba0d54f60a96289a62c473278e3a2836b1e
+g-qemu.json 18489 d7bbf0c1ffa1e4d65a4c0339a6218401c8d40063149911513ea05f3a32012ccd
+g-e2e-test.py 9893 310d63e6ecdf217a7006e8cc3e297d5504cb64ca3d502f8a59d53f0a6fc5a4f4
+g-test-output.txt 1614 7ce1c5feff07b711671983389c635d76b3f0a32e12dd72d3751db7e345a17d8d

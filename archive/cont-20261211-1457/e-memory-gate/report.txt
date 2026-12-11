@@ -1,0 +1,90 @@
+yudi 例行第二批E：N1/N2 并入隔离内存语义门草案 + N3 trust_ui_vm 裁定一页（2026-12-11）
+未碰 Pad、未回帖、未改 STATUS、uuid 未读、签名放宽 STOP 未触、不猜地址、
+trust_ui_vm 候选区间未入任何表、不替换在用路径（统一解析器 v22 与 gate_mem.py
+一字未改，哈希锚点测试内复核）。E6 2/10、正式 0/2、四前置 0/4、可刷 0/1、
+DO NOT BOOT 全不变。依据：cont-20261211-1457/c-memory/report.txt（N1/N2/N3）、
+STATUS 尾部、解析器与 gate_mem 源码只读。旧测未重跑。
+
+结论
+隔离叠加件 mem_semantics_gate.py（schema yudi-reserved-memory-semantics/1-
+draft-UNAPPROVED，吃解析器 dict 或裸节点表），把 /reserved-memory 从「有 reg/
+没 reg」两分改成按钉住厂商内核语义的六分；运行时 FDT 无 reg 在四种形状下
+明定不报错；结构畸形才 REJECT，与静态画像不符只记 anomaly 待人审（ABL fixup
+正是运行时采集要照出来的东西，不能先拒掉）。最好结果也只叫
+SEMANTICS-OK-UNPROVEN，hardware_evidence 恒 False，E2 分配址/E4 复用保护仍
+missing。合成测试 28/28。
+
+一、在案三处语义缺口（源码只读实查，本门堵住）
+1. 解析器 _evidence 的 E2_dynamic_pools.requested = 全部无 reg 节点（宿主参考
+   实测 16），把 14 CMA 与 2 个无 reg 无 size 的惰性节点混成一类「动态池」；
+   gate_mem 同样把无 reg 一律记 fdt-reserved-dynamic。N1 证明惰性节点内核
+   静默忽略、根本不分配，混记会让 E2 永远多等 2 个不存在的落点。
+2. 解析器 _e6 的 reserved 只收节点 reg（38 区间），FDT 头 /memreserve/ 不进
+   E6 契约。N1 直证厂商内核先预留 memreserve 再扫节点——真机若有条目，
+   E6 不相交判定会漏掉整类已预留区。本门 conservative_forbidden =
+   FIXED-ENABLED + DISABLED-WITH-REG（带标）+ MEMRESERVE。
+3. disabled 状态此前无人消费：mpss 的 reg 无声进 E6（结果保守、理由缺失），
+   也没有「内核不预留 ≠ 可释放」的硬标，后人容易凭 N1 把它删掉。本门单列
+   DISABLED-WITH-REG 并恒留禁止表。
+
+二、六分与预期行为（N1 fdt.c / N2 of_reserved_mem.c，钉源 202c7eaa…）
+FIXED-ENABLED：按 reg 预留，进禁止表。
+DISABLED-WITH-REG（mpss_region）：内核跳过不预留（N1）；ABL/TZ/子系统占用与
+  页保护全未知，禁止表保留带标，E4 不因此推进。
+DISABLED-NO-REG：跳过、不分配（size 池被 disabled 亦同）。
+DYNAMIC-SIZE-ONLY（14 CMA）：内核运行时 memblock 分配，所读两文件无
+  qcom/xiaomi 钩子、无 DT reg 回写（N2）；运行时 FDT 无 reg 是预期形状，
+  落点只在原厂内核日志（档1C），E2 恒 missing 直到日志。
+INERT-NO-REG-NO-SIZE（trust_ui_vm_region/ramoops_region）：静默忽略、不报错
+  （N1），带 alloc-ranges/compatible 也一样；占用未知，range 恒 None，
+  候选区间不在本件源码里（测试断言），永不自动补。
+MEMRESERVE：FDT 头条目单独预留（N1），进禁止表。
+无 reg 不报错判据（随每份输出）：size 池 / 无 reg 无 size / disabled（有无 reg
+皆可）/ memreserve 空或有。REJECT 只给结构畸形：未知 status（N1 只证
+disabled，不假定其余值）、reg 零长/u64 溢出、size 非正整数、重名/重号、
+memreserve 畸形、空走查。Anomaly（不拒、待人审）：CMA 运行时带 reg（N2 说
+内核不回写，故只能是内核前 ABL/DT 改动候选）、惰性节点长出 reg/size、mpss
+变 enabled、画像节点缺席（缺席不证占用）、reg+size 并存。静态画像只记名字
+不记地址，判形状不判位置。范围限：ABL fixup、两文件外 vendor hook 未验证，
+随输出明标；「内核忽略 ≠ 空闲/安全」同标。
+
+三、合成测试 test_mem_semantics_gate.py 实跑 28/28 PASS rc=0 first_error=none
+宿主参考真解析输出作夹具 7（37+1+14+2、14 CMA 无 reg 不报错、惰性零区间、
+mpss 不释放、候选区间不在源码）、合成运行时形状 9（memreserve 2 条入禁止表
+38→40、CMA 带 reg/惰性长 reg/ramoops 长 size/mpss enabled/disabled 池/缺席/
+reg+size/okay，合成址为明显假值）、结构拒绝 9、裸输入与 alloc-ranges 惰性
+2、解析器+gate_mem 哈希不变 1。未验证：真机一切、ABL 运行时三态、转录折行。
+
+四、N3 裁定一页：trust_ui_vm 候选区间入不入保守禁止对照（UNAPPROVED）
+候选：0xe0b00000 + 0x4af3000（约 74.9 MiB）。出处：yudi cape
+cape-reserved-memory.dtsi:165 被注释的 //reg，与主线 sm8450.dtsi
+trust_ui_vm_mem reg 逐字相同（C 线 N3）；节点名 trust_ui_vm_region@e0b00000、
+no-map、无 size，运行时原样则内核惰性忽略（N1）。
+本轮复算旁证（宿主参考表）：候选尾 0xe55f3000 恰等于本板固定节点
+trust_ui_vm_qrtr@e55f3000 的起点，候选与 38 个固定 reg 零重叠，前邻
+hyp_reserved_region@e0a00000——形状上是一块严丝合缝的平台 carveout 拼图，
+但仍只是形状，不证 yudi ABL 运行时填了它、不证 TZ 仍占、不填 F2。
+入保守禁止对照（非实据表）利：放置类判定（FD/载荷/initrd 选址、E6
+  proposed）自动避开最像 TZ carveout 的一块，代价只是少约 75 MiB 候选
+  RAM；与「空白 ≠ 可用、不可试写」在案口径一致；带 candidate 标、运行时
+  F2 一到即复核去留，不污染实据账。
+入弊：给主线/注释值开入表先例（同文件 oem_vm 本板根本没有、主线旧版三节点
+  下游不存在，C 线两反例在案）；若 ABL 运行时填的是别的值，表里假区间可能
+  掩盖真差异——须靠 anomaly 人审兜；注释掉本身也可能是厂商有意关功能。
+不入利：实据纪律最干净，表内每行可溯源到测量或官方静态 reg。
+不入弊：E6 现无 proposed、即时风险为零，但放置判定一旦开工，这块在表上是
+  「空白」，全靠人记性避让——正是 monaco 先例（下游 UEFI 藏区、误交 RAM
+  首写 SError，C 线记）的形状。
+建议（不自行执行）：入「保守禁止对照」单列 candidate 行（不进实据表、不计
+  E6 格、F2 实读后强制复核），或等运行时采集再定——两者都须 Dot/Tom 勾。
+[ ] A 入保守禁止对照（candidate 标，F2 后复核）  裁定人/日期：____
+[ ] B 不入，等运行时 F2 实读再定                 裁定人/日期：____
+[ ] C 不入且放置判定开工前须另行裁定             裁定人/日期：____
+（全空勾选，勾选前本页不生效；本件代码不含该区间，选 A 也须另行施工。）
+
+文件（字节/SHA-256；本报告哈希由回报给）
+mem_semantics_gate.py 8804 d7edf1831ed1542fa3af959cccb599b33d89f37acb92d26dd98d1edf896d3598
+test_mem_semantics_gate.py 5507 af1e22f40d97fe628e011d7be058573474d4bc2cc3746c09e86d7c977a3221dc
+test-output.txt 1200 3716a5177a96e3c59d6aa32fee563589b979ec45326f840e2a18426ff92984e2
+锚点不变：解析器 v22 d76fa9f0… gate_mem 89b72805…
+账不变：E6 2/10、正式 0/2、四前置 0/4、可刷 0/1、DO NOT BOOT。未回帖未改 STATUS。

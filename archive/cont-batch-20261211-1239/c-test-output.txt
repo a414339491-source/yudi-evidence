@@ -1,0 +1,43 @@
+ok   P1 fresh QEMU CLI rc=0 valid  rc=0 errors=[]
+ok   P2 fresh host CLI rc=0 valid  rc=0 errors=[]
+ok   P3/P4 QEMU independent lines+FNV  section=66 lines_before=62 fnv=0xfa5294e0 page=2
+ok   P3/P4 host independent lines+FNV  section=242 lines_before=240 fnv=0xf1db49f8 page=0
+ok   P5 fresh QEMU vs in-record: only CNTVCT+check differ  diff_lines=2 fresh=CPU CNTVCT t0=380769045 t1=387036821 delta_100ms=6267776
+ok   P6 IMAGE == sole map type1 (LoaderCode) base & pages*4096=size  base=0x7c73a000 size=155648 pages=38
+ok   P7 map entries/conv/largest recount  37/253066/214842
+ok   P8 BlockIO bytes=(last+1)*block  [(512, 131071, 67108864), (512, 524287, 268435456)]
+ok   P9 CNTVCT delta  6267776 vs CNTFRQ/10=6250000
+ok   P10 parser JSON IMAGE/version/FDT-absent  {'base': 2087952384, 'size': 155648, 'code_type': 1, 'data_type': 2, 'note': 'this probe image only, not ABL/kernel range'}
+ok   P11 host ext recount 54/38/0/8  (54, 38, 0, 8)
+ok   P12 host F4 initrd/F2 54/e6 38
+ok   P13 fresh host compile == in-record byte-for-byte
+ok   P14 QEMU new-type coverage = image only (AAVMF FDT absent)  ['image']
+     host new types (11): ['fdt_base_host', 'fdt_bootcpu', 'fdt_cpu_reg', 'fdt_ext', 'fdt_initrd', 'fdt_mem_attr', 'fdt_rsv_flag', 'fdt_rsv_node', 'fdt_rsv_reg', 'fdt_rsv_str', 'fdt_rsv_val']
+     covered 12/17; UNCOVERED by any fresh run: ['fdt_base', 'fdt_memrsv', 'fdt_memrsv_trunc', 'fdt_memreg_trunc', 'image_absent']
+ok   P15 coverage accounting 17  covered=12 uncovered=['fdt_base', 'fdt_memrsv', 'fdt_memrsv_trunc', 'fdt_memreg_trunc', 'image_absent']
+     QEMU evidence missing: ['F1_memory_reg', 'F2_reserved_memory', 'F2_memreserve', 'F3_overlay_splash_rdump', 'F4_chosen_initrd', 'F4_bootargs_len_only', 'F5_fdt_base', 'F5_fdt_totalsize', 'F5_entry_x0', 'F6_abl_load_range', 'F9_image_sha256', 'F9_time', 'E1_dram_abl_map', 'E2_dynamic_pools', 'E4_reuse_protection']
+     host evidence missing: ['F5_fdt_base', 'F5_entry_x0', 'F6_abl_load_range', 'F7_gop', 'F8_mrs.CurrentEL', 'F8_mrs.MPIDR_EL1', 'F8_mrs.MIDR_EL1', 'F8_mrs.CNTFRQ_EL0', 'F9_image_sha256', 'F9_time', 'E2_dynamic_pools.allocated_addresses', 'E3_x0_payload_fb', 'E4_reuse_protection', 'blockio_geometry']
+ok   P16 QEMU missing explicit (x0/F6/F2...)  n=15
+ok   P17 host missing explicit, F2 present  n=14
+ok   P18 v2 in-record regression still valid
+ok   N truncated-midmap refused  rc=1 errors=truncated: no [probe-v2/end] line; truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable; missing section: [map/end]
+ok   N fnv-mismatch refused  rc=1 errors=check: fnv1a32=0xdeadbeef != computed 0xfa5294e0 (transcription error or altered line)
+ok   N missing-end refused  rc=1 errors=truncated: no [probe-v2/end] line
+ok   N missing-check refused  rc=1 errors=truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable
+ok   N lines-before-lie refused  rc=1 errors=check: lines_before=61 != counted 62 content lines
+ok   N forged-conv-pages-refnv refused  rc=1 errors=memory map: conventional_pages=999999 != sum(type7)=253066
+ok   N forged-el-refnv refused  rc=1 errors=line 4: EL=2 != (CurrentEL>>2)&3=1
+ok   N forged-blockio-bytes-refnv refused  rc=1 errors=BlockIO handle 1: bytes=999 != (last+1)*block=268435456
+ok   N unknown-line-refnv refused  rc=1 errors=line 65: malformed/unknown line inside probe section: 'CHIP_ID [REDACTED] trust-me'
+ok   N duplicate-image-refnv refused  rc=1 errors=line 65: duplicate image line
+ok   N dropped-image-refnv refused  rc=1 errors=missing section: IMAGE (v2.1)
+ok   N host-ext-lie-refnv refused  rc=1 errors=line 237: FDT ext counts (53, 38, 0, 8) != parsed (54, 38, 0, 8)
+ok   N host-initrd-inverted-refnv refused  rc=1 errors=line 237: initrd end 0xb7fff404 < start 0xc0000000
+ok   N host-dropped-rsvnode-refnv refused  rc=1 errors=line 234: FDT ext counts (54, 38, 0, 8) != parsed (53, 37, 0, 8)
+ok   N host-truncated refused  rc=1 errors=truncated: no [probe-v2/end] line; truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable
+ok   N double-start refused  rc=1 errors=2 [probe-v2/start] lines; parsing the first only is refused as ambiguous
+ok   L image-base-refnv: parser ACCEPTS (limitation, not a pass)  IMAGE not cross-checked vs map type1 inside parser
+ok   L external P6 check WOULD catch it (forged 0x10000000 != map type1 0x7c73a000)
+ok   L firmware-rev-refnv: parser ACCEPTS (limitation, not a pass)  no redundant source in log; FNV is transcription-only, not authentication
+
+TOTAL 37/37 checks as expected (positives+refusals+limitation demos; L lines are documented gaps, not parser passes)

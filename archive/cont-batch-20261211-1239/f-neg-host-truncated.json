@@ -1,0 +1,1002 @@
+{
+ "schema": "yudi-probe-v2-parsed/1",
+ "mode": "host-test",
+ "firmware": "missing",
+ "cpu": {},
+ "mp_services": "missing",
+ "gop": "missing",
+ "tables": "missing",
+ "fdt_summaries": [
+  {
+   "memory_regs": [
+    {
+     "base": 2147483648,
+     "size": 1778384896
+    },
+    {
+     "base": 4047503360,
+     "size": 247463936
+    },
+    {
+     "base": 34359738368,
+     "size": 965738496
+    },
+    {
+     "base": 38654705664,
+     "size": 6442450944
+    },
+    {
+     "base": 35433480192,
+     "size": 3221225472
+    },
+    {
+     "base": 35331768320,
+     "size": 31457280
+    }
+   ],
+   "present": true,
+   "total": 1058616,
+   "ver": 17,
+   "struct_off": 56,
+   "struct_sz": 995488,
+   "strings_off": 995544,
+   "strings_sz": 63072,
+   "base": "missing",
+   "boot_cpuid_phys": 0,
+   "model": "Yudi based on Qualcomm Technologies, Inc SM8475",
+   "compatible0": "qcom,cape-mtp",
+   "address_cells": 2,
+   "size_cells": 2,
+   "initrd": {
+    "end": 3087004676,
+    "start": 3063119872
+   },
+   "chosen_bootargs_len": 1052,
+   "memory_attrs": {
+    "ddr_manufacturer_id": 255,
+    "ddr_device_type": 8,
+    "ddr_size": 12
+   },
+   "memory_nodes_reg": [
+    {
+     "node": "memory",
+     "reg_len": 96
+    }
+   ],
+   "reserved_nodes": [
+    {
+     "index": 0,
+     "name": "hyp_region@80000000",
+     "reg": [
+      {
+       "base": 2147483648,
+       "size": 6291456
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 1,
+     "name": "xbl_dtlog_region@80600000",
+     "reg": [
+      {
+       "base": 2153775104,
+       "size": 262144
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 2,
+     "name": "xbl_ramdump_region@a6b80000",
+     "reg": [
+      {
+       "base": 2797076480,
+       "size": 2621440
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 3,
+     "name": "aop_image_region@80800000",
+     "reg": [
+      {
+       "base": 2155872256,
+       "size": 393216
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 4,
+     "name": "aop_cmd_db_region@80860000",
+     "reg": [
+      {
+       "base": 2156265472,
+       "size": 131072
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ],
+     "compatible0": "qcom,cmd-db"
+    },
+    {
+     "index": 5,
+     "name": "aop_config_region@80880000",
+     "reg": [
+      {
+       "base": 2156396544,
+       "size": 131072
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 6,
+     "name": "tme_crash_dump_region@808a0000",
+     "reg": [
+      {
+       "base": 2156527616,
+       "size": 262144
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 7,
+     "name": "tme_log_region@808e0000",
+     "reg": [
+      {
+       "base": 2156789760,
+       "size": 16384
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 8,
+     "name": "uefi_log_region@808e4000",
+     "reg": [
+      {
+       "base": 2156806144,
+       "size": 65536
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 9,
+     "name": "smem_region@80900000",
+     "reg": [
+      {
+       "base": 2156920832,
+       "size": 2097152
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 10,
+     "name": "cpucp_fw_region@80b00000",
+     "reg": [
+      {
+       "base": 2159017984,
+       "size": 1048576
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 11,
+     "name": "cdsp_secure_heap_region@80c00000",
+     "reg": [
+      {
+       "base": 2160066560,
+       "size": 73400320
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 12,
+     "name": "video_region@85700000",
+     "reg": [
+      {
+       "base": 2238709760,
+       "size": 7340032
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 13,
+     "name": "slpi_region@88000000",
+     "reg": [
+      {
+       "base": 2281701376,
+       "size": 26214400
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 14,
+     "name": "cdsp_region@89900000",
+     "reg": [
+      {
+       "base": 2307915776,
+       "size": 33554432
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 15,
+     "name": "ipa_fw_region@8b900000",
+     "reg": [
+      {
+       "base": 2341470208,
+       "size": 65536
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 16,
+     "name": "ipa_gsi_region@8b910000",
+     "reg": [
+      {
+       "base": 2341535744,
+       "size": 40960
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 17,
+     "name": "gpu_microcode_region@8b91a000",
+     "reg": [
+      {
+       "base": 2341576704,
+       "size": 8192
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 18,
+     "name": "spss_region_region@8ba00000",
+     "reg": [
+      {
+       "base": 2342518784,
+       "size": 1572864
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 19,
+     "name": "spu_tz_shared_mem@8bb80000",
+     "reg": [
+      {
+       "base": 2344091648,
+       "size": 393216
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 20,
+     "name": "spu_modem_shared_mem@8bbe0000",
+     "reg": [
+      {
+       "base": 2344484864,
+       "size": 131072
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 21,
+     "name": "mpss_region@8bc00000",
+     "reg": [
+      {
+       "base": 2344615936,
+       "size": 320864256
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ],
+     "status": "disabled"
+    },
+    {
+     "index": 22,
+     "name": "cvp_region@9ee00000",
+     "reg": [
+      {
+       "base": 2665480192,
+       "size": 7340032
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 23,
+     "name": "camera_region@9f500000",
+     "reg": [
+      {
+       "base": 2672820224,
+       "size": 8388608
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 24,
+     "name": "adsp_region@9fd00000",
+     "reg": [
+      {
+       "base": 2681208832,
+       "size": 51380224
+      }
+     ],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    },
+    {
+     "index": 25,
+     "name": "xbl_sc_region@a6e00000",
+     "reg": [],
+     "alloc": [],
+     "flags": [
+      "no-map"
+     ]
+    }
+   ]
+  }
+ ],
+ "blockio": "missing",
+ "memory_map": "missing",
+ "check": "missing",
+ "image": "missing",
+ "start_banner": "HOST-TEST v2.1 (FDT+checksum logic only)",
+ "probe_version": "2.1",
+ "page_lines": 0,
+ "section_lines": 100,
+ "lines_outside_section": 1,
+ "fdt": {
+  "memory_regs": [
+   {
+    "base": 2147483648,
+    "size": 1778384896
+   },
+   {
+    "base": 4047503360,
+    "size": 247463936
+   },
+   {
+    "base": 34359738368,
+    "size": 965738496
+   },
+   {
+    "base": 38654705664,
+    "size": 6442450944
+   },
+   {
+    "base": 35433480192,
+    "size": 3221225472
+   },
+   {
+    "base": 35331768320,
+    "size": 31457280
+   }
+  ],
+  "present": true,
+  "total": 1058616,
+  "ver": 17,
+  "struct_off": 56,
+  "struct_sz": 995488,
+  "strings_off": 995544,
+  "strings_sz": 63072,
+  "base": "missing",
+  "boot_cpuid_phys": 0,
+  "model": "Yudi based on Qualcomm Technologies, Inc SM8475",
+  "compatible0": "qcom,cape-mtp",
+  "address_cells": 2,
+  "size_cells": 2,
+  "initrd": {
+   "end": 3087004676,
+   "start": 3063119872
+  },
+  "chosen_bootargs_len": 1052,
+  "memory_attrs": {
+   "ddr_manufacturer_id": 255,
+   "ddr_device_type": 8,
+   "ddr_size": 12
+  },
+  "memory_nodes_reg": [
+   {
+    "node": "memory",
+    "reg_len": 96
+   }
+  ],
+  "reserved_nodes": [
+   {
+    "index": 0,
+    "name": "hyp_region@80000000",
+    "reg": [
+     {
+      "base": 2147483648,
+      "size": 6291456
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 1,
+    "name": "xbl_dtlog_region@80600000",
+    "reg": [
+     {
+      "base": 2153775104,
+      "size": 262144
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 2,
+    "name": "xbl_ramdump_region@a6b80000",
+    "reg": [
+     {
+      "base": 2797076480,
+      "size": 2621440
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 3,
+    "name": "aop_image_region@80800000",
+    "reg": [
+     {
+      "base": 2155872256,
+      "size": 393216
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 4,
+    "name": "aop_cmd_db_region@80860000",
+    "reg": [
+     {
+      "base": 2156265472,
+      "size": 131072
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ],
+    "compatible0": "qcom,cmd-db"
+   },
+   {
+    "index": 5,
+    "name": "aop_config_region@80880000",
+    "reg": [
+     {
+      "base": 2156396544,
+      "size": 131072
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 6,
+    "name": "tme_crash_dump_region@808a0000",
+    "reg": [
+     {
+      "base": 2156527616,
+      "size": 262144
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 7,
+    "name": "tme_log_region@808e0000",
+    "reg": [
+     {
+      "base": 2156789760,
+      "size": 16384
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 8,
+    "name": "uefi_log_region@808e4000",
+    "reg": [
+     {
+      "base": 2156806144,
+      "size": 65536
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 9,
+    "name": "smem_region@80900000",
+    "reg": [
+     {
+      "base": 2156920832,
+      "size": 2097152
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 10,
+    "name": "cpucp_fw_region@80b00000",
+    "reg": [
+     {
+      "base": 2159017984,
+      "size": 1048576
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 11,
+    "name": "cdsp_secure_heap_region@80c00000",
+    "reg": [
+     {
+      "base": 2160066560,
+      "size": 73400320
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 12,
+    "name": "video_region@85700000",
+    "reg": [
+     {
+      "base": 2238709760,
+      "size": 7340032
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 13,
+    "name": "slpi_region@88000000",
+    "reg": [
+     {
+      "base": 2281701376,
+      "size": 26214400
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 14,
+    "name": "cdsp_region@89900000",
+    "reg": [
+     {
+      "base": 2307915776,
+      "size": 33554432
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 15,
+    "name": "ipa_fw_region@8b900000",
+    "reg": [
+     {
+      "base": 2341470208,
+      "size": 65536
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 16,
+    "name": "ipa_gsi_region@8b910000",
+    "reg": [
+     {
+      "base": 2341535744,
+      "size": 40960
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 17,
+    "name": "gpu_microcode_region@8b91a000",
+    "reg": [
+     {
+      "base": 2341576704,
+      "size": 8192
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 18,
+    "name": "spss_region_region@8ba00000",
+    "reg": [
+     {
+      "base": 2342518784,
+      "size": 1572864
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 19,
+    "name": "spu_tz_shared_mem@8bb80000",
+    "reg": [
+     {
+      "base": 2344091648,
+      "size": 393216
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 20,
+    "name": "spu_modem_shared_mem@8bbe0000",
+    "reg": [
+     {
+      "base": 2344484864,
+      "size": 131072
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 21,
+    "name": "mpss_region@8bc00000",
+    "reg": [
+     {
+      "base": 2344615936,
+      "size": 320864256
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ],
+    "status": "disabled"
+   },
+   {
+    "index": 22,
+    "name": "cvp_region@9ee00000",
+    "reg": [
+     {
+      "base": 2665480192,
+      "size": 7340032
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 23,
+    "name": "camera_region@9f500000",
+    "reg": [
+     {
+      "base": 2672820224,
+      "size": 8388608
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 24,
+    "name": "adsp_region@9fd00000",
+    "reg": [
+     {
+      "base": 2681208832,
+      "size": 51380224
+     }
+    ],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   },
+   {
+    "index": 25,
+    "name": "xbl_sc_region@a6e00000",
+    "reg": [],
+    "alloc": [],
+    "flags": [
+     "no-map"
+    ]
+   }
+  ]
+ },
+ "evidence": {
+  "F1_memory_reg": [
+   {
+    "base": 2147483648,
+    "size": 1778384896
+   },
+   {
+    "base": 4047503360,
+    "size": 247463936
+   },
+   {
+    "base": 34359738368,
+    "size": 965738496
+   },
+   {
+    "base": 38654705664,
+    "size": 6442450944
+   },
+   {
+    "base": 35433480192,
+    "size": 3221225472
+   },
+   {
+    "base": 35331768320,
+    "size": 31457280
+   }
+  ],
+  "F1_note": "probe v2: at most 8 mem-reg lines per memory node, no ddr attributes; partial F1",
+  "F2_reserved_memory": "missing",
+  "F2_memreserve": "missing",
+  "F2_note": "probe v2 does not walk /reserved-memory",
+  "F3_overlay_splash_rdump": "missing",
+  "F4_chosen_initrd": "missing",
+  "F4_bootargs_len_only": 1052,
+  "F5_fdt_base": "missing",
+  "F5_fdt_totalsize": 1058616,
+  "F5_entry_x0": "missing",
+  "F5_note": "v2.1 base = UEFI config-table FDT pointer; it is NOT the ABL-to-kernel entry x0",
+  "F6_abl_load_range": "missing",
+  "F7_gop": "missing",
+  "F8_mrs": {
+   "CurrentEL": "missing",
+   "MPIDR_EL1": "missing",
+   "MIDR_EL1": "missing",
+   "CNTFRQ_EL0": "missing"
+  },
+  "F9_collection_environment": "offline F test, not device",
+  "F9_image_sha256": "missing",
+  "F9_time": "missing",
+  "E1_dram_abl_map": "partial: F1 regs only",
+  "E2_dynamic_pools": "missing",
+  "E3_x0_payload_fb": "missing",
+  "E4_reuse_protection": "missing",
+  "E5_secondary_cores": "side evidence only: FDT cpu_nodes/MpServices count, entry not proven",
+  "E6_disjointness": "offline, needs E1-E5",
+  "E7_link_map": "offline, after evidence package",
+  "blockio_geometry": "missing",
+  "memory_map_note": "GetMemoryMap of the running firmware; under a self-built FD it is its own static table (self-proof loop), not E1/E2"
+ },
+ "e6_runtime_contract_v1": {
+  "source": "offline F test, not device",
+  "dram": [
+   [
+    2147483648,
+    1778384896
+   ],
+   [
+    4047503360,
+    247463936
+   ],
+   [
+    34359738368,
+    965738496
+   ],
+   [
+    38654705664,
+    6442450944
+   ],
+   [
+    35433480192,
+    3221225472
+   ],
+   [
+    35331768320,
+    31457280
+   ]
+  ],
+  "reserved": "missing",
+  "payload": "missing",
+  "framebuffer": "missing",
+  "fd": "missing",
+  "proposed": "missing",
+  "conventional_rows": "missing",
+  "_note": "field names = e6_check.py --runtime contract v1; 'missing' fields must be supplied from runtime FDT/ABL evidence and reviewers before e6_check can pass (it FAILs on missing by design)"
+ },
+ "adt_backfill": {
+  "CurrentEL": "missing",
+  "MPIDR_EL1_boot_cpu": "missing",
+  "MIDR_EL1": "missing",
+  "CNTFRQ_EL0": "missing",
+  "cpu_nodes_fdt": "missing",
+  "cpu_enable_method_count": "missing",
+  "psci_method": "missing",
+  "mp_services": "missing",
+  "memory_regs": [
+   {
+    "base": 2147483648,
+    "size": 1778384896
+   },
+   {
+    "base": 4047503360,
+    "size": 247463936
+   },
+   {
+    "base": 34359738368,
+    "size": 965738496
+   },
+   {
+    "base": 38654705664,
+    "size": 6442450944
+   },
+   {
+    "base": 35433480192,
+    "size": 3221225472
+   },
+   {
+    "base": 35331768320,
+    "size": 31457280
+   }
+  ],
+  "gop": "missing",
+  "chip_id": "missing",
+  "unique_chip_id": "missing",
+  "owned_memory_size": "missing",
+  "_note": "chip_id needs value+adjudicator+written basis+scope (ADT acceptance v1); probe output supplies none of these and per-CPU MPIDR list is not collected (boot CPU only)"
+ },
+ "errors": [
+  "truncated: no [probe-v2/end] line",
+  "truncated/missing: no [probe-v2/check] line; line count and FNV unverifiable"
+ ],
+ "valid": false,
+ "input": "[REDACTED_PATH]"
+}

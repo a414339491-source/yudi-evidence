@@ -1,0 +1,43 @@
+PASS host rev1 media all na
+PASS host rev2 granularity na only
+PASS host rev3 full + wc normalised
+PASS host UFS identity pun0 lun3
+PASS host SCSI u16LE pun258 lun5 + HD skeleton
+PASS host HD payload bytes never printed
+PASS host absent explicit
+PASS host len<4 truncated, node excluded
+PASS host 1024B cap truncated
+PASS host 32-node cap truncated
+PASS host dual identity -> no identity line
+PASS host near-miss shapes -> no identity
+PASS host vendor+end-instance walked
+PASS QEMU CLI valid rc0
+PASS QEMU independent FNV/lines
+PASS QEMU SCSI lun=2 as configured
+PASS QEMU GPT logical HD node 4/1/42
+PASS QEMU fake GUIDs absent from log
+PASS QEMU proto: scsi diskinfo+blockio2, logical partinfo, ESP sfs
+PASS QEMU capacities = synthetic disks
+PASS QEMU EDK2 lpp=0 -> missing not error
+PASS QEMU AAVMF has no UFS BlockIO (4 handles, no ufs line)
+PASS QEMU provider_ready false + hard gates
+PASS QEMU synthetic disks unchanged (sha256)
+PASS v2.1 log still valid, ufs_geometry missing
+PASS synthetic 2xUFS+old-rev+present0+no-media valid
+PASS synthetic provider_ready still false, no main LUN field
+PASS neg drop-ufsgeo-v22 refused
+PASS neg ufsgeo-under-v21-banner refused
+PASS neg duplicate-physical-lun refused
+PASS neg identity-without-node refused
+PASS neg path-sum-lie refused
+PASS neg end-count-lie refused
+PASS neg tail-fields-below-rev refused
+PASS neg serial-line-injected refused
+PASS neg bytes-lie refused
+PASS neg present0-nonzero-bytes refused
+PASS neg fnv-mismatch refused
+PASS neg ambiguous-identity-claimed refused
+PASS neg ufsgeo-after-map refused
+PASS neg truncated-mid-ufsgeo refused
+
+41/41 passed

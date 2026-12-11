@@ -1,0 +1,14 @@
+PASS  imports-whitelist: imports=['sys'] (only sys allowed)
+PASS  calls-whitelist: call targets=['main', 'print', 'sys.exit'] (print/main/sys.exit only; no process, file, network call)
+PASS  banned-tokens: hits=none (incl. device tool names)
+PASS  hard-closed-constant: EXECUTION_HARD_CLOSED = True, assigned exactly once
+PASS  hard-closed-never-reassigned: no aug/ann assignment to the constant
+PASS  refusal-is-first-statement: main() starts with hard-closed refusal returning 3, before any plan printing
+PASS  no-unlock-channel: env/config/input hits=none
+PASS  plan-vs-blacklist: intersection=none; plan rows=48
+PASS  audited-counts: S4 rows=27, erase rows=3, write rows=41 (crc pair is one UNRESOLVED row, so 41 rows = 42 audited writes)
+PASS  unresolved-marked: crc pair and all 27 suffixes explicitly unresolved, none guessed
+PASS  no-lock-target: no lock step in plan
+
+RESULT: PASS - no reachable device command exists in the draft: only sys imported, only print/main/sys.exit called, no device tool name present, refusal first.
+Note: draft itself was NOT run; this checker only parsed it.

@@ -1,0 +1,82 @@
+yudi 例行线B 键盘/显示/UFS 公开上游新提交扫描（2026-12-11 14:57，只读）
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。未碰Pad、未回帖、未改STATUS。
+红线：签名放宽STOP未动、uuid未读、不猜电压/地址、未执行下载代码、未克隆；
+仅 GitHub API（gh api 认证只读；未认证 API 先 403 限流，未死磕重试）提交/文件
+元数据与公开文本哈希，未运行仓内任何脚本。旧测试未重跑。
+
+结论计数（能直接填在案缺口的新证据）
+- 键盘 0（另有钉版后候选提交5，未审读、不计填格，见下）
+- 显示 0（负结果）
+- UFS  0（负结果）
+
+在案钉版（以账本/报告为准，不编仓名）
+K1 UniXNU/UniXNU-sheng @2f02cb9bd32308b359232ce9e5963616b5e906d6
+   （keyboard-main-20261211/b-report.txt；Wn8030.c SHA-256 70ed8093…、
+   Wn8030.h ec0d5747…）+ 主线 torvalds/linux b3b75d4f…（13:29 报告，
+   gcc-sm8450.c 与在案副本逐字相同）+ MiCode/kernel_devicetree
+   yudi-t-oss 150762e24d861fd07d5489f7be0bc35d5c24d455（12:02 报告）。
+D1 UniXNU/GopFramebuffer @2bb3503f0d6206a14011abe5104448e82700f19d
+   + sheng package/LegacyDisplayProbe.cpp ace25719…（d1-report）+ 同上主线/MiCode。
+U1 UniXNU/ShengUfs gitlink 8f7ea0f2…（component-sources，本地空、不借）
+   + 同上主线 gcc-sm8450/sm8450.dtsi + MiCode yudi-t-oss。
+
+一、键盘：直接填格 0；钉版陈旧/分叉，候选5提交待另批审读
+- torvalds/linux master HEAD = b3b75d4f18c4fe2f2be3cb718095483d46330808
+  （2026-12-10T23:35:29Z），与钉版逐字相同 => gcc-sm8450、sm8450.dtsi、
+  GENI、regulator 等主线路径钉版后新提交 0。L13C 工作电压仍无公开新证，
+  硬门0写不变。
+- MiCode/kernel_devicetree yudi-t-oss HEAD = 150762e2…（2023-08-30T12:45:30Z），
+  compare identical ahead0/behind0 => 板级 DTS 无新提交，电压/803 身份填0。
+- UniXNU-sheng main HEAD = 632d260efe314b07a481d260367b4d4984a2c4b2
+  （2026-12-07T10:24:14Z）。钉版 2f02cb9b（2026-11-08T18:24:18Z）与 main
+  compare=diverged（ahead887/behind519，历史分叉/重写，非祖先），故不能称
+  「钉版后线性新提交」；但 main 的 Wn8030 件确与在案不同：Wn8030.c 15,310B
+  SHA-256 fc2069aef14fe85bd398161c091680196f594e8fb13ead190c59dafa0ba7304a
+  （钉版6,737B 70ed8093…）、Wn8030.h 11,855B 89a798ee…（钉版5,418B ec0d5747…）；
+  GeniI2c.c 仍 c4c38f29… 与在案逐字相同。
+  main 上触及 package/Wn8030.c+.h 且日期晚于钉版的提交5（均早于12-11审计，
+  是钉版选旧、非今日新推）：
+  1) 4e4f1fa8b23f23035274b360fb603d3ae54035cb 2026-11-10T07:42:24Z
+     fix(keyboard): the touchpad's vertical direction on macOS
+  2) 763a74ecee52333cfcca73997a3b482e60267d74 2026-11-10T16:00:00Z
+     feat(macos): smoothness work for macOS 27.3 on sheng
+  3) 49eb58ebde03bd57085c3d1701ed4801e758a336 2026-11-12T18:52:33Z
+     fix(keyboard): preserve pointer precision and recover cover input
+  4) b921a4907c938b7a741dbfbb86831d394d4baed7 2026-11-16T16:53:31Z
+     input(sheng): recover pointer tracking after pauses and handle the cover lid
+     触及 KeyboardCover/KeyboardProbe/KeyboardTrace.h/LidClamshell.h/Wn8030.c/.h 等
+  5) e0e32e795a40fad82456d78244b11a4547d4faaa 2026-11-21T16:38:39Z
+     feat(keyboard): authenticate WN8030 cover via QTEE devauth and UFS RPMB
+     触及 KeyboardProbe.cpp、QcomDevAuth.cpp、QcomTeeWire.h、Wn8030.c/.h、
+     board.toml、porting.toml、proprietary-files.txt 等14件
+  判定：本线只读元数据，未审读认证/RPMB 代码内容。在案 b-report 明记认证帧
+  「只计数不应答、yudi 是否同样不要求认证未证」，故 5) 是与该未证项相关的
+  sheng 候选材料，1)-4) 是触控板/合盖恢复候选；但全部他机（SM8550/WN8030）、
+  803=WN8030 仍未证、L13C 电压/ICC/TLMM/ROM id 一格未填，QTEE/RPMB 更不许
+  照搬 yudi。计直接新证据0、候选提交5；建议另批只读审读 1)-4) 的 codec 差分，
+  5) 先过安全/许可口径再决定是否读。A1接线31/31、硬门0写不变。
+
+二、显示：0，负结果
+- UniXNU/GopFramebuffer main HEAD = 2bb3503f0d6206a14011abe5104448e82700f19d
+  （2026-12-04T07:55:00Z），compare identical ahead0/behind0/files0。
+- sheng main package/LegacyDisplayProbe.cpp 49,613B SHA-256
+  ace25719d26936ea829fa99806c86506b264f186d357faa034c1e32ba0e060a8，
+  与 d1-report 在案 ace25719… 逐字相同（该路径 main 最近提交
+  927a45873eb9eb1e78ae725682a110b3e11614f7 2026-11-17，已含在在案件内，
+  不重复计新）。
+- 主线/MiCode 同上 identical。ABI 0/24、bindings 0/20、early hook 许可
+  clearance 重大未推进、真机 GOP 首缺、胶水24/27，全部不变；13:29 已查
+  候选源不重复。
+
+三、UFS：0，负结果
+- UniXNU/ShengUfs main HEAD = 8f7ea0f20edef952a62233275c2e1ac659f281e2
+  （2026-12-04T07:55:11Z），与在案 gitlink 相同，compare identical；
+  sheng main drivers/ShengUfs 子模块指针亦 8f7ea0f2…（最近指针提交
+  6d2fcb529697d8fe2bd1b11e75bd162efca3526f 2026-12-04，已在案）。
+- 主线 torvalds identical（gcc-sm8450/sm8450.dtsi 无钉版后提交）、MiCode
+  identical。五窗实据、SMMU SID0xe0、六接口0/6、几何TierA、交接拒绝门
+  全部不变；他机 ShengUfs 不借值口径不变。
+
+未验证限定：仅扫上述在案钉仓的默认/在案分支；未扫 fork、未入主线补丁
+（lore）、CodeLinaro（在案无钉版，本轮未扩源）。仓均可达，无限流未验证项
+（未认证403已由 gh 认证只读覆盖同一批查询）。

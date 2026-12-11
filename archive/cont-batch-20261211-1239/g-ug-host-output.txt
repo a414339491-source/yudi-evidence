@@ -1,0 +1,63 @@
+UG 0 media writecaching=1 lowest_aligned=na logical_per_physical=na optimal_granularity=na
+UG 1 media writecaching=0 lowest_aligned=111 logical_per_physical=7 optimal_granularity=na
+UG 2 media writecaching=1 lowest_aligned=111 logical_per_physical=7 optimal_granularity=9
+UG 10 path nodes=3 bytes=22 truncated=0
+UG 10 node 0 type=2 sub=1 len=12
+UG 10 node 1 type=3 sub=25 len=6
+UG 10 node 2 type=127 sub=255 len=4
+UG 10 ufs pun=0 lun=3
+UG 11 path nodes=3 bytes=54 truncated=0
+UG 11 node 0 type=3 sub=2 len=8
+UG 11 node 1 type=4 sub=1 len=42
+UG 11 node 2 type=127 sub=255 len=4
+UG 11 scsi pun=258 lun=5
+UG 12 path absent
+UG 13 path nodes=1 bytes=12 truncated=1
+UG 13 node 0 type=2 sub=1 len=12
+UG 14 path nodes=1 bytes=1024 truncated=1
+UG 14 node 0 type=1 sub=1 len=1024
+UG 15 path nodes=32 bytes=128 truncated=1
+UG 15 node 0 type=1 sub=1 len=4
+UG 15 node 1 type=1 sub=1 len=4
+UG 15 node 2 type=1 sub=1 len=4
+UG 15 node 3 type=1 sub=1 len=4
+UG 15 node 4 type=1 sub=1 len=4
+UG 15 node 5 type=1 sub=1 len=4
+UG 15 node 6 type=1 sub=1 len=4
+UG 15 node 7 type=1 sub=1 len=4
+UG 15 node 8 type=1 sub=1 len=4
+UG 15 node 9 type=1 sub=1 len=4
+UG 15 node 10 type=1 sub=1 len=4
+UG 15 node 11 type=1 sub=1 len=4
+UG 15 node 12 type=1 sub=1 len=4
+UG 15 node 13 type=1 sub=1 len=4
+UG 15 node 14 type=1 sub=1 len=4
+UG 15 node 15 type=1 sub=1 len=4
+UG 15 node 16 type=1 sub=1 len=4
+UG 15 node 17 type=1 sub=1 len=4
+UG 15 node 18 type=1 sub=1 len=4
+UG 15 node 19 type=1 sub=1 len=4
+UG 15 node 20 type=1 sub=1 len=4
+UG 15 node 21 type=1 sub=1 len=4
+UG 15 node 22 type=1 sub=1 len=4
+UG 15 node 23 type=1 sub=1 len=4
+UG 15 node 24 type=1 sub=1 len=4
+UG 15 node 25 type=1 sub=1 len=4
+UG 15 node 26 type=1 sub=1 len=4
+UG 15 node 27 type=1 sub=1 len=4
+UG 15 node 28 type=1 sub=1 len=4
+UG 15 node 29 type=1 sub=1 len=4
+UG 15 node 30 type=1 sub=1 len=4
+UG 15 node 31 type=1 sub=1 len=4
+UG 16 path nodes=3 bytes=18 truncated=0
+UG 16 node 0 type=3 sub=25 len=6
+UG 16 node 1 type=3 sub=2 len=8
+UG 16 node 2 type=127 sub=255 len=4
+UG 17 path nodes=3 bytes=21 truncated=0
+UG 17 node 0 type=3 sub=25 len=7
+UG 17 node 1 type=3 sub=2 len=10
+UG 17 node 2 type=127 sub=255 len=4
+UG 18 path nodes=3 bytes=28 truncated=0
+UG 18 node 0 type=1 sub=4 len=20
+UG 18 node 1 type=127 sub=1 len=4
+UG 18 node 2 type=127 sub=255 len=4

@@ -1,0 +1,88 @@
+[probe-v2/start] yudi read-only probe v2.2 (offline draft)
+firmware_rev=0x10000 config_tables=8
+MRS try CurrentEL
+CPU CurrentEL=0x4 EL=1
+MRS try MPIDR_EL1
+CPU MPIDR_EL1=0x80000000 aff0=0 aff1=0 aff2=0 aff3=0 MT=0 U=0
+MRS try MIDR_EL1
+CPU MIDR_EL1=0x410fd083 impl=0x41 part=0xd08 variant=0 rev=3
+MRS try CNTFRQ_EL0
+CPU CNTFRQ_EL0=62500000
+MRS try CNTVCT_EL0
+CPU CNTVCT t0=391563024 t1=397832885 delta_100ms=6269861
+MP protocol absent
+GOP 1280x800 stride_px=1280 format=3 BltOnly
+GOP fb_base=0x0 fb_bytes=0
+TABLE FDT absent ACPI2 present
+FDT absent
+IMAGE base=0x7c739000 size=159744 code_type=1 data_type=2
+BLOCKIO handles status=0x0 count=4 (geometry only, no content read)
+B 0 id=1 rev=0x2001f present=1 removable=0 logical=0 readonly=0
+B 0 block=4096 last=999 bytes=4096000 ioalign=4096
+B 1 id=1 rev=0x10000 present=1 removable=0 logical=0 readonly=0
+B 1 block=4096 last=99 bytes=409600 ioalign=0
+B 2 id=1 rev=0x2001f present=0 removable=1 logical=0 readonly=0
+B 2 block=0 last=0 bytes=0 ioalign=0
+B 3 no-media
+[map/start] status=0x0 bytes=1680 desc_sz=48 desc_ver=1
+UFSGEO start handles=4 tier=A
+UG 0 media writecaching=1 lowest_aligned=0 logical_per_physical=1 optimal_granularity=32
+UG 0 path nodes=3 bytes=22 truncated=0
+UG 0 node 0 type=2 sub=1 len=12
+UG 0 node 1 type=3 sub=25 len=6
+UG 0 node 2 type=127 sub=255 len=4
+UG 0 ufs pun=0 lun=0
+UG 0 proto blockio2=0 diskio=1 partinfo=0 sfs=0 diskinfo=0
+UG 1 media writecaching=0 lowest_aligned=na logical_per_physical=na optimal_granularity=na
+UG 1 path nodes=3 bytes=22 truncated=0
+UG 1 node 0 type=2 sub=1 len=12
+UG 1 node 1 type=3 sub=25 len=6
+UG 1 node 2 type=127 sub=255 len=4
+UG 1 ufs pun=0 lun=1
+UG 1 proto blockio2=0 diskio=1 partinfo=0 sfs=0 diskinfo=0
+UG 2 media writecaching=0 lowest_aligned=0 logical_per_physical=0 optimal_granularity=0
+UG 2 path absent
+UG 2 proto blockio2=0 diskio=0 partinfo=0 sfs=0 diskinfo=0
+UG 3 path absent
+UG 3 proto blockio2=0 diskio=0 partinfo=0 sfs=0 diskinfo=0
+UFSGEO end identified=2 physical=2 logical=0
+M type=7 start=0x40000000 pages=16384 attr=0x8
+M type=4 start=0x44000000 pages=32 attr=0x8
+M type=7 start=0x44020000 pages=14293 attr=0x8
+M type=4 start=0x477f5000 pages=34 attr=0x8
+M type=3 start=0x47817000 pages=55 attr=0x8
+M type=4 start=0x4784e000 pages=1700 attr=0x8
+M type=3 start=0x47ef2000 pages=4 attr=0x8
+-- page: press any key (auto in 10s) --
+M type=4 start=0x47ef6000 pages=257 attr=0x8
+M type=3 start=0x47ff7000 pages=3 attr=0x8
+M type=4 start=0x47ffa000 pages=6 attr=0x8
+M type=7 start=0x48000000 pages=214841 attr=0x8
+M type=1 start=0x7c739000 pages=39 attr=0x8
+M type=9 start=0x7c760000 pages=16 attr=0x8
+M type=5 start=0x7c770000 pages=128 attr=0x8000000000000008
+M type=6 start=0x7c7f0000 pages=368 attr=0x8000000000000008
+M type=5 start=0x7c960000 pages=80 attr=0x8000000000000008
+M type=6 start=0x7c9b0000 pages=160 attr=0x8000000000000008
+M type=5 start=0x7ca50000 pages=240 attr=0x8000000000000008
+M type=7 start=0x7cb40000 pages=7356 attr=0x8
+M type=4 start=0x7e7fc000 pages=2174 attr=0x8
+M type=7 start=0x7f07a000 pages=4 attr=0x8
+M type=4 start=0x7f07e000 pages=252 attr=0x8
+M type=7 start=0x7f17a000 pages=3 attr=0x8
+M type=4 start=0x7f17d000 pages=6 attr=0x8
+M type=7 start=0x7f183000 pages=1 attr=0x8
+M type=4 start=0x7f184000 pages=2228 attr=0x8
+M type=7 start=0x7fa38000 pages=112 attr=0x8
+M type=3 start=0x7faa8000 pages=888 attr=0x8
+M type=5 start=0x7fe20000 pages=144 attr=0x8000000000000008
+-- page: press any key (auto in 10s) --
+M type=7 start=0x7feb0000 pages=16 attr=0x8
+M type=6 start=0x7fec0000 pages=288 attr=0x8000000000000008
+M type=7 start=0x7ffe0000 pages=31 attr=0x8
+M type=4 start=0x7ffff000 pages=1 attr=0x8
+M type=11 start=0x4000000 pages=16384 attr=0x8000000000000001
+M type=11 start=0x9010000 pages=1 attr=0x8000000000000001
+[map/end] entries=35 conventional_pages=253041 largest_conventional_pages=214841
+[probe-v2/check] lines_before=84 fnv1a32=0x4b75c0ec
+[probe-v2/end]

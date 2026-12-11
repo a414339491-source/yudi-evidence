@@ -1,0 +1,29 @@
+PASS host reference semantics OK, no errors/anomalies
+PASS counts 37 fixed+1 disabled+14 dynamic+2 inert
+PASS 14 CMA no-reg is expected, not error (N2)
+PASS trust_ui+ramoops_region inert, no range invented (N1/N3)
+PASS disabled mpss kept conservative, not released
+PASS E4 still missing, hardware_evidence False
+PASS candidate interval absent from gate source
+PASS memreserve separate list enters forbidden (parser _e6 omits it)
+PASS CMA with runtime reg = anomaly for review, not error
+PASS measured trust_ui reg flagged human review (not silent)
+PASS ramoops_region gains size = anomaly, dynamic
+PASS mpss enabled = anomaly, still forbidden
+PASS disabled size pool allocates nothing, anomaly not error
+PASS profile node absent = anomaly, proves nothing
+PASS reg+size both = anomaly, fixed kept
+PASS status okay accepted
+PASS reject: unknown status
+PASS reject: zero-size reg
+PASS reject: u64 overflow reg
+PASS reject: size zero
+PASS reject: size bool
+PASS reject: duplicate name
+PASS reject: duplicate index
+PASS reject: malformed memreserve
+PASS reject: empty walk
+PASS bare mapping input
+PASS inert with alloc-ranges still inert
+PASS parser+gate_mem anchors unchanged
+28/28 PASS first_error=none

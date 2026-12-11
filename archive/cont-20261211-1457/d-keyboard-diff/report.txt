@@ -1,0 +1,103 @@
+yudi 例行第二批D PR#2新帖 + Wn8030 他机4提交差分审读（2026-12-11 15:01 CST，只读）
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT。未碰Pad、未回帖、未改STATUS。
+红线：签名STOP未动、uuid未读、不执行/构建下载代码、不猜电压；803=WN8030未证，
+下述 sheng（SM8550/WN8030）材料全部他机参考、不入正式、不移植。认证/RPMB提交
+e0e32e795a40fad82456d78244b11a4547d4faaa 只沿用B线元数据（2026-11-21T16:38:39Z，
+QTEE devauth/UFS RPMB，14件），本轮未读其代码、未取其版文件。
+
+结论计数
+- PR#2 7612740484后新帖0（无新，明标）；新证据0、新分派0。
+- 审提交4/4（4e4f1fa8、763a74ec、49eb58eb、b921a490）；核心 codec 变化0：
+  帧长0、帧校验0、控制/ROM/固件命令0、parse分类0。
+- 正式填格0；他机候选组7（指针/Y、孤触点/普查、指针状态、HID缓冲/单位、
+  服务重试恢复、合盖、诊断），全部待 yudi 身份+真机帧后另裁，硬门0写不变。
+
+一、PR#2 直拉（先查仓）
+- a414339491-source/yudi-handoff：private=true、visibility=private、默认分支main。
+- PR#2 open，全分页 comments=939，末帖即水位 7612740484
+  （2026-12-11T06:57:41Z，updated同刻）；其后新帖0、旧帖在水位后编辑0、
+  reviews0、review comments0、commits1（b07fd70d83e5969202cf69d6f8c3e127f4453cc5，
+  2026-12-06）、PR updated_at=2026-12-11T06:57:41Z。附查 Issue#1 共7帖、末帖
+  2026-12-06，无新。无新明标：本轮无可纳入的实体/证据/批准/分派。
+
+二、方法与分叉限定（防误归因）
+在案：UniXNU/UniXNU-sheng 钉版 2f02cb9bd32308b359232ce9e5963616b5e906d6，
+Wn8030.c 6,737B 70ed8093c431e8348c97fc4d5eea85e67bf466c039a06afc44c382407df7ecc2、
+Wn8030.h 5,418B ec0d57479783cdf1694ea9654847299c1c775d465ed00a0e712922da24f74f3b
+（本轮复算与 keyboard-main-20261211/b-report.txt 逐字一致）；在案骨架为同目录
+driver-v2（68B帧、候选 codec、y_max参数化、四闸 SE13_CLOCK/FIRMWARE/CHIP_ID/
+FRAME_LAYOUT=0，无指针层、无 IOHID 发布方）。
+main 与钉版 diverged（B线），且首提交父版 fdcde1dea2135674ea48ca2f78ebd84ac54b1041
+的 Wn8030.c 已 9,207B a433284c…、.h 6,479B a37e2a99…，指针转换基座在父版已有，
+不是4提交新引入。故除逐提交 patch 外，另直对钉版 vs b921a490 版
+（Wn8030.c 13,832B 15643bbcb9d240ebf94a76bab0fab94bac5d0712157b79be663ff4d2e547e253、
+.h 10,940B 31242b62404656e181b01114b1e5b5c7f3a7e54edd8781df90a211dbc45501f0）：
+.c 前134行三版（钉/父/b921）SHA-256 同为
+1fc0786f694390947266cc1e80175826c9c3ef7aefc81e004fe7a6597f5ac3b7，即 sum8/sum32、
+control、image_check、header/data command、parse、release_reports 逐字未变；
+差分全在 touchpad_report 之后的新增/策略层。763a74ec 的非键盘件、49eb58eb 电池侧
+实现、4提交的 host 测试均未审未跑，上游测试自述不计证据。
+
+三、逐提交差分（只记行为，不抄代码）
+1) 4e4f1fa8b23f23035274b360fb603d3ae54035cb（2026-11-10T07:42:24Z，3件）
+   仅指针 Y 符号：dy 由 y-state.y 改 state.y-y（滚动随之），头文件注释改「处理后
+   报告 Y 背离用户增长」；提交说明称 sheng macOS 实机原方向反了。touchpad_report
+   本身的 Y 翻转未改。codec/帧/命令0变化。
+2) 763a74ecee52333cfcca73997a3b482e60267d74（2026-11-10T16:00:00Z，37件大包）
+   键盘件：(a) 触控板普查 census——按 3槽 tip/confidence、报告末字节 contact
+   count 记 idle/指/混合/掌、越槽 beyond、count>3 的 more、掌范围/行程、留6个
+   掌样本；明示 count>3 时驱动仍把每报告当整帧的局限（末字节=count 钉版头文件
+   已有，非新语义）。(b) lone contact：默认关，boot-arg keyboard-lone=1 时唯一
+   触点即使无 confidence 也保留，>=2 无 confidence 仍抬起；注释称 sheng macOS
+   初用 3-28s 全触点无 confidence、原因未知——他机绕法，非协议事实。(c) 指针状态：
+   触点 id 升序全集相同才算同一触摸（原多指只比指头数）、点击按钮锁存至松开。
+   帧/校验/命令0变化。
+3) 49eb58ebde03bd57085c3d1701ed4801e758a336（author 2026-11-12T18:44:09Z/
+   committer 18:52:33Z，23件）
+   (a) Wn8030 仅指针精度：移动由 /2 改原始 controller counts，滚动仍48 counts/步；
+   Cover 描述符加 sheng 物理单位（828 counts/inch 等，他机尺寸不借）。(b) HID：
+   预分配单一输入缓冲、gate 串行、stopping/reporting 防重入、长度上限。(c) 服务
+   策略 KeyboardService.h+Probe：失败读保留边沿、100ms重试、每批排水上限16、
+   keepalive 12s（无中断也轮询读一帧防漏边沿）、控制失败先释放输入+sleep脚唤醒、
+   读/控制连续失败>=3 后1s起退避重载（复位、关 GENI 中断/abort、重 prepare、
+   上电重装固件）、霍尔1s轮询+15ms去抖、上电先拉低 sleep/reset、吸附同步电池
+   管理。全部 sheng 脚/GENI/固件路径上的写操作策略，yudi 硬门0写下只记候选，
+   阈值（100ms/12s/16/3次/1s）一概不作 yudi 定值。帧/校验/命令编码0变化
+   （复用的仍是 0x21/0x23/0x25/0x2e）。
+4) b921a4907c938b7a741dbfbb86831d394d4baed7（2026-11-16T16:53:31Z，20件，
+   说明称改编自 zus12873/UniXNU-sheng）
+   (a) 指针带到达时刻：间隔>60ms 视为新触摸、丢待发量防丢抬指帧后跳变，8档
+   间隔直方图+reports/sent/restarts，Cover 每秒至多发一次时序属性；60ms/约13ms
+   报告节律为 sheng 观察值，不借。(b) 合盖：霍尔 lid 状态发布、仅变化时给
+   IOPMrootDomain 发 clamshell 开/合（开机开盖不发）、合盖背光写0开盖恢复、
+   触屏合盖先发一帧全抬起后丢帧；其前提含 sheng sleep-disabled、lid/tablet 脚
+   与背光/触屏接口，yudi 霍尔10/23 语义极性、显示/触屏接口均未闭，只记策略
+   候选。(c) 诊断：16帧类型环（k/c/t/a/x/u/o/-，认证帧仅计类型）+吸附/脱离/
+   重载日志。帧/校验/命令0变化。
+
+四、逐项填格（0=正式/新证据无；候选=他机参考不入正式）
+- 帧长68B、报告 9/3/21B、3指x6B+count、ID 0x05/0x06/0x19：无变化，0新。
+- 帧校验：仍仅 frame[0]==0x57 且 frame[2]!=0，无校验和/长度校验，frame[1]不用：0。
+- parse 分类/vendor 0x22-24+0x38/0x80/吸附0xa2/加速度0x64/认证类码：逐字未变，0
+  （认证应答未审，e0e32e79 只记元数据；yudi 是否要求认证仍未证）。
+- 控制命令：寄存器0x5c+66B、sum8、0x21/0x23/0x25/0x2e、LED值、背光0-100：0新。
+- ROM/固件：0x04/0x05/0x08/0x09、候选 id 0xc8、头65B/数据512B/块503B、
+  sum8/sum32、镜像头/代码偏移：0新；yudi 自有固件0、真机 ROM id 0。
+- 803=WN8030 身份、FRAME_LAYOUT 真机帧、yudi 触控板 X/Y 上限与物理尺寸：0
+  （sheng 3047x2031、828cpi、48 counts/步不借）。
+- L13C 工作电压、ICC、TLMM 布局、SE13 时钟/GENI bring-up、总线速率、48/49分工、
+  irq50 flags：4提交未触 GeniI2c、无 yudi 值，0；不猜电压，硬门0写不变。
+- IOHID 正式 ABI/发布方：0（他机 Cover 实现存在不等于 yudi ABI 闭合）。
+- 候选1 指针层（0x1a、8B=按钮+LE16 dx/dy+纵横滚动字节，基座在 main 父版）+Y符号：
+  待 yudi 真机帧定向，防与 touchpad Y 翻转重复取反误判。
+- 候选2 lone contact（默认关）+掌普查/count>3 局限记录。
+- 候选3 指针状态：id全集、点击锁存、原始 counts、>60ms暂停重启（参数待实测）。
+- 候选4 HID 单缓冲/gate防重入工程法；描述符物理单位不借值。
+- 候选5 服务重试/keepalive/霍尔轮询/三失败重载/吸附同步策略（写路径未批未移植）。
+- 候选6 合盖 clamshell+背光暗+触屏门控策略（脚/极性/接口/sleep前提均待 yudi 证）。
+- 候选7 16帧环+时序/普查诊断（只读诊断形态，日志含原始帧字节的取舍另裁）。
+
+对在案骨架影响：在案 driver-v2 codec 无一处被4提交推翻，无须改码、无新闸可清；
+若日后身份+真机帧过闸，候选1-7 是指针/合盖/恢复的施工参考清单，须以 yudi 实测
+参数自写、逐项另批。A1接线31/31、SE13_CLOCK/FIRMWARE/CHIP_ID/FRAME_LAYOUT=0、
+正式0/2、四前置0/4、可刷0/1、DO NOT BOOT 全部不变。未回帖、未改STATUS。

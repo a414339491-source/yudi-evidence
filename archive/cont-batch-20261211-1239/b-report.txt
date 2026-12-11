@@ -1,0 +1,35 @@
+yudi 子任务 B 报告：回退安全脚本自写设计（2026-12-11，只设计）
+未碰 Pad、未接设备、未跑设备命令、未运行草稿本体、未解包、未回帖、未改 STATUS。正式账不变：四前置 0/4、集成 0/4、可刷 0/1、DO NOT BOOT。
+
+产出（archive/cont-batch-20261211-1239/）
+- b-rollback-safety-design-20261211.txt 17,050 B SHA-256 4c4a2e99e7b015f24acc1833db65514c51d6d5054ad11d6566004a1b8c99ea73
+- b-rollback-dryrun-draft.py 6,278 B SHA-256 8198e8aa1983e7089f2f5b5e5385b15e86fb4225fa38e8e6d8f5c4b106922936
+- b-static-check.py 4,729 B SHA-256 f6a6729e662ad42817cccb848b94a159740a6b4ce3e5b9e996505f92f202b0f7
+- b-static-check-output.txt 1,098 B SHA-256 b2133ed6f68761f08f372411d2d35865e683b26bd7330b1a102bbd53ec4cd626
+- b-report.txt 本件（字节/哈希见父代理回报，避免自引用）
+
+设计要点
+1. 原厂脚本一律不直接运行（anti 空默认 0、PATH、%* 透传、无哈希、crc 展开缺陷、丢日志、半刷无设计、分区未对照）；flash_all_lock 显式禁用。变体未选定、默认都不启用、不预选。
+2. 硬门 G0-G8 全齐才可能进入将来真执行版审阅，任一缺即拒、无豁免无默认：G0 Tom PR 书面单独批准（变体/包哈希/有效期/次数/电量阈值/清数据确认）；G1 anti 人工门（Tom 亲看原文、明确数字 ≤1，空/非数字/>1 拒，禁脚本判 anti、禁绕 anti）；G2 全包哈希重算+逐件镜像清单事先审定（目前不存在）；G3 product=yudi/非 userspace/单设备钉住/型号证据按批准（读不到型号不许 product 冒充）；G4 本机分区存在/后缀/尺寸逐项对照（字段缺到无法对照即拒）；G5 工具绝对路径+版本+文件哈希（哈希未在案）；G6 电量达批准阈值+插电+零写入恢复先试；G7 计划表未闭合项闭合；G8 红线机械零命中。
+3. 白名单与顺序只映射已审 flash_all.bat 61 行（查询 4/写入 42/擦除 3/切槽 1/重启 1；except_storage 删 L52-54），不改顺序不增删；失败即停不重试、不补刷、不自动重启；逐条日志先落盘；绝不 lock、绝不绕 anti、persist 等黑名单全表。
+4. 三处未闭合明标不猜：①crc 两件目标名审阅摘要未给+%errorlevel% 缺陷；②L18-44 共 27 件逐件 _ab 后缀与镜像映射摘要未逐项给（只许从哈希 ff168f45… 原文机械提取审定）；③misc/logfs/storsec/rescue 写入后果未核。另 except_storage 可启动性、半刷风险、工具哈希、电量路径未闭合。
+5. 草稿执行闸硬关闭且无解锁通道：执行类/未识别参数入口即拒（退出码 3），无参数/环境/配置可开；将来真执行版须另写+重审+Tom 单独批准。dry-run 本体本轮未运行，输出形态未实测。
+
+静态检查输出（b-static-check.py，rc=0；只解析草稿、未运行草稿）
+PASS  imports-whitelist: imports=['sys'] (only sys allowed)
+PASS  calls-whitelist: call targets=['main', 'print', 'sys.exit'] (print/main/sys.exit only; no process, file, network call)
+PASS  banned-tokens: hits=none (incl. device tool names)
+PASS  hard-closed-constant: EXECUTION_HARD_CLOSED = True, assigned exactly once
+PASS  hard-closed-never-reassigned: no aug/ann assignment to the constant
+PASS  refusal-is-first-statement: main() starts with hard-closed refusal returning 3, before any plan printing
+PASS  no-unlock-channel: env/config/input hits=none
+PASS  plan-vs-blacklist: intersection=none; plan rows=48
+PASS  audited-counts: S4 rows=27, erase rows=3, write rows=41 (crc pair is one UNRESOLVED row, so 41 rows = 42 audited writes)
+PASS  unresolved-marked: crc pair and all 27 suffixes explicitly unresolved, none guessed
+PASS  no-lock-target: no lock step in plan
+
+RESULT: PASS - no reachable device command exists in the draft: only sys imported, only print/main/sys.exit called, no device tool name present, refusal first.
+Note: draft itself was NOT run; this checker only parsed it.
+（首跑一处 FAIL 为检查器把注释里 environment 一词误报，已改 AST 标识符检查后全 PASS，草稿未改动。）
+
+尚未验证：真机一切、全包哈希重算、crc 行为、except_storage 可启动性、misc/logfs/storsec/rescue 后果、工具哈希、草稿 dry-run 实跑。需 Tom 定：是否立项真执行版、变体、电量阈值、风险接受口径——都在将来单独批准，本稿不请求批准。

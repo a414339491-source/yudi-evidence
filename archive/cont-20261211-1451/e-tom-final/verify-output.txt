@@ -1,0 +1,43 @@
+PASS src_b1451_hash 6459
+PASS src_c1451_hash 4548
+PASS src_r1406_hash 5335
+PASS src_a1406_hash 2561
+PASS src_d1432_hash 4883
+PASS src_s1446_hash 3125
+PASS src_1406_actions15 15
+PASS src_1406_30counts 
+PASS src_1432_boxes33 33
+PASS src_1446_boxes28 28
+PASS src_b_43_71 
+PASS src_c_0of11 
+PASS final_boxes62 62
+PASS final_none_ticked 
+PASS final_onepage_lines 62
+PASS section_A 11
+PASS section_C 19
+PASS section_D 9
+PASS section_E 6
+PASS section_B17 17
+PASS approval_11_present 11
+PASS hard_chain_order [309, 380, 427, 484, 551, 608, 660, 725, 768, 945, 1319, 1866, 1930, 2141, 2342, 2389, 2536]
+PASS token_UNAPPROVED 
+PASS token_停点0 
+PASS token_0/4 
+PASS token_11门0/11 
+PASS token_可刷0/1 
+PASS token_DO NOT BOOT 
+PASS token_签名STOP 
+PASS token_uuid未读 
+PASS token___% 
+PASS token_空绝不当0 
+PASS token_≤1 
+PASS token_1.0.41/37.0.3-16887417 
+PASS token_S1-S9 
+PASS token_P1-P8 
+PASS token_转述不算 
+PASS token_非空残留不得静默照用 
+PASS token_勾“仅解锁前”不做 
+PASS no_battery_number 
+PASS no_exec_command 
+PASS no_approved_claim 
+SUMMARY ran=42 passed=42 failed=0 first_error=none

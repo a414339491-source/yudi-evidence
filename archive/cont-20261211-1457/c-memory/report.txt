@@ -1,0 +1,61 @@
+yudi 线C 板级内存公开新源扫描（2026-12-11 14:57，只读）
+未碰 Pad、未回帖、未改 STATUS、未执行下载代码（GitHub API/网页文本/搜索只读）、uuid 头未读、签名放宽 STOP 不变。
+
+结论
+新地址/运行时格 0：运行时 DRAM 段、14 CMA 落点、DTB/initrd/x0、GOP/FB、ABL 占用、ramoops 所有权无一被公开源填上；E6 2/10、panic 2/4（③188+U、④未闭）、正式 0/2、四前置 0/4、可刷 0/1、DO NOT BOOT 全不变，未改继承 FD 真机仍禁上。
+新证据 3 条，全是语义/旁证收窄，不定版、不释放任何区、不猜落点：
+N1 yudi 钉住厂商内核的保留区扫描原文（此前 P2 只是通用镜像、明标 vendor hook 未证）：disabled 节点内核不预留；无 reg 又无 size 节点静默忽略；FDT /memreserve/ 头条目另行预留。
+N2 同钉内核 CMA 分配文件无 qcom/xiaomi 钩子、无 DT reg 回写（所读两文件内），14 CMA 运行时 FDT 预期无 reg 由通用推断升为本板钉源直证（仍不证 ABL 没改 DT）。
+N3 主线 sm8450 trust_ui_vm 固定 reg 与 yudi cape 被注释的 reg 逐字相同——只作「该区间曾是平台 carveout 候选」旁证；同文件 oem_vm 本板 cape 根本没有，证明主线表不可整表搬入。
+
+在案基线（先读、不重跑）
+STATUS 尾部及 board-e6-official（36 固定+ramoops 4MiB、pool 含 ramoops、E6 2/10、F1-F9）、board-runtime-source（14 CMA+trust_ui_vm/ramoops_region、P1 thor 日志/P2 通用 of_reserved_mem/P3 QCM6490 ABL 日志/P4 uefilog 字符串/P5 OpenABL/P6 QCS8550）、pr-follow-20261211-1202（MiCode 6 文件）、approval-uefilog（CodeLinaro QcomModulePkg 只查 uefilog）、cont-1329 c-display-usb（主线 HEAD b3b75d4f…）。36 区复算、E6 矩阵、双栈、thor 落点均未重跑/未抄。
+
+逐源（查了什么 / 修订日期 / 填几格）
+
+1. MiCode/kernel_devicetree（已钉，新提交核查）— 填 0 格，负结果
+GitHub API 全分支筛 yudi：只有 yudi-t-oss 一条，HEAD 仍 150762e24d861fd07d5489f7be0bc35d5c24d455（2023-08-30T12:45:30Z，与在案钉逐字相同），钉后新提交 0。仓 pushed_at 2026-12-01 是别机分支，不计。
+
+2. MiCode 组织其余仓（在案已查源之外）— 填 0 格
+API 列公开仓后，对 kernel_build、vendor_qcom_proprietary_display-devicetree、vendor_qcom_opensource_display-devicetree、vendor_qcom_proprietary_camera-devicetree、device_xiaomi 全分支筛 yudi：0 条。故 cont_splash/disp_rdump 仍只 V14 包证据，显示 devicetree 仓无 yudi 分支可补（分支级负结果，未逐仓全文搜，明标范围）。
+
+3. MiCode/Xiaomi_Kernel_OpenSource yudi-t-oss（仓在案、HEAD 未变；本轮只读此前未读的三文件）— 地址格 0，语义新证据 N1+N2
+HEAD 仍 202c7eaa479bdee197467e5e9c044a0d07234bf6（2023-08-30T12:16:50Z），新提交 0；以下不是新提交，是钉源内未查文件，等级明标。
+a) drivers/of/fdt.c（33,218 B，SHA-256 9955f74b641e6532e66d41d4b7f4f09f11a7471185a500b3d18e756313714940）：
+   - __fdt_scan_reserved_mem 先 of_fdt_device_is_available，status=disabled 直接跳过、不预留。落到本板：mpss_mem/modem_pas overlay disabled 时安卓内核侧不预留 mpss 区——E4 输入收窄一层，但 ABL/TZ/子系统是否占、页是否受保护仍全未知，禁止表不许因此释放 mpss。
+   - 无 reg（-ENOENT）且无 size 的节点不 save、静默继续：trust_ui_vm_region（reg 注释、无 size）与 ramoops_region（mem-type=2、无 size）若运行时原样，内核既不分配也不报错。在案「原样失效」由此定形；但 ABL 运行时是否填 reg/改 status 仍须真机 F2，公开源定不了。
+   - early_init_fdt_scan_reserved_mem 先处理 FDT 头 /memreserve/ 条目（fdt_get_mem_rsv）再扫 /reserved-memory：解锁日 F2 除节点全表外，memreserve 条目必须同采（探针 v2.1 在案已有 memreserve 项，本条只是厂商消费方直证，不算新采集项）。
+   - 全文件 qcom/xiaomi/trust_ui/ramoops 0 命中。
+b) drivers/of/of_reserved_mem.c（11,464 B，blob 6c95bbdf9265a906b71b11622c7dbf6c41ad6504，SHA-256 2eaa2637d9a63b451dc511f618c00b7545c04f177a86970abe576aa2aebbd6c8）：size 节点 memblock_find_in_range 现分配、结果只进 reserved_mem 数组（MAX_RESERVED_REGIONS 64），所读文件无 of_update_property/fdt_set/「reg」回写、qcom/xiaomi 0 命中。P2 的 vendor hook 疑点在这两文件内销账；树内其他 vendor hook 未全树审，明标未验证。14 CMA 落点仍只在原厂内核日志（档1C），语义待裁不变。
+c) fs/pstore/ram.c（26,256 B，SHA-256 3e76ca2b960e460ed4485f3612509b1dc848f12f940d7c3483ab5f70f157632b）：ramoops_parse_dt 只认 platform resource 或 of_reserved_mem_lookup，查不到即 -EINVAL；无 qcom/xiaomi 专用路。支持「无 reg 无 size 的 ramoops_region 本身供不出 ramoops、固定 ramoops@ 才是安卓消费对象」的读法，但运行时双节点最终形态未读，ramoops 所有权/复用裁定 0 推进，pool 整块含 ramoops 的冲突不变。
+   代码搜 repo 内 trust_ui_vm：0 命中（DT 在 kernel_devicetree 仓，与在案一致）。
+
+4. 主线 torvalds/linux（已钉 HEAD 核查+内存段首读）— 地址格 0，旁证 N3
+HEAD 仍 b3b75d4f18c4fe2f2be3cb718095483d46330808（2026-12-10T23:35:29Z，与 cont-1329 在案相同），钉后新提交 0。arch/arm64/boot/dts/qcom/ 筛 sm8450/sm8475/yudi/cape：只有 sm8450.dtsi+6 个 sm8450 板文件，sm8475.dtsi/yudi/cape 0——主线无本板 DT。
+sm8450.dtsi 159,845 B，SHA-256 e6ca3cecfb55fbc680f1dd1eb4d005bdf0310997dd167ddc69c35eb21c620c9d（与在案 ref 副本逐字相同，此前只用于时钟/ICC，本轮首读 reserved-memory 段）：
+   - trust_ui_vm_mem: memory@e0b00000 reg=<0x0 0xe0b00000 0x0 0x4af3000> no-map，与 yudi cape-reserved-memory.dtsi:165 被注释的 //reg 逐字相同。判定：平台级 carveout 候选旁证一条，可供评审考虑把该区间按保守禁止对照（本报告不自行入表）；不证 yudi ABL 运行时填了它、不证 TZ 仍占、不填 F2。
+   - 反例同段：oem_vm_mem@bb000000（0x5000000）主线有、yudi cape 无此节点；memory@a0000000 reg 大小为 0、注释「expect the bootloader to fill in the size」，另有「uefi region can be reused by APPS / Linux kernel image is loaded at 0xa0000000」通用注释——全是 SM8450 通用形态，不是 yudi DRAM/装载实据，E1/E3 0 格，不许拿 0xa0000000 当本板载荷址。
+   - 该文件近 8 提交（最新 f1586048fb1d 2026-09-30 GCC CX；90a6f902c8de 2026-08-03 minidump SRAM 配置字，AOSS SRAM 0x1c 4B，非 DDR/ramoops 所有权）无内存落点变更。ramoops/framebuffer 节点该文件 0。
+
+5. lore 主线补丁（在案之外）— 填 0 格
+「SM8450 QoL changes」2026-06-23（作者自述在 mainline 一台 SM8475 设备，日志机型 Motorola ThinkPhone，非 yudi）PATCH 2/8 删 sm8450 mte_mem/trusted_apps/trusted_apps_ext，理由「downstream DT 没有、无崩溃」；当前 HEAD 该三节点已不在。yudi cape 本就无此三节点（在案表核对），与本板一致但不新增格；反向提醒：主线旧版保留区含下游不存在的区，再证不可搬表。出处 https://lore.kernel.org/linux-phy/alJ1EGIa8WM-iRRN@baldur/T/
+另见 qcom ramoops binding 讨论（2023，固件不决定日志区、内核预留后经 minidump 告知固件）与 monaco carve-out（2026-12，下游 UEFI 藏区、U-Boot 误交 RAM 首写 SError）——均为他平台语义先例，只支持「空白≠可用/不可试写」在案口径，不填 yudi 格，不展开引用。
+
+6. edk2-porting/edk2-msm（已钉）— 填 0 格，负结果
+master HEAD 仍 e1952621f419f8db60ed28271264e1b5184c571d（2026-03-07T20:14:12Z，=在案钉），钉后新提交 0；Platform/Xiaomi/sm8475 路径最后提交 1ae8837f670b 2023-09-02。继承 pool/双栈/cdsp 槽无上游修复可拿。
+document97/uefi-liuqin：HEAD 494838392e9b（2026-12-04），与在案 fork 基点一致，无新内存提交可查（只核水位，未重读）。
+
+7. ABL 公开资料 — 填 0 格，部分未验证
+OpenHandheldCollective/OpenABL：main e0d7281b323d 2026-12-08T21:41:12Z（在案 P5 查于 12-11，其后无新提交）；仓内代码搜「SM8475 memory」只中 README.md+Core/UsbHostRegs.h，无 SM8475 内存图/DT fixup 实据；改版 ABL 本就不作原厂证据。
+qualcomm/abl2esp（搜索新定位，高通 Dragonwing 文档列名）：main f6305d24808b 2026-01-05，仓内「reserved memory」0 命中，EFI 装载器不供内存图。
+CodeLinaro QcomModulePkg LinuxLoader 内存/DT fixup 原文：本轮搜索未定位到可读原文（在案只查过 FastbootLib uefilog 线索），明标未验证，不拿搜索摘要当证据。yudi 本机 ABL 日志/运行时 FDT 公开实读仍 0（搜索只回在案 thor 日志与他机）。
+
+8. GitHub 代码搜（在案之外）— 填 0 格
+「yudi ramoops」6 中、「yudi-sm8475 reserved」2 中：除社区树外无 yudi 运行时材料。LowTension/android_kernel_xiaomi_sm8475（社区 CLO rebase，main 39382bf760cc 2025-10-07，非官方）reserved_memory_control/taro_standard_node_info.txt（55,471 B）：cape 段 trust_ui_vm/ramoops_region size=<none>，与官方静态一致、无落点；社区等级不入账作实据，只记查过。他机 liuqin/diting/marble/mondrian 内存件命中一律未取值、不借。
+
+缺口现状（不变）
+E1 DRAM、E2 16 动态（14 CMA 日志+2 节点运行时三态）、E3 FD 那次 x0/DTB/装载/FB、E4 复用保护（mpss 仅收窄到「内核不预留」）、E5 次核、ramoops 所有权——公开源到此基本见底，剩余全卡真机只读采集（F1-F9/档1B/1C/2B，批准待 Tom）与评审裁定。建议（不自行执行）：trust_ui_vm 注释区间是否入保守禁止对照、mpss 内核不预留是否影响 E4 裁定输入，交 Dot/Tom；同类公开扫描无新钉/新提交时不值得再跑。
+
+未验证：真机一切；ABL 运行时 fixup 原文（CodeLinaro 未达）；厂商内核两文件之外的 vendor hook；MiCode 显示仓全文（只查分支）；主线/社区他机值对本板适用性（明确不采）。
+实际动作：本地只读 STATUS 尾+在案报告；gh api 只读（分支/提交/仓元数据/代码搜/三文件+sm8450.dtsi 原文落 /tmp 文本 grep，未执行）；browser.search 6 查+browser.open lore 1 页。
+账不变：E6 2/10、panic 2/4、正式 0/2、四前置 0/4、可刷 0/1、DO NOT BOOT。未碰 Pad、未回帖、未改 STATUS。

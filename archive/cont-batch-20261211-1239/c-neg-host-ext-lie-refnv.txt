@@ -1,0 +1,242 @@
+[probe-v2/start] HOST-TEST v2.1 (FDT+checksum logic only)
+FDT total=1058616 ver=17 struct_off=56 struct_sz=995488 strings_off=995544 strings_sz=63072
+FDT base unavailable-host
+FDT boot_cpuid_phys=0x0
+FDT model Yudi based on Qualcomm Technologies, Inc SM8475
+FDT compatible[0] qcom,cape-mtp
+FDT #address-cells=2
+FDT #size-cells=2
+FDT chosen initrd-end=0xb7fff404
+FDT chosen initrd-start=0xb6938000
+FDT chosen/bootargs present len=1052 (content withheld)
+FDT mem-attr ddr_manufacturer_id=0xff
+FDT mem-attr ddr_device_type=0x8
+FDT mem-attr ddr_size=0xc
+FDT memory reg_len=96
+FDT mem-reg base=0x80000000 size=0x6a000000
+FDT mem-reg base=0xf1400000 size=0xec00000
+FDT mem-reg base=0x800000000 size=0x39900000
+FDT mem-reg base=0x900000000 size=0x180000000
+FDT mem-reg base=0x840000000 size=0xc0000000
+FDT mem-reg base=0x839f00000 size=0x1e00000
+FDT rsv-node 0 hyp_region@80000000
+FDT rsv 0 flag no-map
+FDT rsv 0 reg base=0x80000000 size=0x600000
+FDT rsv-node 1 xbl_dtlog_region@80600000
+FDT rsv 1 flag no-map
+FDT rsv 1 reg base=0x80600000 size=0x40000
+FDT rsv-node 2 xbl_ramdump_region@a6b80000
+FDT rsv 2 flag no-map
+FDT rsv 2 reg base=0xa6b80000 size=0x280000
+FDT rsv-node 3 aop_image_region@80800000
+FDT rsv 3 flag no-map
+FDT rsv 3 reg base=0x80800000 size=0x60000
+FDT rsv-node 4 aop_cmd_db_region@80860000
+FDT rsv 4 compatible0 qcom,cmd-db
+FDT rsv 4 flag no-map
+FDT rsv 4 reg base=0x80860000 size=0x20000
+FDT rsv-node 5 aop_config_region@80880000
+FDT rsv 5 flag no-map
+FDT rsv 5 reg base=0x80880000 size=0x20000
+FDT rsv-node 6 tme_crash_dump_region@808a0000
+FDT rsv 6 flag no-map
+FDT rsv 6 reg base=0x808a0000 size=0x40000
+FDT rsv-node 7 tme_log_region@808e0000
+FDT rsv 7 flag no-map
+FDT rsv 7 reg base=0x808e0000 size=0x4000
+FDT rsv-node 8 uefi_log_region@808e4000
+FDT rsv 8 flag no-map
+FDT rsv 8 reg base=0x808e4000 size=0x10000
+FDT rsv-node 9 smem_region@80900000
+FDT rsv 9 flag no-map
+FDT rsv 9 reg base=0x80900000 size=0x200000
+FDT rsv-node 10 cpucp_fw_region@80b00000
+FDT rsv 10 flag no-map
+FDT rsv 10 reg base=0x80b00000 size=0x100000
+FDT rsv-node 11 cdsp_secure_heap_region@80c00000
+FDT rsv 11 flag no-map
+FDT rsv 11 reg base=0x80c00000 size=0x4600000
+FDT rsv-node 12 video_region@85700000
+FDT rsv 12 flag no-map
+FDT rsv 12 reg base=0x85700000 size=0x700000
+FDT rsv-node 13 slpi_region@88000000
+FDT rsv 13 flag no-map
+FDT rsv 13 reg base=0x88000000 size=0x1900000
+FDT rsv-node 14 cdsp_region@89900000
+FDT rsv 14 flag no-map
+FDT rsv 14 reg base=0x89900000 size=0x2000000
+FDT rsv-node 15 ipa_fw_region@8b900000
+FDT rsv 15 flag no-map
+FDT rsv 15 reg base=0x8b900000 size=0x10000
+FDT rsv-node 16 ipa_gsi_region@8b910000
+FDT rsv 16 flag no-map
+FDT rsv 16 reg base=0x8b910000 size=0xa000
+FDT rsv-node 17 gpu_microcode_region@8b91a000
+FDT rsv 17 flag no-map
+FDT rsv 17 reg base=0x8b91a000 size=0x2000
+FDT rsv-node 18 spss_region_region@8ba00000
+FDT rsv 18 flag no-map
+FDT rsv 18 reg base=0x8ba00000 size=0x180000
+FDT rsv-node 19 spu_tz_shared_mem@8bb80000
+FDT rsv 19 flag no-map
+FDT rsv 19 reg base=0x8bb80000 size=0x60000
+FDT rsv-node 20 spu_modem_shared_mem@8bbe0000
+FDT rsv 20 flag no-map
+FDT rsv 20 reg base=0x8bbe0000 size=0x20000
+FDT rsv-node 21 mpss_region@8bc00000
+FDT rsv 21 flag no-map
+FDT rsv 21 reg base=0x8bc00000 size=0x13200000
+FDT rsv 21 status disabled
+FDT rsv-node 22 cvp_region@9ee00000
+FDT rsv 22 flag no-map
+FDT rsv 22 reg base=0x9ee00000 size=0x700000
+FDT rsv-node 23 camera_region@9f500000
+FDT rsv 23 flag no-map
+FDT rsv 23 reg base=0x9f500000 size=0x800000
+FDT rsv-node 24 adsp_region@9fd00000
+FDT rsv 24 flag no-map
+FDT rsv 24 reg base=0x9fd00000 size=0x3100000
+FDT rsv-node 25 xbl_sc_region@a6e00000
+FDT rsv 25 flag no-map
+FDT rsv 25 reg base=0xa6e00000 size=0x40000
+FDT rsv-node 26 global_sync_region@a6f00000
+FDT rsv 26 flag no-map
+FDT rsv 26 reg base=0xa6f00000 size=0x100000
+FDT rsv-node 27 qheebsp_reserved_region@e0000000
+FDT rsv 27 flag no-map
+FDT rsv 27 reg base=0xe0000000 size=0x600000
+FDT rsv-node 28 cpusys_vm_region@e0600000
+FDT rsv 28 flag no-map
+FDT rsv 28 reg base=0xe0600000 size=0x400000
+FDT rsv-node 29 hyp_reserved_region@e0a00000
+FDT rsv 29 flag no-map
+FDT rsv 29 reg base=0xe0a00000 size=0x100000
+FDT rsv-node 30 trust_ui_vm_region@e0b00000
+FDT rsv 30 flag no-map
+FDT rsv-node 31 trust_ui_vm_qrtr@e55f3000
+FDT rsv 31 flag no-map
+FDT rsv 31 reg base=0xe55f3000 size=0x9000
+FDT rsv-node 32 trust_ui_vm_vblk0_ring@e55fc000
+FDT rsv 32 flag no-map
+FDT rsv 32 reg base=0xe55fc000 size=0x4000
+FDT rsv-node 33 trust_ui_vm_swiotlb@e5600000
+FDT rsv 33 flag no-map
+FDT rsv 33 reg base=0xe5600000 size=0x100000
+FDT rsv-node 34 tz_stat_region@e8800000
+FDT rsv 34 flag no-map
+FDT rsv 34 reg base=0xe8800000 size=0x100000
+FDT rsv-node 35 tags_region@e8900000
+FDT rsv 35 flag no-map
+FDT rsv 35 reg base=0xe8900000 size=0x1200000
+FDT rsv-node 36 qtee_region@e9b00000
+FDT rsv 36 flag no-map
+FDT rsv 36 reg base=0xe9b00000 size=0x500000
+FDT rsv-node 37 sp_region
+FDT rsv 37 compatible0 shared-dma-pool
+FDT rsv 37 alloc base=0x0 size=0xffffffff
+FDT rsv 37 flag reusable
+FDT rsv 37 alignment=0x400000
+FDT rsv 37 size=0x1000000
+FDT rsv-node 38 linux,cma
+FDT rsv 38 compatible0 shared-dma-pool
+FDT rsv 38 alloc base=0x0 size=0xffffffff
+FDT rsv 38 flag reusable
+FDT rsv 38 alignment=0x400000
+FDT rsv 38 size=0x2000000
+FDT rsv-node 39 va_md_mem_region
+FDT rsv 39 compatible0 shared-dma-pool
+FDT rsv 39 alloc base=0x100000000 size=0xfffffffeffffffff
+FDT rsv 39 flag reusable
+FDT rsv 39 size=0x1000000
+FDT rsv-node 40 user_contig_region
+FDT rsv 40 compatible0 shared-dma-pool
+FDT rsv 40 alloc base=0x0 size=0xffffffff
+FDT rsv 40 flag reusable
+FDT rsv 40 alignment=0x400000
+FDT rsv 40 size=0x1000000
+FDT rsv-node 41 qseecom_region
+FDT rsv 41 compatible0 shared-dma-pool
+FDT rsv 41 alloc base=0x0 size=0xffffffff
+FDT rsv 41 flag reusable
+FDT rsv 41 alignment=0x400000
+FDT rsv 41 size=0x2400000
+FDT rsv-node 42 non_secure_display_region
+FDT rsv 42 compatible0 shared-dma-pool
+FDT rsv 42 flag reusable
+FDT rsv 42 alloc base=0x0 size=0xffffffff
+FDT rsv 42 size=0xa400000
+FDT rsv 42 alignment=0x400000
+FDT rsv-node 43 demura_heap_region
+FDT rsv 43 compatible0 shared-dma-pool
+FDT rsv 43 flag reusable
+FDT rsv 43 alloc base=0x100000000 size=0xfffffffeffffffff
+FDT rsv 43 size=0x2800000
+FDT rsv 43 alignment=0x400000
+FDT rsv-node 44 qseecom_ta_region
+FDT rsv 44 compatible0 shared-dma-pool
+FDT rsv 44 alloc base=0x0 size=0xffffffff
+FDT rsv 44 flag reusable
+FDT rsv 44 alignment=0x400000
+FDT rsv 44 size=0x2000000
+FDT rsv-node 45 cnss_wlan_region
+FDT rsv 45 compatible0 shared-dma-pool
+FDT rsv 45 alloc base=0x0 size=0xffffffff
+FDT rsv 45 flag reusable
+FDT rsv 45 alignment=0x400000
+FDT rsv 45 size=0x2000000
+FDT rsv-node 46 audio_cma_region
+FDT rsv 46 compatible0 shared-dma-pool
+FDT rsv 46 alloc base=0x0 size=0xffffffff
+FDT rsv 46 flag reusable
+FDT rsv 46 alignment=0x400000
+FDT rsv 46 size=0x1c00000
+FDT rsv-node 47 adsp_heap_region
+FDT rsv 47 compatible0 shared-dma-pool
+FDT rsv 47 alloc base=0x0 size=0xffffffff
+FDT rsv 47 flag reusable
+FDT rsv 47 alignment=0x400000
+FDT rsv 47 size=0xc00000
+FDT rsv-node 48 sdsp_region
+FDT rsv 48 compatible0 shared-dma-pool
+FDT rsv 48 alloc base=0x0 size=0xffffffff
+FDT rsv 48 flag reusable
+FDT rsv 48 alignment=0x400000
+FDT rsv 48 size=0x800000
+FDT rsv-node 49 cdsp_eva_region
+FDT rsv 49 compatible0 shared-dma-pool
+FDT rsv 49 alloc base=0x0 size=0xffffffff
+FDT rsv 49 flag reusable
+FDT rsv 49 alignment=0x400000
+FDT rsv 49 size=0x400000
+FDT rsv-node 50 ramoops_region
+FDT rsv 50 compatible0 ramoops
+FDT rsv 50 alloc base=0x0 size=0xffffffffffffffff
+FDT rsv-node 51 mem_dump_region
+FDT rsv 51 compatible0 shared-dma-pool
+FDT rsv 51 alloc base=0x100000000 size=0xfffffffeffffffff
+FDT rsv 51 flag reusable
+FDT rsv 51 alignment=0x400000
+FDT rsv 51 size=0x3000000
+FDT rsv-node 52 ramoops@0xa7000000
+FDT rsv 52 compatible0 ramoops
+FDT rsv 52 reg base=0xa7000000 size=0x400000
+FDT rsv-node 53 splash_region
+FDT rsv 53 label cont_splash_region
+FDT rsv 53 reg base=0xb8000000 size=0x2b00000
+FDT cpu-reg cpu@0 len=8 v0=0x0 v1=0x0
+FDT cpu-reg cpu@100 len=8 v0=0x0 v1=0x100
+FDT cpu-reg cpu@200 len=8 v0=0x0 v1=0x200
+FDT cpu-reg cpu@300 len=8 v0=0x0 v1=0x300
+FDT cpu-reg cpu@400 len=8 v0=0x0 v1=0x400
+FDT cpu-reg cpu@500 len=8 v0=0x0 v1=0x500
+FDT cpu-reg cpu@600 len=8 v0=0x0 v1=0x600
+FDT cpu-reg cpu@700 len=8 v0=0x0 v1=0x700
+FDT psci/compatible[0] arm,psci-1.0
+FDT psci/method smc
+FDT walk nodes=4264 cpu_nodes=8 cpu_enable_method=8 memory_nodes=1 psci_nodes=1 ok
+FDT ext rsv_nodes=53 rsv_regs=38 memrsv=0 cpu_regs=8 initrd=both
+FDT total=4294967295 ver=0 struct_off=0 struct_sz=0 strings_off=0 strings_sz=0
+FDT base unavailable-host
+FDT bounds FAIL, not walked
+[probe-v2/check] lines_before=240 fnv1a32=0x7ba2659d
+[probe-v2/end]
