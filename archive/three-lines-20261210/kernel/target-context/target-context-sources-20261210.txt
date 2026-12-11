@@ -1,0 +1,47 @@
+目标上下文三件来源核查：同版生成头 / SDK / 目标编译旗标（2026-12-10）
+口径：Dot PR #2 帖 7586855329（承 7586831139：源码契约12、现场缺输入12、待裁定8；arm64 页长不从 4K 草案门推定，参考源映射只读未证）。只读盘点与配方核查：不用假头、不借 iPadOS、不生成密钥或正式策略、不运行锁定生成步骤或编译、无设备操作、无续租、不改冻结脚本/配置、不上传二进制/身份/系统卷/DTB 本体、不 zip。正式六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。
+
+结论
+- 三件都不能从已有合格构建日志/缓存提取（0/3）；三件在锁定配方里同源：都是一次 XNU bootstrap pass（XNU_BOOTSTRAP=1）的产物或其环境，不是三个可单独拼凑的下载件。生成头依赖旗标（MIGFLAGS 含 DEFINES/INCFLAGS/架构/部署旗标），旗标记录（.o.json）只由同次构建落盘，SDK 是该构建的环境输入。单独跑 mig 造头、或手抄旗标，都会得到无同次锚点的上下文，不合格。
+- 首个卡点：没有可调用的 bootstrap 输入组合——唯一 yudi macOS board/defconfig 未定版（v9 仅候选），且构建环境二选一未裁定（Apple 签名 Xcode 26.6 的 Mac，或锁定 core 自带 Linux 工具链路线）。本机 Linux x86_64 无 mig/xcrun/clang、无 /opt/unixnu-linux；专机亦无三件。
+- 「只验证目标头/API 的独立编译证明」可列单独工作（见第 4 节），前置就是上述 bootstrap 上下文；它不等于已批准正式构建，不取代真实锚/头/表。
+
+1. 同版生成头（mach/mach_vm.h 等 MIG 头）
+- 已有缓存 0：本机 find mach_vm.h/mach_vm_server.h 全 yudi-prep 0 件；专机 [REDACTED_PATH] 递归同查 0 件。headertars/xnu-public-headers-xnu-12377.121.6.tar.gz（18,026,277 B，SHA-256 3898466e5f4ba16c6e2ea291987e097792349a0b34dda89191c4b5e8da29118c，6,511 条目，实为 xnu-12377.121.6 源码树）只有 osfmk/mach/mach_vm.defs 与 libsyscall/mach/mach_vm.defs，无生成头、无 .o.json。
+- 配方（源码树 Makefile 实读）：osfmk/mach/Makefile:37 MIG_DEFS 含 mach_vm.defs；:98 mach_vm.h 在 MIG_UUHDRS（export/install 形，EXPORT_MI_DIR=mach，规则 :303-310 $(MIG) $(MIGFLAGS) -server /dev/null -user /dev/null -header $@ $<）；内核内形 MIG_KSHDRS 含 mach_vm_server.h、MIG_KUHDRS 不含 mach_vm.h。Makefile:414 起注释明示同名生成头有 export 与 internal 两形且不同，internal 头靠生成 C 源的副作用产生。故「mach_vm.h」不是一件：yudi 调用方该用哪形，须以 bootstrap 同次 include 路径（INCFLAGS_GEN/EXPORT_HDRS）实证，本件不预选。
+- MIGFLAGS = $(DEFINES) $(INCFLAGS) -novouchers CFLAGS_<arch> ARCH_FLAGS_<arch> $(DEPLOYMENT_TARGET_FLAGS)（makedefs/MakeInc.def:1242）；MIG/MIGCOM 由 xcrun -sdk $(SDKROOT) -find 取（MakeInc.cmd:234-237），Linux 路线由 setup-toolchain 从 bootstrap_cmds-138 自建 mig/migcom。结论：生成头不能脱离旗标与 SDK 单独合格取得；.defs 原料在手，缺同次 MIGFLAGS 与 mig 工具。
+
+2. SDK
+- 合格口径（在案）：Darwin arm64、Xcode 26.6 Build 17F113、iPhoneOS SDK 26.5、clang-2100.1.1.101（rental-day/build-kernel-local.sh:13-15 断言）。注意目标是 macOS 也用 iphoneos SDK：build-xnu-4k-baseline.sh 末行 make SDKROOT="${XNU_SDKROOT:-iphoneos}"，macosx 只换 -DXNU_TARGET_OS_OSX 与 -miphoneos-version-min=27.0（profile target=macosx、ios_version=27.0）；这不是「借 iPadOS 板级配置」，是锁定配方本身。SDK 在 make 中的用途：INCFLAGS_SDK（usr/local/include/kernel、iBoot、AppleFeatures，MakeInc.def:1230）、LDFLAGS_KERNEL_SDK、xcrun 取 clang/mig/iig；KERNEL_SDKROOT 另指 .cache/fakeroot（libplatform/libdispatch/availability 自建头）。
+- 现场 0：本机 Linux 无 SDK；专机唯一 TargetConditionals.h 是锁定 core 的 Linux stand-in（scripts/linux/TargetConditionals.h，4,095 B，SHA-256 2dbd9a6885bd6ece5195c2f67c75e29c63bd7519cbbe8b6bcc6ebd279de118b2，文件头自述 stand-in、非 Apple SDK 头）。旧租机 Xcode 为卖家疑精简包（STATUS 在案，xip 2,318,258,791 B），7570670632 后不作信任依据，且租机不续租、证据已回存，不重连。CI runner 的 SDK 未也不应抽取回存。
+- Linux 路线（锁定 core f383c9fa 自带，未裁定是否采用）：scripts/linux/setup-toolchain.py（82a4bae1…）一次性 sudo 安装自建 clang（LLVM 58c46bae＋xnu builtin 补丁）、cctools-port 1030.6.3-ld64-956.6、bootstrap_cmds-138 的 mig、iig-port、lzfse 与 xcrun/plutil/codesign shims；prepare-xnu.py 装 TargetConditionals stand-in 进 fakeroot。docs/building.md:208 明示同 profile/配方/预链接检查，但须记录宿主工具链、设备配方可能仍需 SDK。它能产出同配方上下文，但不是 Apple 签名工具链，正式双件资格须 Dot/Tom 裁定，本件不预设。
+
+3. 目标编译旗标（.o.json 记录）
+- 已有 0：本机/专机 *.o.json、*.cpo.json、kernel.log、kernel-bootstrap.log 全 0。已有合格构建三处都提不出：(a) CI 成功 run 48076843802/47992530037——驱动 run() 把构建输出重定向 log_file、成功不打印（scripts/unixnu/util.py:48-66），XNU make 默认 _v=@ 非 verbose，artifact 只含 kernel.macho/noctf/link-inputs/archives.json（claude-candidate-inputs.yml:157-167）；(b) 租机 v7/v11 同次 .config/日志/map/.o.json 未回存（短回执在案 0/6），回存日志只有 DarwinBoot/BaseTools；(c) 本机固件/宿主日志与 XNU 无关。
+- 配方：scripts/unixnu/kernel.py:266-282（591ab8f9…）——record=build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/osfmk/DEVELOPMENT/startup.o.json 或 Kernel.framework 头缺时，先跑 XNU_BOOTSTRAP=1 一遍「只为留下 compile records 与 kernel headers，停在链接也只要求记录」；归档构建器再读同次记录（参考 build-sheng-source-storage.py:184-188 读 IOPlatformExpert.cpo.json/startup.o.json/kern_exec.o.json，macosx 另加 -include macos-target.h 把 TARGET_OS_OSX 改 1）。make 行固定量可读（ARCH_CONFIGS=ARM64、MACHINE_CONFIGS=BCM2837、KERNEL_CONFIGS=DEVELOPMENT、BUILD_LTO=0、BOUND_CHECKS=0、链接地址等，build-xnu-4k-baseline.sh 490e362d… 末行），但逐文件 DEFINES/INCFLAGS/XNU_KERNEL_PRIVATE/__ARM_16K_PG__/IOKIT_ENABLE_SHARED_PTR 实际值只在 .o.json 里，文本推导不算同次旗标。
+
+4. 独立编译证明的精确前置与命令（列而不跑，须放行）
+前置：(1) 唯一 yudi macOS board/defconfig 定版落盘（bootstrap 经 ./unixnu defconfig 解析配置，CONFIG_XNU_* 进环境，kernel.py:17-26）；(2) 环境二选一裁定；(3) 调用方草案落目标源码形（现 0）；真实锚/头/表不作此证明前置，锚以外部符号处理须裁定。
+路线 A（Mac，Apple 签名 Xcode 26.6）：xcodebuild -version 验 17F113、xcrun --sdk iphoneos --show-sdk-version 验 26.5 后，./unixnu defconfig <定版名> -D <device> && ./unixnu fetch && ./unixnu build kernel（驱动自动先 bootstrap）。风险：运行锁定上游构建代码全链、联网取钉住源码、需租机/CI 决策；只取上下文时可在 bootstrap 后停，但驱动无「只 bootstrap」开关，须裁定停点做法，不擅改冻结脚本。
+路线 B（Linux 本机/专机 WSL）：scripts/linux/setup-toolchain.py --print-packages；sudo scripts/linux/setup-toolchain.py；同上三条 ./unixnu。风险：sudo 系统级安装、自建 clang 耗时与磁盘、shims 进 /usr/bin、非 Apple 工具链资格未裁定。
+证明本体：同次 .o.json 原样编译调用方+verified_root.c+xnu_crypto.c，留 command.json/对象哈希/未解析符号对同次内核符号表闭合；只证头/API 可编可链。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7586855329 7586831139
+三件首件、不用假头不借iPadOS、独立证明可单独列 [exit0]
+$ find [REDACTED_PATH] -name '*.o.json' -o -name '*.cpo.json' -o -name kernel.log -o -name kernel-bootstrap.log -o -name mach_vm.h -o -name mach_vm_server.h
+(no output) [exit0]
+$ tar -tzf headertars/xnu-public-headers-xnu-12377.121.6.tar.gz | grep mach_vm; wc -l
+仅两件 mach_vm.defs（+libsyscall .c/测试）；6511 条目 [exit0]
+$ tar -xzf ... Makefile makedefs osfmk/Makefile osfmk/mach/Makefile（/tmp 只读文本）
+MIG_UUHDRS mach_vm.h:98；KSHDRS mach_vm_server.h；两形不同注释；MIGFLAGS MakeInc.def:1242 [exit0]
+$ gh api actions/runs?per_page=20; runs/48076843802,47992530037,48285125937 artifacts+jobs
+成功两 run；artifact 仅 candidate-kernel-products 45,908,121 B [exit0]
+$ office-ssh PowerShell Get-ChildItem -Recurse -Include *.o.json,*.cpo.json,mach_vm.h,mach_vm_server.h,kernel.log,kernel-bootstrap.log,TargetConditionals.h
+仅 core Linux stand-in TargetConditionals.h 4095 B [exit0]
+$ sha256sum build-xnu-4k-baseline.sh kernel.py setup-toolchain.py TargetConditionals.h profile.toml headertar; git -C ship/core rev-parse HEAD; uname -sm
+490e362d… 591ab8f9… 82a4bae1… 2dbd9a68… c2b2b644… 3898466e…；f383c9fa…；Linux x86_64，无 mig/xcrun/clang、/opt/unixnu-linux 缺 [exit0]
+
+尚未验证：bootstrap 实跑、生成头两形取舍、.o.json 实际旗标值、Linux 路线资格与可跑性、独立编译证明。
+是否需要启帆批准：本只读核查不需要；环境路线（租机/CI/Linux sudo 安装）、bootstrap 实跑、独立编译证明须裁定放行。
+可刷镜像 0/1，DO NOT BOOT 保留。

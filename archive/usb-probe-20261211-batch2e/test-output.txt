@@ -1,0 +1,32 @@
+PASS design table bounds clean
+PASS gcc 28 fields, gdscr first and S-direct
+PASS excluded offsets absent (AHB2PHY/CFG_GDSCR/USB3 clkref/PLL state)
+PASS gate 6 has no field; P2 items have no batch
+PASS SMR/S2CR at cap inside 1MiB, no TCU/TBU
+PASS gcc synthetic complete
+PASS unexpected HW values = anomalies, still complete
+PASS addr off table rejected
+PASS reg without try-line rejected
+PASS hang: incomplete, field named, partial kept
+PASS page line ignored
+PASS end count lie rejected
+PASS reordered/unanswered try rejected
+PASS unknown/P2 batch refused
+PASS idr batch complete
+PASS smr n=3 complete, raw kept
+PASS smr n over cap rejected
+PASS missing group rejected
+PASS cmddb synthetic complete, 10 names
+PASS absent name + non-identical passes = anomalies
+PASS BCM name on wrong slave flagged, not discarded
+PASS bad magic flagged
+PASS missing aux word rejected
+PASS on-device bounds stop is a valid, empty result
+PASS vbus complete
+PASS peripheral but no VBUS = gate-5 anomaly
+PASS vbus transcription bound
+PASS malformed line explicit
+PASS line buffer: every synthetic line < 256 B
+PASS smr at cap = 242 lines / 11 pages (budget item)
+
+30/30 PASS

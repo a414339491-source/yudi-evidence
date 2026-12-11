@@ -1,0 +1,67 @@
+yudi 存储最小同版接口对照（2026-12-10）
+口径：Dot 7586126295。VerifiedRoot 与 IOStorageFamily 锁定实体 2/2；宿主拒绝 21/21 不计真实正向验签。IOStorage 19 头盘点与哈希可先在专机，目标 SDK 的头需在 Mac 正式链取，不单独租。本轮只读加对照表：不重复宿主对象/旧 Data，不做密钥与真实策略生成，不复制他机归档，不实现生产代码，不改认证、不代填身份、不连 Pad、不上传二进制/身份/系统卷、不 zip、不重跑 CI。正式六接口 0/6，双件 0/2，可刷 0/1，DO NOT BOOT。
+
+结论
+- 文本层形状基本对上：现有 PongUfsBlock 与 NativeRamBlock 都实现了同版 IOBlockStorageDevice 的 14 个纯虚函数，doAsyncReadWrite 签名逐字一致。但这只是声明对照：同版头下从未编译，TARGET_OS_OSX 条件虚函数、类大小/虚表、注册宏与 family 实物全未验。
+- 必须纠正一个前提：现有实现不是「yudi 只读存储」。PongUfsTransport.cpp 硬编码 Pong userdata 几何（kPongUserdataFirst4k=0x413248、Last4k=0x75a40ea，L53-54）、SHNGROOT 清单与窗口名，且含写路径（hostWrite4kLocked、RMW、writable 门）；Darwin24/iPadOS18 线，无 VROOTB01/.vroot/vr_* 接口。它只能作传输形状与 SM8475 控制器代码来源，不能原样当 yudi 生产存储。
+- 首个需要实现的生产入口：接口 3 的 yudi RootPolicies 消费核心 native_source_root_policies_load（VROOTB01 束解析+vr_open_header，fail-closed）。理由见第 3 节。本轮只设计宿主合成测试，未写生产代码。
+
+1. IOStorageFamily 19 头逐头（7edb88fb…，337.100.1，清单 e2162283…）
+直接被现有源码 include 的只有 2 件（IOBlockStorageDevice.h、IOMedia.h）；传递必需 2 件；其余 15 件当前无 yudi 消费方，但构建器按 19 头整包准备，不裁剪。
+(1) IOBlockStorageDevice.h 19,811 B afe66093…：核心。抽象类 IOBlockStorageDevice:IOService，OSDeclareAbstractStructors，_expansionData 指针；14 纯虚（见第 2 节）+init/getProperty/setProperties+可选虚（get/setWriteCacheState、requestIdle、doUnmap、doSetPriority、doSynchronize、doGetProvisionStatus、deprecated doSynchronizeCache）。TARGET_OS_OSX 条件件：doLockUnlockMedia、reportLockability、reportPollRequirements、doDiscard（L230/293/324/412）——macOS 目标下虚表比 iPadOS 线多槽，现有源码未实现这四件（非纯虚，有 family 默认实现，但虚表布局必须同版同 TARGET 编译才成立）。include IOStorageDeviceCharacteristics+IOMedia。
+(2) IOMedia.h 27,974 B f8d96b00…：直接 include。IOMedia:IOStorage，init(base,size,preferredBlockSize,attributes,isWhole,isWritable,contentHint,properties)（L768）；ExpansionData 有实字段版与空版两形（L280/289，条件编译），类大小随构建条件变——同版编译前不可假设。
+(3) IOStorage.h 28,158 B 28a83281…：传递必需。IOStorageAttributes{options,priority,reserved×3,adjustedOffset,bufattr_t}（L268-277，含 bufattr_t 依赖 sys/kernel_types）、IOStorageCompletion{target,action,parameter}、action=(target,parameter,IOReturn,UInt64 actualByteCount)、IOStorageSynchronizeOptions=UInt32（L254）、访问/选项/优先级枚举。
+(4) IOStorageDeviceCharacteristics.h 15,429 B eb054c1a…：传递必需（IOBlockStorageDevice.h 直接 include），纯特性键宏。
+(5) IOBlockStorageDriver.h 59,282 B 61b9dee6…：family 侧驱动类，yudi 不子类化；运行时由 family 提供，头只作 ABI 参考。
+(6) IOPartitionScheme.h 18,631 B f7f82b8f… / (7) IOGUIDPartitionScheme.h 7,864 B c6587895… / (8) IOApplePartitionScheme.h 9,766 B e98a25eb… / (9) IOFDiskPartitionScheme.h 8,577 B 95181c1f… / (10) IOAppleLabelScheme.h 5,572 B e54d33d4… / (11) IOFilterScheme.h 15,785 B c8fffe18…：分区/过滤方案，family 实物职责，yudi 无消费方。注意 yudi 窗口是裸窗口非 GPT 分区发现，是否需要 GUID 方案参与未裁定。
+(12) IOMediaBSDClient.h 4,224 B a8937d72…：BSD 客户端，family 职责；根绑定读 dev_t 间接相关，无直接调用。
+(13) IORequest.h 2,258 B 89b821f4… / (14) IORequestsPool.h 1,536 B 9b92e88c…：family 内部请求池，无 yudi 消费方。
+(15) IOStorageCardCharacteristics.h 9,659 B ba3a7c85… / (16) IOStorageControllerCharacteristics.h 32,409 B 2b84c641… / (17) IOStorageProtocolCharacteristics.h 16,817 B 704a61da…：特性键宏，未被现有源码引用；UFS 特性上报若做，落点在此。
+(18) IOBlockStoragePerfControlExports.h 1,630 B ee74993d…：性能控制导出，无消费方。
+(19) IOUserBlockStorageDevice_kext.h 5,495 B 7fc745b4…：DriverKit 用户侧桥，内核源码存储路线不用。
+
+2. 现有实现逐项对齐（类型/签名/所有权/错误语义）
+源码锚点：NativeUfs.cpp f86a0616…（IOService 前端/探针）、PongUfsTransport.cpp 3452fd0b…、device NativeRamBlock.cpp 0b224a03…、core RamBlock 772d47a0…（ship 树实体在，与 device 副本不同版；A 路线认 core 版）。
+(1) 14 纯虚：doEjectMedia/doFormatMedia(UInt64)/doGetFormatCapacities(UInt64*,UInt32)const/getVendor|Product|Revision|AdditionalDeviceInfoString/reportBlockSize|Ejectability|MaxValidBlock|MediaState|Removability|WriteProtection/doAsyncReadWrite——PongUfsBlock（L260-291）与 NativeRamBlock（L161-184）逐件在位且带 override，文本签名与同版头一致。doGetFormatCapacities 两边恒 0（不报容量表，合法但 family 行为未验）。
+(2) doAsyncReadWrite(IOMemoryDescriptor*,UInt64 block,UInt64 nblks,IOStorageAttributes*,IOStorageCompletion*)：签名一致；两实现都忽略 attributes（options/priority/adjustedOffset 不消费——adjustedOffset 非零时静默按 block 读，生产前须裁定拒绝还是支持）。UFS 语义：同步完成（返回前调 completion->action(target,parameter,result,done)），参数错直接 return kIOReturnBadArgument 且不调 completion；部分完成时 done 为已完成字节、函数仍 return kIOReturnSuccess。所有权：buffer 由调用方持有，驱动在锁内 readBytes/writeBytes 拷贝，不 retain；bounce/共享载荷在 gHost.lock 内独占。错误码：BadArgument/NotWritable/NotReady/Underrun。512 逻辑块（kRootLogicalBlock=512）对 4096 物理块 RMW；vr 块长 4096——验根读必须按 4096 对齐整块，不能直接复用 512 逻辑路径的任意偏移。
+(3) doSynchronize(UInt64,UInt64,IOOptionBits)：同版头为 IOStorageSynchronizeOptions（typedef UInt32）。IOOptionBits 若同为 UInt32 则 typedef 等价、override 成立，但本机无同版 IOTypes.h 实读，记未证，Mac 正式链首编即验。doSynchronizeCache 在同版头已 deprecated，两实现仍 override 它并由 doSynchronize 转调。
+(4) init：PongUfsBlock::init(OSDictionary*,const RootDiskWindow&) 是自有重载，内部调 IOBlockStorageDevice::init(properties)；family 按 personality 分配时只会调 init(OSDictionary*)——现有路线靠 pong_ufs_transport_start 手工 new+init+attach+start，不走匹配。A 路线注册形状（参考 SourceStorage 先验策略再注册类）与此不同，入口须新写。
+(5) 注册/ABI 自检：现有代码运行时 OSKextLoadKextWithIdentifier("com.apple.iokit.IOStorageFamily") 后核 declared->getClassSize()==sizeof(IOBlockStorageDevice) 与父类（L614-616）——这是 iPadOS 预链接 family 路线；A 路线参考构建器改注册宏为 UniXNUBlockStorageDevice 自编 base（build-sheng-source-storage.py L178-182 形状），两路线互斥，yudi 选哪条未裁定，类大小自检在同版下结果未知。
+(6) RamBlock：512 块、capacity-1、写保护恒 false、seedInfo 暴露 hash；store weak stub、HOB 缺（前轮在案）。与 VerifiedRoot 无接口（Data 不验根，口径不变）。
+(7) VerifiedRoot 调用方对齐：vr_open/vr_open_header(const uint8_t*,size_t,const uint8_t[395],uint64_t min_generation,const vr_crypto*,vr_view*)、vr_verify_block(const vr_view*,uint64_t,const void*,size_t,const vr_crypto*)；vr_status OK/FORMAT/KEY/SIGNATURE/HASH_TABLE/BLOCK；所有权硬契约（头注释）：信封与锚缓冲在 view 生命周期内必须不可变——消费方必须复制 VROOTB01 到只读常驻内存，不能指向可回收的 ADT/载荷页。vr_open_header 的 view 无 hashes，块验前必须 vr_open 全信封。xnu_crypto.c 依赖 libkern sha2/rsa+corecrypto ccsha2，宿主不可编、Mac 内核链才验。现有 yudi 源码 vr_* 调用 0。
+
+3. 首个需要实现的生产入口
+入口：接口 3 核心——native_source_root_policies_load 的纯逻辑层（输入 VROOTB01 字节束+长、编译内锚、vr_crypto 注入；输出每窗 vr_view 头视图或整体拒绝）。
+为什么是它：(a) 调用链顺序上它在注册之前（参考 SourceStorage 先验策略再注册 UFS/Data），没有它接口 2/4/5 都无从落；(b) 唯一不依赖真机、Mac SDK、UFS 硬件、HOB 的生产逻辑，输入格式三处在案且一致（构建器 L162 struct '<8sQQQ' VROOTB01/1/count/total+16B/项 offset+len 表；payload.py L178-183 与 DarwinBoot.c L1125-1128 同门：32≤size≤128MiB、1≤count≤16、total==size）；(c) 底层 vr_* 已有宿主对象与 21/21 拒绝实证，缺的只是束解析与所有权层。
+输入输出契约（设计）：入=束字节（调用方已复制到不可变常驻）、长度、verified_root_key[395]、min_generation、vr_crypto*；出=count 与 vr_view[count]（仅头视图，hashes=NULL）或单一失败（任一窗失败整体拒绝，不部分放行）。束级校验须严于 payload/DarwinBoot 现门：表项 offset/len 不重叠、不越界、每项恰 544B（header-only 路线）、offset 单调且首项=32+16*count、尾恰等 total。
+缺项：真实锚/头/verification（策略裁定）、ADT RootPolicies 占位与 core 回填实测、/chosen/memory-map 读取层（内核侧，Mac 链）、窗口名与 view 的绑定表（束内无名字，靠顺序 OS,SystemOS[,App]——顺序契约须在 board 声明钉死，现有参考靠构建器 selected 顺序，脆弱点明示）。
+对应宿主合成测试设计（本轮只设计）：合成束框架负例——坏魔数/版本/count 0 与 17/total 不合/表越界/项重叠/项非 544/首项偏移错/尾部多余字节，应整体拒绝；vr_crypto 测试注入（rsa 恒拒绝）下合法框架应落 SIGNATURE/KEY 而非 FORMAT，证明框架层与验签层分界。不生成密钥、不造正向验签；正例等真实策略。
+
+4. 六接口逐项更新
+(1) 构建器：输入实体 2/2（VerifiedRoot+IOStorage 19 头），本体/board 声明/SDK 头/同次旗标缺。0。
+(2) 启动注册 native_source_storage_start：无实现；现有 pong_ufs_transport_start 是 iPadOS 手工路线+硬编码几何，不折抵。0。
+(3) RootPolicies 消费：底层 vr_* 宿主对象在，yudi 消费核心为首个待实现入口（上节），锚/头/ADT 缺。0。
+(4) 存储侧读验：UFS 无 .vroot 读、512/4096 对齐层未写、userdata 几何 yudi 未定（现有为 Pong 硬编码）。0。
+(5) 根绑定三函数：全缺，依赖 (3)(4)。0。
+(6) RamBlock：core 源码实体在（772d47a0…），A 归档/store/HOB 缺。0。
+正式六接口 0/6，双件 0/2，运行 0。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7586093849 7586126295
+两输入2/2、21/21不计正向；本轮对照口径 [exit0]
+$ grep -n virtual IOBlockStorageDevice.h; grep -n '= 0;'
+14纯虚逐行；TARGET_OS_OSX四条件件 [exit0]
+$ sed IOStorage.h L243-277,340-375
+Attributes/Completion/SynchronizeOptions=UInt32 [exit0]
+$ sed PongUfsTransport.cpp L50-70,260-292,521-580,580-662
+Pong硬编码几何/SHNGROOT/写路径/手工注册 [exit0]
+$ sed NativeRamBlock.cpp 类体; sha256sum 四源码
+f86a0616… 3452fd0b… 0b224a03… 772d47a0… [exit0]
+$ grep -rn VROOTB01 core/scripts core/drivers
+构建器L162/payload L178/DarwinBoot.c L1125 三门一致 [exit0]
+$ cat verified_root.h adapters/xnu_crypto.c
+vr_*签名/不可变所有权/libkern依赖 [exit0]
+
+尚未验证：同版头下任一编译、类大小/虚表/TARGET_OS_OSX 槽、IOOptionBits 等价、正向验签、六接口任一实物/运行、正式 04。
+是否需要启帆批准：本只读对照不需要；生产入口实现、策略生成、租机/构建另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

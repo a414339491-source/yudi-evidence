@@ -1,0 +1,66 @@
+yudi 线2 解锁前置四项现状与离线补齐（2026-12-11，Asia/Shanghai）
+正式账：可刷 0/1，DO NOT BOOT。本轮绝未碰 Pad：未接 Pad 新读取、未解锁、未临时启动、未刷写、未擦除、未重分区。未读原始采集记录中的序列号；本文与 PR 均无序列号等设备唯一标识。
+背景（任务单给定，本轮未接机复核）：小米 BL 倒计时 2026-12-12 到期、Tom 在小米侧办理；样机 MIUI V14.0.3.0.TMHCNXM / Android 13，型号 2307BRPDCC，硬件 V1，12+256GB；Tom 定平板无重要数据不用备。Tom 2026-12-11 定继续其他线路，验根绕过线不做。解锁后第一关只是 UEFI 临时启动、留日志、回安卓，不是刷写。
+依据：archive/rental-day/STATUS.md 相关段（Dot 帖 7535224211 四前置缺一顺延；2026-12-10 原厂 DTB 复核段）；archive/stock-dtb-source-20261210/stock-dtb-source-evidence-20261210.txt（116,804 B，STATUS 在案 SHA-256 b8585ea3f3d0c124b712a7d900fe7152d04eb9abeae8e92a9f45b1cd429d3498）；archive/flash-prep-README.txt；archive/解锁日首步实机只读采集执行单.md；本轮专机只读实查（见原始证据）。
+
+一、四前置逐项现状表
+① 本机 anti 实际值：未满足（未知）。官方回退包 images/anti_version.txt 原文 '1\n'（2 B，SHA-256 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865，2026-12-10 流式实证）。本机 getvar anti 实际值无任何在案读数，等真机明标，不猜。关键陷阱（本轮实读包内脚本原文）：flash_all.sh / flash_all_lock.sh / flash_all_except_storage.bat 的 anti 门均为「getvar anti 为空则 ver=0」——读不到会自动放行，脚本通过不等于 anti 已证。放行判据必须人工核：getvar anti 有明确数字且 <=1；为空/非数字/>1 一律停。
+② 匹配回退包及兼容证明：离线部分闭合，真机比对未做。包身份/版本/anti/成员清单/分区模板/脚本行为已实证（见二）；product=yudi、anti<=1、槽位/分区尺寸与本机一致三项只能真机只读核，未验证。精确 tgz 下载 URL 当时未留档（来源链小缺口，2026-12-10 报告在案）。包内文本只证 device=yudi，未见型号字符串 2307BRPDCC 的包内原文证据——型号匹配靠 codename+版本+DTBO entry40，不冒充包内型号直证。
+③ 已核实备份范围与 persist 风险：清单已离线补齐（见三），备份本体未做且本轮不做。Tom 定无重要数据不用备，只覆盖 userdata 个人数据，不覆盖 persist/modemst 等校准与身份分区——那些靠「绝不碰」而非备份。解锁清数据影响、persist 风险已逐项列明；本机真实分区表未实测，模板不冒充本机。
+④ Tom 在 PR 以所有者身份书面批准并分档：未满足。本轮只备批准文本草案（同目录 owner-approval-draft-20261211.txt），不代 Tom 批准、不预填结论。被动查看/ADB/Fastboot 三档分开勾选，临时启动单独一档，刷写/擦除/重分区明文不在本批准内。
+结论：四前置 0/4 全满足（②③离线部分闭合，①④未满足）。按缺一顺延口径，明天不能凭本报告直接解锁后临时启动；先补①真机只读 anti（本身需④相应档批准）与④书面批准。
+
+二、回退包兼容证明（清单级，只读；不解大件、不刷）
+1. 包本体：专机 [REDACTED_PATH] 2026-12-11T10:03:45 专机 [REDACTED] 只读复核：LENGTH=6778536421，LASTWRITE=2026-12-07T22:26:58，与在案一致；本轮未重算 6.7GB 全包哈希（清单级，避免专机重负载），全包 SHA-256 00658d32d853277e62e94a44b8074cce45d79641d09bf88907c3fd962fb784d1、MD5 e44fe9dc5b90e94742411302fce37d78 为 2026-12-10 专机实算在案，MD5 与官方值逐字一致（flash-prep-README 在案，来源 cdnorg.d.miui.com；精确 URL 未留档）。
+2. 包内身份原文（2026-12-10 流式实证）：misc.txt（114 B，SHA-256 82548dc7dd2ab86fc450aa8d092a7bd066836acb66d80ceecd6c282c78a1e651）= device=yudi / build_number=V14.0.3.0.TMHCNXM / userdata_version=20230804.0000.00 / custom_bulid_number=yudi.cn.1.1.0009；anti_version.txt='1\n'。与样机给定版本 V14.0.3.0.TMHCNXM / Android 13 逐字一致（包名含 13.0_cn）。
+3. 成员清单：108 个 tar 成员已于 2026-12-10 单遍枚举（名/大小/偏移全表在 stock-dtb 报告 §2，不在此复制）。引导关键件在位：abl.elf 204,120 B、xbl_s.melf 1,092,420 B、xbl_config.elf 114,200 B、uefi.elf 2,760,024 B（SHA-256 9eed9405985cf7639435da1356f7dedc57871a8d5f2353e2262252b60210064a）、imagefv.elf 6,298,968 B、boot.img 201,326,592 B、vendor_boot.img 100,663,296 B（df95fb2b…，与同版本 OTA 件同哈希）、dtbo.img 25,165,824 B（d2a7dce6…，同 OTA）、vbmeta.img 8,192 B、vbmeta_system.img 4,096 B、recovery.img 104,857,600 B、super.img 7,478,769,472 B、persist.img 67,108,864 B、cust.img 378,191,972 B、userdata.img 3,670,340 B、metadata.img 45,132 B、NON-HLOS.bin 94,523,392 B，及 gpt_main/backup/empty/both 0-5、rawprogram0-5.xml、patch0-5.xml、partition_ext.xml 23,127 B、crclist.txt、sparsecrclist.txt。
+4. 选板证据（2026-12-10 报告）：DTBO 50 条中 entry 40 唯一 Yudi model 且 xiaomi,miboard-id=<0xb 0> 唯一，657,506 B，SHA-256 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca；仅 qcom,msm-id+qcom,board-id 有 8 条相同不能单独选板；ABL 实际选择算法、样机硅片 msm-id、硬件 V1 与 subtype 对应未实证。选板部分闭合，不升级。
+5. 分区模板（出厂模板，不是本机实测）：专机 partition-layout\ 24 件+parse-report.txt 8,481 B+xcheck-report.txt 2,321 B，本轮只读复核在位。6 LUN、扇区 4096 B、六份 GPT 主备头/条目 CRC 全 True、主备条目 ALL EQUAL。LUN0 35 分区（persist LBA 61440..77823 67,108,864 B、persistbak 77824..94207、super 480768..3364351 11,811,160,064 B、userdata 模板 size=0）、LUN1/2 各 5（xbl_a/b 等）、LUN3 5（cdt/ddr）、LUN4 76（A/B 固件区）、LUN5 6（modemst1/2、fsg、fsc）。userdata 末端/LastUsableLBA/备份 GPT 位置由 patch*.xml 按真实盘容量改写；本机真实总块数、真实 userdata 尺寸未验证，不猜 Pad 分区表。
+6. 脚本行为（本轮流式只读包头三脚本原文，未执行、未解大件；flash_all.sh 6,207 B、flash_all_lock.sh 6,210 B、flash_all_except_storage.bat 4,890 B）：
+   - 三者共同门：getvar product 须匹配 ^product: *yudi，否则 exit 1；anti 门如①所述为空放行（缺陷，须人工前置核）。
+   - flash_all.sh：erase boot_ab / imagefv_ab / metadata；flash 一长列 A/B 固件+super+metadata+userdata+cust+misc；set_active a；reboot。脚本内无 persist、无 persistbak、无 GPT/重分区、无 modemst1/2/fsg/fsc、无 devinfo/frp/keystore/cdt/ddr/splash/uefivarstore/secdata——即官方 fastboot 回退路径本身不碰校准/身份分区与分区表（脚本级实证；ABL/fastboot 固件侧隐含行为未验证）。
+   - flash_all_except_storage.bat：同列但无 metadata/userdata 擦写（保数据变体；跨版本/已损坏时是否可启动未验证）。
+   - flash_all_lock.sh：末尾 oem lock——回锁动作，本项目禁用此脚本，明标红线。
+   - persist.img 虽在包内，上述三脚本均不刷它；rawprogram（EDL 路径）是否含 persist 本轮未逐行核完，EDL 路径不在本方案内、未验证不用。
+7. 兼容结论：codename/版本/Android/区域（cn）/DTBO 选板/成员完整性离线闭合；本机 product、anti、当前槽位、分区尺寸、UFS 真实容量、回退实际可刷性全部未验证。回退包是「已备且离线对得上」，不是「已证能救砖」。
+
+三、备份 / persist 风险清单
+1. 解锁清数据影响（小米官方 BL 解锁通则，本机未实测）：解锁通常强制清除 userdata（恢复出厂），应用/账号/文件/锁屏凭据丢失；Tom 已定无重要数据不用备。metadata/加密密钥随清数据重建属预期。解锁后 Widevine/支付/银行类完整性判定可能降级、OTA 与查找设备行为可能变化——本机具体表现未验证，不承诺。解锁本身不应清 persist/modemst（通则），但本机未实证，故仍列风险而非保证。
+2. 绝不碰分区（无本机备份、包内通用件不能替代本机校准/身份；模板名，本机表未实测）：
+   - 校准/传感：persist、persistbak（persist.img 包内件为通用/空模板性质未核，刷入可能丢传感器/相机/指纹校准，禁用）。
+   - 射频/身份：modemst1、modemst2、fsg、fsc、devinfo、frp、keystore、countrycode、secdata、storsec（注：flash_all.sh 会 flash storsec 官方件——官方脚本行为与「我们手动不碰」分开记；手动单刷 storsec 禁止）、uefivarstore、mdtp_a/b、mdtpsecapp_a/b、cdt、ddr、splash、dip、limits、limits-cdsp、connsec、tzsc、qmcs、qweslicstore_a/b、logfs 之外一切未列入官方脚本的分区默认不碰。
+   - 分区表本体：GPT 主备（6 LUN）、ALIGN/bk* 占位——不重分区、不写 gpt_*.bin。
+   - 槽位元数据：misc 只许官方脚本整包回退时连带，手动不改；不手动 set_active（除批准的回退流程内）。
+3. persist 风险专条：persist 67,108,864 B（模板），含本机校准的可能性高（通则，本机内容未读、未验证）；一旦被通用 persist.img 覆盖或擦除，无本机备份即不可逆。防线三条：①第一关只临时启动零写入；②任何回退只用 flash_all.sh / except_storage 原脚本且执行前复核脚本哈希与无 persist 行；③禁用 flash_all_lock.sh、禁用 EDL/rawprogram、禁用第三方一键工具。
+4. 备份范围定版建议（待 Tom 批准档内确认）：userdata 不备（Tom 定）；persist 等不读不备、靠绝不碰（读分区本体需更高档批准+工具链，本轮不提议执行）；只备文本证据——getvar all、版本对账、探针日志、照片/录像，落本机不入 PR 全文（getvar 可能含序列号，存档前脱敏或只存受控本机目录、永不外传）。
+
+四、临时启动只读探针清单（草案，不执行）
+前置闸：④批准相应档 + ①anti 明标 <=1 + 版本对账全对，缺一停。第一关只临时启动、留日志、回安卓；零 flash/erase/set_active/oem 命令。
+重要实证差项：现成 FirstBoot boot-yudi.img（专机 [REDACTED_PATH],731,776 B，SHA256SUMS 在案 ad67e0b6bbf8bceae71b022cf8d905d1d6786e82e5ee6f1a0fbd4c29a92b2ddb）验证文件原文「Android boot v1 / page 2048; gzip BootShim + exact FD; exact yudi DTB…Offline only; real yudi boot is not verified.」——它是自制 BootShim+FD+DTB，不是原厂 UEFI 里跑一个 EFI 应用；执行单「原厂 UEFI 临时加载」措辞与实物不符，须更正口径后再批。真机从未启动过，黑屏/挂死/看门狗行为未验证。探针 yudi-probe.c（4,592 B，e8e40a82…）本轮实读：只 ConOut 输出、无文件/变量/分区写入（源码级）；但 FD 本体是否零持久写入（NVRAM/变量/日志分区）未实证，不能只凭探针源码宣称整镜像零写入。
+逐项采集草案（方法/命令草案，全部未执行）：
+A. 被动/ADB 档（开机安卓内，只读）：版本 fingerprint/incremental/model、MemTotal、当前槽位（ro.boot.slot_suffix 草案）、电量。判据：V14.0.3.0.TMHCNXM、2307BRPDCC、12GB 相符；不符停。序列号类属性不采不存。
+B. Fastboot 只读档：getvar product / anti / unlocked / current-slot / is-userspace / max-download-size / partition-size:* 与 partition-type:*（getvar all 全量存受控本机、脱敏后摘录）。anti 必须明确数字 <=1。分区尺寸与模板对照只作差异表，不据此改表。getvar 输出格式/字段集本机未验证。
+C. 临时启动档（单独批准）：回车前开 60fps 录像+第二机位拍屏；fastboot boot 指定哈希镜像（执行前重算哈希对 ad67e0b6…）；只看屏显。现探针 v1 覆盖：UEFI 内存图逐条 M type/start/pages/attr + [map/end] + entries/conventional/largest；GOP 宽高/stride_px/format/framebuffer 基址+bytes（BltOnly 明标）；TABLE FDT/ACPI2 present/absent；起止标记。
+D. 现探针未覆盖（明标缺口，不冒充已备）：MPIDR_EL1、MIDR_EL1、CNTFRQ_EL0、CNTVCT、CurrentEL、DRAM 真实段直读（内存图只是 UEFI 视角）、BlockIO 分区表、FDT 内容转储、CPU 核数/PSCI、UFS 容量。补法草案：探针 v2 加 MRS 只读寄存器打印+分页停顿（现 v1 无停顿，长内存图会滚屏，录像也可能漏行——已知风险）；v2 一旦改镜像哈希即变，须重新离线验+重新批准，本轮不构建不改。
+E. 收尾：正常重启回安卓、确认系统/触控/网络无异常、记录电量与耗时；异常（黑屏/无 [map/end]/无结束标记）不重试刷写类动作，记录背光/震动/发热/USB 枚举后停手回报，重跑与否另批。
+
+五、日志接收方案（离线已备部分 + 未验证部分分开）
+1. 主通道=屏显录像/拍照（唯一已证可行的探针输出路径：探针只写 ConOut）。已备：同目录 log-inbox/ 接收目录 + log-transcript-template.txt 转录模板（起止标记/GOP 两行/内存图行数核对/异常栏）。要求：60fps 录像先于回车、拍全滚屏、原文件只读留档+哈希、转录后用 FirstBoot check-probe-log.py（2,796 B，262b8bfa…）离线核保留区重叠（脚本本轮未实跑）。
+2. 串口/UART：本机 UART 引出/波特率/ABL 与 FD 串口输出全部未验证，无硬件在案——不作为明天方案，只列将来项。
+3. ramoops/pstore：原厂 DTBO entry40 原文 ramoops@0xa7000000 reg 0xa7000000+0x400000、console-size/pmsg-size 各 0x200000（2026-12-10 报告）；那是安卓内核 pstore，UEFI 临时启动探针不写 ramoops，不能指望它收 UEFI 日志。回安卓后读 pstore 需权限且大概率只有安卓侧内容，未验证、不纳入第一关。
+4. UEFI 日志落点：探针不写文件/变量；FD 自身日志落点（内存/变量/无）未实证。USB 网络/文件回传无驱动证据，未验证。结论：明天日志=录像+照片+fastboot 主机侧终端全文（脱敏存档），别无已证通道。
+
+六、原始证据（本轮实查）
+- 专机只读一（[REDACTED] PowerShell，rc=0）：HOST=[REDACTED] DATE=2026-12-11T10:03:45；TGZ_LENGTH=6778536421；TGZ_LASTWRITE=2026-12-07T22:26:58；stock-recovery 含 partition-layout、tgz-list.txt 6,143 B、tgz；partition-layout 25 件清单；parse-report 全文（6 LUN 数值如二.5）；FirstBoot 11 件（boot-yudi.img 6,731,776 B、yudi-probe.c 4,592 B、yudi-probe.efi 5,632 B 等）。
+- 专机只读二（rc=0）：parse-report 余段（LUN4 尾+LUN5）、xcheck-report（六 LUN CRC True/ALL EQUAL）、yudi-probe.c 全文、SHA256SUMS 9 行、boot-image-verification.txt 原文（如四）。
+- 专机只读三（WSL python3 tarfile r|gz 流式只读包头、读满三脚本即停、未解大件，rc=0）：flash_all_lock.sh 6,210 B / flash_all_except_storage.bat 4,890 B / flash_all.sh 6,207 B 全文（anti 空放行、无 persist/GPT、lock 脚本 oem lock 均原文实证）。
+- 本机在案证据：stock-dtb 报告（108 成员、misc/anti 原文、entry40、ramoops 原文）、STATUS 相关段、flash-prep-README、解锁日执行单。GitHub 私有性本轮实查见 PR 帖。
+- 本轮未做：未接 Pad、未重算全包哈希、未解 super/persist 等大件、未执行任何 fastboot/adb、未构建探针 v2、未改 STATUS.md。
+
+七、明天（2026-12-12）还卡什么
+1. ④ Tom 在 PR 所有者书面批准（分档）——无批准连只读 getvar 都不开。
+2. ① 本机 anti 实际值——须批准后真机只读读，明确数字且 <=1；为空按未满足停，不用脚本默认 0。
+3. boot-yudi.img 口径更正与风险确认：自制 FD 非原厂 UEFI、真机未验、FD 零持久写入未实证、探针滚屏漏行与 MPIDR/CNTFRQ 等未覆盖——Tom/Dot 定「就用 v1 看屏」还是先做 v2（改哈希重验重批）。
+4. 解锁本体在小米侧（Tom 办理）：倒计时到期不等于已解锁，清数据预期先确认。
+5. 现场条件：Pad 在手边、电量、原线、录像设备、专机 PlatformTools 在位（README 在案 adb 1.0.41/fastboot 37.0.3-16887417，本轮未复核工具实体）。
+正式账不变：可刷 0/1，DO NOT BOOT（正式镜像）；第一关临时启动与正式可刷分开记，临时启动成功也不计可刷。

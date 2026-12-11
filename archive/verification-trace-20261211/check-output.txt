@@ -1,0 +1,22 @@
+PASS  hash scripts/unixnu/root_policies.py
+PASS  hash scripts/build-owner-os-policy.py
+PASS  hash scripts/make-root-policies.py
+PASS  hash scripts/build-sheng-source-storage.py
+PASS  windows OS/SystemOS/App
+PASS  SystemOS/App optional in profile
+PASS  root 6 keys (values not printed)
+PASS  build id 26C5035r
+PASS  preflight consumer reads verification first
+PASS  prepare iterates all windows, no optional skip
+PASS  single anchor across windows enforced
+PASS  shipped path is scripts/policies/<os_profile>
+PASS  kernel preflight calls prepare
+PASS  macos policy dir absent
+PASS  yudi builder: no policy bundle/verification consumer
+PASS  other-board builder is bundle consumer (not yudi)
+PASS  draft declares root_policies, rows58-60 MISSING
+PASS  STATUS: project owner-signed, not Apple ARV
+PASS  no policy material in this dir
+scripts referencing verification.json: scripts/build-owner-os-policy.py, scripts/build-sheng-source-storage.py, scripts/build-verified-root-probe.py, scripts/check-owner-root-checkpoints.py, scripts/check-owner-root-crypto-checkpoints.py, scripts/make-root-policies.py, scripts/unixnu/root_policies.py
+PASS  consumer/producer inventory nonempty
+RESULT 20/20 PASS

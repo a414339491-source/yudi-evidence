@@ -1,0 +1,45 @@
+策略逻辑字节与实际窗口核查（2026-12-10）
+口径：Dot PR #2 帖 7587469916（承 7587443513）。9 件头=8 源码/导出+1 生成，真正首缺同次 include 记录与生成头，本件不重议。只读核锁定生产者/消费者源码中策略哈希覆盖的逻辑字节、块大小、窗口声明来源、userdata 几何依赖与 OS/SystemOS/App 证据；不以 DMG 容器长度或建议顺序代替 userdata 几何，App 独立未裁定不填默认。未重编、未生成钥/策略、未租、未碰 Pad，不改冻结件，不上传二进制/身份/系统卷/DTB 本体，不 zip，宿主证据不重跑。锁定源码只作纯文本读取，未运行其中任何代码。正式双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论（一句话）
+策略哈希覆盖的是「userdata 窗口内、从窗口偏移 0 起的原始盘逻辑字节」（AEA 解封后，UDIF 则解码后的 raw disk，raw 则原样），按 4096 B 块逐块 SHA-256；不是 AEA 字节、不是一般意义的 DMG 容器文件字节、不是 GPT 分区（含对齐填充）字节、不是文件级内容。本钉住两卷另有哈希闭合证明解封文件内容与窗口内容相同（见②），但 yudi 实际窗口仍未裁定/未测几何，算术落点不等于实际窗口。
+
+① 逻辑字节定义（源码已证）
+- 生产者 make-root-policies.py:6-10（99497d30…）明文：IMAGE 是「the window's disk image exactly as the userdata image carries it (a raw APFS container or raw disk)」；哈希表留 hashes.bin 作 userdata 对象 NAME.vroot，544B 签名头进启动镜像。注意：该脚本靠调用方传对 IMAGE，自身不做 UDIF 解码——传错容器文件它也会签，防线在下面的哈希钉。
+- VerifiedRoot（974f043d…）：VR_BLOCK_BYTES=4096（verified_root.h:12，f2adaf66…）；manifest.py:33-48 从流偏移 0 起逐 min(4096,remaining) 读、逐块 SHA-256、头记 image_bytes/块数/卷 UUID/整镜像 SHA-256/表哈希/generation，末块可短（本两卷恰整除）；verify_image.py:38-50 要求实文件恰 image_bytes、逐块验+整摘要。root_policies.py:27-47（ca1ff84c…）preflight 钉死 record image_sha256==profile 钉、UUID、块数=(bytes+4095)//4096、头 [56:88]==钉，full 路线另验 hashes.bin==已签表。
+- userdata 写入侧 userdata.py（637b1e62…）:18-21,46-82,112-156：窗口字节=disk_blocks(dmg)，即 macOS hdiutil 只读附加后读 /dev/rdiskN 原始盘、其他主机 udif.py 解码；image_size=原始盘大小（hdiutil Total Bytes / UDIF 扇区数×512），不是文件长度；写入时逐块回算 SHA-256 记 manifest。udif.py:1-8,40-48（c3a2111c…）：有 koly 尾=UDIF，chunk 解码（raw/零填/zlib/bzip2/LZFSE）拼原始盘；无 koly=raw（UDRW），文件即原始盘，文中举例 SystemOS cryptex。
+- AEA 只在更上游：ipsw.py:293-324 disk_image 先解封 AEA 得 plain DMG（或命中 NAME.raw.dmg 且 SHA-256==profile 钉才用，:301-306 明称 raw root image），策略/userdata 都不消费 AEA 字节。
+- 消费者：yudi 侧只有草案（YudiRootPolicies 头消费+接线清单第 5 条「UFS 按已裁定几何读 <window>.vroot，vr_open 全信封后才 vr_verify_block」），UFS 读验实物 0；参考 build-sheng-source-storage.py:143 注释 NativeUfs 读 "<window>.vroot" 并 vr_open 对头，其 UFS 源码本地空、块索引/512-4096 对齐层未实读，记未覆盖（在案不变）。故「块 i = 窗口内 [i*4096,(i+1)*4096)」在生产者/宿主验侧已证，yudi 内核读侧未证。
+- 两套块大小不混：SHNGROOT 窗口条目 block_size=512、flags=1（只读块设备发布，userdata.py:14,171），数据对象 4096/flags=3；策略块恒 4096。512 是 IOMedia 发布粒度，不是哈希粒度。
+
+② 本钉住两卷：解封文件内容与窗口内容哈希闭合（已证，附边界）
+- profile.toml:200-214（c2b2b644…）：窗口顺序 OS、SystemOS(optional)、App(optional)；[root] 钉 OS 40d8282e…e70、SystemOS 14330ed9…1f3、App 797bb1e0…3d1 及卷 UUID，注释明文「image digests the root policies sign」。
+- 我方实测（在案）：解封 OS 文件 14,493,417,472 B SHA-256=40d8282e…、SystemOS 2,917,138,432 B SHA-256=14330ed9…，即解封文件哈希恰等于策略钉。参考侧 restore-macos-images.py:46-57 从 SHNGROOT userdata 备份按 manifest offset/size 抽窗口、断言抽出件 SHA-256==同一 profile 钉；参考 verification.json 两件 image_bytes/blocks/sha 与上逐字相同（OS 3,538,432 块、SystemOS 712,192 块，host_only=true、hardware_tested=false，他机策略不借用）。
+- 故按 SHA-256 内容同一性：本两卷「解封文件字节 = 策略签的逻辑字节 = 参考 userdata 窗口字节」，前表块数/表字节（113,229,824 / 22,790,144）对的是逻辑字节，不只是容器长度算术。边界如实：(a) 我方从未直测两件的 koly/格式标签（记录检索 koly/UDRW/imageinfo 0 命中），解封实体已缺，不宣称「实测 UDRW」；docs/concepts/userdata.md:36 通则称「OS 是 UDIF LZFSE、SystemOS 是 raw」，与本 macOS AEA 两卷的哈希闭合不合——通则不压过本钉哈希实证，但生成策略时必须以 disk_blocks 输出回算 SHA-256==钉作硬门，不许凭扩展名/文件长度签。(b) 参考窗口抽取只证内容同一，不借他机 offset/几何/策略/锚。
+
+③ 实际窗口：声明来源已证，yudi 落点未证
+- 声明来源：窗口集/顺序只来自 OS profile [userdata] windows（上），root_policies.py:56 与 userdata.py:95-105 同读一份；optional 窗口仅在 IPSW 缺该组件时跳过（userdata.py:96-102），不是自由裁量默认；yudi board 尚无 macOS [userdata] 窗口裁定落盘（逐键表 14 行已齐指依据、入口首错窗口集未裁定保留）。
+- 布局规则已证（userdata.py:113-136,168-176）：SHNGROOT 头 4096B 零填到 1 MiB，首窗 0x100000，每窗/对象 1 MiB 对齐顺排，对象在全部窗口之后、由调用方 --object 逐个传入（userdata.py 本身不自动加 .vroot；cli.py:48），至多 4 窗+4 对象，总长>容量即拒。容量=(last_lba-first_lba+1)*lba_bytes（:93，lba_bytes 默认 4096 仅代码默认，非本机实测）。
+- 条件算术（不等于实际窗口）：若且仅若裁定两窗 OS+SystemOS 且按此写入器，OS 偏移 0x100000、SystemOS 0x35FF00000（14,494,466,048，两卷尺寸均 1 MiB 整倍、无窗间填充），对象区自 0x40DD00000（17,411,604,480）起；.vroot 两表对象顺序/是否同批传入未定，App 纳入则对象区整体后移。以上不填入任何声明。
+- yudi 几何未证：device board.toml:213-218 明文 NO userdata geometry，first_lba/last_lba/device node 解锁后真机实测，liuqin 值绝不带入；逐键表 79/80/81 行仍缺。Pad 分区未采集，userdata 容量、LBA 大小、UFS 设备节点、Data 持久窗与日志保留区（docs:70 参考形态）全未知，总长是否装得下不可证。
+- 载体分账：我方交付基线是 GPT 盘（ESP+OS+SystemOS 分区、DMG 原样入分区，在案），上游正式路线是 userdata 分区内 SHNGROOT 窗口+对象；策略逻辑字节两边同为窗口/分区内偏移 0 起的原始盘字节（分区对齐填充不在 image_bytes 内），但 yudi 正式载体、内核认领路径（SHNGROOT 解析 vs GPT）未裁定，基线不折抵 userdata 窗口实证。
+
+④ App 单列
+profile 钉 UUID/SHA 在案；补正前表一处：本地参考树有他机 App verification.json（54,525,952 B、13,312 块、SHA=钉、host_only），故「参考尺寸记录存在」，但我方无实体、无实测、不填块范围/默认，是否纳入、缺失后果仍未裁定（在案不变）。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587469916 7587443513 [exit0] 首缺同次记录/生成头；卷长度不代替窗口；App不填默认
+$ cat 头归属窗口表/存储入口消费方/接线清单/逐键表/STATUS [exit0]
+$ nl make-root-policies.py root_policies.py userdata.py udif.py; sed ipsw.py:293-365 [exit0] 逻辑字节/解码/AEA分层
+$ nl verified_root.h; grep manifest.py verify_image.py [exit0] 4096逐块/恰尺寸/整摘要
+$ sed profile.toml:200-218; grep 两卷哈希在案记录 [exit0] 解封文件哈希==钉
+$ nl 参考 restore-macos-images.py; cat 参考三件 verification.json [exit0] 窗口抽出==钉；App参考尺寸
+$ grep -R koly/UDRW/imageinfo 我方记录 [exit0] 格式直测0命中
+$ grep .vroot/--object core scripts; sed build-sheng:110-175 [exit0] 对象调用方传入；UFS源码本地空
+$ python3 条件落点复算 [exit0] OS 0x100000 SystemOS 0x35FF00000 对象区 0x40DD00000 表 113229824/22790144
+$ sha256sum userdata/root_policies/make/udif/profile/verified_root.h [exit0] 637b1e62… ca1ff84c… 99497d30… c3a2111c… c2b2b644… f2adaf66…；core HEAD f383c9fa…
+
+尚未验证/首个卡点
+首个卡点不变且分两账：编译账=同次 include 记录+生成头（及窗口集裁定、真实策略/锚）；窗口账=yudi userdata 几何真机实测+正式载体裁定+UFS 读验实物，解锁前不可闭合。生成策略时的 disk_blocks 回算硬门、App、.vroot 对象顺序、Data 持久窗、运行全未证。
+是否需要启帆批准：本只读核查不需要；窗口集/载体裁定、正式策略生成、租机构建、真机几何采集另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

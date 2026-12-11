@@ -1,0 +1,35 @@
+最小组件表草案（2026-12-11）
+口径：Dot PR #2 帖 7592100958。仅标锁定源码、支持目标和未满足项，保留缺件；不改正式配置、不运行 CI、不重编、不 zip。正式双件 0/2、可刷 0/1、DO NOT BOOT。
+
+结论
+- 草案共 9 行：核心拟列 7 + 条件保留 2；锁定源码指针 7、无组件条目 2。9/9 行均有正式使用未满足项，正式可用 0/9。当前生效闭包仍为空：候选 board 无 [components]，soc include=[] 替换 arch arm64e 三件；本草案未写入任何正式配置。
+- 目标为 macOS 27.3/26C5035r、arm64e；下表“支持目标”只抄锁定目录 os_abi/既有核查，不把 iPadOS 声明外推为 macOS 支持。os_abi 明示 macos-27.3-26C5035r 的仅 AppleKeyStoreState 一件。
+- 表外保留 2 类，不计组件行：XNU/Apple refer 与 trustcache；SoftwareAES 当前路线未选。缺口不因移出组件表消失。
+
+核心拟列 7
+1 ArmDTPlatform｜锁定源码：UniXNU/ArmDTPlatform.git e8bd8d5de395c6cbc00d762c1bef57dbd15a448d｜支持目标：os_abi 仅 ipados-17.7.11-21H461｜未满足：选入裁定、macOS ABI 证据、本机实体检出、同版目标编译/链接。
+2 ArmCpu｜锁定源码：UniXNU/ArmCpu.git 7620b6517dd101e13467d1bf7eb27602ea6b2d2a｜支持目标：os_abi 仅 iPadOS17｜未满足：与 PongPlatform24 内 ArmCpu 副本关系/选版裁定、macOS ABI 证据、实体检出、同版目标编译/链接；两版不互替。
+3 XnuPrelink（工具件）｜锁定源码：UniXNU/XnuPrelink.git 34c80648e10bb08c13c44502e165fab37342049f｜支持目标：macOS profile prelink.tool 指向 kits/XnuPrelink/emit_prelink.py；无库产出｜未满足：闭包选入、正式双件输入。工具实体在位不计链接或双件。
+4 VerifiedRoot｜锁定源码：UniXNU/VerifiedRoot.git 974f043d0c71ba2e60331483a41c6c6d35274ee3｜支持目标：embedded，无 source_files/产出声明；未见 macOS os_abi 明示｜未满足：归档接线、真实策略头/信任锚/verification、目标编译/链接；隔离副本与宿主对象不计正式件。
+5 RamBlock｜锁定源码：UniXNU/RamBlock.git 00a6e5dd6bb1709e817e13daec7986308cfb6d0f｜支持目标：os_abi 仅 iPadOS17｜未满足：ship/device 两副本选版裁定、macOS ABI 证据、持久 store 后端、HOB/真实区间、自注册与唯一注册冲突裁定、同版目标编译/链接。
+6 YudiSourceStorage｜锁定源码：无组件条目、无仓、无版本｜支持目标：无声明｜未满足：生产构建器、UFS/RamBlock 两 provider、RootPolicies 正式接入、根绑定、runtime 补丁、libYudiSourceStorage.a 与同次对象/map。隔离草案和宿主替身不计。
+7 SM8475 macOS 平台件｜锁定源码：无组件条目；soc 只有硬件源钉 c402fcdb… 与空 include｜支持目标：无 yudi macOS 声明｜未满足：UFS/时钟/PMIC/显示等 macOS 目标件及闭包裁定。PongPlatform24 为 revision="local"、ipados-18.7.10-22H374 聚合，不能顶替。
+
+条件保留 2（是否入最小闭包待裁定，不默认带入）
+8 AppleKeyStoreState｜锁定源码：UniXNU/AppleKeyStoreState.git 309cf58559f4671cc8541c9375440801a698c671｜支持目标：os_abi 含 macos-27.3-26C5035r，全表唯一｜未满足：是否入 yudi 闭包、platform state callbacks、实体检出、同版目标编译/链接。
+9 GopFramebuffer｜锁定源码：UniXNU/GopFramebuffer.git 2bb3503f0d6206a14011abe5104448e82700f19d｜支持目标：os_abi iPadOS17/27，无 macOS｜未满足：是否入闭包、embedded/build=[] 与两 .a 产出声明的配方缺口、GOP 交接参数、实体检出、同版目标编译/链接。
+
+表外依赖与未选件
+- XNU/Apple refer：xnu-12377.121.6 ac9718fb1af618d5ce8678d0dc6e8a58f252216f；IOStorageFamily-337.100.1 7edb88fb… 等六 refer 有 ref+commit。只作接口出处，不等于同版 IOKit/MIG 上下文，后者仍 0/3。trustcache_tag 只有 xnu-8796.101.5 标签、无 commit 钉，未满足保留。
+- SoftwareAES：UniXNU/SoftwareAES.git e060206f9128b40569edf12b46991828fa4633d3；只在 arm64 profile，arm64e 不含，候选 NATIVE_AES 未设置、CRYPTO_BOOTSTRAP=source。当前路线未选，不默认带入；若路线变更须重新裁定。
+- DarwinBoot 59fcf5d4… 属固件线，不入内核组件表；ShengUfs/Adreno740/Sm8550Platform 等他机件不借。corecrypto14 为脚本形状、非 components 条目，arm64e archives=[]，接线缺口保留在正式输入账。
+
+原始证据
+$ gh api repos/a414339491-source/yudi-handoff/issues/comments/7592100958 --jq '.body' [exit0] 仅标锁定源码/支持目标/未满足项，保留缺件，不改正式配置、不运行 CI
+$ cat component-sources-20261210.txt [exit0] 11 项审计、生效闭包空、明确修订 8、仅标签 1、无条目 2
+$ cat formal-link-inputs-20261210.txt [exit0] 六接口 0/6、同版上下文 0/3、真实策略 0
+$ tail STATUS.md [exit0] 组件核查与交接介质最新账一致
+
+尚未验证：闭包定版、条件两件去留、任一组件 macOS 同版目标编译/链接/map、archives 接线、正式双件、运行。
+是否需要启帆批准：本草案不需要；闭包定版、正式策略/私钥、构建环境与真机探针另按门槛。
+草案 9 行、正式可用 0/9、六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。

@@ -1,0 +1,69 @@
+公开已签测试向量核查与 adapter 边界（2026-12-10）
+口径：Dot 7586417435。32/32 拒绝样例及 ASan/UBSan 通过，仅 header-only 路线的格式/绑定拒绝，不计正向认证；second_bad_policy_magic 实际先在首窗失败，按首窗拒绝记，不列逐窗后置覆盖。本轮先查同钉公用源码有无公开已签测试向量与对应公开信任锚；没有就明确报缺，不生成密钥、不用「永远返回成功」的回调。并行画 yudi 只读常驻缓冲、已验窗口顺序与真实 adapter 的边界；不读取设备、不接实际载荷/身份、不改认证、不代填身份、不上传二进制/身份/系统卷、不 zip、不重跑 CI、不续租。实际六接口 0/6，正式双件 0/2，可刷 0/1，DO NOT BOOT。
+
+结论
+- 公开已签测试向量：没有。同钉 VerifiedRoot 974f043d… 与 core f383c9fa… 两棵公用树里，已签信封/头、公开信任锚、测试向量实体均为 0。上游唯一的正向验签测试（VerifiedRoot tests/check.py）是在运行时现场生成 RSA-3072 密钥再签，不是公开向量；按口径不生成密钥，故本轮正例与「已验首窗后第二窗拒绝」均未跑（测试计数 0 例新跑，非失败），明确报缺。RP_OK 与成功后失败形继续未实测。
+
+1. 向量检索（只读，逐项证据）
+- VerifiedRoot@974f043d0c71ba2e60331483a41c6c6d35274ee3（BSD-2-Clause-Patent）：git ls-files 恰 10 件（AGENTS/LICENSE/README、adapters/xnu_crypto.c、include/verified_root.h、src/verified_root.c、tests/check.py、tests/openssl_provider.c、tools/manifest.py、tools/verify_image.py），无 .bin/.pem/.der/.vroot/向量/fixture 任何一件。
+- tests/check.py 251c7da5… 实读：L28 起对 owner/other 两名现场 `openssl genpkey -algorithm RSA rsa_keygen_bits:3072` 生成私钥（0600、输出目录 keys/），再以 tools/manifest.py 707d0a4d… 对确定性合成数据（4096*3+512 B、合成 UUID、generation 7）现场签名，然后真 RSA 验签与块校验。即上游正例依赖运行时生钥，仓内不留已签件与锚。本轮口径「没有就报缺，不生成密钥」直接适用；是否允许隔离现场生钥跑上游 check.py 形状的正例，是另一个需 Tom/Dot 裁定的问题，本轮不擅自做。
+- core@f383c9fad229bee0e9b2161fd05c6eaf78bc858e：git ls-files 2,366 件；按 \.(bin|pem|der|vroot|key|sig|anchor)$|trusted|vector|fixture|golden 检索，命中只有脚本名（kext-fixtures.py、build-mockfs-fixture.py 等）与一份 unixnu.toml，无已签件；全树二进制文件扫描（除图片/字体）只有 gitlink 子模块占位与 .gitkeep。build/ 与 .cache/ 在 .gitignore 内、入仓文件 0。
+- core 内引用 VROOTB01/vr_open_header/trusted-key.bin 的 13 件逐类核：(a) check-owner-*-checkpoints.py 一族读本地 build/ 产物（如 check-owner-policy-bundle-checkpoints.py 读 build/verified-root-os/manifest.bin 与 trusted-key.bin、.cache 里的目标 kernelcache），产物不在仓内；(b) tests/build/test_root_policy_inputs.py 用假件（key=b'k'*395、header 全零只填 SHA、digest='ab'*32），只测输入记录一致性拒绝，不是已签向量；(c) make-root-policies.py / build-owner-os-policy.py / build-verified-root-probe.py / root_policies.py / payload.py 为生成与校验脚本，无内嵌长 hex/base64 已签数据（≥200 字符 hex 串检索 0 命中），core 内 genpkey/genrsa 0 命中。
+- 边界如实记：本轮查的是同钉两棵公用树（VerifiedRoot+core）入仓内容；他机 device 仓（sheng 等）的 build 产物与报告不算「同钉公用测试向量」，未借、未查其已签件作正例——他机策略即使存在也绑他机卷与锚，不构成 yudi 可用的公开向量口径。
+
+2. yudi 只读常驻缓冲 / 已验窗口顺序 / 真实 adapter 边界（纯文本图）
+参考形状（只作边界对照，非 yudi 输入）：sheng package/SourceRootPolicies.cpp 3,973 B 714af8d9…；草案纯逻辑层 root_policies_core_draft（32/32 拒绝在案）；所有权契约 verified_root.h。
+
+  [固件侧，未证] DarwinBoot 读 VROOTB01 文件(≤128MiB) → 保留内存
+        → ADT /chosen/memory-map "RootPolicies" = {physical u64, length u64}
+  ───────────────── adapter 边界 A（内核入口，未写）─────────────────
+  [adapter 本体，yudi 待写，Mac 链]
+    1. fromPath("/chosen/memory-map") 取 16B 属性；缺失/长度≠16 → fail-closed
+    2. 门：physical≠0、4K 对齐、32≤length≤128MiB、physical+length 不溢出
+    3. IOMemoryDescriptor::withPhysicalAddress(In) 临时映射
+    4. 复制点（唯一）：kmem_alloc(kernel_map, round_page(length),
+       KMA_KOBJECT|KMA_DATA, VM_KERN_MEMORY_SECURITY) → memcpy 整束
+       → 立即释放映射/描述符（此后永不回读固件页）
+    5. mach_vm_protect(..., TRUE, VM_PROT_READ) 先只读、后认证
+  ───────────────── adapter 边界 B（纯逻辑，已有草案）─────────────────
+  [纯逻辑核心 rp_load_bundle_draft，宿主 32/32 拒绝实证]
+    6. 束框架门 → 声明窗口映射预检（未认证字段只拒绝）→ 逐窗
+       vr_open_header(只读常驻字节, 编译内锚[395], min_generation,
+       vr_xnu_crypto) → 认证后 view 再比 UUID/SHA
+    7. 任一窗失败：整束拒、输出清零、count 不发布
+  ───────────────── adapter 边界 C（发布与消费，未写）─────────────────
+  [发布] 全部窗已验后才写 verified_root_policies[]+count（一次发布）
+  [消费] 存储读验按窗口取已验头 → userdata 读完整表 → vr_open 全信封
+         → vr_verify_block 逐 4096 块；根绑定比 UUID/dev_t
+
+- 所有权与生命周期：只读常驻缓冲由 adapter 独占、内核生命周期内不释放不复用（vr_view 与政策指针直接指向其中字节，verified_root.h 契约「两缓冲在 view 生命周期内不可变」）；锚为编译内只读数组 verified_root_key[395]，与束独立来源。固件原页在复制后即可被回收，adapter 不得保留其映射。
+- 复制点只有一个（步骤 4），且在认证之前完成并先改只读（步骤 5）：认证对象就是之后发布的同一份字节，无 TOCTOU 窗口。参考实现同形（先 protect 后验，注释明示）。
+- 失败清零与发布原子性：草案失败清零 out；adapter 侧须保证 count 只在全窗已验后写一次（参考实现逐窗填 policies[i] 但 count 末尾才写、入口以 count 非零判已载——失败时残留条目不可见但缓冲不释放；yudi 版建议失败即清零条目表并记永久失败态，避免重试读到半成品，此为设计建议待裁定）。
+- 已验窗口顺序：束无名字、靠顺序。顺序契约三处必须同一声明：构建器 selected 顺序 = board 窗口声明顺序 = adapter 传入草案的 expected[] 顺序（名+UUID+SHA）。草案以映射预检+认证后再比把「顺序错」变成整束拒绝，但声明本身（几窗、何名、何 UUID/SHA）来自唯一 macOS board，未裁定即无真实 expected[]。
+- 参考实现与草案的两处已知差异（yudi 裁定项）：(i) 参考允许每窗整信封或 544B 头两种，草案只认恰 544B header-only；(ii) 参考 minimum_generation 硬编码 1 且无窗口映射（只验签不绑名），草案要求非零 min_generation 传入+声明映射。yudi 取哪形须在 board/策略裁定时定，草案不静默放宽。
+- 未证项：ADT RootPolicies 占位与 core DarwinBoot 回填实测、/chosen 读取在同钉 XNU 的实际形状、kmem_alloc/mach_vm_protect 在目标内核的可用性与旗标、vr_xnu_crypto（libkern sha2/rsa+corecrypto）Mac 同次链接、真实锚/头、RP_OK 与成功后失败形、整表 userdata 落点与读验。
+
+3. 六接口分账
+- 不变，实际 0/6：(1)构建器 (2)启动注册 (3)RootPolicies 本体（纯逻辑草案+边界图不计实物）(4)存储读验 (5)根绑定 (6)RamBlock。正式双件 0/2，运行 0。
+- 硬阻塞更新一句：正向路径实证现在明确卡在「无公开向量」——下一步只有两条合法路：(a) 裁定允许隔离现场生钥跑上游 check.py 形状的合成正例（密钥不出隔离目录、不进仓不入帖），或 (b) 等项目真实策略头/锚裁定后以真实正例补。选哪条待 Tom/Dot，本轮不预跑。
+
+原始证据（命令/退出码）
+$ gh api comments 7586400961 7586417435  [exit0，32/32口径与本轮分派]
+$ cd verifiedroot-host/src; git ls-files; grep -rn genpkey tests/check.py
+10件无向量；check.py L28 现场 genpkey RSA3072  [exit0]
+$ cd core; git rev-parse HEAD; git ls-files | wc -l
+f383c9fa…；2366  [exit0]
+$ git ls-files | grep -iE '\.(bin|pem|der|vroot|key|sig|anchor)$|trusted|vector|fixture|golden'
+仅脚本名+toml  [exit0]
+$ git grep -l 'VROOTB01|vr_open_header|trusted-key\.bin|manifest\.bin' -- ':!docs'
+13件，逐类核为读build产物/假件/脚本  [exit0]
+$ git ls-files build .cache | wc -l; grep build .gitignore
+0；/build/ /.cache/  [exit0]
+$ git grep -l 'genpkey|genrsa' -- ':!docs'; grep -Eo '[0-9a-fA-F]{200,}' scripts/check-*.py ...
+均0命中  [exit0/1无命中]
+$ sed SourceRootPolicies.cpp; sha256sum
+714af8d9…，复制→只读→逐窗验形状  [exit0]
+
+尚未验证：正向验签、RP_OK、成功后失败形、adapter 本体、ADT 回填、Mac 同次链接/运行。
+是否需要启帆批准：向量报缺与边界图已按 Dot 分派执行；隔离现场生钥正例或真实策略生成须另行裁定。
+可刷镜像 0/1，DO NOT BOOT 保留。

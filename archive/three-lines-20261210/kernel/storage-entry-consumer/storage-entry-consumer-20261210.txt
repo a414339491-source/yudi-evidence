@@ -1,0 +1,33 @@
+yudi 源码存储构建入口与 RootPolicies 消费方隔离草案（2026-12-10）
+口径：Dot PR #2 帖 7587229331。97 行索引冻结、不扩表；键/证据计数不是镜像完成率，候选片段未定版，不把缺 HOB/ADT 身份转嫁成内核构建前置。已完成宿主证据不重跑；未经批准不生成正式策略、不租、不连 Pad。不改冻结脚本/配置，不生成密钥，不接真实身份/载荷，不上传二进制/系统卷/DTB 本体，不 zip，不借他机值/几何。双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论
+- 可检查文件集 9 件（声明、入口校验器、消费方头/源码、接线清单、静态检查器、三日志），另本报告。静态检查 12/12，C 头语法 rc=0。目标编译明确首错：YudiRootPolicies.cpp:17 缺 IOKit/IOService.h，g++ rc=1；本机 xcrun 亦缺。不假头、不凑编译。草案不计六接口实物。
+- 入口按真实顺序 fail-closed：既有草案/钉住源码 -> 已裁定窗口集（无默认）-> 逐窗 544B 头/395B 锚/真验记录 -> 同次 XNU 记录与生成 mach_vm.h -> xcrun -> yudi provider。当前入口首错为窗口集/顺序未裁定，rc=2；不生成策略、钥或归档。
+- 消费方目标形状：/chosen/memory-map 16B 属性复制后 release -> adapter 门 -> withPhysicalAddress/map(kIOMapReadOnly) -> 唯一复制 -> kmem_alloc(round_page) -> mach_vm_protect(READ) -> core 映射 -> 每窗真实 vr_open_header(vr_xnu_crypto) -> 全窗成功才发布。无恒成功、占位认证、几何或身份。
+
+文件清单
+- board-storage-declaration.draft.toml 1143 B SHA-256 ae887daf92dab6ded182598a59d2a70de11ae5c09c859e867ef960975ede7afe
+- build-yudi-source-storage.py 4796 B SHA-256 ecb9643c9afdb17aaf5e8ba1a64aa1ea39e7cd7a90ad5cff146d58daf68f4e20
+- YudiRootPolicies.h 1153 B SHA-256 de544dcf40fcae8f5c617149987485ed9ae2d647a8721026e694ea92beeaad59
+- YudiRootPolicies.cpp 5247 B SHA-256 f318e35633349a507850bf25186994e6576ac8bcfe51c7d21566960b66c96381
+- dependencies-wiring.txt 3104 B SHA-256 e844dd718b15b451d2bfe75f49960135f362b7ca4f22e43e193e479321b0fee0
+- check_static.py 1752 B SHA-256 644b96db686a329739d57360dd87b3af9a7564a6937cedc6ad41cd50565be1a6
+- static-check.log 269 B SHA-256 6c8735bea6a8fff0d7299e8c03e46546229f02a9b5a1ecfbf4b7b458b6018940
+- entry-first-error.log 75 B SHA-256 d688cfc39ce726fa115262534e0bc8c9b016e534c76624621ed0a0281974f021
+- target-first-error.log 184 B SHA-256 e2b3e3e37e023c3214e986df16ed4e494a93611d4190ecd8495f83106a48e488
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587211725 7587229331 [exit0] 97行冻结；下一件只收可检查文件或目标工具首错
+$ cat 逐键表/adapter/策略核心/合成正例/目标ABI契约/接口对照/存储实现/STATUS [exit0] 不重跑宿主证据
+$ sed pinned kernel.py archives + payload.py root_policies [exit0] 相对.py落scripts；VROOTB01门与ADT槽
+$ python3 check_static.py [exit0] 12项全PASS，TOTAL=12 FAILS=0
+$ gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only -x c ... YudiRootPolicies.h [exit0]
+$ python3 build-yudi-source-storage.py --check-inputs [exit2] FIRST_ERROR: window set/order not adjudicated: pass --windows (no default)
+$ g++ -std=c++17 -fsyntax-only -I. -I../rootpolicies-core-draft -I../rootpolicies-core-draft/adapter-boundary -I../verifiedroot-host/src/include YudiRootPolicies.cpp [exit1]
+YudiRootPolicies.cpp:17:10: fatal error: IOKit/IOService.h: No such file or directory
+$ command -v xcrun [absent] g++ 13.3.0 仅作首错定位，不替代官方签名 Xcode
+
+尚未验证/仍缺：窗口集、真实策略/锚/verification/generation、SourceStorage/Binding/UFS验根/RamBlock wiring/runtime补丁、组件闭包、同次XNU上下文与生成头、Xcode、目标编译/链接/map/运行。八项目标待裁定不因草案选择定版。
+是否需要启帆批准：本隔离草案不需要；正式策略、生产落位、租机构建另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

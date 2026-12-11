@@ -1,0 +1,30 @@
+scope files=14 (tests/reports/diffs excluded; hardware unit body absent)
+
+[CODE out-of-window addr/name hits] 0
+(none)
+
+[COMMENT-only out-of-window mentions] 7
+ufs-provider-20261211/yudi_ufs_board_values.h:23: *   host   0x01d84000/0x3000  F reg ufs_mem (ICE 0x1d88000/0x8000 and
+ufs-provider-20261211/yudi_ufs_board_values.h:24: *          HWKM 0x1d90000/0x9000 are stock regs deliberately NOT in
+ufs-provider-20261211/yudi_ufs_board_values.h:40: *          Stock tcu-base 0x151ce000/0x20 and the TBU children
+ufs-provider-20261211/yudi_ufs_board_values.h:41: *          (0x151d1000..) lie OUTSIDE this window -- caught by the
+ufs-provider-20261211/yudi_ufs_board_values.h:42: *          host test, not assumed. If the hardware unit needs TCU/TBU
+ufs-smmu-20261211/yudi_smmu_handover.h:10: * TCU/TBU are deliberately absent: see report.txt (review pending). */
+ufs-smmu-20261211/yudi_smmu_handover.h:40: bool clocks_power_on;        /* SMMU/TCU path powered, no halt */
+
+[CODE MMIO/registerService verb hits] 0
+(none)
+
+[CODE hex literals >=0x10000] 8
+ufs-provider-20261211/yudi_ufs_board_values.c:14: 0x01d84000 in:host | window(&out->host,   0x01d84000ULL, 0x3000ULL);
+ufs-provider-20261211/yudi_ufs_board_values.c:15: 0x01d80000 in:phy | window(&out->phy,    0x01d80000ULL, 0x2000ULL);
+ufs-provider-20261211/yudi_ufs_board_values.c:16: 0x00187000 in:gcc | window(&out->gcc,    0x00187000ULL, 0x1000ULL);
+ufs-provider-20261211/yudi_ufs_board_values.c:17: 0x0019c000 in:clkref | window(&out->clkref, 0x0019c000ULL, 0x1000ULL);
+ufs-provider-20261211/yudi_ufs_board_values.c:18: 0x15000000 in:smmu | window(&out->smmu,   0x15000000ULL, 0x100000ULL);
+ufs-provider-20261211/yudi_ufs_board_values.c:18: 0x100000 not-a-window-address/size-or-const | window(&out->smmu,   0x15000000ULL, 0x100000ULL);
+ufs-smmu-20261211/yudi_smmu_handover.h:21: 0x100000 not-a-window-address/size-or-const | #define YUDI_SMMU_WINDOW_BYTES 0x100000u
+ufs-smmu-20261211/yudi_smmu_handover.h:22: 0xffffffff not-a-window-address/size-or-const | #define YUDI_SMMU_NONE 0xffffffffu
+
+[hw unit mentions] 2
+storage-readonly-adapter-20261211/yudi_ufs_readonly_adapter.h:75: int yudi_sm8475_ufs_hw_open_readonly(
+storage-readonly-adapter-20261211/yudi_ufs_readonly_adapter.c:57: if (yudi_sm8475_ufs_hw_open_readonly(platform, description, &out->hw) != 0) {

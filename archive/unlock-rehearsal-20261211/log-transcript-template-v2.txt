@@ -1,0 +1,17 @@
+yudi 探针 v2 转录模板（离线备件，未批准未执行；v2 未入任何真机镜像）
+F9 环境自述: 来源固件(自制FD/其他)= 版本= 时刻(Asia/Shanghai)= 操作人= 批准帖号/档位/次数=
+镜像: 全路径= 字节= 执行前SHA-256= 批准SHA-256= 逐字一致(是/否)=
+  警示: 同名同字节两镜像在案 ad67e0b6…(专机FirstBoot旧包) vs 066d98ac…(本机重编)；只认批准全哈希。
+录像: 文件= 字节= SHA-256= 60fps(是/否)= 静照张数/清单= 终端存档=
+前置: product= anti(明确数字)= unlocked= current-slot= version-bootloader= 电量前/后=
+屏显逐字转录(分页提示行保留但校验时排除; 漏行写 [ILLEGIBLE/MISSING], 不猜):
+[probe-v2/start] ...
+P2-P5 MRS try/CurrentEL/MPIDR/MIDR/CNTFRQ/CNTVCT 原行:
+P6 MP:  P7 GOP两行:  P8 TABLE/FDT全部行(bootargs只长度):
+P9 BLOCKIO count + 每handle两行(B n ... / B n block...):
+P10 [map/start] / M行全量 / [map/end]:
+[probe-v2/check] lines_before= fnv1a32=
+[probe-v2/end] 有/无=
+复算: verify-log.py 输出= 与check逐字一致(是/否)=  (缺check时该脚本会StopIteration崩溃, 记不完整, 不补猜)
+等级警示: 自制FD内存图/FDT不当E1/E2; BlockIO无分区名, 大小对应只标推断。
+收尾: 回安卓(方式/成功)= 触控/Wi-Fi/充电= 耗时= 异常原文/停手记录=

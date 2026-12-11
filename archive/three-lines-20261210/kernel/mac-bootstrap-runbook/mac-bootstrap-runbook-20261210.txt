@@ -1,0 +1,90 @@
+Mac bootstrap 一次通过准备单（同次工具链 / 生成头 / 输入，2026-12-10）
+口径：Dot PR #2 帖 7587580644（承 7587563995）。编译前置继续收同次工具链/生成头/输入，不为真机几何等待；本机同次上下文 0/3，正式维持官方签名 Xcode。本件只读加清单/脚本草案：不租、不操作 Pad、不生成密钥/正式策略、不改冻结脚本/配置、不上传二进制/身份/系统卷/DTB 本体、不 zip，宿主证据不重跑。策略读窗口内解码后原始盘逻辑字节、4 KiB 分块；无当前可读副本，生成时必须对实际 disk_blocks 复算。参考布局不等于 yudi 几何，App 未纳入。可刷 0/1，DO NOT BOOT。
+
+结论
+- 31 行 = 现在已备 12 + 必须 Mac 现场 10 + 仍待裁定 9。行数是本准备单分母，不是完成率；「已备」多为规格、钉、草案与判据，不等于同次上下文已有（仍 0/3）。
+- 首个卡点：唯一版本化 yudi macOS board/defconfig 未定版。bootstrap 经 defconfig 解析配置，v9 候选自述 NOT A BOARD、device board 仍 iPadOS 线；board 不定版，上了 Mac 也没有可调用的正式输入组合。窗口集/正式策略同样未批准，本单不预设。
+- 分三账防混算：A 同次 bootstrap 上下文（工具链记录+生成头+旗标）；B 目标头/API 独立编译证明；C 正式全量双件（真实策略/锚、provider、TrustCache、04）。一次上机目标是 A，B 须无锚证明口径先裁定，C 不在本单许诺内。真机几何、HOB/GOP、ADT 身份不卡 A。
+
+一、现在已备 12
+P1 工具链合格规格：Darwin arm64、Xcode 26.6 Build 17F113、iPhoneOS SDK 26.5、clang-2100.1.1.101、Python>=3.11、cmake/ninja/unifdef、/usr/bin/compression_tool（build-kernel-local.sh 断言在案）。macOS 精确版本在案无合格钉，不发明：现场只记录 sw_vers，硬门是下述签名与版本断言全过。卖家疑精简 Xcode 已排除。
+P2 锁定提交：core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；device 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17；soc e0030d06d78da5b3a92be23a97081535627d1286；DarwinBoot 59fcf5d493a579d1a8a81b758a06686ff23f3910；XNU xnu-12377.121.6 ac9718fb1af618d5ce8678d0dc6e8a58f252216f；VerifiedRoot 974f043d0c71ba2e60331483a41c6c6d35274ee3；IOStorageFamily-337.100.1。profile macos-27.3-26C5035r c2b2b644…，arm64e/macosx/27.0，锁定配方仍用 iphoneos SDK（非借 iPadOS 板级）。
+P3 源码包钉：xnu-public-headers-xnu-12377.121.6.tar.gz 18,026,277 B，SHA-256 3898466e5f4ba16c6e2ea291987e097792349a0b34dda89191c4b5e8da29118c，6,511 条目；只有两件 mach_vm.defs、无生成头/.o.json，公开包不构成同次闭包。
+P4 头归属已清：草案 9 include = 8 XNU 源码/导出（IOKit 四件、OSData、vm 三件含 XNU_ONLY）+ 1 生成 mach/mach_vm.h + 0 SDK；SDK 只供 TargetConditionals 等传递/环境件。INCFLAGS 中 EXPORT_HDRS 先于 SDK；mach_vm.h export 形与内核 mach_vm_server.h 两形不同，不预选，以同次 include 实证。
+P5 消费方草案：YudiRootPolicies.cpp f318e356…、头 de544dcf…、接线清单 e844dd71…，静态 12/12（在案不重跑）。真实 vr_open_header、无恒成功/他机几何/身份；宿主首错保留「YudiRootPolicies.cpp:17:10: fatal error: IOKit/IOService.h」rc=1，不外推 Xcode 同版仍缺。
+P6 fail-closed 入口：build-yudi-source-storage.py ecb9643c…，无窗口默认；当前首错「FIRST_ERROR: window set/order not adjudicated: pass --windows (no default)」rc=2。顺序：草案/钉住源码 -> 已裁定窗口 -> 逐窗 544B 头/395B 锚/真验记录 -> 同次记录与生成头 -> xcrun -> provider。
+P7 策略逻辑字节与卷钉：窗口内偏移 0 起原始盘逻辑字节（AEA 解封后、UDIF 解码、raw 原样），4096 逐块 SHA-256；OS 14,493,417,472 B / SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70 / UUID [REDACTED]；SystemOS 2,917,138,432 B / 14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3 / [REDACTED]。无当前可读副本：将来生成时硬门 = 实际 disk_blocks 输出尺寸与 SHA-256 逐字等钉，不凭扩展名/文件长签。App 未纳入。
+P8 逐键索引：97 行冻结（编译前 64=已齐依据 33/仍缺 31；仅组包 33=4/29），报告 48e0af9f…。索引已备不等于 board 已落。
+P9 同次记录目标清单：kernel.py:266-282 的 XNU_BOOTSTRAP=1 一遍留 build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837 下 .o.json/.cpo.json、Kernel.framework 头、kernel-bootstrap.log；关键记录至少 iokit/DEVELOPMENT/IOPlatformExpert.cpo.json（C++）、osfmk/DEVELOPMENT/startup.o.json、bsd kern_exec.o.json。实际路径以现场构建树为准，不按本单猜路径凑件。
+P10 VerifiedRoot/IOStorage 输入已验版（10 件 / 19 头，在案哈希）；同版编译/虚表未证，归现场。
+P11 第 04 步入口草案 v2（2faec3ca…，合成 10/10 在案）；正式 04 仍 0/1，须同次双件，属 C 账。
+P12 证据分界与首错纪律已定（见下五、六节）：小文本/JSON/哈希回存，大件与受控件不回存；任一步失败停在首错、不换参数重试凑绿。
+
+二、必须 Mac 现场 10（命令为草案形状，列而不跑；每条单独记退出码）
+M1 机器与签名验收（任一不过即停，不装卖家包顶替）：
+  sw_vers; uname -sm                      # 须 Darwin arm64；macOS 版本只记录
+  xcode-select -p
+  codesign --verify --deep --strict --verbose=2 "$(xcode-select -p | sed 's|/Contents/Developer||')"
+  codesign -dvv "$(xcode-select -p | sed 's|/Contents/Developer||')" 2>&1 | egrep 'Authority|TeamIdentifier|Identifier'
+  spctl --assess --type execute -vv "$(xcode-select -p | sed 's|/Contents/Developer||')"
+  判据：签名验证 rc=0、Authority 链为 Apple、spctl accepted；原始输出全留。Xcode 来源（Apple 官方渠道）与取得方式记一行，不登录任何人的账号于租机口径不变——若官方渠道需账号，停下另行裁定，不现场变通。
+M2 版本硬门（与 P1 逐字）：
+  xcodebuild -version | grep -Fx 'Build version 17F113'
+  test "$(xcrun --sdk iphoneos --show-sdk-version)" = 26.5
+  xcrun --sdk iphoneos clang --version | grep -F 'clang-2100.1.1.101'
+  xcrun --sdk iphoneos -find clang; xcrun --sdk iphoneos -find mig; xcrun --sdk iphoneos -find migcom; xcrun --sdk iphoneos -find iig
+  python3 -c 'import sys,tomllib; assert sys.version_info>=(3,11)'; command -v cmake ninja unifdef; test -x /usr/bin/compression_tool; df -h .
+  另记 SDK 路径 xcrun --sdk iphoneos --show-sdk-path 与 mig/clang 全路径版本串。缺 cmake/ninja/unifdef 的安装来源与版本须记录，不静默 brew 后不留痕。
+M3 锁定输入取回与哈希门：按 P2 逐仓 fetch 钉住提交，逐件 test "$(git -C <仓> rev-parse HEAD)" = <钉>，子模块只取配方所需并记 git submodule status；profile 与关键配方文件 sha256sum 对在案值（c2b2b644… 等）。任一不等即停，不 checkout 分支头顶替。系统卷/IPSW 不为 A 账下载；C 账才按 P7 硬门。
+M4 bootstrap 精确命令形状（驱动无「只 bootstrap」开关，停点见 T3）：
+  ./unixnu defconfig <定版名> -D <device>    # 单独记 rc 与合并 .config 哈希
+  ./unixnu fetch                             # 单独记 rc；联网只取钉住源码
+  ./unixnu build kernel                      # 驱动自动先 XNU_BOOTSTRAP=1；单独记 rc
+  记录 cwd、完整 argv、环境白名单（PATH/DEVELOPER_DIR/SDKROOT 等实际值，不记任何凭据）、起止时间。输出不重定向吞掉：tee 全日志，成功也留。
+M5 同次记录回存清单：合并 .config、kernel-bootstrap.log（及 kernel.log 若有）、P9 三件 .o.json/.cpo.json 原样、全构建树 *.o.json/*.cpo.json 清单（路径+字节+SHA-256，不必全量回存本体）、defconfig 解析输出。旗标只认记录 arguments，不手抄推导。
+M6 生成头与导出头实证：定位同次 EXPORT_HDRS 与 Kernel.framework 头；mach/mach_vm.h 与 mach_vm_server.h 两形各记路径/字节/SHA-256/生成规则出处；P4 八件导出头逐件路径+哈希。头本体只进本机受控证据目录，PR 只发路径/哈希，不贴 Apple/XNU 头全文。
+M7 SDK 传递件身份：TargetConditionals.h 等实际命中件记 SDK 相对路径+SHA-256（不回存 SDK 本体、不抄头内容进 PR）；断言非 core Linux stand-in（2dbd9a68…）。
+M8 目标头/API 独立编译证明（B 账，前置 T4）：以同次 IOPlatformExpert.cpo.json arguments 原样编 YudiRootPolicies.cpp，以同次 C 记录编 verified_root.c + xnu_crypto.c（用哪件 C 记录须写明理由）；只许换源/输出，另加 -MD 必须明记为唯一增补。先断言自有 -I 无 IOKit/vm/mach 同名遮蔽；-MD 依赖逐件验实际命中 = M6 同次头。留 command.json、对象字节/哈希、完整 stderr。
+M9 符号闭合：对象未解析符号清单（nm -u）对同次内核符号表逐个闭合，kmem_alloc_guard/mach_vm_protect/SHA256_*/rsa_*/IOKit 方法逐项标已闭合/未闭合；map 若产出认全路径。只证可编可链形状，不证策略/六接口/运行。
+M10 收尾对账：证据目录全清单（路径/字节/SHA-256）、每步 rc 表、首错原文（若有）、工具链版本表；回存前在本机复算哈希一致才算交。
+
+三、仍待裁定 9（不预设已批准）
+T1 唯一 board 形态与 defconfig 定版：基底 os_profile 还是 os_overrides；v9 17 键逐键取舍（DT_PANIC_REGION、OWNER_CACHE_*、BOOT_MANIFEST、UNION_SYSTEMOS 等仍缺依据项不得默认带入）。首卡。
+T2 kit / components.include / kernel.archives / patch_series / config_fragments 闭包：SM8475 macOS 组件集未裁定，不抄他机清单；archives 会替换继承选择，须同一数组落全部已裁定闭包。
+T3 bootstrap 停点：驱动无只-bootstrap 开关——跑完整 build kernel，还是裁定一个不改冻结脚本的停点做法；不擅改驱动、不原地重跑凑记录。
+T4 无锚独立编译证明是否允许：真实锚缺时锚作外部符号只证可编可链，须 Dot/Tom 裁定；未裁定则上机只做 A 账。
+T5 窗口集与顺序：OS+SystemOS 还是含 App（App 现未纳入、无实体）；单一声明供构建器/载荷/内核三处。入口首错在裁定前保留，不传默认 --windows。
+T6 正式策略头/信任锚/verification/generation 生成批准：本单不生成密钥或策略；生成时 P7 disk_blocks 复算硬门 + 载体（GPT vs SHNGROOT）裁定另行。
+T7 目标 ABI 八项（在案）：4K 属性门、失败锁存、常驻形态、源映射只读/缓存选项、分配旗标/tag、束形 header-only 与否、min_generation、窗口集（与 T5 同源）。草案选择不定版。
+T8 device_tree macOS 导出节点/timebase/DRAM 与 macos-target.h 是否照参考形状：board 解析若需要，须在上机前定最小口径，不填未证几何/timebase 值。
+T9 C 账生产件：SourceStorage/Binding/UFS 验根读/RamBlock store/runtime 补丁/TrustCache 成对载荷/生产构建器本体。A/B 通过不自动补齐 C。
+
+四、脚本草案骨架（未落可执行件；定版输入齐后才许成脚本）
+  #!/bin/bash
+  # 前置断言：定版 defconfig 名、device 路径、停点裁定号三变量非空，否则 FIRST_ERROR 退出 2
+  # 逐步函数 run_step <名> <命令...>: tee logs/<名>.log; rc 单独落 rc.tsv; rc!=0 立即停并打印首错
+  # 顺序：M1 签名 -> M2 版本 -> M3 钉门 -> M4 三条 unixnu（各自一步）-> M5/M6/M7 清单 -> [T4 已裁定才] M8/M9 -> M10 对账
+  # 禁止：set -e 吞 rc、|| true、重试、改冻结脚本/配置、生成钥/策略、下载系统卷（A/B 账）
+  # 每步产物只写新建证据目录，目录已存在即拒（防旧记录混同次）
+
+五、失败首错保留
+- 任一步 rc!=0：停，保留该步完整日志、argv、环境白名单、已产文件清单与哈希；报「已跑几步、通过几步、第一条报错原文」。不换旗标、不补假头、不借旧 SDK、不重跑同一步凑绿；修复须新裁定/新输入后以新证据目录重来，旧目录不删不覆盖。
+- bootstrap 停在链接但记录与生成头已落：按 kernel.py 在案语义如实分账（记录有/链接无），不称构建成功。
+
+六、证据回存与不回存分界
+- 回存（小文本/JSON）：版本与签名原始输出、rc 表、全日志、合并 .config、P9 三件记录原样、记录/头清单与哈希、command.json、-MD 依赖、nm 符号清单、首错。生成头/导出头本体只进本机受控目录。
+- 不回存/不上传：IPSW、OS/SystemOS 卷与 AEA、kernelcache 与全构建树、SDK 本体、对象/归档二进制进 PR（只记字节/哈希）、任何密钥/身份/DTB 本体、租机账号信息。正式双件若将来产出，另行裁定保管，不随本单默认搬运。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587563995 7587580644 [exit0] 逻辑字节4KiB、无可读副本须disk_blocks复算、App未纳入、编译前置不为几何等待
+$ cat target-context 两件 + 目标ABI契约 [exit0] 同次0/3、同源bootstrap、Linux收口、ABI 12/12/8
+$ cat 头归属/逻辑字节/存储入口消费方/接线清单 [exit0] 9头=8+1生成、首错两条、静态12/12
+$ cat 逐键表/内核就绪单; tail STATUS.md [exit0] 97行冻结、就绪7/18、工具链门
+$ sed -n 1,120p build-kernel-local.sh [exit0] 17F113/26.5/clang-2100.1.1.101 断言原文（只读未运行）
+$ sha256sum 上述报告与草案 [exit0] ad14392b… 1854c6a3… ff316f4c… 85215069… 48e0af9f… f675ca0a… f318e356… ecb9643c… 4c11dd8e… 2faec3ca…
+$ cat entry-first-error.log target-first-error.log [exit0] 窗口未裁定 rc=2 / 缺 IOService.h rc=1 原文在位
+注：锁定源码与脚本只作纯文本读取，未运行其中任何代码。
+
+尚未验证：Mac 环境、签名、bootstrap 实跑、同次记录/生成头、独立编译/符号闭合、正式策略、双件、运行，均为 0。
+是否需要启帆批准：本准备单不需要；board 定版、停点、无锚证明、窗口集、正式策略、租机/构建另按门槛。
+正式双件 0/2、六接口 0/6、可刷镜像 0/1，DO NOT BOOT 保留。

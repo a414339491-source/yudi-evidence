@@ -1,0 +1,30 @@
+yudi 源码存储归档链接/符号契约（隔离草案，2026-12-10）
+DO NOT BOOT。归档 libYudiSourceStorage.a 不存在；本件只钉将来同次链接必须闭合的面，不证任何目标符号。
+
+归档内应定义（现草案/钉住源码文本面）
+- vr_open_header / vr_open / vr_verify_block 等 vr_*（verified_root.c，974f043d）
+- vr_xnu_crypto（xnu_crypto.c；verified_root.h 不声明，消费方自带 extern）
+- rp_load_bundle_draft（core 草案；生产名待定版）
+- rpa_parse_property / rpa_load_draft / rpa_window_by_name / rpa_published_count（adapter 草案）
+- native_source_root_policies_load / yudi_root_policy_by_name / yudi_root_policy_count（YudiRootPolicies.cpp 草案，目标编译 0）
+- IOBlockStorageDevice 类面（337.100.1；同版虚表/类大小未证，14 个纯虚文本签名一致不等于虚表兼容）
+
+归档内必须由缺件定义（现 0，不许桩）
+- yudi_root_windows[] / yudi_root_window_count / yudi_root_minimum_generation（单一已裁定窗口声明生成）
+- verified_root_key[VR_KEY_BYTES]（真实锚对象；全零/占位/合成钥一律不算）
+- SourceStorage 启动/注册、SourceRootBinding、yudi UFS 验根读、RamBlock store 的入口与注册符号（名字随生产件定版，本件不发明）
+- runtime 调用补丁对 native_source_root_policies_load 的调用点（补丁不在归档内，但同次链接必须有调用方）
+
+同次内核必须解析（目标 ABI 契约 12 项在案，实物 0）
+- IORegistryEntry::fromPath、getProperty、OSData getLength/getBytesNoCopy
+- IOMemoryDescriptor::withPhysicalAddress、map、IOMemoryMap getVirtualAddress/release
+- kmem_alloc_guard（五参 kmem_alloc 仅 XNU_KERNEL_PRIVATE）、round_page（页长非常数）、kernel_map
+- mach_vm_protect（生成 mach_vm.h 两形未取舍）
+- SHA256_Init/Update/Final、rsa_make_pub/rsa_verify_pkcs1v15、ccoid_sha256（source crypto 下同符号未证）
+- IOKit/storage 头面与 SDK TargetConditionals.h
+
+链接硬门
+1. 同次 IOPlatformExpert.cpo.json/startup.o.json arguments 原样，只换源/输出；自有 -I 断言无 IOKit/vm/mach 同名遮蔽，-MD 逐件验实际命中。
+2. map 认全路径；未解析符号对同次内核符号表逐个闭合，任一未闭合整归档拒。
+3. components.include 未裁定或为空、任一 provider 缺、真实策略前置未齐，预检先拒，不进编译。
+4. 宿主对象/合成正例不折抵目标对象；无锚编译证明是否允许仍待裁定，本草案不预设。

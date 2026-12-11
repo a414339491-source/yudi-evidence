@@ -1,0 +1,33 @@
+yudi UFS 只读接口隔离差异（2026-12-10）
+口径：Dot PR #2 帖 7590333468。分界在案：yudi 设备仓 647ec86c… 的 PongUfsTransport.cpp（blob cadba81f…）L240–252 从设备响应读容量但固定 LUN0/4KiB；L533–576 底层只读调用与旧 IOMedia/写循环混类；L617–659 容量探测后强制 Pong 几何并直接构造发布窗口，不能作 yudi 只读入口。只复用经目标证据核实的读取层形状，不沿用固定盘号、Pong 分区、写路径或旧发布。此前 16/17 两套宿主样例不重跑（本件新测试恰同为 17 项，是新套件非重跑）。正式六接口 0/6、双件 0/2、可刷 0/1；不续租、不连 Pad、不改冻结件、不 zip，DO NOT BOOT。本机隔离，未撞专机 UniXNU 构建。
+
+结论
+- 新隔离层在只读设备适配层之下。可信提供方（生产为仍缺的 SM8475 探针，绝非板级猜测）按值描述只读能力与容量：read_only、盘号在位标志+盘号、几何在位标志+探针容量/LBA/传输上限、目标上下文在位标志。0 是合法盘号，故在位标志与值分离，未知永不变成 0。
+- 范围与策略先校验：open 在任何设备读之前查只读、盘号/几何/目标上下文在位、LBA 为 2 的幂且整除 4096、容量与传输上限为 LBA 倍数、策略已认证且非空/偏移对齐/整窗在探针容量内。缺 yudi 盘号/几何或目标上下文明确返 YUDI_UFS_MISSING，提供方零读，不代填、不触发真实设备；可写能力直接拒。
+- 每次完整读取：策略相对偏移、整段须在签名镜像内（越界零读）；非对齐头尾走调用方 bounce 逐 LBA，对齐中段按提供方上限分块直入调用方输出；每块要求实际块数恰等请求。短读或中途错误整段失败，输出与 bounce 全清零、actual=0；成功后 bounce 亦清零，不留设备字节。块校验 vr_verify_block 仍归上层适配，本层只保范围/完整/清理。
+- 所有权明确：输出与 bounce 调用方按请求持有；会话只按值复制能力与策略，不保留任何缓冲指针（共享或否），无全局 scratch；提供方 ctx 是其自身句柄非缓冲。接口无写/擦/unmap 成员，不建服务、不发布 media、不注册，SourceStorage 仍唯一注册方。Data 准备入口独立，不经本层（静态查无 RamBlock/Data 引用）。
+- 实跑：新静态 14/14；新宿主已跑 17、通过 17、第一条报错无；ASan/UBSan 同 17/17。合成提供方盘号故意取 3 非 0，验证描述值原样传递；合成几何只作测试夹具，不作 yudi 几何主张。无新目标输入，目标首错沿用在案（缺同版 IOKit 头），本轮不重跑同条缺头命令凑数。草案不计六接口。
+
+可检查文件（7 件，另本报告；宿主二进制不入 Git）
+- yudi_ufs_readonly_interface_draft.h 5867 B SHA-256 ef4b69f59935aa30d67858545397ba4e390786bbf7fb6af30abff8ad4631a359
+- yudi_ufs_readonly_interface_draft.c 4774 B SHA-256 1e3761566d239f2bd1f1b477a456ab55ef7aa839eb742e7d623735e5643bf78a
+- test_yudi_ufs_readonly_interface.c 6291 B SHA-256 a241a8e9a2f0b30ac5c6d47244c660c2347cfac512cc0a689deb8fd17424bb83
+- check_static.py 1622 B SHA-256 1350121dcb4e7970519f425dc6affa87beb186f24f6e223a6c703062be76d325
+- static-check.log 311 B SHA-256 da2b15587ddcebb2d576b2546c33bd46bb3bb76b70a92a0a4f4154c5c8e382c7
+- test.log 621 B SHA-256 9671a37397bbddb041166c796c4bda2156654868e4c2f4a4c20ddb4e54259fb3
+- test-sanitized.log 621 B SHA-256 9671a37397bbddb041166c796c4bda2156654868e4c2f4a4c20ddb4e54259fb3
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7590333468 [exit0] 三段分界与本件边界
+$ 纯文本读 device-read-adapter 报告/头/准备头、接口对照、SourceStorage 头、唯一注册契约、STATUS [exit0]
+$ python3 check_static.py [exit0] TOTAL=14 FAILS=0
+$ gcc 13.3.0 -std=c11 -O2 -Wall -Wextra -Werror 草案+新测试 [exit0]
+$ ./test_yudi_ufs_readonly_interface [exit0] TOTAL=17 PASS=17 FAIL=0
+$ gcc -fsanitize=address,undefined 同源重编并运行 [exit0] TOTAL=17 PASS=17 FAIL=0
+未重跑：此前 16/17 宿主样例、缺头目标命令。
+
+尚未验证/仍缺
+- 真实 SM8475 探针（只读打开、真实盘号/容量/LBA/传输上限）、底层块读在目标上的形状与错误语义、同版目标上下文、yudi 几何与放置、真实策略、IOKit 子类与 family、RamBlock/根绑定，均为 0。读取层形状在同版证据到位前仍未证；并发/锁与 DMA 对齐要求待真实提供方证据，本草案不发明。
+- 正式六接口 0/6、双件 0/2、可刷 0/1 不因草案改数。
+是否需要启帆批准：本隔离草案不需要；真实探针/生产落位/租机构建/真机另按门槛。
+DO NOT BOOT 保留。

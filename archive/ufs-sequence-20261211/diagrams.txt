@@ -1,0 +1,90 @@
+
+STRICT_AS_WORDED (v1 terminal)
+ 1. REVIEW    -> GATES     review_mode
+      STRICT_AS_WORDED kept: direct TCU/TBU status required
+ 2. NOBODY_V1 -> GATES     tcu_direct_status
+      no in-window producer, semantics unproven: v1 refusal, stop
+
+SCHEME 1 owner probe before adapter (honest form)
+ 1. REVIEW    -> GATES     review_rescope
+      recorded V1_RESCOPED decision; implementer/owner cannot self-approve
+ 2. GATES     -> PROBE     static_description
+      five windows+SID/SPI/banks/groups presence/coherence only; live handover is NOT a board-description fact
+ 3. OWNER     -> GATES     owner_claim   [needs: static_description]
+      single SMMU owner serialises all clients; UFS is not global owner
+ 4. PLATFORM  -> OWNER     access_safety   [needs: owner_claim]
+      recoverable sync abort/SError in this context OR owner attestation; before the first MMIO read
+ 5. OWNER     -> GATES     idr_stable   [needs: access_safety]
+      IDR0/IDR1 two live reads, decoded coherent; mismatch vs 78/120 stops
+ 6. OWNER     -> GATES     snapshot_stable   [needs: idr_stable]
+      full SMR/S2CR two live reads identical; decode rules versioned first
+ 7. OWNER     -> GATES     owner_holds_state   [needs: owner_claim, snapshot_stable]
+      no clock/power gating transition snapshot..DMA probe
+ 8. GATES     -> GATES     clocks_power_on   [needs: review_rescope, access_safety, idr_stable, snapshot_stable, owner_holds_state]
+      rescoped flag only: config path powered+held; translation unproven here
+ 9. PLATFORM  -> GATES     proofs_rest   [needs: owner_claim]
+      S2CR write behaviour, others preserved, UFS DMA quiesced, own least-privilege tables+buffers, fault IRQ routed, TLB sync known; each its own evidence, none from DT/Android/inference
+10. GATES     -> OWNER     plan   [needs: clocks_power_on, proofs_rest, snapshot_stable]
+      8 proofs -> PLAN_NEW_GROUP/PLAN_REPROGRAM or REFUSE; never proven
+11. OWNER     -> OWNER     program_smmu   [needs: plan]
+      future reviewed unit; new CB+own tables, no inheritance/global reset
+12. OWNER     -> GATES     readback_static   [needs: program_smmu]
+      group exact, CB ours, others unchanged, TLB sync done
+13. PLATFORM  -> HW        hw_prereqs   [needs: static_description]
+      PHY layout, regulators, ICC vote, clock sequence, reset line, DMA buffers, bounded timeouts: each evidenced, today mostly U
+14. PROBE     -> GATES     bringup   [needs: readback_static, hw_prereqs]
+      supplies/ICC..link, gap-free, stopping BEFORE the first DMA: public-order device-init may itself DMA, so the split point is first-DMA, not a stage name (unproven for yudi); no window data, no write path, nothing published
+15. PROBE     -> GATES     dma_probe   [needs: bringup]
+      earliest bounded DMA into own buffers only, fault-free; this, not the power flag, is the translation-path evidence
+16. GATES     -> ADAPTER   handover_proven   [needs: readback_static, dma_probe]
+      all six readback items; bound to this programming+bringup epoch
+17. OWNER     -> ADAPTER   epoch_token   [needs: handover_proven]
+      MISSING INTERFACE: binds plan/CB/tables/buffers+live host handle; a bare bool carries none of it
+18. ADAPTER   -> HW        adopt_handle   [needs: epoch_token, static_description]
+      MISSING INTERFACE: adopt the proved live host instead of re-opening; teardown+reopen would need a fresh probe, i.e. scheme 1 again
+19. HW        -> ADAPTER   descriptors_capacity   [needs: adopt_handle]
+      disk/capacity/LBA/transfer limit probed live, never DT/fixed values
+20. ADAPTER   -> CONSUMER  publish   [needs: handover_proven, descriptors_capacity]
+      read-only provider+limits; first publication in the chain
+21. ADAPTER   -> CONSUMER  window_read   [needs: publish]
+      per authenticated window only; no whole-device source
+
+SCHEME 2 split bring-up/publish
+ 1. REVIEW    -> GATES     review_rescope
+      recorded V1_RESCOPED decision; implementer/owner cannot self-approve
+ 2. ADAPTER   -> HW        static_description
+      five windows+SID/SPI/banks/groups presence/coherence only; live handover is NOT a board-description fact
+ 3. OWNER     -> GATES     owner_claim   [needs: static_description]
+      single SMMU owner serialises all clients; UFS is not global owner
+ 4. PLATFORM  -> OWNER     access_safety   [needs: owner_claim]
+      recoverable sync abort/SError in this context OR owner attestation; before the first MMIO read
+ 5. OWNER     -> GATES     idr_stable   [needs: access_safety]
+      IDR0/IDR1 two live reads, decoded coherent; mismatch vs 78/120 stops
+ 6. OWNER     -> GATES     snapshot_stable   [needs: idr_stable]
+      full SMR/S2CR two live reads identical; decode rules versioned first
+ 7. OWNER     -> GATES     owner_holds_state   [needs: owner_claim, snapshot_stable]
+      no clock/power gating transition snapshot..DMA probe
+ 8. GATES     -> GATES     clocks_power_on   [needs: review_rescope, access_safety, idr_stable, snapshot_stable, owner_holds_state]
+      rescoped flag only: config path powered+held; translation unproven here
+ 9. PLATFORM  -> GATES     proofs_rest   [needs: owner_claim]
+      S2CR write behaviour, others preserved, UFS DMA quiesced, own least-privilege tables+buffers, fault IRQ routed, TLB sync known; each its own evidence, none from DT/Android/inference
+10. GATES     -> OWNER     plan   [needs: clocks_power_on, proofs_rest, snapshot_stable]
+      8 proofs -> PLAN_NEW_GROUP/PLAN_REPROGRAM or REFUSE; never proven
+11. OWNER     -> OWNER     program_smmu   [needs: plan]
+      future reviewed unit; new CB+own tables, no inheritance/global reset
+12. OWNER     -> GATES     readback_static   [needs: program_smmu]
+      group exact, CB ours, others unchanged, TLB sync done
+13. PLATFORM  -> HW        hw_prereqs   [needs: static_description]
+      PHY layout, regulators, ICC vote, clock sequence, reset line, DMA buffers, bounded timeouts: each evidenced, today mostly U
+14. HW        -> GATES     bringup   [needs: readback_static, hw_prereqs]
+      supplies/ICC..link, gap-free, stopping BEFORE the first DMA: public-order device-init may itself DMA, so the split point is first-DMA, not a stage name (unproven for yudi); no window data, no write path, nothing published
+15. HW        -> GATES     dma_probe   [needs: bringup]
+      earliest bounded DMA into own buffers only, fault-free; this, not the power flag, is the translation-path evidence
+16. GATES     -> ADAPTER   handover_proven   [needs: readback_static, dma_probe]
+      all six readback items; bound to this programming+bringup epoch
+17. HW        -> ADAPTER   descriptors_capacity   [needs: handover_proven]
+      same unit, same epoch; descriptors after proof, before publish
+18. ADAPTER   -> CONSUMER  publish   [needs: handover_proven, descriptors_capacity]
+      publish gate = handover+capacity+read-only+gap-free stages
+19. ADAPTER   -> CONSUMER  window_read   [needs: publish]
+      per authenticated window only

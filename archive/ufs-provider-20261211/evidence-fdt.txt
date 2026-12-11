@@ -1,0 +1,286 @@
+vendor_boot version=4 page=4096 dtb_size=6443529 fdt_magics=14
+parsed base DTBs: 14
+0 0x14f2000 480788 ['Qualcomm Technologies, Inc. Cape LTE Only SoC'] ['qcom,cape-v2'] ['0x21c', '0x10000']
+1 0x1567614 480776 ['Qualcomm Technologies, Inc. Cape SoC'] ['qcom,cape'] ['0x212', '0x10000']
+2 0x15dcc1c 480824 ['Qualcomm Technologies, Inc. CapeP SoC'] ['qcom,capep'] ['0x213', '0x10000']
+3 0x1652254 392795 ['Qualcomm Technologies, Inc. Diwali HSP SoC'] ['qcom,diwali'] ['0x1fa', '0x10000']
+4 0x16b20af 392758 ['Qualcomm Technologies, Inc. Diwali LTE'] ['qcom,diwali-lte'] ['0x234', '0x10000']
+5 0x1711ee5 392891 ['Qualcomm Technologies, Inc. Diwali SoC'] ['qcom,diwali'] ['0x1fa', '0x10000']
+6 0x1771da0 392782 ['Qualcomm Technologies, Inc. DiwaliP SoC'] ['qcom,diwalip'] ['0x223', '0x10000']
+7 0x17d1bee 426704 ['Qualcomm Technologies, Inc. Ukee SoC'] ['qcom,ukee'] ['0x24f', '0x10000']
+8 0x1839ebe 502085 ['Qualcomm Technologies, Inc. Waipio LE'] ['qcom,waipio'] ['0x1c9', '0x10000']
+9 0x18b4803 498914 ['Qualcomm Technologies, Inc. Waipio LTE SoC'] ['qcom,waipio'] ['0x228', '0x10000']
+10 0x192e4e5 500747 ['Qualcomm Technologies, Inc. Waipio v2 SoC'] ['qcom,waipio'] ['0x1c9', '0x20000']
+11 0x19a88f0 500331 ['Qualcomm Technologies, Inc. Waipio SoC'] ['qcom,waipio'] ['0x1c9', '0x10000']
+12 0x1a22b5b 500775 ['Qualcomm Technologies, Inc. WaipioP v2 SoC'] ['qcom,waipiop'] ['0x1e2', '0x20000']
+13 0x1a9cf82 500359 ['Qualcomm Technologies, Inc. WaipioP SoC'] ['qcom,waipiop'] ['0x1e2', '0x10000']
+
+=== base idx2 ===
+/soc/apps-smmu@15000000
+  #address-cells = ['0x1']
+  #global-interrupts = ['0x1']
+  #iommu-cells = ['0x2']
+  #size-cells = ['0x1']
+  compatible = ['qcom,qsmmu-v500']
+  dma-coherent = []
+  interrupts = ['0x0', '0x41', '0x4', '0x0', '0x61', '0x4', '0x0', '0x62', '0x4', '0x0', '0x63', '0x4', '0x0', '0x64', '0x4', '0x0', '0x65', '0x4', '0x0', '0x66', '0x4', '0x0', '0x67', '0x4', '0x0', '0x68', '0x4', '0x0', '0x69', '0x4', '0x0', '0x6a', '0x4', '0x0', '0x6b', '0x4', '0x0', '0x6c', '0x4', '0x0', '0x6d', '0x4', '0x0', '0x6e', '0x4', '0x0', '0x6f', '0x4', '0x0', '0x70', '0x4', '0x0', '0x71', '0x4', '0x0', '0x72', '0x4', '0x0', '0x73', '0x4', '0x0', '0x74', '0x4', '0x0', '0x75', '0x4', '0x0', '0x76', '0x4', '0x0', '0xb5', '0x4', '0x0', '0xb6', '0x4', '0x0', '0xb7', '0x4', '0x0', '0xb8', '0x4', '0x0', '0xb9', '0x4', '0x0', '0xba', '0x4', '0x0', '0xbb', '0x4', '0x0', '0xbc', '0x4', '0x0', '0xbd', '0x4', '0x0', '0xbe', '0x4', '0x0', '0xbf', '0x4', '0x0', '0xc0', '0x4', '0x0', '0x13b', '0x4', '0x0', '0x13c', '0x4', '0x0', '0x13d', '0x4', '0x0', '0x13e', '0x4', '0x0', '0x13f', '0x4', '0x0', '0x140', '0x4', '0x0', '0x141', '0x4', '0x0', '0x142', '0x4', '0x0', '0x143', '0x4', '0x0', '0x144', '0x4', '0x0', '0x145', '0x4', '0x0', '0x146', '0x4', '0x0', '0x147', '0x4', '0x0', '0x148', '0x4', '0x0', '0x149', '0x4', '0x0', '0x14a', '0x4', '0x0', '0x14b', '0x4', '0x0', '0x14c', '0x4', '0x0', '0x14d', '0x4', '0x0', '0x14e', '0x4', '0x0', '0x14f', '0x4', '0x0', '0x150', '0x4', '0x0', '0x151', '0x4', '0x0', '0x152', '0x4', '0x0', '0x153', '0x4', '0x0', '0x154', '0x4', '0x0', '0x155', '0x4', '0x0', '0x156', '0x4', '0x0', '0x157', '0x4', '0x0', '0x158', '0x4', '0x0', '0x159', '0x4', '0x0', '0x18b', '0x4', '0x0', '0x18c', '0x4', '0x0', '0x18d', '0x4', '0x0', '0x18e', '0x4', '0x0', '0x18f', '0x4', '0x0', '0x190', '0x4', '0x0', '0x191', '0x4', '0x0', '0x192', '0x4', '0x0', '0x193', '0x4', '0x0', '0x194', '0x4', '0x0', '0x195', '0x4', '0x0', '0x196', '0x4', '0x0', '0x197', '0x4', '0x0', '0x198', '0x4', '0x0', '0x199', '0x4', '0x0', '0x1a2', '0x4', '0x0', '0x1a3', '0x4', '0x0', '0x19c', '0x4', '0x0', '0x1a5', '0x4', '0x0', '0x2c3', '0x4', '0x0', '0x1a7', '0x4', '0x0', '0x1a8', '0x4', '0x0', '0x1a9', '0x4', '0x0', '0x2b2', '0x4', '0x0', '0x2b3', '0x4', '0x0', '0x2b4', '0x4', '0x0', '0x2b5', '0x4', '0x0', '0x2b6', '0x4', '0x0', '0x2b7', '0x4', '0x0', '0x2b8', '0x4', '0x0', '0x2b9', '0x4']
+  phandle = ['0x5b']
+  qcom,actlr = <564B>
+  qcom,context-fault-retry = []
+  qcom,handoff-smrs = ['0x2800', '0x402']
+  qcom,num-context-banks-override = ['0x4e']
+  qcom,num-smr-override = ['0x78']
+  qcom,skip-init = []
+  qcom,use-3-lvl-tables = []
+  ranges = []
+  reg = ['0x15000000', '0x100000', '0x151ce000', '0x20']
+  reg-names = ['base', 'tcu-base']
+/soc/apps-smmu@15000000/anoc_1_tbu@151d1000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x40f']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x0', '0x400']
+  reg = ['0x151d1000', '0x1000', '0x151ce200', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/anoc_2_tbu@151d5000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x410']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x400', '0x400']
+  reg = ['0x151d5000', '0x1000', '0x151ce208', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/cam_0_tbu@151d9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x411']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x800', '0x400']
+  reg = ['0x151d9000', '0x1000', '0x151ce210', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/cam_1_tbu@151dd000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x412']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0xc00', '0x400']
+  reg = ['0x151dd000', '0x1000', '0x151ce218', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/compute_0_tbu@151e5000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x414']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x1400', '0x400']
+  reg = ['0x151e5000', '0x1000', '0x151ce228', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/compute_1_tbu@151e1000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x413']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x1000', '0x400']
+  reg = ['0x151e1000', '0x1000', '0x151ce220', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/lpass_tbu@151e9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x415']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x1800', '0x400']
+  reg = ['0x151e9000', '0x1000', '0x151ce230', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/mdp_0_tbu@151f9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x419']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x2800', '0x400']
+  reg = ['0x151f9000', '0x1000', '0x151ce250', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/mdp_1_tbu@151fd000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x41a']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x2c00', '0x400']
+  reg = ['0x151fd000', '0x1000', '0x151ce258', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/pcie_tbu@151ed000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x416']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x1c00', '0x400']
+  reg = ['0x151ed000', '0x1000', '0x151ce238', '0x8']
+  reg-names = ['base', 'status-reg']
+  status = ['disabled']
+/soc/apps-smmu@15000000/sf_0_tbu@151f1000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x417']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x2000', '0x400']
+  reg = ['0x151f1000', '0x1000', '0x151ce240', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/apps-smmu@15000000/sf_1_tbu@151f5000
+  compatible = ['qcom,qsmmuv500-tbu']
+  phandle = ['0x418']
+  qcom,micro-idle = []
+  qcom,stream-id-range = ['0x2400', '0x400']
+  reg = ['0x151f5000', '0x1000', '0x151ce248', '0x8']
+  reg-names = ['base', 'status-reg']
+/soc/clock-controller@100000
+  #clock-cells = ['0x1']
+  #reset-cells = ['0x1']
+  clock-names = ['bi_tcxo', 'sleep_clk']
+  clocks = ['0x20', '0x0', '0x21']  targets=['/soc/rsc@17a00000/qcom,rpmhclk', '/soc/clocks/sleep_clk']
+  compatible = ['qcom,cape-gcc', 'syscon']
+  phandle = ['0x24']
+  reg = ['0x100000', '0x1f4200']
+  reg-names = ['cc_base']
+  vdd_cx-supply = ['0x1e']
+  vdd_mxa-supply = ['0x1f']
+/soc/ufshc@1d84000
+  #reset-cells = ['0x1']
+  axi-turbo-clk-freq = ['0x32a9f880']
+  axi-turbo-l1-clk-freq = ['0x32a9f880']
+  clock-names = ['core_clk', 'bus_aggr_clk', 'iface_clk', 'core_clk_unipro', 'core_clk_ice', 'ref_clk', 'tx_lane0_sync_clk', 'rx_lane0_sync_clk', 'rx_lane1_sync_clk']
+  clocks = ['0x24', '0x97', '0x24', '0xa', '0x24', '0x96', '0x24', '0xa6', '0x24', '0x9a', '0x20', '0x0', '0x24', '0xa4', '0x24', '0xa0', '0x24', '0xa2']  targets=['/soc/clock-controller@100000', '/soc/qcom,smp2p-adsp/master-kernel', '/soc/clock-controller@100000', '/soc/psci/cpu-pd2', '/soc/clock-controller@100000', '/soc/qcom,smp2p-adsp/slave-kernel', '/soc/clock-controller@100000', '/soc/ufsphy_mem@1d80000', '/soc/clock-controller@100000', '/soc/qcom,smp2p-cdsp/slave-kernel', '/soc/rsc@17a00000/qcom,rpmhclk', '/soc/clock-controller@100000', '/soc/sdhc2-opp-table', '/soc/clock-controller@100000', '/soc/qcom,smp2p-modem/master-kernel', '/soc/clock-controller@100000', '/soc/remoteproc-spss@1880000']
+  compatible = ['qcom,ufshc']
+  dev-ref-clk-freq = ['0x0']
+  disable-cgc = []
+  dma-coherent = []
+  freq-table-hz = <72B>
+  ice-turbo-clk-freq = ['0x32a9f880']
+  ice-turbo-l1-clk-freq = ['0x32a9f880']
+  interconnect-names = <16B omitted>
+  interconnects = <32B omitted>
+  interrupts = ['0x0', '0x109', '0x4']
+  iommus = ['0x5b', '0xe0', '0x0']  targets=['/soc/apps-smmu@15000000', '/soc/pinctrl@f000000/qupv3_se6_spi_pins/qupv3_se6_spi_active']
+  lanes-per-direction = ['0x2']
+  multi-level-clk-scaling-support = []
+  phandle = ['0xa5']
+  phy-names = <7B>
+  phys = ['0xa6']
+  qcom,bus-vector-names = <280B>
+  qcom,iommu-dma = ['0x66617374', '0x6d617000']
+  qcom,prime-mask = ['0x70']
+  qcom,silver-mask = ['0xf']
+  qcom,ufs-bus-bw,name = <10B omitted>
+  qcom,ufs-bus-bw,num-cases = ['0x1a']
+  qcom,ufs-bus-bw,num-paths = <4B omitted>
+  qcom,ufs-bus-bw,vectors-KBps = <416B omitted>
+  reg = ['0x1d84000', '0x3000', '0x1d88000', '0x8000', '0x1d90000', '0x9000']
+  reg-names = ['ufs_mem', 'ufs_ice', 'ufs_ice_hwkm']
+  reset-gpios = ['0x3c', '0xd2', '0x1']
+  reset-names = ['rst']
+  resets = ['0x24', '0x19']  targets=['/soc/clock-controller@100000', '/cpus/cpu@400']
+  status = ['disabled']
+  unipro-turbo-clk-freq = ['0x32a9f880']
+  unipro-turbo-l1-clk-freq = ['0x32a9f880']
+/soc/ufshc@1d84000/qos0
+  mask = ['0xf0']
+  perf = []
+  vote = ['0x2c']
+/soc/ufshc@1d84000/qos1
+  mask = ['0xf']
+  vote = ['0x2c']
+
+=== invariance idx0/1 vs idx2 (relevant nodes) ===
+0 paths equal: True
+0 prop diffs: []
+1 paths equal: True
+1 prop diffs: []
+
+=== DTBO entry40 (657506B) ufs/smmu/clock mentions ===
+/fragment@19/__overlay__ qcom,ufs-phy-qmp-v4-cape ['compatible', 'status', 'vdda-phy-max-microamp', 'vdda-phy-supply', 'vdda-pll-max-microamp', 'vdda-pll-supply']
+hits: 1
+/__symbols__ ufs/smmu/gcc keys: []
+/__fixups__ ufs/smmu/gcc keys: ['smmu_sde_sec', 'smmu_sde_unsec', 'ufsphy_mem', 'ufshc_mem', 'gcc_ufs_phy_gdsc', 'clock_gcc']
+/__local_fixups__ ufs/smmu/gcc keys: []
+
+=== base idx2 phy/gdsc/gic/soc cells ===
+/
+  #address-cells = ['0x2']
+  #size-cells = ['0x2']
+  compatible = ['qcom,capep']
+  interrupt-parent = ['0x1']
+  model = <38B>
+  qcom,board-id = ['0x0', '0x0']
+  qcom,msm-id = ['0x213', '0x10000']
+  interrupt-parent ['/soc/interrupt-controller@17100000']
+/soc
+  #size-cells = ['0x1']
+  compatible = ['simple-bus']
+  interrupt-parent = ['0x1']
+  phandle = ['0x267']
+  #address-cells [1] #size-cells [1] ranges bytes 16 interrupt-parent ['/soc/interrupt-controller@17100000']
+/soc/interrupt-controller@17100000
+  #interrupt-cells = ['0x3']
+  #redistributor-regions = ['0x1']
+  compatible = ['arm,gic-v3']
+  interrupt-controller = []
+  interrupts = ['0x1', '0x9', '0x8']
+  phandle = ['0x1']
+  ranges = []
+  redistributor-stride = ['0x0', '0x40000']
+  reg = ['0x17100000', '0x10000', '0x17180000', '0x200000']
+/soc/interrupt-controller@17100000/msi-controller@17140000
+  #msi-cells = ['0x1']
+  compatible = ['arm,gic-v3-its']
+  msi-controller = []
+  phandle = ['0x237']
+  reg = ['0x17140000', '0x20000']
+/soc/interrupt-controller@b220000
+  #interrupt-cells = ['0x2']
+  compatible = ['qcom,pdc', 'qcom,cape-pdc']
+  interrupt-controller = []
+  interrupt-parent = ['0x1']
+  phandle = ['0x42']
+  qcom,pdc-ranges = ['0x0', '0x1e0', '0x5e', '0x5e', '0x261', '0x1f', '0x7d', '0x3f', '0x1', '0x7e', '0x2cc', '0xc']
+  reg = ['0xb220000', '0x30000', '0x174000f0', '0x64']
+  reg-names = ['pdc-interrupt-base', 'apss-shared-spi-cfg']
+/soc/ufsphy_mem@1d80000
+  #phy-cells = ['0x0']
+  clock-names = ['ref_clk_src', 'ref_aux_clk', 'qref_clk', 'rx_sym0_mux_clk', 'rx_sym1_mux_clk', 'tx_sym0_mux_clk', 'rx_sym0_phy_clk', 'rx_sym1_phy_clk', 'tx_sym0_phy_clk']
+  clocks = <72B>
+  lanes-per-direction = ['0x2']
+  phandle = ['0xa6']
+  reg = ['0x1d80000', '0x2000']
+  reg-names = ['phy_mem']
+  resets = ['0xa5', '0x0']
+  status = ['disabled']
+symbols ufs: {'gcc_ufs_phy_gdsc': ['/soc/qcom,gdsc@187004'], 'ufsphy_mem': ['/soc/ufsphy_mem@1d80000'], 'ufshc_mem': ['/soc/ufshc@1d84000']}
+
+=== DTBO entry40 fixups (ufs) ===
+ufsphy_mem ['/fragment@19:target:0']
+ufshc_mem ['/fragment@20:target:0']
+gcc_ufs_phy_gdsc ['/fragment@20/__overlay__:vdd-hba-supply:0']
+
+=== fragments named in those fixups ===
+/fragment@19
+  target = ['0xffffffff']
+/fragment@19/__overlay__
+  compatible = ['qcom,ufs-phy-qmp-v4-cape']
+  status = ['ok']
+  vdda-phy-max-microamp = ['0x30188']
+  vdda-phy-supply = ['0xffffffff']
+  vdda-pll-max-microamp = ['0x5c94']
+  vdda-pll-supply = ['0xffffffff']
+/fragment@20
+  target = ['0xffffffff']
+/fragment@20/__overlay__
+  qcom,vddp-ref-clk-max-microamp = ['0x64']
+  qcom,vddp-ref-clk-supply = ['0xffffffff']
+  status = ['ok']
+  vcc-max-microamp = ['0x10c8e0']
+  vcc-supply = ['0xffffffff']
+  vccq-max-microamp = ['0x124f80']
+  vccq-supply = ['0xffffffff']
+  vdd-hba-supply = ['0xffffffff']
+
+=== gdsc node, phy clocks, soc ranges ===
+soc ranges ['0x0', '0x0', '0x0', '0xffffffff']
+/soc/qcom,gdsc@187004
+  compatible = ['qcom,gdsc']
+  parent-supply = ['0x1e']
+  phandle = ['0x2e']
+  proxy-supply = ['0x2e']
+  qcom,gds-timeout = ['0x1f4']
+  qcom,proxy-consumer-enable = []
+  qcom,retain-regs = []
+  reg = ['0x187004', '0x4']
+  regulator-name = <17B>
+phy clocks cells ['0x20', '0x0', '0x24', '0x9d', '0x24', '0x95', '0x24', '0xa1', '0x24', '0xa3', '0x24', '0xa5', '0x24', '0x4', '0x24', '0x5', '0x24', '0x6']
+ufshc freq-table-hz [75000000, 850000000, 0, 0, 0, 0, 75000000, 850000000, 75000000, 850000000, 0, 0, 0, 0, 0, 0, 0, 0]

@@ -1,0 +1,35 @@
+策略信封消费核心隔离草案（2026-12-10）
+口径：Dot 7586305130 第一条。同版头与 14 个文本签名一致不等于虚表兼容；旧 Pong 几何及写路径不作 yudi 输入。首件为可单测的策略信封消费核心，从正常验证 API（vr_open_header）调用，不混入 UFS 几何或真实块设备；规则对齐同钉格式并验证窗口映射，任一窗未认证整束拒。只交隔离草案和公开合成拒绝样例，不生成密钥、不接真实身份或载荷、不改认证，不拿候选代码计六接口实物。Tom 20:28 已放行隔离构建 VerifiedRoot 宿主对象，本件在隔离目录复用该锁定上游库对象（verified_root.o d63347f5…）与公开合成材料。不连 Pad、不上传二进制/身份/系统卷、不 zip、不重跑 CI、不续租。正式双件 0/2，可刷 0/1，DO NOT BOOT。
+
+结论
+- 隔离草案编成并实跑：合成拒绝样例 32/32（框架/参数 20、窗口映射 7、未认证与诊断/清零 5），ASan+UBSan 同批 32/32。合法框架+映射确实走到 vr_open_header 并在认证层被拒（VR_KEY，全零锚），证明框架层与验签层分界。候选代码不计六接口：正式六接口仍 0/6，运行 0。
+
+1. 草案（archive/three-lines-20261210/kernel/rootpolicies-core-draft/）
+- root_policies_core_draft.h 3,228 B SHA-256 1e841ec2d4899139f31cf74902c75e417cced28fe81b06487b4c15f4d6908759；root_policies_core_draft.c 4,950 B fa442fd36372d1cd50ad11abb2d6d17ca56b28f41d640afbe8ba76ccb87d99e4；test_root_policies_core_draft.c 5,307 B 00e7385cfcc958b6c6aa97e289b51a643558278b5735c72b1c3312930f31a889。
+- 单入口 rp_load_bundle_draft(束字节+长, 声明窗口表+数, 锚[395], min_generation, vr_crypto*, out, diag)：纯逻辑、无分配、无设备/几何/身份。输出每窗 header-only vr_view（hashes=NULL）或单一失败；任一失败清零 out，不部分放行。diag 记失败窗号与 vr_status。
+- 窗口映射：束内无名字、靠顺序绑定（脆弱点在案），故调用方必须声明有序窗口表（名+volume_uuid+image_sha256，生产中来自 board 声明）。声明本身先查无歧义（名非空/不重、UUID 不重、数与束一致）；未认证头字段（+40 UUID、+56 SHA）只作拒绝用预检、永不信任；每窗 vr_open_header 成功后对已认证 view 再比一次。
+- 所有权按 verified_root.h：束与锚在 view 生命周期内不可变，调用方先复制只读常驻；块验前仍须 vr_open 全信封，本草案不做块验。
+
+2. 与同钉格式三门逐项对照（ship 树实读）
+- 构建器 scripts/build-sheng-source-storage.py 0bd02db8…：struct '<8sQQQ' VROOTB01/1/count/total + 16B/项 (offset,len)，cursor=32+16*count 起连续追加；header-only 路线每项恰 544B。草案逐项同形，并把构建器的生成不变量变成消费侧硬门。
+- payload.py b65dd72f…：32≤size≤128MiB、魔数、版本1、1≤count≤16、total==size。草案全含，尺寸界在任何解引用之前。
+- DarwinBoot.c 0b207e6b… L1120-1130：ReadFile 上限 SIZE_128MB、size≥32、魔数、版本1、1≤count≤16、total==PolicySize。草案全含。
+- 严于现门处（消费侧新增，不与三门冲突）：表必须装得下、每项恰 544B、offset 单调连续（首项=32+16*count、无间隙无重叠）、尾恰 total、映射表无歧义且逐窗对上、min_generation 非零。注意边界：恰 544B 只适用于 header-only（tables_in_userdata）路线；若将来裁定整表进束，本草案须改版重审，不能静默放宽。
+- vr 头布局锚点：verified_root.c check_header（974f043d…）UUID+40、SHA+56、544=160+384，与草案一致。
+
+3. 实跑（gcc 13.3.0 x86_64 本机）
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I../verifiedroot-host/src/include -I. -c root_policies_core_draft.c -o root_policies_core_draft.o  [exit0，警告0；对象 3,368 B a226a155…，nm: T rp_load_bundle_draft, U vr_open_header]
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I../verifiedroot-host/src/include -I. test_root_policies_core_draft.c root_policies_core_draft.o ../verifiedroot-host/verified_root.o -o test_root_policies_core_draft  [exit0]
+$ ./test_root_policies_core_draft  [exit0，TOTAL=32 FAILS=0，test.log 1,541 B e1937cfc…]
+$ gcc -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all ... test+草案+verified_root.c; ./test_sanitized  [build exit0 / test exit0，32/32，日志与普通版同哈希]
+- 测试注入明示非加密：sha256 填零、rsa 恒拒绝、锚全零、窗口 UUID/SHA 为合成图案；无密钥生成、无正向验签。
+- 逐例返回码（RP_FORMAT=1/RP_MAPPING=2/RP_UNAUTHENTICATED=3）：null_bundle=1 truncated_31=1 oversize_claim=1 bad_magic=1 version_2=1 count_0=1 count_17=1 total_mismatch=1 table_truncated=1 table_does_not_fit=1 first_offset_wrong=1(w0) item_len_543=1(w0) item_len_545=1(w0) overlap_second=1(w1) gap_second=1(w1) tail_extra=1 truncated_item=1 expected_count_1=2 mapping_uuid_w0=2(w0) mapping_sha_w1=2(w1) mapping_swapped_order=2(w0) mapping_duplicate_uuid=2(w1) mapping_duplicate_name=2(w1) mapping_null_name=2(w0) legal_frame_unauthenticated=3(w0,vr=VR_KEY) unauth_diag_vr_key=PASS unauth_output_zeroed=PASS single_bad_policy_magic=3(w0,vr=VR_FORMAT) second_bad_policy_magic_whole_reject=3 minimum_generation_0=1 null_crypto=1 null_out=1。
+- 如实记覆盖边界：无密钥就造不出「首窗认证成功、次窗失败」，故 second_bad_policy_magic 实际先在 w0 认证层整束拒（diag w0/VR_KEY），「任一窗未认证整束拒」的代码路径为逐窗循环+失败清零，但成功后失败这一形未实测，等真实策略正例时补。RP_OK 路径同样未实测，不宣称。
+
+4. 六接口分账与硬阻塞
+- 本件只是接口 3 纯逻辑层隔离草案+宿主拒绝实证；yudi 消费方本体（/chosen/memory-map 读取、只读常驻复制、board 窗口声明、真实锚/头、Mac 同次链接）全缺。六接口 0/6 不变：(1)构建器 (2)启动注册 (3)RootPolicies 本体 (4)存储读验 (5)根绑定 (6)RamBlock 均 0，运行 0。
+- 硬阻塞：真实策略头/信任锚/verification（裁定）、唯一 macOS board 窗口顺序声明、ADT RootPolicies 占位与 core 回填实测、xnu_crypto Mac 链、同版编译/虚表、正向验签与 RP_OK 路径。
+
+尚未验证：正向验签、RP_OK、成功后失败形、整表路线、内核侧读取/同次链接/运行、正式 04。
+是否需要启帆批准：本隔离草案已按 Dot 分派+Tom 20:28 放行范围执行；生产落位、策略生成、租机另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

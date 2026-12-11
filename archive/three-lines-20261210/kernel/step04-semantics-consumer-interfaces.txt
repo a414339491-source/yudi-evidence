@@ -1,0 +1,61 @@
+04 草案解析语义修复与真实消费方最小接口（2026-12-10）
+口径：Dot 7585553586。A/header-only 审查配方下，项目真实信任锚、策略头及验证记录是构建器前置；完整块哈希表一般随 userdata 出包，本地 full 预检另算；不能外推未落地的 yudi 构建器已支持。yudi macOS 存储实现和验根消费方仍无实物，不用 iPadOS 或他机件顶替。此轮不租、不重编、不重跑 CI、不改认证、不代填身份、不连 Pad、不上传二进制/身份/系统卷、不 zip。只在草案修，不改冻结件、不算正式通过。可刷 0/1，DO NOT BOOT。
+
+结论
+- 新草案 step04-formal-entry-v2.py（8,808 B，SHA-256 2faec3cab57511f1aa68d8639b9e072d485a0f034a6fd963efd0b580b46af7ed）修掉 v1 误拒：生效组合只认合并 .config，解析逐项照锁定链，原始赋值轨迹全打印；UUID 冲突保护单列、不走后写。合成 10/10（两对覆写+空值默认+UUID 冲突+解析错误+双件缺 UUID+{tree} 展开+原文本断言），不计正式通过；冻结回读 7071983f…6234 与 v1 草案 f60a1e1a… 未动。
+- 缺的真实消费方按 6 个可独立验证的最小接口列证，yudi 实物仍 0/6。开编硬缺 5 不变，首个卡点仍是 yudi 存储 provider+消费方不存在。
+
+1. 解析语义逐项对照（core f383c9fa）
+锁定链：cli.py cmd_defconfig L116-137 片段在前、设备 defconfig 在后拼接成 .config（逐件先 parse_config 验语法）；config.py parse_config L86-113（d6fcb8f8…）；kernel.py xnu_env L17-27（591ab8f9…）；build-xnu-4k-baseline.sh（490e362d…）。
+(1) 行先 strip；“# CONFIG_X is not set”→False；空行/注释跳过。v2 同。
+(2) 其余只许 CONFIG_<name>=<raw> 全行匹配，否则报错（v1 的正则容忍空格/无 CONFIG_ 前缀/未加引号，比锁定链宽，已收紧）。
+(3) y→True、n→False、"text"→字符串、整数/0x→int，其余报错。v2 同。
+(4) 后写覆盖先写（dict 赋值）。v2 同，并保留 (行号,键,解析值) 轨迹，门控键逐条打印，覆写可见不静默。
+(5) xnu_env 只导出在位 XNU_*：True→1、False→0、其余 str()，字符串内 {tree} 换 ctx.tree（kernel.py:24，ctx.tree=<work>/tree）。v2 以必填 --tree 传入同值后同法展开。
+(6) baseline 布尔门 ${XNU_X:-0}、CRYPTO_BOOTSTRAP ${:-source}（L180）：未设置与空串都落默认。v2 同。SOURCE_STORAGE_TABLES 由构建器读 environ.get(key,'')（参考 build-sheng-source-storage.py:117，即 xnu_env 展开后值、缺省 ''），不套 shell 默认，须显式 "userdata"。
+(7) 生效组合只判合并件：片段可供键（如 arm64e 的 SOURCE_CORECRYPTO14=y），defconfig 单独判组合会误拒，v1 此处一并纠正。defconfig 仍按锁定语法解析并保留原断言（UUID 恰1、全文无 OWNER_DATA_UFS 原文本断言，注释中出现也拒）。另补 baseline L171/L176 条件门：ARMCPU 或 SOURCE_PTHREAD=1 时 SOURCE_CORECRYPTO14 必须=1。
+UUID 单列（不后写）：defconfig UUID 键恰 1 条且等冻结值；合并件 UUID 键的每一条赋值、以及全文每一个 UUID 形 token，都必须等冻结值——早行冲突即使末行匹配也拒。轨迹中 UUID 值打码不复述。
+
+2. 合成测试（逐例命令同形：step04-formal-entry-v2.py --combination source-storage --expected-uuid <冻结值> --tree <ctx.tree> --defconfig v9候选 --merged-config <例> --native/--fileset 合成 Mach-O --step04-script 冻结回读）
+已跑 10、通过 10、第一条报错无（反例均按预期被拒）：
+pair1-fragment-then-device exit0 want0（片段 prelinked→设备 source，轨迹 merged line2='prelinked' line21='source'，v1 误拒形）
+pair1-reverse-effective-prelinked exit1 want1（effective CRYPTO_BOOTSTRAP='prelinked'）
+pair2-notset-then-device-y exit0 want0（is-not-set→y；片段 AES=y 被设备 n 覆写）
+pair2-reverse-effective-off exit1 want1（effective SOURCE_STORAGE='0'）
+empty-crypto-shell-default exit0 want0（"" 落 ${:-source}）
+uuid-conflict-last-matches exit1 want1（早行异 UUID、末行冻结值，仍拒）
+parse-error-unquoted exit1 want1（锁定语法：未加引号 source）
+fileset-uuid-missing exit1 want1（冻结回读非零传播）
+tree-expansion-not-source exit1 want1（{tree} 展开为 /tmp/yudi-04v2/work/tree，非 source）
+defconfig-ufs-comment-text-assertion exit1 want1（OWNER_DATA_UFS 仅在注释也按原文本断言拒）
+SELFTEST 10/10 PASS。不计正式通过：真实合并 .config、同次可信双件仍 0/2，正式 04 仍 0/1。
+
+3. 真实消费方最小接口（同版源码/编译输入；sheng 仅形状参考，不借归档）
+(1) 存储构建器：输入=board archives 声明、IOStorageFamily/存储头、VerifiedRoot（core kits 仅 gitlink 974f043d…、本地空）、yudi UFS/RamBlock 源码、策略目录；输出=libYudiSourceStorage.a+对象/map+生成 RootAnchor.c+VROOTB01 bundle；调用方=kernel.py archives 步/defconfig force_load；独立验证=同次构建日志+归档成员/符号清单+哈希。缺：构建器本体、VerifiedRoot/IOStorage 输入、board 声明。
+(2) 启动/注册：native_source_storage_start(void)（参考 SourceStorage.cpp:286，boot-arg 门→IOStorageFamily→先验策略再注册类）；调用方=XNU runtime 补丁 weak_import；验证=补丁 series 落位+链接符号在位+启动日志。缺：yudi 实现、runtime 补丁。
+(3) RootPolicies/VROOTB01 消费：native_source_root_policies_load(void)->bool（参考 SourceRootPolicies.cpp:29，读 /chosen/memory-map 的 RootPolicies 16B 物理址+长，vr_open_header/vr_open(bytes,size,verified_root_key,1,&vr_xnu_crypto,&view)）；输入=ADT 占位回填的 VROOTB01（544B/窗头）+编译内 395B 锚；验证=宿主对同 bundle 跑 vr_open_header 正反例+内核符号。缺：yudi 消费方、锚/头、ADT/core 入卷。
+(4) 策略读验（存储侧）：UFS 读 userdata "<window>.vroot" 完整表并按签名摘要验块（参考注释 build-sheng-source-storage.py L150-151；ShengUfs 本地空、源码未实读，记未覆盖）；输入=hashes.bin 布局+窗口几何；验证=宿主表验（root_policies.py validate full L20-48）+驱动读路径代码。缺：yudi UFS 验根读、macOS ABI 适配、userdata 几何。
+(5) 根绑定：native_verified_block_root_authorized(dev_t)、_manifest_sha384(dev_t,uuid,digest[48])、_volume_device(uuid,*dev_t,path,size)（参考 SourceRootBinding.cpp:68/73/81）；调用方=OWNER_ROOT_TRUST/AUDIT 内核门；验证=符号+宿主逻辑例。缺：yudi 实现全。
+(6) RamBlock：core NativeRamBlock 源码在（772d47a0…），A 路线由源码存储归档启动（baseline L221-227/L733，归档缺则不进内核）；输入=DBRDISK1 .dbr+HOB/载体；验证=同次对象/链接+宿主 sparse 例。缺：A 归档、store 实物（基线 weak stub）、HOB 发布。
+yudi device 全树 VROOTB01/RootPolicies/verified_root/NATIVE_VERIFIED 检索 0（前轮实测），6 接口实物 0/6，运行 0。
+
+4. 开编前置与出包才需（按 Dot 纠偏）
+开编必需硬缺 5：(1)唯一 macOS board/组件/片段闭包（04 草案语义已修，正式入口待真实 .config）(2)yudi 存储构建件+6 接口消费方+VerifiedRoot/IOStorage 输入 (3)项目真实信任锚+策略头+verification 记录（构建器前置；完整表不一概列开编，选本地 full 预检时升必需）(4)Apple 签名 Xcode 26.6 (5)Mac KernelCache/prelink 输入复算。
+出包才需 5 组：完整哈希表随 userdata+布局、TrustCache 载荷、HOB/真实内存/GOP、core 入卷、正式身份（另账）。
+未落地的 yudi 构建器不外推已支持 header-only；现在不租、不重编。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7585553586 7585538528
+纠偏口径如上 [exit0]
+$ sed config.py:86-113 cli.py:116-140 kernel.py:17-27; grep baseline ':-0|:-source'
+后写覆盖；未设置/空落默认 [exit0]
+$ python3 /tmp/yudi-04v2/selftest.py
+10 例逐例如上；SELFTEST 10/10 PASS [exit0]
+$ sha256sum step04-formal-entry-v2.py step04-formal-entry.py step04-uuid-readback.py
+2faec3ca… f60a1e1a… 7071983f…6234 [exit0]
+$ grep -n native_source_storage_start|vr_open|native_verified_block 参考三件; sed root_policies.py
+接口锚点如上 [exit0]
+
+尚未验证：真实合并 .config、同次双件、正式 04、6 接口任一实物/运行、core 集成。
+是否需要启帆批准：本草案与只读清单不需要；实现改动、策略生成、租机/构建另按门槛。
+未重编、可刷镜像 0/1、DO NOT BOOT 保留。

@@ -1,0 +1,78 @@
+yudi 例行第二批E：USB 只读探针项设计件（2026-12-11，离线；默认不编入）
+DO NOT BOOT，可刷 0/1，USB 0/1，真机验证 0。绝不碰 Pad；本件零 MMIO/I2C/
+SPMI/glink/RPMh 访问、零写路径、没改探针 v2.1、没回帖、没改 STATUS。
+STATUS 尾部已核（到 cont-20261211-1329，1334 USB 六门在案未入 STATUS）；
+探针 v2.1 在 adt-probe-batch2-20261211（严格零 MMIO），本件是它之外的
+设计件，任何一批上机都须另批。没实测一律未验证。
+
+一、核心裁定：只读不是一个风险级，分三级五批
+P0 外部观测，无 SoC 事务；但插外设本身改变状态/触发充电协商，故条件
+必须入行、场景仍须批准。P1 普通寄存器/内存读，在案语义里无 clear-on-read，
+但这是探针第一次碰 MMIO——域未上电/钟未开/XPU/映射属性不对都可能
+fault 或挂死，故每读先发 try 行（承 v2.1 MRS try 范式）、一窗一批、
+挂了不重试、try 行即定位。P2 读本身是带副作用事务，一律不设计行型、
+不进字段表，防「只是读一下」偷渡：
+- 0x4f repeater / 0x42 fsa4480 I2C ACK：GENI 需配置+传输命令写、可能
+  还要先开钟，总线上 START/地址可能唤醒或锁存未识别料号；ACK 也不证
+  fsa4480 在 USB2 路上。
+- pm8350c gpio7 电平：SPMI 仲裁器命令写，不是 load。
+- ADSP charger/ucsi glink 在否：开通道即事务，我方链里客户端行为未知。
+- 四轨真实态/CXO 投票态：RPMh TCS/RSC 窗，所有权与 XPU 未证（别家
+  drv 窗更不碰）。
+另两项 P1-blocked（偏移不在案，不猜）：SE5 GENI 状态（且须 P1a 先证
+SE5 钟开着，否则读无意义也不安全）、TLMM gpio206/207 脚位状态。
+
+二、逐门字段（usb_probe_design.py 表内，逐项标 S 原厂/M 主线一源/P 架构）
+① repeater：无事务可读的只有总线钟——GCC 0x27610（1334 列了字段、
+CBCR 认定只是范式，故按偏移命名不冒充）/0x27618 RCG cmd（DFS 件，
+不读 DFSR）/0x27004/0x27008 AHB halt/0x62008 共享投票（SE5 BIT15、
+AHB BIT6/7）。料号/序列/reset 电平本件答不了。
+② GCC/时钟 P1a 共 28 字段：GDSCR 0x49004 打头（窗内唯一 S 直证地址，
+挂在这里怪窗口/映射、不怪 M 偏移），GPLL0 0x00/04/10/14/18/0x62018
+（1329 候选原样，STATE/STATUS 不在候选内不加），CBCR master/sleep/
+mock/cfg_noc/aggre+clkref 0x9c00c，master RCG CMD/CFG/M/N/D、mock
+CMD/CFG、postdiv 0x49058（原始值，解码未证），BCR core/QUSB2PHY，
+加①五项。承 1309 排除不翻案：CFG_GDSCR、DFSR、AHB2PHY 0x7a000
+（存在性未证单独裁）、USB3 clkref 0x9c010、DWC3/QSCRATCH/PHY
+（GDSC/钟/AHB2PHY 未知+中断 clear-on-read 未证）。答不了：TCXO 实测
+（CNTFRQ 不是 TCXO 证明，decode2 无实测不出速率）、FSEL、所有权
+（快照≠所有权）、AHB2PHY 门控。
+③ 电源/RPMh P1c CMD DB：128KiB 屏显转录不了、探针不写存储，故设计
+为机上有界抽取而非整段倾倒——0x80860000/0x20000 读两遍进 RAM 逐字节
+比对（不一致即弃，承 cmddb 件），只出头（version/magic/FNV/两遍一致）
++8 个 rsc 头+恰 10 名（ldob5/ldoc10/smpb10/ldob2+SN2/SN0/SH0/MC0/
+ACV/CN0，addr/len/aux 至多 16B+截断旗）。抽取须复用 se13_cmddb 界检
+（全部 offset/cnt/aux 对 0x20000、重名拒），界检失败只出 cdb-error
+停、不出半份猜值。CXO 资源名不在案，故缺席不猜；电压不入件。
+④ SMMU 拆两批：P1b1 只读 IDR0/1（0x20/0x24）；DT override 120 组不是
+硬件证明、在案件故意不盲解 IDR 位（EXIDS 挪 valid），故 P1b2 的 N 由
+IDR 离线定、上限 120，SMR 0x800+n*4/S2CR 0xc00+n*4 全组原始值出、
+机上不做 valid 过滤（过滤=猜解码）。同一快照答 UFS 0xe0 与 USB SID 0。
+TCU/TBU/CB/ACTLR 承 ufs-smmu v1 不加窗。
+⑤ VBUS P0：外部表/USB 测试器观测行（cond=no-peripheral|peripheral|
+charger、mV、mA/na、online），至多 8 条；force-host 不产生 VBUS 不作
+条件。ADSP 在否无字段（P2），VBUS 有无是它唯一可观测后果。
+⑥ XHCI ABI：零字段——没有探针项能答，明写不凑。
+
+三、界检与解析器
+validate_design() 查表本身：窗（GCC 0x100000/0x1f4200、SMMU
+0x15000000/0x100000、CMDDB S 区）内 4B 对齐、名/偏移不重、排除偏移
+不回潮、SMR/S2CR 上限不重叠不出窗、CMDDB 名 ≤8B id、blocked 不漏进表。
+行型 12 种（USBP begin/try/reg/smmu-grp/cdb-head/rsc/ent/absent/aux/
+error/vbus/end），承 v2.1 约定：段内计数行+FNV、分页行不计、tiny
+formatter 无宽度规格故 hex 1-8 位、行缓冲 256B。v2.1 解析器拒未知行，
+故行型与发射它的探针必须同批批准、同批并入。解析纪律：转录畸形=error
+（地址离表、无 try 行、乱序、计数谎、缺组/缺 aux、未知批），硬件值
+出乎模型=anomaly 不丢弃（alpha 高位、GDSCR HW 位、名缺席、BCM 挂错
+slave、两遍不一致、外设在而 VBUS 近零）；挂死形=不完整+点名 try 字段
++保留已读部分。合成测试 run_tests.py 实跑 30/30（rc=0），值全编的、
+明标非硬件证据。转录成本明说：P1a 58 行约 3 页、P1b1 6 行、P1b2 上限
+242 行 11 页、P1c 约 42 行 2 页——批准轮须预算，SMR 是大头。
+
+四、上机前置（本件不假设，批准时逐项定）
+映射属性（UEFI 下 MMIO 是否已映射/Device 属性；CMDDB 的 WC/NC 在案
+未证）、EL 与 XPU、try 行真刷屏、一窗一跑且 GDSCR 挂则全停、CMDDB
+两块 128KiB RAM 分配、P0 外设选已知低功耗件。顺序建议 P0→P1a→P1b1→
+（离线定 N）P1b2→P1c，各批独立批准；P2 每项另案，须先有协议/料号实据。
+仍缺不变：①料号/协议 ②TCXO 实测/FSEL/AHB2PHY/所有权 ③TCS/CXO/票值/
+轨态 ④SMMU 所有者 ⑤VBUS 固件实证 ⑥XHCI ABI。字节/哈希以回报为准。

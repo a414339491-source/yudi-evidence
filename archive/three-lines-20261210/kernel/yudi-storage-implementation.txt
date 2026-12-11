@@ -1,0 +1,66 @@
+yudi 存储实现与策略读验链（2026-12-10）
+口径：Dot 7585390484。v9 只计草案与合成、未定版；同次实物与正式04仍0/2、0/1。源码存储A为优先审查候选，不把历史B版超窗外推为任何B方案均不可行，不拿v11链接桩顶替。不借他机归档，不关闭校验；现在不租、不重跑CI、不重编、不改认证、不代填身份、不连Pad、不上传二进制/身份/系统卷、不zip。可刷0/1，DO NOT BOOT。
+
+结论
+- 五项诊断按原断言侧已分清未设置/空/显式值。关键纠正：v9文件本身未写SOURCE_CORECRYPTO14与NATIVE_AES；预期合并中前者由arm64e片段显式=y，后者仍未设置（门内默认0）。v9尚无board声明片段，故合并值是条件结论，不是实测.config。
+- yudi有SM8475/Pong UFS与RamBlock源码实体，但没有macOS源码存储实现：yudi构建器、SourceStorage/RootPolicies/Binding消费方、runtime调用补丁、归档/对象均为缺件。现有UFS是Darwin24/iPadOS18线，无VROOTB01/.vroot/验根接口。
+- 策略分账由调用链证明：信任锚必须进编译（生成RootAnchor.c链入内核）；签名头+verification.json是构建器开编输入，头另组VROOTB01进出包载荷；完整哈希表在header-only路线不进编译、必须进userdata。故开编硬缺由4升5，首个卡点仍是yudi源码存储构建件+消费方不存在。
+
+1. 五项诊断值（原断言侧）
+语义：config.py:86-113 parse_config中缺行=键不存在、=n/# is not set=False、=""=空字符串；kernel.py:17-27 xnu_env只导出在位键（True->1/False->0/空串原样）。baseline（490e362d…）布尔门用${XNU_X:-0}，未设置与空都落0；CRYPTO_BOOTSTRAP ${:-source}，未设置与空都落source。cli.py:116-137片段在前、defconfig在后拼接，parse_config后写覆盖先写。
+预期片段（未落board）：arm64e common（SOURCE_CORECRYPTO14=y）+sm8475（仅ARMCPU/DT/TIMER）+macos（CRYPTO_BOOTSTRAP="prelinked"）+v9。
+(1) XNU_NATIVE_RAM_BLOCK：v9显式y；v7/v11显式y（cont-v11同v7 defconfig）。门L216-227：只许0/1；=1且SOURCE_STORAGE=1时不加personality宏、由源码存储归档启动，L733亦不再单独链libRamBlock.a。A归档缺=驱动不会进内核。
+(2) XNU_SOURCE_STORAGE：v9显式y；v7/v11未设置（非空、非=n），门默认0。L222/298/308：满足RamBlock/AUDIT/TRUST门，但开关本身不产生provider。
+(3) XNU_NATIVE_AES：v9文件与预期片段均未设置，门默认0；v7/v11显式y。L200-205：=1强制prelinked+SOURCE_CORECRYPTO14=1，故A的source路线必须保持未设置/0。注：sheng macOS archives仍含SoftwareAES组件，属组件层、非此开关，yudi是否需要未覆盖。
+(4) XNU_CRYPTO_BOOTSTRAP：v9显式"source"，覆盖macos片段"prelinked"；v7/v11显式"prelinked"。L180-183只许source/prelinked。缺陷：合并.config将同时含prelinked与source两行，parse_config后写胜，但04草案assignments()==[want]会误拒真实合并件，入口须按后写语义修（草案合成4/4不覆盖此形）。
+(5) XNU_SOURCE_CORECRYPTO14：v9文件未设置，预期arm64e片段显式y；v7/v11文件显式y。L171-177/603-606：ARMCPU/pthread与source crypto实际要求=1。v9若board漏arch片段则开编即死，片段声明是开编必需。
+验收附项：SOURCE_STORAGE_TABLES v9显式"userdata"、v7/v11未设置；仅build-sheng-source-storage.py:117读（get默认''，未设置与空同为非userdata），baseline不读，yudi构建器缺故现无消费方。OWNER_DATA_MOUNT v9/v7/v11均显式y（L427-435、04原断言），运行0。身份/Data UUID值不复述。
+
+2. 拟用 yudi 存储实现逐件
+参考形状（sheng，仅形状）：core scripts/build-sheng-source-storage.py（0bd02db8…）编IOBlockStorageDevice(改注册)+设备NativeUfs.cpp+core NativeRamBlock.cpp+SourceStorage/SourceRootPolicies/SourceRootBinding/BootLog/BootReset+VerifiedRoot verified_root.c/xnu_crypto.c+生成RootAnchor.c（L218-222，27版另加诊断件），xcrun ar出libShengSourceStorage.a；defconfig force_load；sheng patches/xnu-12377/source-storage-runtime.patch以weak_import调native_source_storage_start。macOS board archives列该构建器（参考账）。
+yudi自有/SoC通用实体：
+- device drivers/NativeUfs/NativeUfs.cpp 591行 f86a0616…（SM8475/Pong前端、时钟/PHY/链路探针，功能传输只读命令）+PongUfsTransport.cpp 662行 3452fd0b…（PongUfsBlock:IOBlockStorageDevice、doAsyncReadWrite、IOMedia）+RootCommands/RootLayout/RootQueue/RootDiagnostics/SmmuTakeover/TransferPoll头。构建入口scripts/build-pong-ufs-ipados18-macos.py明示Darwin24头、x86_64宿主、bind-ipados18-storage，产libNativeUfs.a；本机无该归档/对象。无NATIVE_VERIFIED_BLOCK、.vroot读取、窗口验根、macOS IOStorageFamily ABI适配证据。
+- core drivers/RamBlock/NativeRamBlock.cpp 772d47a0…+Sparse/Seed/Direct/Persist头（通用）；device副本与core不同（diff exit1）。v7/v11基线内核有NativeRamBlock.o/DBRDISK1链接实体，但store weak stub、A路线未编。
+- core kits/VerifiedRoot仅gitlink 974f043d…，本机目录空；IOStorageFamily refer、storage headers本机未覆盖。sheng ShengUfs亦仅gitlink 8f7ea0f2…、本地空，不借。
+缺件（yudi）：(a)macOS源码存储构建器 (b)SourceStorage启动/注册 (c)SourceRootPolicies消费方 (d)SourceRootBinding (e)runtime调用补丁与series落位 (f)UFS验根读（.vroot+窗口块验）与macOS ABI适配 (g)libYudiSourceStorage.a/对象/map (h)board archives/components/root/userdata声明。device全树VROOTB01/RootPolicies/verified_root/NATIVE_VERIFIED检索0（仅Metal source_storage字段误命中）。
+
+3. 真实策略读验链逐跳
+(1)生产：core make-root-policies.py+root_policies.py ca1ff84c…格式在；yudi头/锚/表/verification实体0。
+(2)开编校验：kernel.py:220-221 preflight调root_policies.prepare（board须payload.root_policies+root+userdata windows，yudi全缺则静默跳过——不能当通过）；构建器L117-165逐窗验395B同锚、verification真签名/原卷未改/UUID/SHA、544B头。
+(3)编译：锚写RootAnchor.c verified_root_key[395]链入归档（L171-175）；头组root-policies.bin VROOTB01（L166-170），不链入内核。
+(4)出包：payload.py:169-183,216验VROOTB01并复制kernel.macho.vroot，devicetree.py:376留RootPolicies 16B占位；DarwinBoot.c:351回填。yudi board无声明、core入卷未验。
+(5)内核消费（参考）：SourceRootPolicies.cpp读/chosen/memory-map RootPolicies、复制只读、vr_open_header/vr_open(verified_root_key,vr_xnu_crypto)；SourceStorage.cpp:307-340先验策略再注册UFS/Data。yudi此跳0。
+(6)存储读验：参考注释称NativeUfs读userdata "<window>.vroot"并按签名摘要验（构建器L150-151），但ShengUfs本地空、该跳源码未实读，记未覆盖；yudi UFS无此接口，缺件。块级验根/挂载运行0。
+
+4. 策略数据分账（调用链证明）
+必须进编译：trusted-key.bin（锚本体链入）；manifest.header.bin+verification.json（构建器输入校验并生成bundle，缺则构建器报错）；VerifiedRoot/IOStorage源码与消费方。完整hashes.bin：header-only构建器不读；仅root_policies.prepare本地full路线验hashes.bin（L46），shipped header路线不需——故不一概列开编必需，选本地full预检时升必需。
+必须进出包：root-policies.bin（VROOTB01头束，kernel.macho.vroot）、hashes.bin作userdata NAME.vroot、ADT RootPolicies占位、userdata窗口布局。verification.json/锚文件本身不出包（锚已在内核）。App是否纳入未裁定；表尺寸OS 113,229,824/SystemOS 22,790,144 B在案。
+
+5. 计数更新
+开编必需硬缺5：(1)唯一macOS board/组件/片段闭包（含04后写语义修正）(2)yudi源码存储构建件+消费方+VerifiedRoot/IOStorage输入 (3)策略头/信任锚/verification (4)Apple签名Xcode 26.6 (5)Mac KernelCache/prelink输入复算。
+出包才需5组：完整表+userdata布局、TrustCache载荷、HOB/真实内存/GOP、core入卷、正式身份（另账）。
+首个卡点：yudi源码存储构建件+消费方不存在；现在租机只会卡在缺provider与策略输入。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7585390484 7585368144
+五项原断言侧+最小证据口径 [exit0]
+$ cat v9 v7 cont-v11.sh; cat arm64e/sm8475/macos fragments
+五项显式/未设置如上；v11同v7 [exit0]
+$ sed config.py:86-113 cli.py:116-137 kernel.py:17-27; grep baseline五项
+后写覆盖；${:-0}/${:-source} [exit0]
+$ sed baseline L170-330 L690-780
+L200/222/298/308/733门 [exit0]
+$ sed build-sheng-source-storage.py L1-340; cat SourceRootPolicies.cpp; grep SourceStorage/Binding
+锚链入、头bundle、消费链 [exit0]
+$ grep -RIn VROOTB01|RootPolicies|verified_root|NATIVE_VERIFIED|.vroot device/drivers+scripts+kits
+仅Metal误命中1行 [exit0]
+$ find yudi-prep -maxdepth 3 libYudiSourceStorage.a/libNativeUfs.a/头/锚/表/*.vroot/root-policies.bin
+(no output) [exit0]
+$ git ls-tree HEAD kits/VerifiedRoot; sheng drivers/ShengUfs
+160000 974f043d… / 160000 8f7ea0f2…，本地空 [exit0]
+$ sha256sum baseline builder root_policies NativeUfs Transport RamBlock v9 v7
+490e362d… 0bd02db8… ca1ff84c… f86a0616… 3452fd0b… 772d47a0… 4c11dd8e… aa70591d… [exit0]
+
+尚未验证：真实合并.config、同次双件、正式04、yudi存储/验根运行、ShengUfs表读源码、core集成。
+是否需要启帆批准：本只读核查不需要；实现改动、策略生成、租机/构建另按门槛。
+未重编、可刷镜像0/1、DO NOT BOOT保留。

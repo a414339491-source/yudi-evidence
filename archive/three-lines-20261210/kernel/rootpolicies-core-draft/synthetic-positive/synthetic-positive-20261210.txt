@@ -1,0 +1,20 @@
+隔离合成正例（2026-12-10）
+授权与分账：Tom 本人 20:48 拍板隔离现场生钥；主会话明说上游源码未通过执行风险检查、继续构建和测试可能运行其中代码后，Tom 20:49 再次明确确认“已知风险，仍隔离生钥跑合成正例”。Dot 7586504265 口径为暂不执行上游脚本、不生成钥；本件按所有者本人知情拍板执行，Dot 口径与验收分账保留。只在隔离目录临时生钥、签公开合成数据，不接真实身份/载荷/策略，不改认证，不连 Pad，不上传二进制/系统卷，不 zip。结果只算合成实证，不计正式验根、六接口、双件或可刷。DO NOT BOOT。
+
+结论
+- 真实 API 合成实跑 11/11，ASan+UBSan 同批 11/11：单窗正例、双窗正例、首窗成功后第二窗坏签名整束拒、第二窗坏映射拒、篡改已签头拒、回滚 generation 拒。RP_OK 与成功后失败形在合成宿主层实证；正式六接口仍 0/6、双件 0/2、运行 0。
+
+方法
+- 临时 RSA3072（openssl genpkey -algorithm RSA rsa_keygen_bits:3072，0600），按锁定 VerifiedRoot 974f043d… tests/check.py 形状与 tools/manifest.py 签两份确定性合成镜像（4096*3+512 B、4096*2+1024 B，generation 7，合成 UUID）；取每窗 544 B header-only，按 VROOTB01 '<8sQQQ'+16B/项组单/双窗束。私钥签名后立即删除；测试后整个 work/（含公钥、锚、已签合成件）删除。
+- C 测试直接调草案 rp_load_bundle_draft → 锁定 verified_root.c vr_open_header，crypto 为锁定 tests/openssl_provider.c 真 OpenSSL SHA256+RSA3072-PKCS1v1.5-SHA256，无恒成功回调。gcc 13.3.0、OpenSSL 3.0.13、x86_64。
+- 文件：run_synthetic_positive.py 4,051 B SHA-256 4d3ecf474d687acc1412ed3ef861004888f300f8ba603e4f4b29ea775d4e6641；test_synthetic_positive.c 4,714 B e6f4ad960e7fdf2c164f22f1c9a3e95a0140032327cf0408bf033e7fba822af8；test.log/test-sanitized.log 各 562 B 同哈希 0c2705f86cd905086f8aa2394c58bb486d31d8ca004ed75f00cb683691fddbfc；commands.log 3,077 B 6d8020b21c3f4075447af697282fd9ec2647eb81308444d79617ac91d4adff54。
+
+原始证据（退出码均为 0，完整命令见 commands.log）
+- 普通构建 gcc -std=c11 -O2 -Wall -Wextra -Werror 测试+草案+verified_root.c -lcrypto exit0 警告0；运行 exit0。
+- ASan/UBSan gcc -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all exit0；运行 exit0，日志与普通版同哈希。
+- 逐例：single_positive=RP_OK；single_view count1/generation7/blocks4；double_positive=RP_OK；double_view count2；second_bad_signature=RP_UNAUTHENTICATED(3) window1 vr=VR_SIGNATURE(3) 且输出清零——首窗已真实认证成功后第二窗失败整束拒实证；second_bad_mapping=RP_MAPPING(2) window1 清零（边界如实记：草案映射预检覆盖全部窗且在认证之前，故此例不声称首窗先认证）；tampered_signed_header（翻已签 hash-table digest 一字节）=3 window0 VR_SIGNATURE 清零；rollback_generation(min8)=3 window0 VR_FORMAT(1)。TOTAL=11 FAILS=0。
+- 私钥删除复核：脚本输出 private key deleted=True、work removed=True、private key files remaining=0；独立 find *.pem/*private* =0，文本 grep PRIVATE KEY =0。私钥值未进 PR、聊天、日志、报告或 Git。
+
+尚未验证：真实策略头/信任锚、board 窗口顺序、内核 /chosen 与只读常驻、xnu_crypto Mac 同次链接、整表/块读验、运行、正式 04。
+是否需要启帆批准：本件已按 Tom 20:48+20:49 知情确认执行；真实策略生成、生产落位、租机另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

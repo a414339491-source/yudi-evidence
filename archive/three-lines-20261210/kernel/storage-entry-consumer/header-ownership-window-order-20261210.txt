@@ -1,0 +1,44 @@
+正式头归属与窗口顺序可审表（2026-12-10）
+口径：Dot PR #2 帖 7587327691（承 7587305453）。静态 12/12，目标 C++ 未过；入口预检首错窗口集合/次序未定，宿主语法试跑首错缺 IOKit/IOService.h，后者不外推真实 Xcode 同版仍会缺。只读两条最小证据；不拿公开头替换同次目标闭包，不填未证几何，不生成密钥/正式策略，不改冻结件，不续租、不碰 Pad，不上传二进制/身份/系统卷/DTB 本体，不 zip，已完成宿主证据不重跑。目标接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。
+保留原始报错：entry rc=2「FIRST_ERROR: window set/order not adjudicated: pass --windows (no default)」；target rc=1「YudiRootPolicies.cpp:17:10: fatal error: IOKit/IOService.h: No such file or directory」（两日志哈希见前报告，未改）。
+
+① 正式头路径 / 生成头 / SDK 归属与旗标选择
+锁定 XNU：xnu-12377.121.6 ac9718fb1af618d5ce8678d0dc6e8a58f252216f（profile c2b2b644…）；本机源码包 headertars/xnu-public-headers-xnu-12377.121.6.tar.gz SHA-256 3898466e5f4ba16c6e2ea291987e097792349a0b34dda89191c4b5e8da29118c，6,511 条目。以下只证归属与选择机制；公开源码包本身不构成同次目标闭包（补丁 series、同次 DEFINES、生成头均不在内）。
+草案 YudiRootPolicies.cpp（f318e356…）9 个系统 include 逐件：
+1. IOKit/IOService.h｜XNU 源码 iokit/IOKit/IOService.h｜iokit/IOKit/Makefile ALL_HEADERS-IOInterruptAccountingPrivate.h 全导出，EXPORT_MI_DIR=IOKit → 同次 $(OBJROOT)/EXPORT_HDRS/iokit/IOKit/IOService.h
+2. IOKit/IODeviceTreeSupport.h｜同上 iokit/IOKit/｜同导出
+3. IOKit/IOMemoryDescriptor.h｜同上｜同导出（IOKitUser/ 同名件不进 EXPINC_SUBDIRS=IOKit DriverKit Exclaves，不选中）
+4. IOKit/IOLib.h｜同上｜同导出
+5. libkern/c++/OSData.h｜XNU libkern/libkern/c++/OSData.h｜EXPORT_HDRS/libkern（IOKitUser/OSData.h 同理不选中）
+6. vm/vm_kern.h｜XNU osfmk/vm/vm_kern.h｜osfmk/vm/Makefile KERNELFILES，EXPORT_MI_DIR=vm → EXPORT_HDRS/osfmk/vm/
+7. vm/vm_map.h｜同上 KERNELFILES｜同
+8. vm/vm_kern_xnu.h｜XNU osfmk/vm/vm_kern_xnu.h｜XNU_ONLY_EXPORTS（:42）并入 EXPORT_MI_LIST（:93）；五参 kmem_alloc 仍须 XNU_KERNEL_PRIVATE，头在位不等于声明可见
+9. mach/mach_vm.h｜生成头，源码树无此件｜原料 osfmk/mach/mach_vm.defs；osfmk/mach/Makefile:37 MIG_DEFS、:98 MIG_UUHDRS mach_vm.h（export 形），内核内 MIG_KSHDRS 为 mach_vm_server.h（:384），两形不同（在案）。草案该用哪形须同次 include 实证，本件不预选。
+SDK 归属：9 件无一属 SDK。SDK 只供传递/环境件：TargetConditionals.h（XNU 包内 0 件；IOStorageFamily 与 macos-target 形状需要）、INCFLAGS_SDK 的 usr/local/include/kernel、iBoot、AppleFeatures 与 platform（MakeInc.def:1230-1231），及 xcrun 取 clang/mig/iig。锁定配方 macOS 目标仍用 iphoneos SDK 26.5/Xcode 26.6（在案），非借 iPadOS 板级。EXTERNAL_HEADERS（Availability.h 等）在 XNU 包内，属源码不属 SDK。
+旗标如何选中：
+- MakeInc.def:80 COMPONENT_LIST=osfmk bsd libkern iokit pexpert libsa security san；:1226-1237 INCFLAGS=本地 + $(SRCROOT)/$(COMPONENT)+EXPORT_HDRS/$(COMPONENT) + 其余组件 EXPORT_HDRS + EXTERNAL_HEADERS + Makefile + SDK + platform。即 XNU 内编译时 IOKit 头先于 SDK 命中，SDK 同名头不顶替。
+- 归档构建器不自己拼 INCFLAGS：锁定 kernel.py:263-282 先 XNU_BOOTSTRAP=1 留 startup.o.json 与 Kernel.framework 头；参考存储构建器读同次 iokit/DEVELOPMENT/IOPlatformExpert.cpo.json（C++）、osfmk startup.o.json（C）、bsd kern_exec.o.json，compile_command 原样保留 record arguments（只换源/输出、去依赖与 -W），另前置自有 -I 与旗标。故 yudi 消费方正式闭包 = 同次 IOPlatformExpert.cpo.json 的 arguments + 同次 EXPORT_HDRS/生成头 + 同 SDK；宿主 g++ 无这些 -I，缺 IOService.h 是预期，不能外推。
+- 风险如实列：参考 compile_command 把自有 includes 前置于 record 旗标，自有 headers/include 若含 IOKit/vm/mach 同名件会遮蔽同次头；yudi 落地时须断言自有 -I 无这三棵同名，并以 -MD 依赖文件逐件验实际命中路径。macosx 另 -include macos-target.h 改 TARGET_OS_OSX=1（参考形状），yudi 是否照用待同次证明。
+首个未证项：同次 IOPlatformExpert.cpo.json 实际 arguments 与生成 mach_vm.h 两形取舍（本机 0）；没有它，归属已清但目标编译仍不可证。
+
+② 窗口顺序可审表（已锁身份 + 原始块范围）
+依据：profile [userdata] 顺序 OS、SystemOS(optional)、App(optional)，[root] UUID/SHA；两卷解封尺寸与 SHA 在案实测（AEA 原包在专机、解封实体缺）；VR_BLOCK_BYTES=4096（verified_root.h:12）。原始块范围指镜像内 4096B 块，不含 userdata 落点/分区几何（Pad 未采集，不填）。
+行1｜顺序0 OS｜组件 OS，必需｜卷 UUID [REDACTED]｜镜像 SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70｜14,493,417,472 B，4096 整除余0｜块 0..3,538,431（含），共 3,538,432 块，字节 [0,[REDACTED])｜预计哈希表 113,229,824 B=块数×32，实体0
+行2｜顺序1 SystemOS｜组件 Cryptex1,SystemOS，profile optional｜卷 UUID [REDACTED]｜SHA-256 14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3｜2,917,138,432 B，余0｜块 0..712,191，共 712,192 块，字节 [0,2917138432)｜预计表 22,790,144 B，实体0
+App 单列（不进上表）：顺序候选2，组件 Cryptex1,AppOS，optional；profile UUID [REDACTED] / SHA-256 797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1（上游参考，非本机实测）；本机无实体、无在案尺寸，块范围未证不填。是否纳入未裁定：纳入则三窗同锚、束序 OS/SystemOS/App 且须先实取验版；不纳入则两窗，缺 App cryptex 的用户态后果材料未述（在案），不猜。
+分账：本表只使窗口集可审，不等于已裁定；入口仍无默认、首错保留，须裁定后才传 --windows。SystemOS profile optional 与我方候选已含 SystemOS 不矛盾，但正式是否必含随裁定。generation、真实头/锚/verification、userdata 几何、表落点全缺。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587305453 7587327691 [exit0] 静态12/12、两首错分账、两条最小证据
+$ cat storage-entry-consumer 9件+报告 / target-context / 目标ABI契约 / 逐键表 / STATUS [exit0]
+$ tar -tzf xnu-public-headers-xnu-12377.121.6.tar.gz [exit0] 6511条目；9 include 中8源码在位、mach_vm.h 0（仅两 .defs）、TargetConditionals 0
+$ tar -xzf makedefs+iokit/osfmk Makefiles（/tmp 只读文本）; grep INCFLAGS/EXPORT [exit0] MakeInc.def:80,1226-1237；IOKit 全导出；vm KERNELFILES/XNU_ONLY_EXPORTS；mach :37/:98/:384
+$ sed kernel.py:255-290 + 参考存储构建器 compile record 段（纯文本） [exit0] bootstrap 记录、cpo/o.json 原样 arguments、自有 -I 前置
+$ cat profile.toml [userdata]/[root]; grep 两卷尺寸记录 [exit0] OS/SystemOS/App 顺序与锚点；14,493,417,472 / 2,917,138,432
+$ python3 块数复算 [exit0] OS 3538432 余0 表113229824；SystemOS 712192 余0 表22790144
+$ sha256sum 源码包/profile/YudiRootPolicies.cpp [exit0] 3898466e… c2b2b644… f318e356…
+注：锁定源码只作纯文本读取，未运行其中任何代码。
+
+尚未验证：同次 cpo.json/生成头/SDK 实物、目标编译链接、窗口裁定、App 实体与后果、真实策略、几何、运行。
+是否需要启帆批准：本只读表不需要；窗口集裁定、正式策略、租机构建另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

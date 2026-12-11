@@ -1,0 +1,75 @@
+yudi A2 UFS TCU/TBU 窗评审 + SMMU 交接离线设计（2026-12-11）
+DO NOT BOOT，可刷0/1，正式双件0/2，存储六接口0/6，UFS provider 0/6 不变，
+smmu_handover_proven 仍 false。未碰 Pad；无验根绕过/签名放宽；无 Pong/sheng
+值；此前触发执行风险检查的 darwinboot-src 内容本轮未读未运行；没实测标未验证。
+
+结论（待 Dot 评审，不静默扩窗）
+建议只读 v1 不加 TCU/TBU 窗、五窗形状不动。两条硬理由：
+1) 功能路在既有 1MiB 窗内。主线 SM8450（在案 keyboard-se13 ref/sm8450.dtsi.txt
+   4974–4976、5288–5303 行实查）：apps_smmu compatible
+   qcom,sm8450-smmu-500/arm,mmu-500，唯一 reg 0x15000000/0x100000（与原厂
+   base 逐字同），无 tcu-base、无 TBU 节点（全文件 tbu/tcu-base/151ce/151d
+   检索仅 4 处无关 GCC_DDRSS_PCIE_SF_TBU_CLK 时钟名），且 ufshc@1d84000
+   iommus=<&apps_smmu 0xe0 0x0> 与原厂 SID/掩码同。架构寄存器（公开
+   arm-smmu：IDR0 0x20/IDR1 0x24、SMR 0x800+n*4、S2CR 0xc00+n*4、CB 按
+   (numpage+n)<<pgshift）下 120 组 SMR 止 0x9e0、S2CR 止 0xde0，同在 GR0 页。
+2) 「第六窗」本身不成立（原厂在案 evidence-fdt.txt 实查）：tcu-base
+   0x151ce000/0x20；UFS SID 0xe0 落 anoc_1_tbu stream-id-range <0 0x400>，
+   其 base 0x151d1000/0x1000、status-reg 0x151ce200/0x8（status 亦在
+   tcu-base 的 0x20 之外）。一窗罩全须 0x151ce000/0x4000，吞入无节点背书的
+   间隙；诚实做法是 ≥2 窗。且三处寄存器语义均未证——只加窗不解任何问题。
+
+证据等级（F原厂/P公开同族/P-公开异族/U未证）
+- F：五窗、SID 0xe0、banks78/groups120 override、qcom,skip-init、
+  qcom,handoff-smrs <0x2800 0x402>、12 个 TBU（anoc1/2、cam0/1、compute0/1、
+  lpass、mdp0/1、pcie disabled、sf0/1）多带 qcom,micro-idle、compatible
+  qcom,qsmmu-v500（非主线 arm,mmu-500 名，同一 base）。
+- P：上主线 SM8450 单 reg + 同 SID；SM8475 公开增量在案只见时钟/频表类，
+  未见 SMMU 窗变化（缺席证据，不当正面实证）。
+- P-：主线 TBU 驱动仅 SDM845/SC7280、挂 ARM_SMMU_QCOM_DEBUG，用途为
+  context fault 时 ATOS/eCATs 调试查询（2024-04 v8 补丁串），非翻译必需；
+  异族，只作方向不作 yudi 事实。qcom,skip-init 公开讨论（2020-07）：某些
+  bank 属 Linux 外的执行环境、全局 reset 会踩其配置。主线 qcom 路线为
+  回读 bootloader 已配 SMR 并保留（2020-10），且部分固件会中介 S2CR 写
+  （BYPASS 被改 FAULT 等）——本设计据此不走 bypass、不假设写必生效。
+- U（关键缺口，结论因此待 Dot）：①未取得主线 SM8450/8475 设备 UFS 实机
+  启用跑通记录（本轮检索只有 DT/补丁，无 boot log）；②下游 qsmmu-v500
+  驱动对 tcu-base/TBU/micro-idle 的消费未检索到（halt/功耗用途属推测，
+  不写成事实）；③yudi 本启动链交到我们手里时 SMMU/TCU 时钟电源、IDR0/1、
+  pgshift/numpage、SMR 现状、S2CR 中介行为全未读；④handoff-smrs 语义未证
+  ——只记数值：首 cell 0x2800 等于 mdp_0_tbu range 起点、不是 UFS 0xe0，
+  故它不支持「UFS 已交接」，也不反证。
+
+交接离线状态机（yudi_smmu_handover.{h,c}，纯逻辑零 MMIO）
+输入是已解码快照（原始位解码故意不做：EXIDS 会挪 SMR valid 指示，IDR 未读
+前解码即猜）。顺序与硬门：
+UNPROBED → 读 IDR0/1+几何+全 SMR 快照（只读）→ 本件分类 →
+  REFUSE（默认，reasons 位图）/ PLAN_NEW_GROUP（SID 缺席）/
+  PLAN_REPROGRAM（SID 精确命中一组）→ 硬件件编程（不存在）→ 回读核验。
+硬门：IDR 未读或与 78/120 不符即拒（DT override 不冒充硬件，人重导形状）；
+非 stream-matching 拒；几何未读/pgshift 不假设/CB 尾超 1MiB 拒（78 bank
+4K 容、64K 不容，测试实钉）；SID 多命中拒；掩码组吞 0xe0 拒（是别人的）；
+无空组/无空 CB 拒；快照含未知 kind 或 cbndx 越界拒；8 项证据旗全真才出计划
+（单一 SMMU 所有者——SMMU 与显示等共享，UFS provider 不得自任全局主人；
+时钟电源在位；S2CR 写行为已知；他人流保留/无全局 reset；UFS DMA 已静默；
+自有最小权限页表；fault IRQ 已路由；TLB sync 已知）。
+永不继承：命中组是 bypass 或 translate 都换新 CB+自有页表（旧 bank 的表与
+主人未知）；显示等他人 CB/保留 CB 不碰。计划永不 proven；proven 唯一路径
+是编程后 6 项回读全真（本组精确/CB 是我们的/他人流未变/TLB sync 完成/
+有界 DMA 探针成功/无 fault）。口径注：存储只读不等于 DMA 只读——host 从
+自有缓冲读描述符、向自有缓冲写状态/数据，页表须按此最小映射。
+未设计（明缺）：原始寄存器编解码、页表格式/分配、CB 编程序列、ACTLR
+（原厂 qcom,actlr 564B 在案未解）、interconnect 投票、fault 处理、放置/
+载体与单一所有者的归属裁定、PHY 布局（仍未证）。
+
+给 Dot 的评审点
+①接受「v1 不加窗、TCU/TBU 仅在真机只读快照显示 SMMU 不可用时再议」否；
+②IDR 与 78/120 不符时是拒死还是按 IDR 重导（本件拒死）；③单一 SMMU
+所有者放哪层；④reprogram 精确命中组是否允许，还是只许缺席新建。
+
+测试（自写件实跑，合成快照）
+gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined rc=0；
+宿主测试 26/26（test-output.txt），含 8 证据旗与 6 回读项逐一承重、
+bypass 不继承、掩码吞 SID、64K 几何溢出。未验证：真机一切、IDR、时钟
+电源、TCU/TBU 语义、目标编译/链接、DMA 探针。
+是否需要启帆批准：本轮离线不需要；解锁后真机只读快照另按门槛。

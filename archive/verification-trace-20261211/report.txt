@@ -1,0 +1,87 @@
+yudi verification.json 只读追溯 verification-trace-20261211（2026-12-11）
+承 Dot 帖 7609788352 例行分派（storage-gates8-20261211 摘要）、
+storage-closure-20261211（43/43）、storage-install-20261211（34/34）、
+rental-day/STATUS.md 末段及 X auth-blob 定案段。
+正式双件0/2、可刷0/1、DO NOT BOOT。不碰Pad、不发PR、不跑CI/构建，
+不运行任何锁定代码；不生成代用品、不放宽、不绕过验根，未造任何策略
+材料，本报告不含生成命令/参数/密钥位置。锁定树仅纯文本读取+哈希钉死。
+
+结论：verification.json 是项目 owner 策略的宿主验证记录，不是 Apple
+原生校验产物；yudi 正式链上它三处同时断——材料缺席、yudi 消费/束装配
+缺席、窗口口径不一致。preflight 停在它缺失是正确严格拒绝，保留。
+
+1. 性质区分（项目策略 vs Apple 原生）
+- STATUS X 段在案：macOS 26C5035r profile 无 SystemVolume、OS
+  Sealed: No、无 snapshot、无 Apple seal manifest；上游以项目
+  owner-signed root policies 逐块验替代，明标非 Apple ARV 通过。
+  auth-blob 仅他版 iPadOS 先例、不可移植。故 verification.json
+  证明的是「项目宿主工具对某镜像做过项目策略验证」这一记录，
+  不证明 Apple 认证、sealed system volume 或真机启动验根通过；
+  记录自身亦带 host-only / boot 未认证类标记（字段名级核对）。
+- 它是 JSON 记录而非信任锚本身：消费端从不单独信它，须与同目录
+  锚/头及 profile 期望值交叉一致（见 3），单独补一份 JSON 无意义。
+
+2. 生产者（仅记名与角色，未运行、未复述用法）
+- 锁定 core scripts 中引用 verification.json 者 7 件（检查器全扫）：
+  生产侧 build-owner-os-policy.py（单窗宿主记录写出者，行94）、
+  make-root-policies.py（多窗编排/落位，行61-75）；其余为消费/检查。
+  另 local-tools/recover-root-policies.py 为恢复侧消费，不生产记录。
+- 本机 yudi 侧无生产者实例：scripts/policies/ 下只有
+  ipados-27.0.1-24A446（且仅 prelink-regression.json），
+  macos-27.3-26C5035r 目录不存在；草案行58-60 MISSING 不变。
+  他机 fork 清单（reports/fork-file-inventory）曾有同 profile 三窗
+  verification.json 的 upstream-only 记录——他机材料、绑定他机
+  锚与镜像，不可搬用，本批未取未读其内容。
+
+3. 绑定卷
+- profile（macos-27.3-26C5035r，build 26C5035r）windows=
+  [OS, SystemOS(optional), App(optional)]，[root] 六键齐
+  （三窗各 image_sha256+volume_uuid，值不复述）。
+- 绑定是逐窗的：root_policies.validate() 以该窗 profile 期望的
+  镜像摘要+卷 UUID 核记录、锚摘要、块数与镜像字节的算术一致、
+  头内摘要；prepare() 再要求三窗同一锚（len(anchors)!=1 即拒）。
+  即记录绑「特定镜像字节 + 特定卷 UUID + 同一项目锚」，换镜像/
+  换卷/换锚任一即失效——这正是不能代用/搬用的代码级原因。
+- 口径不一致（新实据）：profile 标 SystemOS/App optional，但
+  prepare() 对有效 board 的 windows 全量迭代、无 optional 跳过
+  （全文无该词）；在案有效 board windows=[OS,SystemOS,App]，
+  故正式 preflight 实际要求三窗齐，App 是否入选（草案未裁定）
+  必须先裁窗口集，不能靠 optional 假定跳过。
+- 路径大小写疑点（只记不修）：prepare() 本地探测为
+  build/verified-root-<窗名>（OS/SystemOS/App 原样），而检查/
+  probe 脚本用小写 verified-root-os/systemos；大小写敏感文件系统
+  上两套路径不互认，正式材料落位前须由编排侧核定唯一口径。
+
+4. 消费者
+- 正式入口唯一：kernel.py preflight（行221）→ root_policies.
+  prepare() → validate():22 首读 verification.json。干净树取
+  scripts/policies/<os_profile>/<窗>/；本地分支存在时另须宿主
+  验证库且做全量头/表核对（更严，非放宽路）。当前停点即
+  OS/verification.json 缺失（install 批实据），其后锚/头同缺。
+- 束装配消费方只有他机 build-sheng-source-storage.py（读记录、
+  产 root-policies.bin）；yudi 自有 build-yudi-source-storage.py
+  全文无 verification.json/root-policies.bin，明写 no policy
+  bundle。故即便材料将来齐备，草案 payload.root_policies 指向的
+  yudi 路径仍无生产者，运行时消费（ROOT_AUDIT/TRUST 等 8 门，
+  gates8 在案全硬缺）亦未接——材料、束装配、运行时三段缺三段。
+- 检查侧消费者：build-verified-root-probe.py、
+  check-owner-root-checkpoints.py、
+  check-owner-root-crypto-checkpoints.py（实验/检查件，非正式链）。
+
+已跑/通过/第一报错
+- check_trace.py（自有代码，只读哈希/字符串/在位性）rc=0，
+  20/20 PASS，无报错。覆盖：锁定4件哈希、窗口/六键/build、
+  首读与全量迭代与单锚守卫、shipped 路径、kernel 调用、
+  macos 策略目录缺席、yudi 构建器无消费、他机束装配、草案
+  MISSING、STATUS 非 ARV 标记、本目录零策略材料、7 件清单。
+
+文件（verification-trace-20261211/，SHA-256）
+- check_trace.py 3,329 B 9b36b4425716f21b47594ef62d961b17a1f8c51c1fcec812d660efa6a8cea6bc
+- check-output.txt 1,194 B 3ae674041372ea0d12f16c5cacbf3abaa2439ddc311547cc249efb2222c47c40
+
+未验证：锁定入口实跑0次；生产者内部语义仅字段名/角色级（故意不深挖
+生成细节）；他机材料未取；运行时补丁消费端语义沿 gates8 记名口径；
+窗口集裁定、路径大小写口径、束装配归属均待编排/Dot 裁。验根姿态
+（STATUS X 段「首缺验根姿态重大裁定」）未裁，本批不推进施工。
+双件0/2、可刷0/1、DO NOT BOOT。
+是否需要启帆批准：本只读追溯不需要；验根姿态/策略材料/窗口集裁定另按重大门槛。

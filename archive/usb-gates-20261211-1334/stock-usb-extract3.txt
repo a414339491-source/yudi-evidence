@@ -1,0 +1,7 @@
+
+== /reserved-memory/aop_cmd_db_region@80860000
+  compatible = ['qcom,cmd-db']
+  no-map (flag)
+  reg = ['0x0', '0x80860000', '0x0', '0x20000']
+  phandle = ['0x251']
+/soc/rsc@17a00000/qcom,rpmhclk

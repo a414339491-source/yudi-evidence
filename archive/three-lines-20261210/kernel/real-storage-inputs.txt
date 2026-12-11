@@ -1,0 +1,59 @@
+真实存储输入与首个可建部件（2026-12-10）
+口径：Dot 7585719919。04 v2 只计待审草案（Dot 帖记合成 8/8；我方回执 7585699757 与报告实跑为 10/10，分账记明，不争数），不计正式通过，双件仍 0/2，不再扩充样例当主线。本轮只读：不执行未知脚本、不克隆/构建/运行上游代码、不生成或传输密钥、不用链接桩顶替、不开租、不重跑 CI、不碰 Pad、不上传二进制/身份/系统卷、不 zip。存储实物 0/6，可刷 0/1，DO NOT BOOT。
+
+结论
+- 两个缺失输入都可获得且版本已钉死，但本机与专机实体均为 0/2：VerifiedRoot 是 core f383c9fa 的公开子模块 gitlink 974f043d…，目录空；同版 IOStorageFamily 是 Apple 公开仓 IOStorageFamily-337.100.1=7edb88fb…，本机/专机无 checkout。缺的不是来源，是把钉住件取回并验版这一步（构建/运行另需放行）。
+- 6 接口 yudi 实物仍 0/6。第一个能独立构建、不依赖真机或身份的真实部件：钉住 VerifiedRoot 的 src/verified_root.c（+include/verified_root.h）宿主对象。它只依赖标准 C 头与调用方注入的 vr_crypto，不依赖 XNU/IOStorage/UFS/身份；但正向签名验证需要签名材料，本轮红线不生成密钥，故首轮可验范围只有编译+格式类负例，正向验签另等策略/锚口径。
+
+1. VerifiedRoot gitlink
+- 路径/钉住：core（f383c9fad229bee0e9b2161fd05c6eaf78bc858e）kits/VerifiedRoot，gitlink 160000 974f043d0c71ba2e60331483a41c6c6d35274ee3；.gitmodules url=https://github.com/UniXNU/VerifiedRoot.git。
+- 本机实体：archive/darwinboot-src/src/core/kits/VerifiedRoot 空目录（0 文件）。专机实体：[REDACTED] [REDACTED_PATH] 同为空目录（0 文件 0 字节），.gitmodules 同 url；macOS-ForSheng 下另有 patches/VerifiedRoot（他机补丁目录，不算本件、不借）。
+- 可获得性（GitHub 元数据，只读未克隆）：UniXNU/VerifiedRoot public，钉住提交 974f043d… 存在（2026-10-31）。钉住树 11 文件：LICENSE、README、include/verified_root.h(1,507 B)、src/verified_root.c(3,986 B)、adapters/xnu_crypto.c(885 B)、tests/check.py、tests/openssl_provider.c、tools/manifest.py、tools/verify_image.py 等。构建器参考实际引用 kits/VerifiedRoot/include、src/verified_root.c、adapters/xnu_crypto.c（build-sheng-source-storage.py L190/207-208），与钉住树对上。
+- 授权来源：LICENSE 明示 SPDX BSD-2-Clause-Patent（GitHub 识别为 NOASSERTION，以文本为准）。接口（verified_root.h 实读）：VR_HEADER_BYTES 160、VR_SIGNATURE_BYTES 384、VR_KEY_BYTES 395、VR_BLOCK_BYTES 4096；vr_open/vr_open_header/vr_verify_block，crypto 由调用方以 vr_crypto（sha256+rsa3072_sha256）注入，信任锚独立于信封传入。
+
+2. 同版 IOStorageFamily/头文件
+- 锁定版本：macos-27.3-26C5035r profile.toml L155-162 明示与 xnu-12377.121.6 配对的 Apple 公开源码，ref=IOStorageFamily-337.100.1，commit=7edb88fbae296fb7c8ce2f64e115e116e566d51c，仓 apple-oss-distributions/IOStorageFamily。GitHub 元数据复核：public，annotated tag IOStorageFamily-337.100.1 解引用恰为 7edb88fb…，顶层 19 个 .h。参考构建器硬编码同一 7edb88fb…（L114），一致。
+- 分账：core feeds.toml 基础 feed 仍是 e45fbe30…（main），prepare-storage-headers.py 的 LEGACY_REVISION 亦 e45fbe30…；macOS profile 与源码存储构建器用 7edb88fb…。yudi 若走 A 路线必须用 7edb88fb…，不能拿基础 feed 顶替；租机旧记录曾把 lock 改到 e45fbe30…（install-iostorage.sh 在案），那是旧线处置，不作 A 路线输入。
+- 实体：本机无 IOStorageFamily checkout/头文件包（headertars 只有 xnu 公开头 18,026,277 B 3898466e…，内含 IOKitUser/IOBlockStorageDevice.h 一件，不是 IOStorageFamily 19 头）；专机 Sources 下无 IOStorageFamily 目录。哈希：实体缺，无可复算哈希；钉住提交即版本锚。
+- 授权来源：APPLE_LICENSE 为 Apple Public Source License 2.0。prepare-storage-headers.py 实读：要求干净 git checkout 且 HEAD 恰等指定提交，复制顶层 *.h 并逐件 SHA-256 入 headers.json，另需 xcrun macosx SDK 的 TargetConditionals.h，qualification=False（明示不资格化二进制 family ABI）。即头文件准备这一步本身需要 macOS SDK，专机/本机做不了完整版。
+
+3. 6 接口逐项（权威枚举=7585699757 报告第 3 节；sheng 仅形状参考）
+(1) 存储构建器：输入 board archives 声明、IOStorage 头（7edb88fb…，可获得未取回）、VerifiedRoot（974f043d…，可获得未取回）、yudi UFS/RamBlock、策略目录；输出 libYudiSourceStorage.a+对象/map+RootAnchor.c+VROOTB01；调用方 kernel.py archives/force_load；验证同次日志+归档成员/符号+哈希。缺：构建器本体、两输入实体、board 声明、策略、macOS SDK/XNU 编译记录（参考构建器读 ios-obj 的 .o.json 编译旗标，无同次 XNU 构建则无旗标来源）。
+(2) 启动/注册 native_source_storage_start：调用方 XNU runtime 补丁 weak_import；缺 yudi 实现+runtime 补丁。依赖 (1)(3)，不能先建。
+(3) RootPolicies/VROOTB01 消费 native_source_root_policies_load：读 /chosen/memory-map RootPolicies、vr_open_header/vr_open；缺 yudi 消费方、锚/头、ADT/core 入卷。其底层 verified_root.c 是唯一可先独立建的真实部件（见下）。
+(4) 存储侧策略读验：UFS 读 userdata "<window>.vroot" 验块；yudi UFS 无此接口，ShengUfs 本地空记未覆盖；缺实现+macOS ABI 适配+userdata 几何。
+(5) 根绑定 native_verified_block_root_authorized 等三函数：yudi 实现全缺，依赖 (3)(4) 的视图与设备，宿主逻辑例无真实代码可测。
+(6) RamBlock：A 路线要 core drivers/RamBlock（子模块 00a6e5dd…，本机目录空）；device 副本 NativeRamBlock.cpp/SparseDisk.h 在（SparseDisk.h 61 行 0875c5bc…，标准头-only），但与 core 版不同（前轮 diff 实测），拿 device 副本做宿主测试不算 A 路线部件验证，只算参考。缺 core RamBlock 实体、A 归档、store 实物、HOB。
+计数：6 接口实物 0/6，运行 0；输入来源闭合 2/2、实体 0/2。
+
+4. 首个可建部件与构建前置
+- 部件：VerifiedRoot@974f043d… 的 verified_root.c 宿主对象（接口 3 的底层真实代码，非桩、非他机件）。不依赖真机、身份、XNU、IOStorage、UFS。
+- 前置：(a) 按钉住提交取回公开仓并验 HEAD=974f043d0c71ba2e60331483a41c6c6d35274ee3、树干净、逐件哈希入账；(b) 构建/运行上游代码的单独放行（同 core DarwinBoot 隔离构建口径，本轮未执行）；(c) 宿主 C 编译器（本机/专机现有工具链即可，不需 macOS SDK）；(d) 测试材料只用公开合成：坏魔数/截断/长度不合等格式负例应被拒，vr_crypto 用测试注入；不生成密钥，故正向验签、块验证正例本轮口径下做不了，须等项目策略/锚裁定后另跑，不拿自造签名冒充。
+- 次序建议：先取回两输入并验版（只读落盘+哈希），再放行 VerifiedRoot 宿主对象+负例；IOStorage 头准备等 macOS 环境（需 SDK），不为它单独租机。
+
+5. 开编前置更新
+开编硬缺 5 不变，但第 (2) 项内部分账更新：VerifiedRoot/IOStorage 来源与版本已闭合（公开、钉住、授权明示），剩实体取回+验版；真正硬的是 yudi 构建器+消费方实现不存在。硬缺 5：(1)唯一 macOS board/组件/片段闭包 (2)yudi 存储构建件+6 接口消费方（输入实体待取回） (3)真实信任锚+策略头+verification (4)Apple 签名 Xcode 26.6 (5)Mac KernelCache/prelink 输入复算。现在不租、不重编。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7585719919 7585699757
+Dot 口径如上；我方回执标题合成10/10 [exit0]
+$ cat core/.gitmodules; ls core/kits/VerifiedRoot（在案 gitlink 974f043d…）
+url=UniXNU/VerifiedRoot.git；目录空 [exit0]
+$ gh api repos/UniXNU/VerifiedRoot + commits/974f043d… + git/trees/974f043d…?recursive=1
+public；提交存在；11 文件含 verified_root.c/h、xnu_crypto.c [exit0]
+$ gh api VerifiedRoot LICENSE/README/verified_root.h（文本）
+BSD-2-Clause-Patent；395B 锚/544B 头束接口 [exit0]
+$ grep IOStorageFamily feeds.toml macos profile.toml build-sheng-source-storage.py
+基础 e45fbe30… vs profile/构建器 7edb88fb… [exit0]
+$ gh api apple-oss-distributions/IOStorageFamily tag 337.100.1
+解引用=7edb88fb…；19 头；APSL 2.0 [exit0]
+$ 专机 dir Sources\UniXNU\…f383c9fa\kits\VerifiedRoot; dir /s IOStorageFamily
+VerifiedRoot 0 文件；IOStorageFamily 无 [exit0]
+$ tar tzf headertars/xnu-public-headers-xnu-12377.121.6.tar.gz | grep IOStorage
+仅 IOKitUser/IOBlockStorageDevice.h [exit0]
+$ sed prepare-storage-headers.py 1,60
+干净 checkout+恰版+逐头哈希+xcrun macosx SDK [exit0]
+
+尚未验证：两输入实体哈希、VerifiedRoot 编译/负例、正向验签、6 接口任一实物/运行、正式 04。
+是否需要启帆批准：本只读核查不需要；取回上游源码落盘、构建/运行上游代码、策略生成、租机另按门槛。
+未重编、可刷镜像 0/1、DO NOT BOOT 保留。

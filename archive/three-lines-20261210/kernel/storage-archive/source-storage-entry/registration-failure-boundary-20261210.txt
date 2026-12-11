@@ -1,0 +1,33 @@
+注册失败边界与 provider 独立性（2026-12-10）
+口径：Dot PR #2 帖 7588002627。静态 16/16、编译停宿主缺同版 IOKit 头；两 provider 只有声明、保持缺件，不计真实归档。只读控制流追踪：不用假成功用例或他机几何填缺，不在相同宿主重复缺头命令，不扩大静态计数，宿主证据不重跑。不续租、不碰 Pad，不生成密钥/正式策略，不改冻结件，不上传二进制/身份/系统卷，不 zip。双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论
+- 入口自身顺序成立，但「失败零对外发布」目前不能整体宣称：7 个失败/边界点中入口内闭合 3、靠未兑现 provider 契约 2、实有漏洞或未闭合 2 组（下）。最大发现：同钉 core RamBlock 的 start() 自己 registerService()（NativeRamBlock.cpp:433）并置 native_ram_block_ready=1（:432），与草案「prepare 内 start 但不注册」契约直接冲突——按草案契约包装同钉件，注册会在入口裁定之前发生，成功路还会二次 registerService()。stop()（:590-602）不清除 ready/bytes/seed 全局。须先裁定：改契约（接受自注册、顺序重排）或对同钉件做登记在案的补丁；本轮不静默选。
+- provider 独立性：RamBlock 源码层可独立（同钉实物齐、不依赖正式策略），UFS 必须等正式策略+几何+目标上下文。但 RamBlock 编译仍需目标上下文，且 yudi 4 GiB Data 无 store 时请求会失败（下），「源码独立」不等于「可用」。
+
+逐失败点追踪（YudiSourceStorage.cpp 行号）
+1. 认证失败（:42）：闭合。native_source_root_policies_load 失败即 false；adapter 拒绝路输出清零、kind=FAILED（root_policies_adapter_draft.c 拒绝分支），属性/映射暂态失败不发布。零注册、零 media、零策略视图。附带：g_attempted 在认证前置位（:36），暂态平台失败也被永久锁存——可用性代价，失败锁存口径本就未裁定。
+2. 窗数不符（:43-45）：防御性死路。core 草案 expected_count!=count 即 RP_MAPPING（root_policies_core_draft.c:47），认证成功时发布数必等声明数；此门只防未来改动。若它真触发，策略状态已 RPA_PUBLISHED、yudi_root_policy_by_name 可读视图——内核内已发布，只是零注册零 media。记为分账说明，不算对外存储发布。
+3. platform 缺（:48-49）：入口内闭合（零注册零 media）；同上，策略视图已在内核内发布。getPlatform 所有权（是否须 release）同版头未证。
+4. UFS prepare 失败（:56）：靠契约。入口 `!prepare(...) || !ufs` 直接 false——若 provider 违反契约在 false 时留下非空 *out（已 attach/start 的服务），入口不 discard，残留服务留在平台下。契约写明失败自清+*out=nullptr（.h:31-32），但 provider 不存在、兑现 0；入口无防御。
+5. RamBlock prepare 失败（:57-60）：靠契约+实有冲突。UFS 被 discard（stop/detach/release :23-29）；ramblock 非空残留同样不 discard。更重：同钉 RamBlock start 成功即自注册+ready=1（:432-433），prepare 若在 start 后任何一步失败，已注册服务不会被入口撤销；discard 只对 UFS 调用。
+6. 重复/并发调用（:34-36）：未闭合。单线程重复闭合（成功 true、失败锁存 false）；但 g_attempted/g_started 无锁无原子，并发两调用可双双通过 :35 检查。runtime 调用方不存在、调用时机/线程未裁定，不能假设单线程。
+7. 注册段（:64-69）：未闭合。两处 registerService() 顺序执行、返回 void：第一件已对外匹配而第二件匹配失败（family/media 不出）时入口无感知，g_started=true 照置。「注册」不等于 media 出现，成功语义只到已注册；部分发布窗口真实存在，靠 runtime/根绑定后续硬门兜底（均缺件）。
+另：prepare 契约含 attach 到 platform（.h:25）——IOKit 语义 attach 即入服务平面（同版源码未直证），「未注册」不等于注册表不可见；草案「zero publication」措辞应收窄为「零 registerService、零 media」，待同版核实。
+
+两 provider 独立性（同钉源实物判断）
+- RamBlock：源码独立可形成真实部件。core NativeRamBlock.cpp 39,516 B SHA-256 772d47a069c50c9bf92f6c9292668340e005a61d996651033d9af2b6474b897c，带 SparseDisk/SeedDisk/PersistOverlay/DirectDisk 头；种子自 /chosen/memory-map PackedRAMDisk/RAMDisk 读（:356-375），store 七符号全 weak_import（:41-48），不依赖正式策略/锚/几何。三项边界：①编译仍需同版 IOKit/目标上下文，宿主首错在案；②自注册冲突（上）须裁定；③yudi Data 逻辑 4 GiB >2 GiB，走 isBig/direct 独占路，源码明示需要持久 store 读写打开否则请求失败（:74-75）——无 yudi store 时部件可编可注册但 Data 请求失败，store 在 UFS 侧，故可用性仍被 UFS/store 拖住。运行时还需 HOB/种子落点（在案缺）。
+- UFS：必须等。yudi 件不存在；现有 Pong 硬编码几何/SHNGROOT/写路径不可用（接口对照在案）。前置：正式策略头/锚与逐窗 .vroot、yudi userdata 几何（解锁后真机）、窗口集/载体裁定、SM8475 控制器 yudi 化、4096 验根读、目标上下文编译。任一不到不能形成真实部件，不用他机几何填。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587974264 7588002627 [exit0] 静态16/16、缺头首错、两provider保持缺件
+$ nl YudiSourceStorage.h/.cpp; cat 入口报告/归档/清单/接口对照/STATUS [exit0]
+$ nl YudiRootPolicies.cpp; sed adapter/core 拒绝与计数分支 [exit0] core:47 expected_count!=count
+$ grep -n registerService/ready/weak NativeRamBlock.cpp [exit0] :433 registerService(); :432 ready=1; :41-48 weak store
+$ sed NativeRamBlock.cpp:70-100,214-260,340-450,590-632 [exit0] >2GiB direct需store; start自注册; stop不清全局
+$ wc -c; sha256sum NativeRamBlock.cpp [exit0] 39516 772d47a0…
+未重跑：缺头编译命令、静态检查、宿主证据。
+
+尚未验证：同版 attach 可见性/getPlatform 所有权、provider 契约兑现、注册路线与自注册裁定、并发调用方、media 出现、目标编译/链接/运行，均为 0。
+是否需要启帆批准：本只读追踪不需要；自注册契约裁定、正式策略、租机构建另按门槛。
+双件 0/2、六接口 0/6、可刷镜像 0/1，DO NOT BOOT 保留。

@@ -1,0 +1,14 @@
+# Machine-readable form of yudi-macos-bootargs-v1.md (assembly input).
+# Scope: offline candidate package only. NOT a real-device boot config.
+version = 1
+profile = "macos-27.3-26C5035r"
+kernel_args = [
+  "keepsyms=1",
+  "debug=0x14e",
+  "serial=3",
+  "cpus=1",
+  "-no_slto_panic",
+  "kt_fixed_zones=120",
+  "native-ufs-root=1",
+  "data-persist=0",
+]

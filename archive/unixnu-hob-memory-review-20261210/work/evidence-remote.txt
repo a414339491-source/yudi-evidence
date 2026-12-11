@@ -1,0 +1,590 @@
+=== WSL /root/fwbuild/edk2-msm read-only ===
+
+$ stat -c '%s %n' workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd; sha256sum workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd; cat workspace/Build/yudi/RELEASE_CLANG38/BuildOptions
+33554432 workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31  workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+gCommandLineDefines: {'FIRMWARE_VER': 'unknown', 'USE_UART': '0', 'FIX_CLANG': '0', 'NO_EXCEPTION_DISPLAY': '0', 'FD_BASE': '0xCE000000', 'FD_SIZE': '0x02000000', 'ENABLE_LINUX_UTILS': '', 'ARCH': 'AARCH64'}
+BuildOptionPcd: []
+Active Platform: /root/fwbuild/edk2-msm/Platform/Xiaomi/sm8475/yudi.dsc
+Flash Image Definition: /root/fwbuild/edk2-msm/Platform/Qualcomm/sm8475/sm8475.fdf
+[exit code] 0
+
+$ nl -ba Platform/Xiaomi/sm8475/yudi.dsc; echo ---yudi.fdf.inc; nl -ba Platform/Xiaomi/sm8475/yudi.fdf.inc
+     1	[Defines]
+     2	  VENDOR_NAME                    = Xiaomi
+     3	  PLATFORM_NAME                  = yudi
+     4	  PLATFORM_GUID                  = [REDACTED]
+     5	  PLATFORM_VERSION               = 0.1
+     6	  DSC_SPECIFICATION              = 0x00010019
+     7	  OUTPUT_DIRECTORY               = Build/$(PLATFORM_NAME)
+     8	  SUPPORTED_ARCHITECTURES        = AARCH64
+     9	  BUILD_TARGETS                  = DEBUG|RELEASE
+    10	  SKUID_IDENTIFIER               = DEFAULT
+    11	  FLASH_DEFINITION               = Platform/Qualcomm/sm8475/sm8475.fdf
+    12	  DEVICE_DXE_FV_COMPONENTS       = Platform/Xiaomi/sm8475/yudi.fdf.inc
+    13	
+    14	!include Platform/Qualcomm/sm8475/sm8475.dsc
+    15	
+    16	[BuildOptions.common]
+    17	  GCC:*_*_AARCH64_CC_FLAGS = -DENABLE_SIMPLE_INIT
+    18	
+    19	[PcdsFixedAtBuild.common]
+    20	  gQcomTokenSpaceGuid.PcdMipiFrameBufferWidth|2880
+    21	  gQcomTokenSpaceGuid.PcdMipiFrameBufferHeight|1800
+    22	
+    23	  # Simple Init
+    24	  gSimpleInitTokenSpaceGuid.PcdGuiDefaultDPI|426
+    25	
+    26	  gRenegadePkgTokenSpaceGuid.PcdDeviceVendor|"Xiaomi"
+    27	  gRenegadePkgTokenSpaceGuid.PcdDeviceProduct|"Pad 6 Max 14"
+    28	  gRenegadePkgTokenSpaceGuid.PcdDeviceCodeName|"yudi"
+---yudi.fdf.inc
+     1	// per-device BSP DXEs
+     2	# FILE DRIVER = [REDACTED] {
+     3	#   SECTION DXE_DEPEX = Platform/EFI_Binaries/Drivers/Devices/nx729j/ButtonsDxe/ButtonsDxe.depex
+     4	#   SECTION PE32 = Platform/EFI_Binaries/Drivers/Devices/nx729j/ButtonsDxe/ButtonsDxe.efi
+     5	#   SECTION UI = "ButtonsDxe"
+     6	# }
+     7	
+     8	// ACPI Tables
+     9	# FILE FREEFORM = [REDACTED] {   
+    10	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/DBG2.aml
+    11	#   SECTION RAW = Platform/Nubia/sm8475/AcpiTables/nx729j/DSDT.AML
+    12	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/MADT.aml
+    13	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/FADT.aml
+    14	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/GTDT.aml
+    15	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/IORT.aml
+    16	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/PPTT.aml
+    17	#   SECTION UI = "AcpiTables"
+    18	# }
+    19	
+    20	// Mainline device tree blob
+    21	# FILE FREEFORM = [REDACTED] {
+    22	#   SECTION RAW = Platform/Qualcomm/sm8475/FdtBlob/sm8475-generic-msd.dtb
+    23	# }
+[exit code] 0
+
+$ grep -n -E '!include|PcdSystemMemory|PcdPrePiStack|PcdUefiMemPool|PcdMipiFrameBuffer|PcdDeviceTreeStore|PlatformMemoryMapLib|PlatformPeiLib|PlatformPrePiLib' Platform/Qualcomm/sm8475/sm8475.dsc; grep -n -E '!include|CpuDxe|PrePi|SimpleFbDxe|DiskIoDxe|PartitionDxe|Fat.inf|EnglishDxe' Platform/Qualcomm/sm8475/sm8475.fdf
+23:!include Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+26:  gArmTokenSpaceGuid.PcdSystemMemoryBase|0x80000000         # Starting address
+27:  gArmTokenSpaceGuid.PcdSystemMemorySize|0xFDFA0000         # Limit to 4GB Size here
+37:  gEmbeddedTokenSpaceGuid.PcdPrePiStackBase|0x9F590000      # UEFI Stack
+38:  gEmbeddedTokenSpaceGuid.PcdPrePiStackSize|0x00040000      # 256K stack
+41:  gQcomTokenSpaceGuid.PcdUefiMemPoolBase|0xA0000000         # DXE Heap base address
+42:  gQcomTokenSpaceGuid.PcdUefiMemPoolSize|0x0EB00000         # UefiMemorySize, DXE heap size
+43:  gQcomTokenSpaceGuid.PcdMipiFrameBufferAddress|0xB8000000
+51:  gSimpleInitTokenSpaceGuid.PcdDeviceTreeStore|0x83300000
+59:  PlatformMemoryMapLib|Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.inf
+60:  PlatformPeiLib|Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.inf
+61:  PlatformPrePiLib|Silicon/Qualcomm/sm8475/Library/PlatformPrePiLib/PlatformPrePiLib.inf
+88:!include Platform/Qualcomm/sm8475/Apriori.fdf.inc
+96:  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+101:!include ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+130:!include Platform/Qualcomm/sm8475/dxe.fdf.inc
+133:  INF Silicon/Qualcomm/QcomPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+150:  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+151:  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+152:  INF FatPkg/EnhancedFatDxe/Fat.inf
+153:  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+218:!include $(DEVICE_DXE_FV_COMPONENTS)
+238:  INF Silicon/Qualcomm/QcomPkg/PrePi/PrePi.inf
+246:!include Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc
+[exit code] 0
+
+$ grep -n -i -E 'UniXNUPkg|DarwinBootPkg|UniXNUDxe|UniXNURamDiskDxe|9B665204|29B950CF|75CA63AD|1B64AF87|D6112048' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+[exit code] 1
+
+$ sha256sum Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc; stat -c '%s %n' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+949898d7801be75abfe54bea3ff6f4b496b99b337691baf2b0f859de5e5ba858  Platform/Xiaomi/sm8475/yudi.dsc
+fd1dafa0bba46f28fd114ac6d98ebedb812228f44e005b9b2acf2b52642b928d  Platform/Xiaomi/sm8475/yudi.fdf.inc
+d2b889c9325b4f937675b6f65bd37e1ce4b4a020fa7d50a995e39a76b6b0f0e3  Platform/Qualcomm/sm8475/sm8475.dsc
+831920587de22bfbddeb15df46c56ce37b6e6fe6c537dd1367fd859c02afa838  Platform/Qualcomm/sm8475/sm8475.fdf
+518b5b95e3fb67131a4b16e4c79b5a22df3a78ae54d89f860b7e846a260651dc  Platform/Qualcomm/sm8475/dxe.fdf.inc
+c80428c0c41668943d83763d33a8753b50ffd36c0bf23fad86243998aeba483d  Platform/Qualcomm/sm8475/Apriori.fdf.inc
+1e07d4b4694ef41a76e00bc7abdd6a892dea48c1e8453b83ba27b54ba9cac329  Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+cf04f539968dc21f5176db523d87054b1bd8724e72d4fc78f186ff0b797c0cf6  Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc
+d1486bfd25614650d47e0bb3b0f18cee8f1d4c1e95a88a2d144ed42098f0c4e8  GPLDrivers/Library/SimpleInit/SimpleInit.inc
+2d62f19258f216722e804241abd4085e9f57bb4a73269e73b86bf119239e09bb  Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+1069 Platform/Xiaomi/sm8475/yudi.dsc
+1013 Platform/Xiaomi/sm8475/yudi.fdf.inc
+2637 Platform/Qualcomm/sm8475/sm8475.dsc
+8833 Platform/Qualcomm/sm8475/sm8475.fdf
+9038 Platform/Qualcomm/sm8475/dxe.fdf.inc
+8755 Platform/Qualcomm/sm8475/Apriori.fdf.inc
+27365 Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+5350 Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc
+2074 GPLDrivers/Library/SimpleInit/SimpleInit.inc
+1805 Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+[exit code] 0
+
+$ grep -n -E 'HobLib\||FdtLib\||ArmMmuLib\||PcdPrePiProduceMemoryTypeInformationHob|CpuDxe.inf|DiskIoDxe.inf|PartitionDxe.inf|EnglishDxe.inf|Fat.inf|SimpleFbDxe.inf' Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+54:  gEmbeddedTokenSpaceGuid.PcdPrePiProduceMemoryTypeInformationHob|TRUE
+148:  ArmMmuLib|ArmPkg/Library/ArmMmuLib/ArmMmuBaseLib.inf
+181:  FdtLib|EmbeddedPkg/Library/FdtLib/FdtLib.inf
+183:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+270:  HobLib|EmbeddedPkg/Library/PrePiHobLib/PrePiHobLib.inf
+278:  HobLib|MdePkg/Library/DxeCoreHobLib/DxeCoreHobLib.inf
+331:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+375:  ArmPkg/Drivers/CpuDxe/CpuDxe.inf {
+467:  MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+468:  MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf {
+473:  MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+475:  FatPkg/EnhancedFatDxe/Fat.inf
+495:  Silicon/Qualcomm/QcomPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+[exit code] 0
+
+$ awk 'NR>=28&&NR<=34{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S; awk 'NR>=60&&NR<=115{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/PrePi/Pi.c
+28:
+29:_ModuleEntryPoint:
+30:  mov x10, FixedPcdGet64 (PcdDeviceTreeStore)
+31:  str x0, [x10] // oh my fdt
+32:
+33:  mov x0, #0
+34:  mov x1, #0
+60:  MemorySize     = FixedPcdGet32(PcdSystemMemorySize);
+61:  UefiMemoryBase = FixedPcdGet32(PcdUefiMemPoolBase);
+62:  UefiMemorySize = FixedPcdGet32(PcdUefiMemPoolSize);
+63:  StackBase      = (VOID *)(UefiMemoryBase + UefiMemorySize - StackSize);
+64:
+65:  DEBUG(
+66:      (EFI_D_INFO | EFI_D_LOAD,
+67:       "UEFI Memory Base = 0x%llx, Size = 0x%llx \n"
+68:       "Stack Base = 0x%llx, Stack Size = 0x%llx \n",
+69:       UefiMemoryBase, UefiMemorySize, StackBase, StackSize));
+70:
+71:  // Set up HOB
+72:  HobList = HobConstructor(
+73:      (VOID *)UefiMemoryBase, UefiMemorySize, (VOID *)UefiMemoryBase,
+74:      StackBase);
+75:
+76:  PrePeiSetHobList (HobList);
+77:
+78:  // Invalidate cache
+79:  InvalidateDataCacheRange(
+80:      (VOID *)(UINTN)PcdGet64(PcdFdBaseAddress), PcdGet32(PcdFdSize));
+81:
+82:  // Initialize MMU
+83:  Status = MemoryPeim(UefiMemoryBase, UefiMemorySize);
+84:  ASSERT_EFI_ERROR (Status);
+85:
+86:  // Add HOBs
+87:  BuildStackHob ((UINTN)StackBase, StackSize);
+88:
+89:  // TODO: Call CpuPei as a library
+90:  BuildCpuHob (ArmGetPhysicalAddressBits (), PcdGet8 (PcdPrePiCpuIoSize));
+91:
+92:  // Set the Boot Mode
+93:  SetBootMode (BOOT_WITH_DEFAULT_SETTINGS);
+94:
+95:  // Initialize Platform HOBs (CpuHob and FvHob)
+96:  DEBUG((EFI_D_INFO, "PlatformPeim In \n"));
+97:  Status = PlatformPeim();
+98:  ASSERT_EFI_ERROR (Status);
+99:
+100:  // Now, the HOB List has been initialized, we can register performance information
+101:  // PERF_START (NULL, "PEI", NULL, StartTimeStamp);
+102:
+103:  // SEC phase needs to run library constructors by hand.
+104:  ProcessLibraryConstructorList();
+105:
+106:  // Assume the FV that contains the SEC (our code) also contains a compressed FV.
+107:  DEBUG((EFI_D_INFO, "DecompressFirstFv In \n"));
+108:  Status = DecompressFirstFv();
+109:  ASSERT_EFI_ERROR (Status);
+110:
+111:  // Load the DXE Core and transfer control to it
+112:  DEBUG((EFI_D_INFO, "LoadDxeCoreFromFv In \n"));
+113:  Status = LoadDxeCoreFromFv(NULL, 0);
+114:  ASSERT_EFI_ERROR (Status);
+115:}
+[exit code] 0
+
+$ awk 'NR>=20&&NR<=52{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/Include/Library/FdtParserLib.h
+20:STATIC
+21:inline
+22:fdt*
+23:EFIAPI
+24:GetFdt(VOID)
+25:{
+26:  EFI_PHYSICAL_ADDRESS FdtAddress;
+27:  #ifndef FDT_DIRECT
+28:  EFI_STATUS          Status;
+29:  KERNEL_FDT_PROTOCOL *Fdt;
+30:
+31:  Status = gBS->LocateProtocol (
+32:    &gKernelFdtProtocolGuid,
+33:    NULL,
+34:    (VOID**)&Fdt
+35:    );
+36:  if (EFI_ERROR (Status)) {
+37:    DEBUG((EFI_D_ERROR, "Locate Kernel Fdt Protocol failed: %r\n", Status));
+38:    return NULL;
+39:  }
+40:  if (Fdt == NULL || Fdt->Fdt == NULL) {
+41:    DEBUG((EFI_D_ERROR, "Invalid Device Tree\n"));
+42:    return NULL;
+43:  }
+44:  FdtAddress = (EFI_PHYSICAL_ADDRESS)Fdt->Fdt;
+45:  #else
+46:  FdtAddress = *(EFI_PHYSICAL_ADDRESS*)FixedPcdGet64 (PcdDeviceTreeStore);
+47:
+48:  if (FdtAddress < PcdGet64(PcdSystemMemoryBase)){
+49:    DEBUG((EFI_D_INFO, "Invalid Device Tree Address\n"));
+50:    return NULL;
+51:  }
+52:  #endif
+[exit code] 0
+
+$ awk 'NR>=55&&NR<=66{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c; awk 'NR>=86&&NR<=185{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c
+55:STATIC
+56:VOID AddHob(PARM_MEMORY_REGION_DESCRIPTOR_EX Desc)
+57:{
+58:  BuildResourceDescriptorHob(
+59:      Desc->ResourceType, Desc->ResourceAttribute, Desc->Address, Desc->Length);
+60:
+61:  if (Desc->ResourceType == EFI_RESOURCE_SYSTEM_MEMORY ||
+62:      Desc->MemoryType == EfiRuntimeServicesData)
+63:  {
+64:    BuildMemoryAllocationHob(Desc->Address, Desc->Length, Desc->MemoryType);
+65:  }
+66:}
+86:MemoryPeim(IN EFI_PHYSICAL_ADDRESS UefiMemoryBase, IN UINT64 UefiMemorySize)
+87:{
+88:
+89:  PARM_MEMORY_REGION_DESCRIPTOR_EX MemoryDescriptorEx =
+90:      GetPlatformMemoryMap();
+91:  ARM_MEMORY_REGION_DESCRIPTOR
+92:        MemoryDescriptor[MAX_ARM_MEMORY_REGION_DESCRIPTOR_COUNT];
+93:  UINTN Index = 0;
+94:  UINTN Node = 0;
+95:  UINTN MemoryBase = 0;
+96:  UINTN MemorySize = 0;
+97:  UINTN MemoryTotal = 0;
+98:  DeviceMemoryAddHob Mem = Mem4G;
+99:  UINT8 MemGB = 4;
+100:  fdt *Fdt;
+101:
+102:  Fdt = GetFdt();
+103:  ASSERT(Fdt != NULL);
+104:
+105:  while (fdt_get_memory(Fdt, (int)Node, (uint64_t*)&MemoryBase, (uint64_t*)&MemorySize)) {
+106:    MemoryTotal += MemorySize;
+107:    DEBUG((
+108:      EFI_D_INFO,
+109:      "FDT Memory %-2d: 0x%016llx - 0x%016llx (0x%016llx)\n",
+110:      Node, MemoryBase, (MemoryBase + MemorySize), MemorySize
+111:    ));
+112:    Node++;
+113:  }
+114:
+115:  // Memory   Min    Max   Config
+116:  SIZE_MB_IN (3072,  4608, 4);
+117:  SIZE_MB_IN (5120,  6656, 6);
+118:  SIZE_MB_IN (7168,  8704, 8);
+119:  SIZE_MB_IN (9216, 10752, 10);
+120:  SIZE_MB_IN (11520, 12488, 12);
+121:
+122:  DEBUG((EFI_D_INFO, "FDT Memory Total: 0x%016lx (%d GiB)\n", MemoryTotal, MemoryTotal / SIZE_GB));
+123:  DEBUG((EFI_D_INFO, "Select Config: %d GiB\n", MemGB));
+124:
+125:  // Run through each memory descriptor
+126:  while (MemoryDescriptorEx->Length != 0) {
+127:    if (MemoryDescriptorEx->MemoryType == EfiConventionalMemory)
+128:      MemoryTotal += MemoryDescriptorEx->Length;
+129:    switch (MemoryDescriptorEx->HobOption) {
+130:    case Mem4G:
+131:    case Mem6G:
+132:    case Mem8G:
+133:    case Mem10G:
+134:    case Mem12G:
+135:      if (MemoryDescriptorEx->HobOption != Mem) {
+136:        MemoryDescriptorEx++;
+137:        continue;
+138:      }
+139:      // fallthrough
+140:    case AddMem:
+141:    case AddDev:
+142:    case HobOnlyNoCacheSetting:
+143:      AddHob(MemoryDescriptorEx);
+144:      break;
+145:    case NoHob:
+146:    default:
+147:      goto update;
+148:    }
+149:
+150:    if (MemoryDescriptorEx->HobOption == HobOnlyNoCacheSetting) {
+151:      MemoryDescriptorEx++;
+152:      continue;
+153:    }
+154:
+155:  update:
+156:    ASSERT(Index < MAX_ARM_MEMORY_REGION_DESCRIPTOR_COUNT);
+157:
+158:    MemoryDescriptor[Index].PhysicalBase = MemoryDescriptorEx->Address;
+159:    MemoryDescriptor[Index].VirtualBase  = MemoryDescriptorEx->Address;
+160:    MemoryDescriptor[Index].Length       = MemoryDescriptorEx->Length;
+161:    MemoryDescriptor[Index].Attributes   = MemoryDescriptorEx->ArmAttributes;
+162:
+163:    Index++;
+164:    MemoryDescriptorEx++;
+165:  }
+166:
+167:  // Last one (terminator)
+168:  ASSERT(Index < MAX_ARM_MEMORY_REGION_DESCRIPTOR_COUNT);
+169:  MemoryDescriptor[Index].PhysicalBase = 0;
+170:  MemoryDescriptor[Index].VirtualBase  = 0;
+171:  MemoryDescriptor[Index].Length       = 0;
+172:  MemoryDescriptor[Index].Attributes   = 0;
+173:
+174:  // Build Memory Allocation Hob
+175:  DEBUG((EFI_D_INFO, "\nConfigure MMU In \n"));
+176:  InitMmu(MemoryDescriptor);
+177:  DEBUG((EFI_D_INFO, "Configure MMU Out \n"));
+178:
+179:  if (FeaturePcdGet(PcdPrePiProduceMemoryTypeInformationHob)) {
+180:    // Optional feature that helps prevent EFI memory map fragmentation.
+181:    BuildMemoryTypeInformationHob();
+182:  }
+183:
+184:  return EFI_SUCCESS;
+185:}
+[exit code] 0
+
+$ awk 'NR>=135&&NR<=188{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c; awk 'NR>=71&&NR<=93{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLibInternal.h
+135:STATIC
+136:VOID BuildMemHobForFv(IN UINT16 Type)
+137:{
+138:  EFI_PEI_HOB_POINTERS      HobPtr;
+139:  EFI_HOB_FIRMWARE_VOLUME2 *Hob = NULL;
+140:
+141:  HobPtr.Raw = GetHobList();
+142:  while ((HobPtr.Raw = GetNextHob(Type, HobPtr.Raw)) != NULL) {
+143:    if (Type == EFI_HOB_TYPE_FV2) {
+144:      Hob = HobPtr.FirmwareVolume2;
+145:      /* Build memory allocation HOB to mark it as BootServicesData */
+146:      BuildMemoryAllocationHob(
+147:          Hob->BaseAddress, EFI_SIZE_TO_PAGES(Hob->Length) * EFI_PAGE_SIZE,
+148:          EfiBootServicesData);
+149:    }
+150:    HobPtr.Raw = GET_NEXT_HOB(HobPtr);
+151:  }
+152:}
+153:
+154:STATIC GUID gEfiShLibHobGuid     = EFI_SHIM_LIBRARY_GUID;
+155:STATIC GUID gEfiInfoBlkHobGuid   = EFI_INFORMATION_BLOCK_GUID;
+156:STATIC GUID gFvDecompressHobGuid = EFI_FV_DECOMPRESS_GUID;
+157:
+158:VOID InstallPlatformHob()
+159:{
+160:  static int initialized = 0;
+161:
+162:  if (!initialized) {
+163:    UINTN Data  = (UINTN)&ShLib;
+164:    UINTN Data2 = 0x9FFFF000;
+165:    UINTN Data3 = 0x9FC403D0;
+166:
+167:    BuildMemHobForFv(EFI_HOB_TYPE_FV2);
+168:    BuildGuidDataHob(&gEfiShLibHobGuid, &Data, sizeof(Data));
+169:    BuildGuidDataHob(&gEfiInfoBlkHobGuid, &Data2, sizeof(Data2));
+170:    BuildGuidDataHob(&gFvDecompressHobGuid, &Data3, sizeof(Data3));
+171:
+172:    initialized = 1;
+173:  }
+174:}
+175:
+176:EFI_STATUS
+177:EFIAPI
+178:PlatformPeim(
+179:  VOID
+180:  )
+181:{
+182:
+183:  BuildFvHob(PcdGet64(PcdFvBaseAddress), PcdGet32(PcdFvSize));
+184:
+185:  InstallPlatformHob();
+186:
+187:  return EFI_SUCCESS;
+188:}
+71:#define EFI_SHIM_LIBRARY_GUID                                                  \
+72:  {                                                                            \
+73:    0xbedaeabc, 0x5e70, 0x4d66,                                                \
+74:    {                                                                          \
+75:      0x97, 0x33, 0x21, 0x3d, 0x07, 0x2b, 0x9d, 0x04                           \
+76:    }                                                                          \
+77:  }
+78:
+79:#define EFI_INFORMATION_BLOCK_GUID                                                  \
+80:  {                                                                            \
+81:    0x90a49afd, 0x422f, 0x08ae,                                                \
+82:    {                                                                          \
+83:      0x96, 0x11, 0xe7, 0x88, 0xd3, 0x80, 0x48, 0x45                           \
+84:    }                                                                          \
+85:  }
+86:
+87:#define EFI_FV_DECOMPRESS_GUID                                                  \
+88:  {                                                                            \
+89:    0x12dbd93d, 0x402a, 0x416e,                                                \
+90:    {                                                                          \
+91:      0xec, 0x20, 0x5f, 0x80, 0xcf, 0x5f, 0x7f, 0xe7                           \
+92:    }                                                                          \
+93:  }
+[exit code] 0
+
+$ grep -RIn -i -E 'DAEE82E6|78C13CD4E359' Platform Silicon Common/edk2/ArmPkg Common/edk2/ArmPlatformPkg Common/edk2/EmbeddedPkg
+[exit code] 1
+
+$ awk 'NR>=4&&NR<=62{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c
+4:static ARM_MEMORY_REGION_DESCRIPTOR_EX gDeviceMemoryDescriptorEx[] = {
+5:    /* Name               Address     Length      HobOption        ResourceAttribute    ArmAttributes
+6:                                                          ResourceType          MemoryType */
+7:
+8:    /* DDR Regions */
+9:    /* DDR Bank 0 Start */
+10:    {"Hypervisor",        0x80000000, 0x00600000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, NS_DEVICE},
+11:    {"Axon DMA",          0x80600000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+12:    {"RAM Partition",     0x80700000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+13:    {"AOP",               0x80800000, 0x00060000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+14:    {"AOP CMD DB",        0x80860000, 0x00020000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+15:    {"GPU PRR",           0x80880000, 0x00010000, AddMem, MEM_RES, WRITE_COMBINEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+16:    {"TPMControl",        0x80890000, 0x00010000, AddMem, MEM_RES, WRITE_COMBINEABLE, RtData, UNCACHED_UNBUFFERED_XN},
+17:    {"USB HLOS Shared",   0x808A0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, UNCACHED_UNBUFFERED_XN},
+18:    {"XBL LOGS",          0x808B0000, 0x00010000, AddMem, SYS_MEM, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+19:    {"HLOS 1",            0x808C0000, 0x00030000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+20:    {"RAM Partition",     0x808F0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+21:    {"SMEM",              0x80900000, 0x00200000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+22:    {"CPUCP FW",          0x80B00000, 0x00100000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, UNCACHED_UNBUFFERED_XN},
+23:    {"HLOS 2",            0x80C00000, 0x02F00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+24:    {"LPASS_NPU",         0x83B00000, 0x00F00000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+25:    {"ADSP RPC",          0x84A00000, 0x00800000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+26:    {"PIL Reserved",      0x85200000, 0x09200000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+27:    {"HLOS 3",            0x8E400000, 0x10C00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+28:    {"UEFI FD2",          0x9F000000, 0x00500000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+29:    {"SEC Heap",          0x9F500000, 0x0008C000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+30:    {"CPU Vectors",       0x9F58C000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+31:    {"MMU PageTables",    0x9F58D000, 0x00003000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+32:    {"UEFI Stack",        0x9F590000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+33:    {"RAM Partition",     0x9F5D0000, 0x00027000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+34:    {"Log Buffer",        0x9F5F7000, 0x00008000, AddMem, SYS_MEM, SYS_MEM_CAP, RtData, WRITE_BACK_XN},
+35:    {"Info Blk",          0x9F5FF000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, RtData, WRITE_BACK_XN},
+36:    {"Sched Resv Bckup",  0x9F600000, 0x00500000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+37:    {"Sched Heap",        0x9FB00000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+38:    {"FV Region",         0x9FF00000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+39:    {"DXE Heap",          0xA0000000, 0x0EB00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+40:    {"HYP RESERVED",      0xAEB00000, 0x11500000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+41:    /* DDR Bank 0 End (0xB9700000) */
+42:    /* Carveout Region (0xB9700000 -> 0xB9D00000, size 0x00600000) */
+43:    /* DDR Bank 1 0xB9D00000 -> 0xBBB00000 */
+44:    /* Carveout Region (0xBBB00000 -> 0xC0000000, size 0x04500000) */
+45:    /* DDR Bank 2 Start */
+46:    {"RAM Partition",     0xC0000000, 0x01800000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+47:    {"TZApps",            0xC1800000, 0x03900000, NoHob,  SYS_MEM, SYS_MEM_CAP, Reserv, NS_DEVICE},
+48:    {"DBI Dump",          0xC5100000, 0x01100000, NoHob,  MMAP_IO, INITIALIZED, Conv,   UNCACHED_UNBUFFERED_XN},
+49:    {"RAM Partition",     0xC6200000, 0x07E00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+50:    {"UEFI FD",           0xCE000000, 0x02000000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+51:    {"RAM Partition",     0xD0000000, 0x08800000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+52:    {"Removed Mem",       0xD8800000, 0x01800000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, UNCACHED_UNBUFFERED_XN},
+53:    {"TZApps Reserved",   0xDA000000, 0x03900000, HobOnlyNoCacheSetting, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+54:    {"RAM Partition",     0xDD900000, 0x03700000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+55:    {"Display Reserved",  0xE1000000, 0x02400000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},
+56:    {"Apps Hob",          0xE3400000, 0x00001000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+57:    {"RAM Partition",     0xE3401000, 0x5CBFF000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+58:
+59:    /* RAM partition regions */
+60:    {"RAM Partition",     0x140000000,0x40000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+61:    {"RAM Partition",    0x180000000,0x100000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+62:    /* DDR Bank 2 End */
+[exit code] 0
+
+$ grep -n -i -E 'MemoryProtection|NxMemory|PcdDxeNx|Pcd.*Nx|HeapGuard|NullPointer|StackGuard|MemoryAttribute|PcdImageProtection|PcdSetNx|PcdCpuStackGuard|PcdHeap' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+[exit code] 1
+
+$ grep -n -E '_PCD_VALUE_Pcd(ImageProtectionPolicy|DxeNxMemoryProtectionPolicy|NullPointerDetectionPropertyMask|HeapGuardPropertyMask|CpuStackGuard)' workspace/Build/yudi/RELEASE_CLANG38/AARCH64/MdeModulePkg/Core/Dxe/DxeMain/DEBUG/AutoGen.h; grep -n -E '_PCD_VALUE_PcdPrePiProduceMemoryTypeInformationHob' workspace/Build/yudi/RELEASE_CLANG38/AARCH64/Silicon/Qualcomm/QcomPkg/PrePi/PrePi/DEBUG/AutoGen.h
+198:#define _PCD_VALUE_PcdImageProtectionPolicy  0x00000002U
+206:#define _PCD_VALUE_PcdDxeNxMemoryProtectionPolicy  0x0000000ULL
+214:#define _PCD_VALUE_PcdNullPointerDetectionPropertyMask  0x0U
+238:#define _PCD_VALUE_PcdHeapGuardPropertyMask  0x0U
+246:#define _PCD_VALUE_PcdCpuStackGuard  0U
+153:#define _PCD_VALUE_PcdPrePiProduceMemoryTypeInformationHob  ((BOOLEAN)1U)
+[exit code] 0
+
+$ awk 'NR>=1354&&NR<=1400{printf "%d:%s\n",NR,$0}' Common/edk2/MdeModulePkg/MdeModulePkg.dec
+1354:  ## Set image protection policy. The policy is bitwise.
+1355:  #  If a bit is set, the image will be protected by DxeCore if it is aligned.
+1356:  #   The code section becomes read-only, and the data section becomes non-executable.
+1357:  #  If a bit is clear, nothing will be done to image code/data sections.<BR><BR>
+1358:  #    BIT0       - Image from unknown device. <BR>
+1359:  #    BIT1       - Image from firmware volume.<BR>
+1360:  #  <BR>
+1361:  #  Note: If a bit is cleared, the data section could be still non-executable if
+1362:  #  PcdDxeNxMemoryProtectionPolicy is enabled for EfiLoaderData, EfiBootServicesData
+1363:  #  and/or EfiRuntimeServicesData.<BR>
+1364:  #  <BR>
+1365:  # @Prompt Set image protection policy.
+1366:  # @ValidRange 0x80000002 | 0x00000000 - 0x0000001F
+1367:  gEfiMdeModulePkgTokenSpaceGuid.PcdImageProtectionPolicy|0x00000002|UINT32|0x00001047
+1368:
+1369:  ## Set DXE memory protection policy. The policy is bitwise.
+1370:  #  If a bit is set, memory regions of the associated type will be mapped
+1371:  #  non-executable.<BR>
+1372:  #  If a bit is cleared, nothing will be done to associated type of memory.<BR>
+1373:  #  <BR>
+1374:  # Below is bit mask for this PCD: (Order is same as UEFI spec)<BR>
+1375:  #  EfiReservedMemoryType          0x0001<BR>
+1376:  #  EfiLoaderCode                  0x0002<BR>
+1377:  #  EfiLoaderData                  0x0004<BR>
+1378:  #  EfiBootServicesCode            0x0008<BR>
+1379:  #  EfiBootServicesData            0x0010<BR>
+1380:  #  EfiRuntimeServicesCode         0x0020<BR>
+1381:  #  EfiRuntimeServicesData         0x0040<BR>
+1382:  #  EfiConventionalMemory          0x0080<BR>
+1383:  #  EfiUnusableMemory              0x0100<BR>
+1384:  #  EfiACPIReclaimMemory           0x0200<BR>
+1385:  #  EfiACPIMemoryNVS               0x0400<BR>
+1386:  #  EfiMemoryMappedIO              0x0800<BR>
+1387:  #  EfiMemoryMappedIOPortSpace     0x1000<BR>
+1388:  #  EfiPalCode                     0x2000<BR>
+1389:  #  EfiPersistentMemory            0x4000<BR>
+1390:  #  OEM Reserved       0x4000000000000000<BR>
+1391:  #  OS Reserved        0x8000000000000000<BR>
+1392:  #
+1393:  # NOTE: User must NOT set NX protection for EfiLoaderCode / EfiBootServicesCode / EfiRuntimeServicesCode. <BR>
+1394:  #       User MUST set the same NX protection for EfiBootServicesData and EfiConventionalMemory. <BR>
+1395:  #
+1396:  # e.g. 0x7FD5 can be used for all memory except Code. <BR>
+1397:  # e.g. 0x7BD4 can be used for all memory except Code and ACPINVS/Reserved. <BR>
+1398:  #
+1399:  # @Prompt Set DXE memory protection policy.
+1400:  gEfiMdeModulePkgTokenSpaceGuid.PcdDxeNxMemoryProtectionPolicy|0x0000000|UINT64|0x00001048
+[exit code] 0
+
+$ grep -i -E 'DxeCore|CpuDxe|MemoryAttribute|SECURITY_CORE|SimpleFb|DiskIo|PartitionDxe|Fat|EnglishDxe' /root/fwbuild/fv-enumeration.txt
+  [REDACTED] type=SECURITY_CORE size=43768 name=Sec
+  TOTAL files=3 by_type={'PAD': 1, 'SECURITY_CORE': 1, 'VOLUME_IMAGE': 1}
+  [REDACTED] type=DXE_CORE size=262192 name=DxeCore
+  [REDACTED] type=DRIVER size=45168 name=ArmCpuDxe
+  [REDACTED] type=DRIVER size=24672 name=SimpleFbDxe
+  [REDACTED] type=DRIVER size=28724 name=DiskIoDxe
+  [REDACTED] type=DRIVER size=28730 name=PartitionDxe
+  [REDACTED] type=DRIVER size=45096 name=Fat
+  [REDACTED] type=DRIVER size=20534 name=EnglishDxe
+[exit code] 0
+
+$ grep -n -E 'gEfiMemoryAttributesTableGuid|PcdImageProtectionPolicy|PcdDxeNxMemoryProtectionPolicy' Common/edk2/MdeModulePkg/Core/Dxe/DxeMain.inf; grep -n -E 'EFI_MEMORY_RO|EFI_MEMORY_XP|ArmMmuEnabled' Common/edk2/ArmPkg/Drivers/CpuDxe/AArch64/Mmu.c
+123:  gEfiMemoryAttributesTableGuid                 ## SOMETIMES_PRODUCES   ## SystemTable
+182:  gEfiMdeModulePkgTokenSpaceGuid.PcdImageProtectionPolicy                   ## CONSUMES
+183:  gEfiMdeModulePkgTokenSpaceGuid.PcdDxeNxMemoryProtectionPolicy             ## CONSUMES
+71:    GcdAttributes |= EFI_MEMORY_RO;
+76:    GcdAttributes |= EFI_MEMORY_XP;
+218:  ASSERT (ArmMmuEnabled ());
+307:  if ((EfiAttributes & EFI_MEMORY_RO) != 0) {
+312:  if ((EfiAttributes & EFI_MEMORY_XP) != 0) {
+[exit code] 0
+
+$ sha256sum Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S Silicon/Qualcomm/QcomPkg/PrePi/Pi.c Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c workspace/Build/yudi/RELEASE_CLANG38/AARCH64/MdeModulePkg/Core/Dxe/DxeMain/DEBUG/AutoGen.h
+b8aa5b0e1a3995ce50b32705e5bbbd4104499900cd8ee41b9fb931aa21612c63  Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S
+cddcea96ef652728861de94c92c52c9af8cf24c956fddd6442b043d46674890c  Silicon/Qualcomm/QcomPkg/PrePi/Pi.c
+6e11bffaefb25a38e7a83463c85b096e1c051fb5228f5d278cb04e8e5af5f5a2  Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c
+531806ec58cd5ffe359d35d9fd0f113de7abc6a7a7eb65ba68818ad8472a1387  Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c
+9c4f247ccf769c2bbecce418c382ee431226d538cc46fedefb5cf1880045f34d  Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c
+8cd5327c7f787634dfc0f8a7902eb822b89e929335ee49b118bdcb706315743b  workspace/Build/yudi/RELEASE_CLANG38/AARCH64/MdeModulePkg/Core/Dxe/DxeMain/DEBUG/AutoGen.h
+[exit code] 0

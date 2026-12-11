@@ -1,0 +1,70 @@
+目标 ABI 只读内存 / crypto / 窗口接线契约与精确缺项（2026-12-10）
+口径：Dot 7586590487 + 7586611727。宿主格式/拒绝/正向链收口不重跑（adapter 28/28、合成正例 11/11 帖 7586597482，临时私钥已删；合成与正式分账）。本件只读清单：目标同钉 XNU 下只读映射/复制/保护/释放、实际 crypto/窗口接线、真实验根材料缺哪件。不生成钥、不接设备、不续租、不改冻结脚本/配置、不上传二进制/身份/系统卷/DTB 本体、不 zip。4K 草案门、失败锁存、内存常驻待裁定，不外推硬件页长。实际六接口 0/6、正式双件 0/2、可刷 0/1，DO NOT BOOT。
+
+结论
+- 计数 32 项：已有源码契约 12、缺失 12、待裁定 8。同钉 XNU（xnu-12377.121.6，ac9718fb1af618d5ce8678d0dc6e8a58f252216f）里调用面基本齐，但 yudi 目标调用方、同次构建上下文（生成头+旗标）、窗口声明、真实策略材料全缺，故同版编译证明现在做不了。
+- 首个卡点：没有 yudi 同次 XNU 构建上下文——生成头 mach/mach_vm.h 不在源码树、kmem 五参形只在 XNU_KERNEL_PRIVATE 下存在、本机无同次 .o.json/旗标/SDK。没有它，写了调用方也无法证明同版编译；真实材料（锚/头/表）是并列的正式硬缺。
+- 两处实证纠正/收紧：(a) 页长不是编译期常数，arm64 PAGE_SHIFT=extern PAGE_SHIFT_CONST（除 16K 私有形），round_page 必须在目标内用，草案 4K 属性门不能当页长；(b) mach_vm_protect(set_maximum=TRUE, VM_PROT_READ) 同钉实现确实把 max 设为 READ 且当前保护按交集收紧，不是只改上限。
+
+1. 已有源码契约 12（同钉 XNU ac9718fb，gh api contents 文本实读）
+(1) ADT 入口查找：iokit/IOKit/IORegistryEntry.h:923-927 static OSPtr<IORegistryEntry> fromPath(const char* path, const IORegistryPlane* plane=NULL, char* residualPath=NULL, int* residualLength=NULL, IORegistryEntry* fromEntry=NULL)；成功 retained、调用方 release，失败零。gIODTPlane 在 IODeviceTreeSupport.h:45。OSPtr<T> 未定义 IOKIT_ENABLE_SHARED_PTR 时 = T*（libkern/c++/OSPtr.h:69-114），裸指针形只在该宏未开时成立，属构建上下文依赖。
+(2) 属性读取：IORegistryEntry.h:415 virtual OSObject* getProperty(const char* aKey) const（APPLE_KEXT_DEPRECATED_WITH_SHARED_PTR；借用引用、零=缺失）；OSData getLength() unsigned int（OSData.h:571）、getBytesNoCopy() const void*（:779，内部缓冲、append 可失效）。消费方须先复制 16B 值再 release entry，不能持借用指针跨调用。
+(3) /chosen 形状（生产者侧在案）：/chosen/memory-map "RootPolicies" 16B {physical u64 LE, length u64 LE}，core DarwinBoot 回填、<=128MiB（ABI 报告 46/47 项，参考级）；XNU 通用 IODTGetLoaderInfo 要求 2*dtptr_t 且 size 截 int，yudi 消费方不应走它读 RootPolicies（128MiB 内 int 不溢出，但类型收窄无必要）。yudi ADT 占位与回填实测仍缺，见缺失 (9)。
+(4) 物理描述：IOMemoryDescriptor.h:540-543 static OSPtr<IOMemoryDescriptor> withPhysicalAddress(IOPhysicalAddress, IOByteCount, IODirection)；失败零、调用方 release。kIODirectionIn=0x1（:62，注=VM_PROT_READ）；LP64 下 IOPhysicalAddress/IOByteCount 均 64 位（IOTypes.h:126-141）。
+(5) 临时映射：IOMemoryDescriptor.h:809-810 virtual OSPtr<IOMemoryMap> map(IOOptionBits options=0)（kernel map、kIOMapAnywhere 假定）；全形 createMappingInTask(task_t, mach_vm_address_t, IOOptionBits, mach_vm_size_t offset=0, mach_vm_size_t length=0) :787-792。kIOMapReadOnly=0x00001000、kIOMapCopybackCache 等在 IOMapTypes.h:51-82。失败零；映射对象 release 才销毁映射，映射期间 retain descriptor。注意：参考形状 map() 不传 kIOMapReadOnly，源映射只读性未由头证明（待裁定 (4)）。
+(6) 映射访问/释放：IOMemoryMap::getVirtualAddress() IOVirtualAddress（:949）、unmap() IOReturn（:1007）；正常路径 release 映射+descriptor 各一次。adapter 草案「unmap 恰一次」在目标侧对应 mapping release 恰一次（或 unmap+release，二选一须在调用方钉死，未裁定前不双放）。
+(7) 页长/取整：mach/arm/vm_param.h:59-73 arm64 extern int PAGE_SHIFT_CONST，KERNEL_PRIVATE && __ARM_16K_PG__ 时 PAGE_SHIFT=ARM_PGSHIFT，否则 =PAGE_SHIFT_CONST；PAGE_SIZE=1<<PAGE_SHIFT。mach/vm_param.h:449-456 XNU_KERNEL_PRIVATE 下 round_page(vm_offset_t) 溢出 panic。结论：分配取整只能在目标内核内用 round_page，宿主/草案不得假设 4K 或 16K；属性 4K 对齐门与页长是两件事。
+(8) 常驻分配：vm/vm_kern_xnu.h（XNU_KERNEL_PRIVATE :37、hidden 导出）:547-556 static inline kern_return_t kmem_alloc(vm_map_t map, vm_offset_t* addrp, vm_size_t size, kma_flags_t flags, vm_tag_t tag)，转 kmem_alloc_guard（:516-521，extern）。失败 KERN_NO_SPACE/KERN_RESOURCE_SHORTAGE，失败时 *addrp=0（:537-544）。缺省 wired+mapped（:154-162，VAONLY/PAGEABLE 才变）。KMA_KOBJECT=0x100、KMA_DATA=0x8000、KMA_ZERO=0x80、KMA_PERMANENT=0x200000（:281-298,461-494）；VM_KERN_MEMORY_SECURITY=23（mach/vm_statistics.h:1010）；kernel_map extern（vm/vm_kern.h:93）。非 XNU_KERNEL_PRIVATE 只有 vm_kern.h 三参 kmem_alloc(map,addrp,size)，五参形不可见——调用方必须编进 XNU 私有上下文，不是普通 kext KPI。
+(9) 释放（仅失败清理讨论）：vm_kern_xnu.h:817-843 kmem_free_guard / kmem_free(map,addr,size[,flags])，void、无错误码；PERMANENT 区间 free 会 panic（:218-222）。草案常驻永不释放若采纳，正常与认证失败路径都不调 free；protect 失败是否 free 属待裁定 (3)。
+(10) 只读保护：实现 osfmk/vm/vm_user.c:258-279 kern_return_t mach_vm_protect(vm_map_t, mach_vm_address_ut, mach_vm_size_ut, boolean_t set_maximum, vm_prot_ut)；map 空=KERN_INVALID_ARGUMENT，size 0=KERN_SUCCESS（消费方长度门已排除 0），余转 vm_map_protect。vm_map.c:5989-5995 set_max 时 max_protection=new_prot 且 protection=new_prot&old_prot。VM_PROT_READ=0x01（mach/vm_prot.h:87）。声明侧：源码树只有 mach/mach_vm.defs:167-172 MIG routine（target_task: vm_task_entry_t…），mach/mach_vm.h 是构建生成头，本机缺（缺失 (2)）；unsafe 类型在 mach/vm_types_unsafe.h:160-186。失败码含 KERN_INVALID_ADDRESS 等，消费方只认 KERN_SUCCESS、余整束拒。
+(11) crypto 接线源：锁定 VerifiedRoot 974f043d adapters/xnu_crypto.c（885 B）定义 const struct vr_crypto vr_xnu_crypto；verified_root.h 不声明它，调用方须自带 extern。依赖同钉头：libkern/crypto/sha2.h:61-63 SHA256_Init/Update/Final（void，无失败码，适配器恒报成功是上游形状）、libkern/crypto/rsa.h:44-51 rsa_make_pub/rsa_verify_pkcs1v15（int + bool* valid）、EXTERNAL_HEADERS/corecrypto/ccsha2.h:29 ccoid_sha256 宏。实现归属 libkern/crypto/corecrypto_sha2.c、corecrypto_rsa.c；source crypto bootstrap/SOURCE_CORECRYPTO14 下同次是否同符号未证。
+(12) 已取回锁定输入：VerifiedRoot 10 件、IOStorageFamily 337.100.1 19 头（在案哈希）；vr_* 签名与不可变所有权、VROOTB01 三门、纯逻辑+边界草案宿主实证在案。不计目标接口。
+
+2. 缺失 12（找不到写缺，不猜）
+(1) yudi 目标调用方本体：native_source_root_policies_load 及启动注册、runtime 调用补丁均 0；草案 ops 注入面未落目标代码。
+(2) 同次生成头：mach/mach_vm.h（MIG 生成）本机无；源码树只有 .defs。无它 mach_vm_protect 声明形状（vm_map_t vs vm_task_entry_t、unsafe 包装）不能以同版头证明。
+(3) 同次构建上下文：XNU .o.json/编译旗标/define（XNU_KERNEL_PRIVATE、KERNEL_PRIVATE、__ARM_16K_PG__、IOKIT_ENABLE_SHARED_PTR、TARGET_OS_OSX、include 路径含 EXTERNAL_HEADERS 与否）本机 0。参考构建器读同次 ios-obj 旗标（在案），yudi 无同次构建即无旗标来源。
+(4) 窗口发布类型头：参考引用的 VerifiedBlockPolicy.h 本机 sheng/core 均无（find 0），NativeVerifiedBlockPolicy 定义缺；yudi 须自有发布结构，不能借。
+(5) board 窗口声明：顺序、名、volume_uuid、image_sha256、count（OS/SystemOS，App 是否纳入未裁定）无 yudi 声明；束内无名字靠顺序，声明缺则映射无锚。
+(6) 真实信任锚：trusted-key/RootAnchor.c 0。合成临时钥已删，不折抵。
+(7) 真实签名头+verification：逐窗 544B 头、verification.json 0；构建器开编前置。
+(8) 完整哈希表与 userdata 落点：hashes/NAME.vroot 实体与 yudi userdata 几何 0（表尺寸在案仅估算口径）。
+(9) ADT RootPolicies 占位+core 回填 yudi 实测：board 无 root_policies 声明，core 入卷/回填 0。
+(10) Mac 工具链输入：Apple 签名 Xcode 26.6、SDK TargetConditionals.h 本机无；不单独租机口径不变。
+(11) 同版编译/链接证明：目标对象、归档成员、map、符号解析（kmem_alloc_guard/mach_vm_protect/SHA256_*/rsa_*/IOKit 方法）全 0；宿主对象不折抵。
+(12) 存储侧消费：UFS 读 .vroot、vr_open 全信封、4096 块验、根绑定 0；现有 UFS 为 Pong 硬编码线（在案）。
+
+3. 待裁定 8
+(1) 属性 4K 对齐门：保留为格式门还是改目标页对齐；不外推硬件页长（Dot 口径）。
+(2) 失败锁存：草案永久 FAILED vs 参考 count==0 每次重试。
+(3) 常驻形态：永不释放（普通 wired）vs KMA_PERMANENT（free panic、条目不可删）；protect/认证失败时泄漏、free 还是锁存保留。
+(4) 源映射选项：map(kIOMapReadOnly|缓存形) 还是参考 map(0)；固件页缓存属性未证，Copyback/Default 不能猜。
+(5) 分配旗标：参考 KMA_KOBJECT|KMA_DATA 是否照用，是否加 KMA_ZERO（尾页未复制部分清零）/KMA_PERMANENT；tag 用 SECURITY 是否合适。
+(6) 束形：恰 544B header-only vs 整信封或头（前轮在案）。
+(7) min_generation：传入真实值 vs 硬编码 1；真实 generation 来源随策略材料。
+(8) 窗口集：OS+SystemOS 还是含 App；顺序钉死处（board 单一声明供构建器/载荷/内核三处）。
+
+4. 同版编译证明的最小门（下一件，不本轮执行）
+前置齐后一次证明须含：同次 XNU 构建旗标原样、生成 mach_vm.h、调用方+verified_root.c+xnu_crypto.c 目标对象、未解析符号清单对同次内核符号表逐个闭合、map 认全路径。真实锚缺时只能证「可编可链」，不证策略、六接口或运行；是否允许无锚编译证明（锚为外部符号）须 Dot/Tom 裁定，本件不预设。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7586571107 7586590487 7586597482 7586611727
+28/28边界、结束负例扩充、合成11/11、下一件目标调用方与同版编译证明 [exit0]
+$ gh api xnu contents?ref=ac9718fb… vm_kern.h/vm_kern_xnu.h/vm_map.h/vm_prot.h/vm_param.h
+五参kmem_alloc仅XNU_KERNEL_PRIVATE；mach/mach_vm.h 404（生成头缺） [exit0/404如实]
+$ gh api xnu mach_vm.defs + vm/vm_user.c:258-279 + vm/vm_map.c:5989-5995
+MIG routine；实现签名；set_max收紧当前保护 [exit0]
+$ gh api xnu IOMemoryDescriptor.h/IORegistryEntry.h/IODeviceTreeSupport.h/OSData.h/OSPtr.h/IOTypes.h/IOMapTypes.h
+签名与所有权如上；kIOMapReadOnly=0x1000 [exit0]
+$ gh api xnu mach/arm/vm_param.h:35-105
+PAGE_SHIFT_CONST extern，页长非常数 [exit0]
+$ gh api xnu libkern/crypto/sha2.h rsa.h + EXTERNAL_HEADERS/corecrypto/ccsha2.h
+SHA256_*/rsa_*/ccoid_sha256 [exit0]
+$ find sheng+core -name VerifiedBlockPolicy.h; rg NativeVerifiedBlockPolicy
+头0件，仅参考 .cpp 引用 [exit0]
+$ cat adapter边界/策略核心/接口对照/VerifiedRoot宿主/STATUS
+草案与分账在案，不重跑 [exit0]
+
+尚未验证：目标调用方、同版编译/链接、源映射只读与缓存、真实策略/锚/表、ADT 回填、运行。
+是否需要启帆批准：本只读清单不需要；调用方实现、无锚编译证明、策略生成、租机另按门槛。
+可刷镜像 0/1，DO NOT BOOT 保留。

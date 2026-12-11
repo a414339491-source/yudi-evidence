@@ -1,0 +1,48 @@
+缺失 yudi 存储组件与 SM8475 macOS 平台件：源码入口与最小验收输出（2026-12-11）
+口径：Dot PR #2 帖 7592190470。只列两件无设备对应条目的缺件；不借 iPadOS/其他设备部件，不重复完整表，不开 CI、不改正式配置、不重编、不 zip。正式双件 0/2、可刷 0/1、DO NOT BOOT。
+
+结论
+- 两件正式组件条目仍 0/2。存储件已有隔离草案入口形状，但无仓/版本/生产构建器/两 provider 定义/根绑定/runtime 补丁；平台件只有 SM8475 硬件源钉与空 include，连 macOS 组件入口都没有。
+- 下列“入口”是正式化必须落位的槽位，不表示已存在；“最小验收输出”是将来可由第三方只读复核的最小证据，不以宿主替身、静态检查或旧 iPadOS 产物折抵。
+
+一、yudi 存储组件（YudiSourceStorage）
+源码入口
+1 组件登记：新增 [[component]] 条目，字段齐 id/kind/function/scope/repository/revision/path/hardware/os_abi/board_dependencies/dependencies/source_files/runtime_identifiers/build_stage/build/outputs；os_abi 必须明示 macos-27.3-26C5035r，revision 必须是完整 commit，不得 local/仅标签。当前：无条目、无仓、无版本。
+2 构建入口：正式 build-yudi-source-storage.py 装入 {tree}/scripts 并由 board archives 指向；输入先验 components 闭包、provider、已裁定窗口集、真实策略、同次 XNU 上下文，缺一 fail-closed。当前仅隔离草案：storage-entry-consumer/build-yudi-source-storage.py 与 storage-archive/build-yudi-source-storage.py，默认预检 rc=2，未装正式树。
+3 内核启动入口：native_source_storage_start(void)（草案 YudiSourceStorage.h:41），由登记在案的 XNU runtime 调用补丁调用；顺序为真实策略认证→窗数核对→UFS/RamBlock 两 provider 全 prepare→唯一注册方最后 registerService。当前补丁与生产实现均缺。
+4 策略消费入口：native_source_root_policies_load / yudi_root_policy_by_name / yudi_root_policy_count（草案 YudiRootPolicies.h:29-31），加单一已裁定声明生成的 yudi_root_windows[]/count/minimum_generation 与真实锚对象。当前草案目标编译 0，真实头/锚/verification 0。
+5 provider 入口：yudi_ufs_storage_prepare 与 yudi_ramblock_storage_prepare（草案 YudiSourceStorage.h:34-35，只声明不定义）；UFS 须 yudi 只读验根读（.vroot+4096 块验、无硬编码他机几何），RamBlock 须 store/HOB/真实区间与自注册冲突裁定；另缺 SourceRootBinding。隔离 device-read/ufs-readonly/data-prepare 草案不计生产定义。
+
+可独立核对的最小验收输出
+A 登记与来源：组件条目原文+仓 HEAD==revision+source_files 逐件 SHA-256；正式配置中 include/archives 实际指向该件的解析输出（不是空闭包）。
+B 同次目标编译：官方签名 Xcode/SDK 版本、XNU 同次 cpo.json arguments 原样、生成头、逐单元命令与 rc=0、-MD 依赖；首错不得以假头绕过。
+C 产物与链接：libYudiSourceStorage.a 字节/SHA-256、对象清单、nm 定义面（启动/策略/两 provider/根绑定/窗口声明/锚）与未定义面逐个由同次内核解析、map 全路径闭合；registerService 调用方仅唯一注册入口。
+D 负例门：空闭包、缺 provider、窗口未裁定、策略缺/坏签名、同次上下文缺，各自原始命令+非零 rc+首错，且零归档/零注册/零发布。
+E 边界：以上只验收组件可正式链接；真实 UFS 几何、持久 store、挂载与运行另账，不因归档存在记启动。
+
+二、SM8475 macOS 平台件
+源码入口
+1 现存边界：soc e0030d06 的 soc.toml 只有 name=sm8475、hardware_revision c402fcdb3a1523d10b15ef1123bced45456f7592 与 components.include=[]；树内仅 configs/sm8475.config、dts/sm8475.dtsi、patches/xnu/series 等种子。硬件源钉不是 macOS 驱动源码或 ABI 证据。
+2 组件登记：须先裁定一件聚合平台组件还是按控制器拆件，再逐件新增 [[component]]（字段同上），os_abi 明示 macos-27.3-26C5035r、hardware 明示 SM8475、revision 完整 commit、board_dependencies 明列 yudi DT/固件/保留区等真实依赖。当前裁定与条目均无；PongPlatform24（local、ipados-18.7.10-22H374、Pong DT/固件）及 Sheng/SM8550 件不得顶替或改名。
+3 源码落位：SM8475 共享控制器事实归 soc，yudi 板级接线/固件/DRAM 保留/OS ABI 归各自仓与 profile；最小启动闭包至少须逐项裁定 UFS 控制器与时钟/PHY、时钟、PMIC/电源、显示/GOP 交接是否入件，不能以“平台件”一词默认全含。现有 NativeUfs.cpp/PongUfsTransport.cpp 是 Darwin24/iPadOS18 线且含 Pong 几何/写路径，只能作控制器事实线索，不是 macOS 入口。
+4 构建与运行时入口：每件须有正式 build 命令、source_files、runtime_identifiers、outputs，以及与 ArmDTPlatform/ArmCpu/存储 provider 的依赖方向；匹配/探针/注册入口须在 macOS 同版 IOKit 头下定义，不沿用 iPadOS 手工 new+attach 路线冒充。
+
+可独立核对的最小验收输出
+A 登记与来源：闭包裁定记录+每件条目原文+仓 HEAD==revision+source_files SHA-256+正式 include 解析输出；逐件证明非 Pong/Sheng/SM8550 副本改名，硬件寄存器出处可追 SM8475 钉。
+B 同次目标编译：同存储件 B 项口径，逐件 rc=0、-MD、生成头与 arguments 同源；TARGET_OS_OSX 条件分支实际命中记录。
+C 产物与链接：每件 .a/对象字节与 SHA-256、nm/map 闭合、runtime_identifiers 在同次内核可查、依赖无环且无他机几何/DT/固件字符串。
+D 负例门：缺 DT 节点/固件/保留区/时钟依赖时明确失败且不注册服务；未知板级值不代填。原始命令、rc、首错齐。
+E 边界：以上只验收 macOS 目标件可链接；真实 DRAM/GOP/UFS 探针、时钟上电与真机运行均未验证，须真机探针另账。
+
+原始证据
+$ gh api repos/a414339491-source/yudi-handoff/issues/comments/7592190470 --jq '.body' [exit0] 7项有指针、2项无设备对应条目；只列两件入口与最小验收，不借件不重表不开CI
+$ cat minimal-components-20261211.txt [exit0] 草案9行、正式可用0/9、两件无条目
+$ cat storage-entry-consumer-20261210.txt storage-archive-20261210.txt [exit0] 草案入口、闭包12=在位6+缺6、预检rc=2、目标首错缺IOKit/IOService.h
+$ grep YudiSourceStorage.h YudiRootPolicies.h link-symbol-contract.txt [exit0] 启动/策略/provider 符号与行号如上
+$ cat ship/soc/.../soc.toml; git -C ship/soc ls-tree -r --name-only HEAD [exit0] c402fcdb…、include=[]、仅种子7件
+$ sed -n '1,90p' ship/core/components.toml [exit0] [[component]] 正式字段形状
+$ tail STATUS.md [exit0] 最新账一致
+
+尚未验证：两件登记/闭包裁定、生产源码、同次目标编译/链接/map、真实策略与几何、运行，均为 0。
+是否需要启帆批准：本清单不需要；闭包定版、正式策略/私钥、构建环境与真机探针另按门槛。
+两件正式条目 0/2、六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。

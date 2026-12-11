@@ -1,0 +1,74 @@
+yudi 任务C：USB 六门收窄施工（2026-12-11，离线；不碰 Pad、不回帖、不改 STATUS）
+DO NOT BOOT，可刷 0/1，USB 可用 0/1，真机验证 0。六门无一整门关闭；
+④静态 SID 关闭，①③⑤实质收窄，②小收窄，⑥不变。没实测一律标未验证。
+先读 STATUS 尾部：在案已到 cont-20261211-1329（BCR 极性/GPLL0 解码 v2/15 门不减），
+本轮不重复 1309 时钟/消费者件与 1329 解码件，只补其未做的原厂全树直读与互连表。
+GPL 边界：主线只取语义事实、代码自写；并入正式树许可口径仍须项目门槛裁定。
+
+证据件（本轮自读，我方只读 FDT 解析器，未运行包内任何代码）
+[原厂S] stock-v14/vendor_boot.img 100,663,296 B df95fb2b…：三 Cape 基树
+（LTE 06e16991…/Cape b6b6091d…/CapeP 606df4bf…），USB 九核心节点三树哈希逐一相同；
+主读 Cape（off 22443540/480,776 B）。yudi-board.dtb 657,506 B 999e7163…（dtbo）。
+[主线M] 在案副本 sm8450.dtsi e6ca3cec…、icc sm8450.c 226bf2d9…（v6.12）、
+gcc-sm8450.c cba7d04d…。公开搜索 5 组（repeater/PTN3222/SID/UCSI），无下游
+nxp,eusb2-repeater 驱动原文定位到。抽取全文 stock-usb-extract{,2,3}.txt。
+
+六门逐项（变化 / 仍硬门 / 真机探针字段）
+① NXP repeater：收窄。S 定清：nxp,eusb2-repeater@4f 挂 qupv3_se5_i2c
+i2c@994000（TLMM gpio206/207 qup5、pull-up、SPI606、qcom,shared），reset
+pm8350c gpio7 flags 0 + pinctrl（normal/in+out/bias-disable/power-source1/drive2），
+轨经 dtbo fixups 解析 vdd18=S10B(smpb10)、vdd3=L2B(ldob2)（前账「另轨」销账），
+hsphy dummy-supply+usb-repeater 双指向（fragment@24）；两组 param 序列原样登记。
+fsa4480@42 同总线但 S 只有 compatible+reg（无 GPIO/轨/dtbo 未动）——是否在 USB2
+路上仍未证，不因「裸节点」判不在路。硬门：料号（PTN3222 仅候选；M 驱动零 I2C
+编程 vs S 有参数序列，不同形不合并）、序列语义、reset 极性/时序、总线速率。
+探针字段（另批批准）：SE5 既有态、0x4f ACK 与否（只读探测本身亦须批）、gpio7 电平。
+② cape GCC/时钟：小收窄。repeater 总线钟 S ID 96/134/135 = M
+GCC_QUPV3_WRAP0_S5_CLK/WRAP_0_M_AHB/S_AHB；M 偏移 S5 RCG cmd 0x27618（DFS 件）、
+branch 投票 0x62008 BIT15、m/s AHB halt 0x27004/0x27008 投票 BIT6/7（偏移仍 M 一源）。
+AHB2PHY 存在性收窄：M 互连表有 qhs_ahb2phy0/1（SOUTH/NORTH，CN0 内），即 cape 族
+确有 AHB2PHY 从口；但 GCC 0x7a000 BCR 归哪只、USB PHY 是否经它、门控态全未证，门不关。
+硬门承前：GPLL0 真机值/ABL 快照/时钟所有权/FSEL 与 PHY 选型/GDSC 时点。
+探针字段：承 1309/1329 候选 + GCC 0x27610/0x27618/0x27004/0x27008/0x62008（只读另批）。
+③ 电源/RPMh：实质收窄。S 四轨全定（resource-name/regulator/min-max-init uV/set=3）：
+ldob5 pm8350_l5 720000-958000/880000（=hsphy vdd-voltage-level 880000）、
+ldoc10 pm8350c_l10 1200000-1304000/1200000、smpb10 pm8350_s10 1800000 固定、
+ldob2 pm8350_l2 2700000-3300000/3072000。apps_rsc S：drv-0..3 0x17a00000 起四窗、
+tcs-offset 0xd00、drv-id 2、tcs-config 原样在抽取件；CMD DB 由参考级升 S：
+aop_cmd_db_region@80860000/0x20000 qcom,cmd-db no-map。互连 BCM 名 M 定清：
+USB DDR 链 xm_usb3_0（自身无 BCM）→aggre1 SN2→SN0→SH0→MC0+ACV，config CN0
+（含 qhs_usb3_0+双 AHB2PHY）；分歧明标：S 有第三路 usb-ipa、M 无，不静默丢。
+硬门：CMD DB 快照未读（地址/aux 在固件）、TCS 所有权、CXO 投票通道、BCM 票值
+（dwc3-qcom 通用带宽常量不升格）、轨真机态/ABL 是否已上电。电压只作区间证据，
+本件无 RPMh 写路径。探针：CMD DB 只读快照（承 cmddb 件规格）、轨/投票既有态若可读。
+④ SMMU 真 SID：静态关闭（整门不关）。S dwc3 iommus <0x5b 0 0>，全树 iommus
+普查中 apps SMMU 唯一 SID-0 客户（UFS 0xe0 等均非零，kgsl 0 在另一 SMMU）；
+M sm8450.dtsi usb@a600000 iommus <&apps_smmu 0x0 0x0> 逐字同——前账「下游 SID 0
+语义与主线不是一回事」销账：主线也是 0。SID=0/mask=0，anoc_1_tbu range <0 0x400>，
+handoff-smrs <0x2800 0x402> 不含 0（数值观测，语义未证），qcom,actlr 表首 cell
+普查无 0（格式未证，只记观测）。SM8550 硬编码 0x40 在代码硬拒。硬门：单一
+SMMU 所有者（与 UFS/显示共享，承 ufs-smmu 设计）、IDR/SMR 真机快照、S2CR 中介、
+页表/CB 编程。探针：IDR0/1+全 SMR 只读快照（承 UFS 件，同一快照答两线）。
+⑤ VBUS：负结果收窄。S 全树+dtbo 普查：vbus/otg/boost 轨、GPIO、属性 0 处；
+只有 qcom,pmic-glink（PMIC_RTR_ADSP_APPS、lpass、tms/servreg+msm/adsp/charger_pd）
+下 battery-charger+ucsi-glink，dtbo fragment@25/26 usb-role-switch connector 图，
+fragment@21/41 只改热缓解/无线固件名/关机电压。即 AP DT 面没有 VBUS 控制脚可找，
+所有者候选=ADSP charger 固件（公开 pmic_glink 讨论同向：固件管电池与 Type-C）。
+硬门不变生死项：我方启动链里 ADSP/charger_pd 是否运行、插外设是否自供 VBUS、
+无 UCSI 客户端时角色如何定——全零证据。探针字段（优先）：外设接入时 VBUS 实测/
+充电 online 观测、ADSP 服务在否；force-host 不产生 VBUS（承 U1）。
+⑥ macOS XHCI ABI：不变。无公开新源；三覆写槽位/真名、prelink roots 闭包、
+中断直挂原语全缺，许可 clearance 在前，本线不读私有偏移。硬门原样。
+
+施工件（自写，零 MMIO/I2C/RPMh，结构上无写路径）
+usb_gates.{h,c}：六门描述符（SID/SE5/四轨区间/BCM 名/序列原样，逐项标 S/M）+
+12 位 MISSING 硬门；yu_real_input() 证据 0 → 必拒、0 步 0 写；任一门缺即拒；
+SID≠0 或 mask≠0（含 0x40）不论证据硬拒；合成全证据也只 PLAN_ONLY_NOT_EXECUTABLE。
+宿主测试 test_usb_gates.c 实跑 29/29（cc -std=c11 -Wall -Wextra -Werror
+ASan/UBSan，rc=0）：12 门逐一承重、sheng SID 拒、轨区间、坏参。合成输入明标，
+非硬件证据。extract_usb.py/extract2.py/extract3.py/fdt.py 为只读抽取脚本。
+
+仍缺汇总：①料号/协议/fsa4480 ②真机时钟态/FSEL/AHB2PHY 门控 ③CMD DB/TCS/CXO/
+票值 ④SMMU 所有者+快照（SID 已定）⑤VBUS 固件实证 ⑥XHCI ABI。离线下一步候选：
+下游官方 MiCode repeater 驱动直链定位、usb-ipa 第三路裁定；其余等真机探针批。
+文件字节/SHA-256 以回报为准（自引用不内嵌）。

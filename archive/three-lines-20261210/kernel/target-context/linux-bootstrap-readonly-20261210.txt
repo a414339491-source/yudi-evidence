@@ -1,0 +1,56 @@
+锁定 Linux bootstrap 路径只读排程（2026-12-10）
+口径：Dot PR #2 帖 7587004193（承 7586968846：同次生成头/合格 SDK/旗标记录 0/3，MIG 用户头与内核头不混用）。只读：不安装、不编译、不运行锁定工具链代码；不借旧卖家 SDK、不改检查、不原地重跑样例、不开租、不操作 Pad、不改冻结脚本/配置、不上传二进制/身份/系统卷、不 zip。Linux 即使能出 bootstrap 记录也不替代正式 Xcode 验收。正式双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论
+- 路线存在且全在锁定 core f383c9fa 内（scripts/linux/setup-toolchain.py 82a4bae1…＋prepare-xnu.py 6d6b4f92…＋8 件 shim/补丁），但没有现成可信工具：脚本无预编译下载、无校验和/签名，6 件全部现场从 GitHub 源码自建。宿主依赖 apt 口径 29 包、脚本实查 27 个可执行件，本机现缺 14。
+- 无 sudo 隔离准备：按原脚本不行。安装硬要 root（setup-toolchain.py:362 geteuid 非零直接报错，--package-manager none 与自定义 PREFIX 都不豁免），xcrun/plutil/codesign 三 shim 硬写 /usr/bin（:234；XNU MakeInc.def 硬编码 /usr/bin/plutil，驱动 kernel.py:98 硬查 /usr/bin/xcrun）。其余产物可进自定义 PREFIX。本机 VM 恰为 uid 0 故技术上能装，但那是系统级写入、不是隔离，且 /usr 与 /opt 在 VM 替换后会丢（在案），工具链不持久。
+- 更硬的一件：Linux 驱动环境硬编码 iOS 17 普通 arm64——kernel.py:86-113 linux_env 固定 DARWIN_TRIPLE=arm64-apple-ios17.0、UNIXNU_SDK_VERSION=17.0、CROSS_EXTRA_FLAGS 只有 disable-atexit（无 ptrauth），version_env 不覆盖这三键；yudi 目标是 macos-27.3/26C5035r、arch=arm64e、ios_version=27.0、target=macosx（profile.toml 实读）。clang shim 的缺省值虽是 arm64e-apple-macos26.0，但驱动显式传入 ios17 三元组。故 Linux 路线对本目标未经裁定也未实证，出的记录旗标必然与 Mac 候选不同源，不能当同次上下文顶用；改这三键属改锁定驱动，须裁定，本件不动。
+- 首个单件卡点：唯一版本化 yudi macOS board/defconfig 未定版（v9 候选自述 NOT A BOARD；device board.toml 仍 iPadOS/DarwinBoot24）。工具链准备本身不依赖 board，但 bootstrap 记录依赖 defconfig 解析；board 定版后下一卡才是上述 ios17 硬编码裁定。不开租、不重跑样例。
+
+1. 宿主依赖与固定版本
+- 平台门：Linux＋glibc（脚本硬查），Python3；包管理器 apt/dnf/pacman/zypper 或 none。apt 口径 29 包=通用 16（git patch flex bison bzip2 cpio rsync curl wget ca-certificates tcsh unifdef cmake clang lld mtools）＋apt 13（build-essential pkg-config ninja-build python3 python3-dev xz-utils libssl-dev zlib1g-dev libbsd-dev uuid-dev llvm-dev libclang-dev device-tree-compiler）。包版本全不钉：宿主 clang/llvm-dev/libclang 随发行版浮动，iig 链的 libclang 版本因此不固定。
+- 脚本实查 27 件：llvm-config＋同装 clang/clang++＋24 件（git patch pkg-config ninja flex bison python3 xz bzip2 cpio rsync curl wget tcsh unifdef cmake make ld ar mformat mcopy dtc fdtget fdtput），另编译运行探针验 libclang/libbsd/libuuid/libssl/zlib 头与库。本机（Ubuntu glibc 2.39 x86_64，4 核 7GB）缺 14：ninja flex bison cpio tcsh unifdef mformat mcopy dtc fdtget fdtput clang clang++ llvm-config；/opt/unixnu-linux 与三 shim 均无。/var/tmp 为 2.0G tmpfs，LLVM 构建树数 GB 须 TMPDIR 改指磁盘（脚本支持）；home 余 180G。
+- 自建 6 件固定引用：LLVM 全提交 58c46bae…（＋仓内 llvm-xnu-builtin-type.patch，AArch64 only、Release、assertions ON、并行链接 1）；cctools-port 引用 1030.6.3-ld64-956.6；libdispatch swift-6.4.0-RELEASE；bootstrap_cmds-138（mig/migcom）；iig-port 全提交 ea6d147d…（＋仓内补丁）；lzfse 全提交 e634ca58…。三件全提交有 git 完整性，三件 tag/引用脚本取后不核 rev-parse、无哈希锚。prepare-xnu.py 另钉 compiler-rt 同 LLVM 提交＋Libc 全提交 899a3b2d…（libcc_kext.a），取后核 HEAD。
+- 现成可信工具：无。仓内无工具链 release/缓存/下载路径（grep .github 0，CI 只有 macos 等 5 workflow），本机/专机无既装 /opt/unixnu-linux。信任基础只能是钉住源码＋现场自建＋记录宿主工具链（docs/building.md 明示须记录）。
+
+2. 与 Mac 候选产物逐项对应
+Mac 合格口径（在案）：Darwin arm64、Xcode 26.6/17F113、iPhoneOS SDK 26.5、clang-2100.1.1.101、compression_tool。
+(1) 编译器：Apple clang ↔ 上游 clang 58c46bae＋xnu builtin 补丁；shim 丢 -mno-implicit-sme、CCC_OVERRIDE_OPTIONS 关两警告。非同一编译器。
+(2) 目标三元组/SDK 版本：iphoneos 26.5、arm64e、-miphoneos-version-min=27.0 ↔ 驱动硬编码 arm64-apple-ios17.0、SDK 17.0、fakeroot 冒充 SDKROOT。文本层不对上，未实证 -arch/部署旗标能否扳回。
+(3) SDK 头：真 iPhoneOS SDK（usr/local/include/kernel 等）↔ fakeroot 自建头＋TargetConditionals stand-in（2dbd9a68…，自述非 Apple 头）。device 配方可能仍需 SDK（docs 明示）。
+(4) MIG：Xcode mig（版本随 17F113）↔ bootstrap_cmds-138 自建 mig/migcom。生成头两形（mach_vm.h export / mach_vm_server.h 内核）路径同配方，工具版本不同源。
+(5) 链接/Mach-O：Apple ld64/libtool/nm/lipo ↔ cctools-port ld64-956.6（脚本注 master ld64-609 会坏内核链接）；无 libtapi/LTO。
+(6) iig：Xcode iig ↔ iig-port＋宿主 libclang（版本浮动）。
+(7) libcc_kext.a：Apple clang 自带 ↔ compiler-rt profile 半边自建。
+(8) codesign：真签名 ↔ shim exit 0 无签名；plutil ↔ Python plistlib；xcrun ↔ shim；compression_tool ↔ lzfse 参考工具。
+(9) 构建差异旗标：Linux 另加 BUILD_DSYM=0、TIGHTBEAMC 不支持、HOST_CC 包装、prepare-xnu 改写数处源码（SHA/AES 汇编宏、makesyscalls awk、kextsymboltool /dev/null）。Mac 无这些改写。
+(10) bootstrap 产物形态：同驱动同路径——XNU_BOOTSTRAP=1 一遍留 .o.json/.cpo.json 记录＋Kernel.framework 头＋kernel-bootstrap.log（kernel.py:266-282），停在链接也只要求记录。形态对应、内容不同源：旗标含上述三元组/警告/丢旗标差异，故 Linux 记录只能作路线探针与头/API 形状参考，不计同次上下文、不替代 Xcode 验收。
+(11) 双件：两路线配方同为原生 MH_EXECUTE＋严格预链接集合，但 Linux 无签名工具链、无 dsym，正式双件资格 Dot 已定 Xcode，Linux 不折抵。
+
+3. 下一步精确命令（列而不跑，须放行）
+前置：board/defconfig 定版＋ios17 硬编码裁定（原样跑探针还是改驱动）＋系统级写入批准。
+  scripts/linux/setup-toolchain.py --print-packages          # 只打印包命令
+  TMPDIR=<磁盘目录> sudo scripts/linux/setup-toolchain.py <PREFIX>   # apt 装 29 包＋自建 6 件＋/usr/bin 三 shim
+  scripts/linux/setup-toolchain.py --check
+  ./unixnu defconfig <定版名> -D <device> && ./unixnu fetch && ./unixnu build kernel   # 驱动自动先 bootstrap，无只-bootstrap 开关，停点须裁定
+风险：运行锁定上游代码全链（LLVM/cctools/mig/iig 自建＋XNU 构建）、联网取 8 处 GitHub 源码、apt 系统级安装、/usr/bin 写三 shim、LLVM 自建在本机 4 核 7GB 上耗时长且 VM 替换即丢、codesign 无签名。隔离范围上限：PREFIX 与 TMPDIR 可隔离，apt 与 /usr/bin 三件不可。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7586968846 7587004193
+0/3、只读排 Linux 路径、缺 board/工具直接点名 [exit0]
+$ cat target-context-sources / target-abi-contract / kernel-rebuild-readiness; tail STATUS.md
+三件同源 bootstrap；ABI 12/12/8；就绪 7/18 [exit0]
+$ read setup-toolchain.py（82a4bae1…）
+29 包、27 实查、6 自建引用、:362 root 硬门、:234 /usr/bin 三 shim、无预编译/校验和 [exit0]
+$ sed kernel.py:86-113,230-290; cat scripts/linux/clang xcrun; head codesign plutil prepare-xnu.py
+ios17.0/arm64/SDK17.0 硬编码、/usr/bin/xcrun 硬查、codesign exit0、compiler-rt+Libc 钉住 [exit0]
+$ command -v 27 件; ls /opt/unixnu-linux /usr/bin/{xcrun,plutil,codesign}; uname; df; nproc; free
+缺 14；三路径无；glibc2.39 x86_64 4核7GB /var/tmp tmpfs2.0G [exit0]
+$ git rev-parse HEAD; sha256sum 六件; grep -rln setup-toolchain .github docs scripts; ls .github/workflows
+f383c9fa…；82a4bae1/6d6b4f92/8da8a494/f9374d4f/591ab8f9/490e362d；CI 无 Linux 工具链 [exit0]
+$ sed profile.toml macos-27.3; head v9 candidate
+arm64e/27.0/macosx；v9 NOT A BOARD [exit0]
+
+尚未验证：工具链自建、Linux bootstrap 实跑、ios17 硬编码对 arm64e/27.0 的实际影响、记录/头内容、独立编译证明。
+是否需要启帆批准：本只读排程不需要；board 定版、驱动硬编码裁定、系统级安装与实跑须裁定放行。
+可刷镜像 0/1，DO NOT BOOT 保留。

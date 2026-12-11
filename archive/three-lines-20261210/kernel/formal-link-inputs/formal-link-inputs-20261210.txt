@@ -1,0 +1,57 @@
+C 正式双内核链接输入清单（2026-12-10）
+口径：Dot PR #2 帖 7591633625 C 线。从现有文件/日志对账，不等 A/B/#360；不启动 CI、不重编、不续租、不传大件、不改冻结件、不拼假头、不 zip。可刷 0/1、DO NOT BOOT。
+
+结论
+- 正式目标接口 0/6 齐、6/6 缺真实目标件；双件 0/2。已有锁定源码输入和隔离草案，但 libYudiSourceStorage.a、同次对象/map、正式链接均不存在。
+- 共同首卡：唯一 board/components 闭包未定版 + 同版 IOKit/MIG 构建上下文 0/3 + 真实策略头/锚/verification 0。宿主替身全部单列，不折抵。
+
+锁定锚点
+macOS 27.3/26C5035r，Darwin 25.5.0、arm64e、xnu-12377.121.6 / XNU ac9718fb1af618d5ce8678d0dc6e8a58f252216f；core f383c9fad229bee0e9b2161fd05c6eaf78bc858e；device 647ec86c19b8c82bfbb9a0ee31a40dbd4e9ccb17；soc e0030d06d78da5b3a92be23a97081535627d1286；DarwinBoot 59fcf5d493a579d1a8a81b758a06686ff23f3910。VerifiedRoot 974f043d0c71ba2e60331483a41c6c6d35274ee3；IOStorageFamily 7edb88fb…（337.100.1，19头）。工具链规格 Xcode 26.6 Build 17F113、iPhoneOS SDK 26.5、clang-2100.1.1.101；合格环境实物缺。
+
+六接口
+1 存储构建器 / 归档
+真实输入在位：verified_root.c SHA-256 9f61a30277c28eec8d11b4ac088275389917894349bb18e2cf09f697eec1e1e3；xnu_crypto.c af24f73b42dbbd3d99d346fda62596bd2f6e525d7185d435a712b2b8a66d21b7；IOBlockStorageDevice.cpp 91391448f3abced8238f71cce6b9f1062bd22e43994243e25c86df3e73ffd848。归档清单 759da99d…、符号契约 2a3d8e9d…。
+所需产出/符号：libYudiSourceStorage.a、对象/map、生成窗口声明 yudi_root_windows[]/yudi_root_window_count/yudi_root_minimum_generation、verified_root_key[VR_KEY_BYTES]、VROOTB01。
+首缺：components.include 闭包未裁定（soc include=[] 替换 arch 清单），预检 rc=2；生产构建器未装 {tree}/scripts。责任：Dot 裁闭包/board，Muse 落生产构建器，Tom 定正式策略/私钥与构建环境。
+
+2 启动/注册 native_source_storage_start(void)
+目标形状草案：YudiSourceStorage.cpp 43a11a69aeb50f5232940b714e75e83efeb9c49574b46fdce7aecd6b5320044e，静态16/16；先认证、两 provider prepare、最后唯一 registerService。所需外部符号 native_source_root_policies_load、yudi_ufs_storage_prepare、yudi_ramblock_storage_prepare、IOService::getPlatform/registerService。
+首缺：同版 IOKit/IOService.h（目标首错 cpp:10 rc=1），且两 provider 定义 0、runtime 调用补丁 0、family/类注册路线未裁定。责任：Dot 裁注册路线，Muse 实现/补丁，Mac 同次上下文提供头与旗标。
+
+3 RootPolicies/VROOTB01 消费 native_source_root_policies_load(void)->bool
+真实底层：vr_open_header/vr_open/vr_verify_block（VerifiedRoot 974f043d），vr_xnu_crypto。目标草案 YudiRootPolicies.cpp f318e35633349a507850bf25186994e6576ac8bcfe51c7d21566960b66c96381；core 草案 fa442fd36372d1cd50ad11abb2d6d17ca56b28f41d640afbe8ba76ccb87d99e4；adapter 1afa17f7005ab9e0f5b228d9e0f5ef406618effc0b8084e161ec135510c7f8f5。
+所需同次符号：IORegistryEntry::fromPath/getProperty、OSData、IOMemoryDescriptor::withPhysicalAddress/map、kmem_alloc_guard/round_page/kernel_map、mach_vm_protect、SHA256/RSA/ccoid_sha256。
+首缺：真实 395B 锚、逐窗 544B 头/verification、窗口声明；目标首错 cpp:17 缺 IOKit/IOService.h。责任：Tom 定私钥保管/正式生成，Dot 裁窗口集/min_generation，Muse 生成与目标接入。
+
+4 存储侧策略读验（UFS .vroot + 4096块验）
+真实来源形状：NativeUfs.cpp f86a0616…、PongUfsTransport.cpp 3452fd0b…，但后者固定 LUN0/Pong 几何/写路径/旧发布，不能原样生产。所需 yudi_ufs_storage_prepare、只读能力/容量探针、完整 .vroot 精确读、vr_open、vr_verify_block、IOBlockStorageDevice 14纯虚/doAsyncReadWrite。
+首缺：真实 SM8475 只读提供方与 yudi 盘号/几何；同版编译/虚表 0。责任：Muse 实现提供方，Dot 审分界，真实几何等获准真机探针；不借 Pong。
+
+5 根绑定
+所需符号：native_verified_block_root_authorized(dev_t)、native_verified_block_root_manifest_sha384(dev_t,uuid,digest[48])、native_verified_block_root_volume_device(uuid,*dev_t,path,size)（名字以生产定版为准，参考锚点 SourceRootBinding.cpp:68/73/81）。
+首缺：yudi 实现全缺，依赖 3/4 的已认证窗口、media/dev_t 与根绑定门。责任：Muse 实现，Dot 裁 OWNER_ROOT_TRUST/AUDIT 接线。
+
+6 RamBlock / Data
+真实源码：core NativeRamBlock 772d47a0…；Data .dbr 在案 21,602,464 B e7278f2f…，原生只读挂载/fsck 1/1。所需 yudi_ramblock_storage_prepare、DBRDISK1 解析、store、HOB/真实区间、UUID 探针、唯一注册补丁。
+首缺：store 实物（基线 weak stub）、HOB 发布/真实区间 0；RamBlock 自注册与唯一注册契约冲突待裁定。责任：Dot 裁补丁/store 失败口径，Muse 实现，板级线供 HOB/区间。
+
+同版 IOKit/MIG 上下文与正式入口出处
+- 实物 0/3：本机复查 *.o.json/*.cpo.json/mach_vm.h/mach_vm_server.h 均 0；SDK/TargetConditionals 合格件 0（Linux stand-in 不算）。
+- 出处：core kernel.py:266-282 一次 XNU_BOOTSTRAP=1 留 startup.o.json 与 Kernel.framework 头；归档应读同次 IOPlatformExpert.cpo.json/startup.o.json/kern_exec.o.json arguments。MIGFLAGS=DEFINES+INCFLAGS+-novouchers+架构/部署旗标（MakeInc.def:1242）；mach_vm.h export 形与 mach_vm_server.h 内核形不同，不预选。
+- 正式链：cli.py cmd_build -> kernel.preflight（archive 脚本/组件，后 root_policies.prepare）-> kernel.build -> bootstrap -> build_archives -> 完整 baseline -> prelink。无只-bootstrap 停点；缺真实策略时 preflight 在上下文前拒绝。
+- 04 入口：冻结 step04-uuid-readback.py 7071983f…6234；草案 v2 2faec3ca… 合成10/10。正式须真实合并 .config + 同次 MH_EXECUTE/MH_FILESET，当前 0/1。
+
+真实目标件 vs 宿主替身
+真实锁定源码：VerifiedRoot、xnu_crypto、IOStorageFamily 19头、core NativeRamBlock、XNU/profile 锚点；均未同版目标编译。
+目标形状草案：YudiRootPolicies、YudiSourceStorage、YudiUfsReadonlyPrepare；首错均缺同版 IOKit 头。
+宿主替身：verified_root.o x86_64、策略拒绝32/32、adapter28/28、合成正例11/11、Dot16/16、设备适配17/17、UFS接口17/17、Data准备20/20。只证逻辑子层，不计目标对象、链接、运行或六接口。
+
+原始证据
+$ gh api comments/7591633625 [exit0] C线六接口/首缺责任/真实与替身
+$ cat STATUS/就绪单/board候选/目标上下文/归档清单/符号契约/04v2/接口对照 [exit0]
+$ find yudi-prep -name '*.o.json' -o -name '*.cpo.json' -o -name mach_vm.h -o -name mach_vm_server.h [exit0] 无输出
+$ sha256sum archive-manifest.json link-symbol-contract.txt [exit0] 759da99d… 2a3d8e9d…
+
+尚未验证：闭包、真实策略、同次上下文、任一目标编译/链接/map/符号闭合、双件、04、运行。
+是否需要启帆批准：本清单不需要；正式策略/私钥、构建环境与真机探针另按门槛。
+正式六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。

@@ -1,0 +1,41 @@
+PASS scheme1 honest form clean
+PASS scheme2 clean
+PASS scheme1 bool-only FAILS epoch binding
+PASS strict terminal has no v1 producer
+PASS s1 mutant drop review_rescope fails
+PASS s1 mutant drop access_safety fails
+PASS s1 mutant drop clocks_power_on fails
+PASS s1 mutant drop plan fails
+PASS s1 mutant drop readback_static fails
+PASS s1 mutant drop hw_prereqs fails
+PASS s1 mutant drop dma_probe fails
+PASS s1 mutant drop handover_proven fails
+PASS s1 mutant drop descriptors_capacity fails
+PASS s1 mutant drop publish fails
+PASS s1 mutant publish before probe fails
+PASS s1 mutant window read before publish fails
+PASS s1 mutant program without plan req fails
+PASS s1 mutant proven without probe req fails
+PASS s1 no TCU step
+PASS s1 producers all named
+PASS s2 mutant drop review_rescope fails
+PASS s2 mutant drop access_safety fails
+PASS s2 mutant drop clocks_power_on fails
+PASS s2 mutant drop plan fails
+PASS s2 mutant drop readback_static fails
+PASS s2 mutant drop hw_prereqs fails
+PASS s2 mutant drop dma_probe fails
+PASS s2 mutant drop handover_proven fails
+PASS s2 mutant drop descriptors_capacity fails
+PASS s2 mutant drop publish fails
+PASS s2 mutant publish before probe fails
+PASS s2 mutant window read before publish fails
+PASS s2 mutant program without plan req fails
+PASS s2 mutant proven without probe req fails
+PASS s2 no TCU step
+PASS s2 producers all named
+PASS s1 mutant drop epoch_token fails
+PASS s1 mutant drop adopt_handle fails
+PASS failure rules cover probe timeout+retry
+PASS s1 longer than s2 by handoff steps
+40/40 passed; scheme1 steps=21 scheme2 steps=19 bool-only errors=['descriptors_capacity does not (transitively) require epoch_token', 'descriptors_capacity does not (transitively) require adopt_handle']

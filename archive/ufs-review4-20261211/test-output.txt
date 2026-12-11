@@ -1,0 +1,15 @@
+PASS baseline-all-flags-plans-not-proven
+PASS missing-single_smmu_owner-whole-refuse-0mmio-0publish
+PASS missing-clocks_power_on-whole-refuse-0mmio-0publish
+PASS missing-s2cr_write_behaviour-whole-refuse-0mmio-0publish
+PASS missing-other_streams_preserved-whole-refuse-0mmio-0publish
+PASS missing-ufs_dma_quiesced-whole-refuse-0mmio-0publish
+PASS missing-own_page_tables-whole-refuse-0mmio-0publish
+PASS missing-fault_irq_routed-whole-refuse-0mmio-0publish
+PASS missing-tlb_sync_known-whole-refuse-0mmio-0publish
+PASS all-flags-missing-whole-refuse
+PASS null-proofs-whole-refuse
+PASS exact-sid-no-owner-whole-refuse
+PASS all-cb-reserved-whole-refuse
+PASS refused-never-proven
+14/14 passed

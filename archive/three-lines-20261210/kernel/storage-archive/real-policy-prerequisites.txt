@@ -1,0 +1,28 @@
+yudi 真实策略前置逐件（2026-12-10）
+口径：不生成密钥/正式策略，不接真实身份，他机策略/锚/verification 不借用。DO NOT BOOT。
+计数 17 项：已备 4、缺 7、待 Tom 或 Dot 裁定 6。
+
+已备 4
+1. 卷钉：OS 14,493,417,472 B / 3,538,432 块、SystemOS 2,917,138,432 B / 712,192 块，UUID 与 SHA-256 钉在案（解封文件哈希曾等于钉；值见逻辑字节报告，不在此复述全值）。
+2. 逻辑字节定义与 disk_blocks 硬门规格：签 userdata 窗口内偏移 0 起原始盘字节、4096 B 逐块 SHA-256；生成时必须以 disk_blocks 输出回算 SHA-256==profile 钉，不许凭扩展名/文件长度签（make-root-policies 自身不解 UDIF，传错也会签）。
+3. 格式/API：VerifiedRoot 974f043d，544 B 头、395 B 锚、VR_BLOCK_BYTES=4096、vr_open_header/vr_open/vr_verify_block，宿主拒绝/合成正例在案不重跑。
+4. 消费形状：core+adapter+YudiRootPolicies 草案，全窗真实 vr_open_header 成功才发布、失败零发布；目标编译仍 0。
+
+缺 7（实体 0）
+5. 信任锚 trusted-key.bin（395 B，项目自有；须链入内核）。
+6. 逐窗签名头 manifest.header.bin（544 B/窗）。
+7. 逐窗 verification.json（真 C 验签+块验记录，同锚）。
+8. 完整哈希表 hashes.bin/<window>.vroot（预计 OS 113,229,824 B、SystemOS 22,790,144 B，实体 0；一般随 userdata 出包，但头/锚/verification 是编译前置）。
+9. 解封 OS/SystemOS 实体供 disk_blocks 实跑回算（AEA 原包在专机、解封缺；koly/格式从未直测）。
+10. 真实 generation 值。
+11. 生成窗口声明+锚对象（yudi_root_windows/count/minimum_generation、verified_root_key）。
+
+待裁定 6
+12. 窗口集：OS+SystemOS 还是含 App（App 本机无实体、缺失后果未述；入口无默认）。
+13. 束形：恰 544 B header-only vs 整信封（草案选择不定版）。
+14. min_generation 口径：真实值传入 vs 硬编码 1。
+15. 私钥保管/传递：谁生成、存哪、如何传到构建机、保留期与销毁（值永不进仓/帖/日志；合成临时钥已删不折抵）。须 Tom 定。
+16. 正式策略生成批准本身。须 Tom 定；未批准不生成。
+17. .vroot 对象顺序与正式载体（SHNGROOT 窗口 vs GPT 基线；yudi userdata 几何真机未测，解锁前不可闭合，记组包账不卡头/锚裁定）。
+
+首个卡点：窗口集未裁定 + 真实头/锚/verification 0 + 解封实体缺，三者任一不齐 preflight 必拒；且归档 provider 6 件缺、components 闭包未裁定在编译账并列。

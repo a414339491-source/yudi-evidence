@@ -1,0 +1,111 @@
+yudi clocks_power_on 证明契约 + hw_open_readonly 接口契约规格门（2026-12-11，离线）
+正式账不变：存储六接口0/6、正式双件0/2、可刷0/1、DO NOT BOOT，handover=false。
+未碰Pad；不扩窗、不编程/回读任何设备、不跑CI、不回PR、不做验根绕过、不猜参数；
+无种子/设备标识/原厂二进制入件；此前触发执行风险检查的 darwinboot-src 本轮未读。
+承接 ufs-review4-20261211/report.txt 新缺口：clocks_power_on 注释含「SMMU/TCU path
+powered」（ufs-smmu-20261211/yudi_smmu_handover.h:40），但 TCU/TBU 窗外、语义未证，
+该旗将来如何证未设计；硬件件 yudi_sm8475_ufs_hw_open_readonly 本体0；五窗在案。
+
+结论（两件实打实的结构问题，不静默绕过）
+1) 按原注释字面，clocks_power_on 在 v1 永远证不出来：直接 TCU/TBU 状态在窗外且
+   语义未证，IDR 读得回只证配置口活着、不证翻译路径在跑。本件给两模式——
+   STRICT_AS_WORDED（v1 预期整笔拒绝）与 V1_RESCOPED 提案（旗只义「SMMU 配置路
+   带电且被所有者持有稳定」，翻译改由既有 handover_proven 的有界 DMA 探针证），
+   后者必须带记录在案的评审决定才可用，施工方/所有者不能自批。待 Dot 裁。
+2) 在案链条有死锁：adapter 要求 smmu_handover_proven 才许第一次硬件调用
+   （storage-readonly-adapter-20261211/yudi_ufs_readonly_adapter.c description_status），
+   而 handover_proven 要求有界 UFS DMA 探针成功（yudi_smmu_handover.c 末函数），
+   探针又需要 host 先拉起——按现状永远开不了。解法二选一属评审决定（见(3)末），
+   本件两道门都保留、照拒，不自拆。
+
+(1) clocks_power_on 子项逐项（F原厂/P公开同族同表/P-公开异族或旧版/C施工设计/U未证）
+背景事实：F 原厂 apps-smmu 节点无 clocks/power-domains/supplies/interconnects 属性
+（ufs-provider-20261211/evidence-fdt.txt:19-36 全属性实查，只有 base+tcu-base 两 reg、
+skip-init、78/120、actlr、handoff-smrs）；P 主线 SM8450 apps_smmu 同样无时钟/电源域
+（keyboard-se13-20261211/ref/sm8450.dtsi.txt:4974-4976 起，节点止于 dma-coherent）。
+缺席只说明两边 DT 都不把时钟电源交给 OS 驱动管，不证本启动链交到手里时它带电（U）。
+ a access_safety（首读不楔死启动）C+U。P-：公开 arm-smmu 补丁明说电源域内 SMMU
+   未带电读寄存器可致 unclocked reads 与 NoC errors（2026-01-27，
+   https://lore.kernel.org/lkml/[REDACTED]/T/ ，Adreno 语境，
+   只作风险方向）。故首读前须：本上下文同步 abort/SError 可恢复，或单一所有者
+   背书配置口可安全访问。两者本链均未证。
+ b idr_stable_coherent：IDR0/IDR1 两读解码自洽且逐字相同。窗 F（0x15000000/0x100000）；
+   偏移 IDR0 0x20/IDR1 0x24 为 P 公开 arm-smmu（ufs-smmu report:8-15 在案）；
+   真值 U。只证配置口时钟/保留，不证 TCU。
+ c snapshot_stable：全 SMR/S2CR 两读逐字相同。偏移 0x800+n*4 / 0xc00+n*4 P（同上），
+   n 上限先过 IDR 门（78/120 是 F override，不符即停、不按 DT 读满）；现状 U。
+ d owner_holds_state：单一 SMMU 所有者串行化访问、并保证快照到 DMA 探针之间无
+   时钟/电源门控跃迁。C（所有者放置/归属仍明缺，ufs-smmu report:61-63），实际 U。
+ e tcu_direct_status：F 只有地址（tcu-base 0x151ce000/0x20、anoc_1_tbu 0x151d1000、
+   status 0x151ce200，evidence-fdt.txt:36-44），语义 U、窗外。v1 设计性缺席。
+ f review_rescope：评审决定本身，C；无记录即无重定界。
+来源纪律（逻辑件强制）：每项带 provenance——DT 存在、Android 行为、由别块推断
+（INFERRED，如「IDR 读得回所以 TCU 在跑」）在两模式下都不算数；b/c/e 只认本启动
+实读回读，d 只认所有者背书，f 只认评审决定。缺任一/来源不合格整笔拒绝、reasons
+位图说清，无部分通过。逻辑件验不了调用方是否谎报来源——那是评审与留证的事，明记。
+
+TCU 窗外如何处理（不扩窗）：不读、不映射、不推断。翻译路径的唯一 v1 证据是功能性
+的——编程后有界 DMA 探针（自有缓冲、无 fault、他人流未变），它已在 handover_proven
+六项内，不重复计入本旗。代价明说：若 TCU 实际被 halt/micro-idle 住，症状是探针
+超时/无完成，处置是整笔拒绝+回评审议第六窗（Dot 已定「仅真机只读快照显示 SMMU
+不可用时再议」，ufs-review4:①），不是当场扩窗试读。micro-idle 语义仍 U，不写成事实。
+
+(2) 只读回读清单规格（仅规格，本轮不执行；执行须解锁后另过门槛+批准）
+通则：只读五窗之内、只读下表、原始字落盘留证后离线解码；任一步 abort/超时/不符
+即停整单，不重试读别的寄存器「看看」。CB 页与 fault 寄存器不读（几何未证、fault
+状态读语义未证）；host/PHY 寄存器不读（读清/副作用未证）；TCU/TBU/ICE/HWKM 不在窗内。
+ S0 前置：access_safety 成立（(1)a）+ 单一所有者串行化。无 S0 不发首读。
+ S1 SMMU 窗 IDR0(0x20)、IDR1(0x24) 各两读；解码 groups/banks/stream-matching/
+    几何，与 78/120 不符即停（既有拒死口径），不继续 S2。
+ S2 SMR[0..groups)、S2CR[0..groups) 全量两读逐字比对；EXIDS 等原始位解码规则
+    须在读前以 P 出处定版（ufs-smmu 明缺项），未定版只存原始字、不解码不下结论。
+ G （可选、与 S 分单）GCC UFS 页在案偏移的 GDSC/CBCR/clkref 现状字
+    （ufs-provider yudi_ufs_board_values.h:78-98 名单，F+P 偏移）。解码纪律：
+    CBCR enable 位不等于时钟在跑——P 在案 clk-branch 有 CBCR_CLK_OFF BIT(31) 与
+    逐钟 halt_check（HALT/HALT_ENABLE 极性相反、VOTED/DELAY/SKIP 各异，
+    ref/clk-branch.h.txt:31-36,63），须逐钟按公开表解，禁统一套 BIT31；GDSC
+    PWRSTS_OFF_ON 在案（ref/gcc-sm8450.c.txt:3131-3136）但状态位语义解码器
+    未在案，U，先只存原始字。G 单只观察、不使能任何钟（使能属硬件件、未批准）。
+未验证：上述一切真机值、abort 可恢复性、读副作用。
+
+(3) hw_open_readonly 接口契约规格门（yudi_ufs_power_proof.{h,c} 后半，纯逻辑）
+不写硬件编程序列与任何数值猜测。阶段名只取公开 Linux UFS 顺序作方向（P-，非 yudi
+实据）：ufshcd_init→hba_init 先 setup_clocks、variant init、hba_enable 的
+hce_enable_notify 内做 qcom PHY power-up sequence（2026-03-26 补丁串实录调用链，
+且该帖正指出 qcom phy_power_on/init 次序违 Generic PHY API——故只作形状、不可照抄：
+https://lwn.net/ml/all/20260326080444.gbesciaa5zwvcgoy@skbuf/ ）；probe 侧
+link_startup→verify_dev_init→complete_dev_init→描述符（旧版公开 ufshcd.c，
+https://gitlab.e.foundation/e/devices/android_kernel_sony_msm8994/-/blob/65d193a5805188560b8831c09f542f54dad140f7/drivers/scsi/ufs/ufshcd.c
+，异族旧版，只作方向）。阶段：SUPPLIES_ICC→CLOCKS_RESET→PHY→HOST_ENABLE→
+LINK_STARTUP→DEVICE_INIT→DESCRIPTORS，无隙前缀才算数，跳段整笔拒绝。
+前置九项逐项出处/状态（缺一 may_start=false）：
+ description_validated C 在案 adapter 已做；handover_proven 须实读/所有者来源、
+ 文档不算（且见死锁）；phy_layout U（原厂 v4-cape 与公开 v6 不合，ufs-provider:35-38）；
+ regulators：F 只有 supply 名与 max-microamp（vcc/vccq/vdd-hba=GDSC/vdda-phy/
+ vdda-pll/vddp-ref-clk，evidence-fdt.txt:254-271），电压 U；interconnect：F 有
+ interconnects/bus vectors 在案未解（:147-148,156-163），投票值 U；
+ clock_sequence：F 钟名九+PHY 九（:138,236）、P 偏移在案，次序/频率/ICE 钟是否
+ 须使能 U；reset_line：F resets BCR25+reset-gpios（:166-168），GPIO 所在 TLMM
+ 不在五窗；dma_buffers C 自有最小权限映射（页表格式明缺）；timeouts U 须有界且有出处。
+结构注：regulators/投票/reset GPIO/RPMh ref_clk（host ref_clk 指向 rpmhclk，:139）
+都不是五窗 MMIO——契约要求它们以 platform 服务+背书形式到达，禁静默加映射
+（forbidden OUT_OF_WINDOW）。禁单八项任一即拒：存储写、擦除/unmap、open 读窗数据、
+窗外映射、写路径（含 boot-arg）、全局 reset、描述符前发布 provider、猜测数值输入。
+发布门：全阶段无隙完成+容量/盘号/LBA/传输限实探（非 DT、非抄固定值）+只读；
+失败门：任一阶段失败须 released_everything 且 *out 清零，否则 HR_CLEANUP。
+死锁解法待裁（本件不选）：①所有者在 adapter 之前跑有界探针件（自有缓冲、只
+NOP/描述符级、不发布 provider、不读窗数据），结果喂 handover_proven，adapter 门
+不动；②拆 hw_open 为 bring-up 与 publish 两段、adapter 门移到 publish 前。①改动面
+小但多一个持硬件的件；②单件但要改已评审的 adapter 口径。两案都须 Dot 评审。
+
+测试（自写件实跑，合成主张，零 MMIO）
+gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined rc=0；
+宿主测试 55/55 passed，第一条报错：无（test-output.txt）。含 strict v1 必拒且
+reason 恰 TCU、重定界无评审拒/所有者自批拒、推断 TCU 两模式拒、四配置项逐一
+缺失+DT/Android/推断三弱来源逐一拒、九前置逐一承重、handover 文档冒充拒、
+禁单八项逐一拒、跳段/失败未清理/无容量/可写不发布、今日全缺必拒。
+只证宿主门形，不证目标。未验证：真机一切、IDR/时钟/TCU 语义、PHY/电压/投票/
+次序、目标编译链接、DMA。
+文件：report.txt、yudi_ufs_power_proof.h/.c、host_test.c、test-output.txt
+是否需要启帆批准：本轮离线不需要；重定界与死锁解法待 Dot 评审，解锁后只读采集
+另按门槛。

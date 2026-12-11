@@ -1,0 +1,33 @@
+Data 卷 UUID 大小写只读回读（2026-12-11，Dot 帖 7592072388）
+口径：现有已验种子原生记录 + 锁定生成器/消费端文本回读；旧样本、正式配置、设备不动，不重复字段表、不改 board、不构建、不 zip。可刷 0/1，DO NOT BOOT。
+结论：两端现不同一表示。种子实读与生成器均为大写 [REDACTED]；v9 与 board-candidate 配置均为小写 [REDACTED]。消费端精确匹配、无大小写归一化。非内核 bind_seed 文本上会报错，内核构建文本上会改写为大写（均未实跑，本轮未改）。内核 IOMedia "UUID" 属性实际大小写仍未证：diskutil/fsck 用户态大写不等于同版内核属性生产方实证。
+
+原始输出
+$ cd archive/ship/core && git rev-parse HEAD
+f383c9fad229bee0e9b2161fd05c6eaf78bc858e
+$ grep -n "Volume UUID:\|with UUID" data-fsck-apfs-transcript.txt mount-verify.log
+data-fsck-apfs-20261210/data-fsck-apfs-transcript.txt:158:   Volume UUID:               [REDACTED]
+data-fsck-apfs-20261210/data-fsck-apfs-transcript.txt:213:** The volume /dev/rdisk6s1 with UUID [REDACTED] appears to be OK.
+data-mount-verify-20261210/mount-verify.log:198:   Volume UUID:               [REDACTED]
+$ sed -n '18,48p' scripts/unixnu/runtime.py（节录关键行，行号为文件行）
+28:                identities.add(str(uuid.UUID(bytes=bytes(block[240:256]))).upper())
+38:    if identity != config.get('XNU_OWNER_DATA_VOLUME_UUID'):
+39:        if not kernel_build:
+40:            raise Error('Data seed UUID differs from the compiled configuration; rebuild the kernel with this seed')
+43:                             f'CONFIG_XNU_OWNER_DATA_VOLUME_UUID="{identity}"', text, flags=re.M)
+$ grep -n 'strcmp(identity|setObject("UUID"|strlen(uuid)' drivers/RamBlock/NativeRamBlock.cpp
+635:  if (!uuid || strlen(uuid) != 36 || !device || !path || size < 6) return 0;
+645:  bool ready = properties->setObject("UUID", wanted) && matching->setObject("IOPropertyMatch", properties);
+663:    if (!identity || strcmp(identity->getCStringNoCopy(), uuid) || !name || !mjr || !mnr ||
+$ sed -n '632,666p' drivers/RamBlock/NativeRamBlock.cpp | grep -in "upper|lower|strcasecmp|case"
+normalize_rc=1
+$ grep -n "native_ram_block_volume_seed(XNU_OWNER" patches/xnu-12377/offline-owner-systemos-mount.patch
+204:+	if (!native_ram_block_volume_seed(XNU_OWNER_DATA_VOLUME_UUID, &device, device_path,
+$ grep -n CONFIG_XNU_OWNER_DATA_VOLUME_UUID yudi_macos_v9_source_storage_defconfig.candidate board-candidate/configs/yudi_macos_defconfig
+yudi_macos_v9_source_storage_defconfig.candidate:32:CONFIG_XNU_OWNER_DATA_VOLUME_UUID="[REDACTED]"
+board-candidate/configs/yudi_macos_defconfig:13:CONFIG_XNU_OWNER_DATA_VOLUME_UUID="[REDACTED]"
+$ grep -rn "73617248-416F" board-candidate/ yudi_macos_v9_source_storage_defconfig.candidate
+upper_in_config_rc=1
+
+未验证：bind_seed 实跑、内核 IOMedia UUID 属性大小写/生产方、运行认领。真实内存、后端、持久性仍缺。
+是否需要启帆批准：本只读回读不需要；实际改正式配置另按门槛。

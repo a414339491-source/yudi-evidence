@@ -1,0 +1,20 @@
+yudi 存储构建入口与 RootPolicies 消费方依赖/接线清单（隔离草案，2026-12-10）
+分账：97 行索引冻结；本件不扩表、不定版候选片段。HOB/ADT 身份不转嫁为内核构建前置。草案不计六接口；双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+接线（构建到消费）
+1. board 声明片段：[kernel] archives 唯一命令 build-yudi-source-storage.py；[payload] root_policies={tree}/build/yudi-source-storage/root-policies.bin。archives 会替换继承选择，故最终 board 必须在同一数组落全部已裁定组件闭包；本片段不可单独合入。
+2. 入口输入顺序：既有草案/钉住源码 -> 已裁定窗口集与顺序（无默认）-> 逐窗 544B manifest.header.bin + 395B trusted-key.bin + verification.json（同锚、真验记录）-> 同次 XNU 编译记录与生成 mach_vm.h -> xcrun/官方签名 Xcode -> yudi 生产 provider。任一缺失以 FIRST_ERROR 退出 2，不生成策略/钥/归档。
+3. 正式构建器待实现职责（本草案未冒充）：按单一窗口声明复核 UUID/SHA-256/generation，组 VROOTB01 header-only 束，生成锚与窗口声明对象，以同次 C/C++ 旗标编 IOBlockStorageDevice、yudi UFS、RamBlock、SourceStorage、YudiRootPolicies、Binding、verified_root.c、xnu_crypto.c，产 libYudiSourceStorage.a + report/map。真实策略生成与生产落位另需批准。
+4. 内核消费：native_source_root_policies_load 读 /chosen/memory-map RootPolicies 16B（复制后 release）-> adapter 属性门 -> IOMemoryDescriptor::withPhysicalAddress + map(kIOMapReadOnly) -> 唯一复制 -> mapping/descriptor 各 release 一次 -> kmem_alloc(round_page, KMA_KOBJECT|KMA_DATA|KMA_ZERO, SECURITY) -> mach_vm_protect(READ) -> core 草案束/顺序映射 -> 每窗真实 vr_open_header(vr_xnu_crypto) -> 全窗成功才发布。失败零发布。
+5. 存储后续：UFS 必须按已裁定 userdata 几何读 <window>.vroot，vr_open 全信封后才 vr_verify_block；header view 本身不许验块。Data/RamBlock 不验根口径不变。
+
+已有实体（不重跑宿主证据）
+- 纯逻辑草案、adapter 草案、合成正例在案；VerifiedRoot 974f043d…、IOStorageFamily 337.100.1、core RamBlock 与 SM8475 控制器/传输形状源码在案。
+- 目标 API 源码契约 12 项在案；本草案只用这些真实名字。
+
+仍缺/待裁定
+- 窗口集与顺序（App 是否纳入）、单一声明生成物、真实头/锚/verification/generation、完整表与 userdata 几何。
+- SourceStorage、Binding、yudi UFS 验根读、RamBlock store/归档、runtime 补丁、组件闭包、生产构建器本体。
+- 同次 XNU .o.json/旗标、生成 mach/mach_vm.h、SDK TargetConditionals.h、官方签名 Xcode 26.6、目标对象/归档/map/符号闭合。
+- 4K 门、失败锁存、常驻形态、源映射缓存属性、分配旗标/tag、header-only、min_generation、窗口集八项待裁定不因草案选择而定版。
+- OSPtr/裸指针、TARGET_OS_OSX 虚表、IOOptionBits、mach_vm_protect 生成声明形状均须同次上下文首编证明。

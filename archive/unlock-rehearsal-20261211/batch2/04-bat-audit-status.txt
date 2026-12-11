@@ -1,0 +1,15 @@
+yudi 回退脚本 .bat 审计状态（2026-12-11 第二批，离线）
+结论：本机无包内脚本副本，.bat 审计本轮做不了，明标等专机通道；回退脚本未选定，审计完成前回退不可执行。本件不复刻任何刷机命令，脚本只以文件名指称。
+
+一、本机实查（本轮）
+ find [REDACTED_PATH] -name 'flash_all*' 零命中；tgz 只有无关的 ship/core.tgz、ship/soc.tgz、cachebundle.tgz，官方回退包（6,778,536,421 B）只在专机 [REDACTED_PATH] rehearse-output.txt 三行 present（flash_all.bat / flash_all_lock.bat / flash_all_except_storage.sh）＋演练报告字节（5,147 B / 5,154 B / 未记），无原文。
+ 专机本轮唯一一次只读探活：CONNECT 200 后 40 秒无回、rc=124，定性未明（不报离线），按纪律不反复撞。
+
+二、已审计 vs 未审计（防混）
+ 已审计原文（2026-12-11 unlock-prereq 流式只读包头，rc=0）：flash_all.sh 6,207 B、flash_all_lock.sh 6,210 B、flash_all_except_storage.bat 4,890 B。实证：三件 anti 门均为空值默认 0 自动放行（禁用脚本判 anti）；flash_all.sh 脚本级无 persist/GPT/modemst 等校准身份分区行；except_storage.bat 为保数据变体（无 metadata/userdata 擦写，跨状态可启动性未验证）；lock 的 .sh 末尾有回锁动作，禁用。
+ 未审计：flash_all.bat 5,147 B（Win11 上真正能跑的清数据变体，恰是没看过的那件）、flash_all_lock.bat 5,154 B（回锁 .bat，禁用但须审计确认回锁动作与防误点）、flash_all_except_storage.sh。
+ 执行单 §7.2 现文本给 except_storage.bat 或 flash_all.sh：后者在 Win11 专机无已证运行路径（WSL+USB 直通未证），选型不成立，待审计后重写。
+
+三、通道通后的审计单（只读，预登记）
+ 流式只读包头取三件未审计脚本原文（沿用 unlock-prereq 的 tarfile r|gz 流式法，读满脚本即停、不解大件、不执行），逐件记字节＋SHA-256，核：anti 门形态、擦除/刷写分区全表与 .sh 版逐行差异、有无 persist/GPT/modemst/devinfo/frp 等红线行、切槽与回锁动作、工具路径假设（包内自带工具还是 PATH）、报错是否继续跑（中途失败连跑风险）。审计报告落盘＋哈希后，才许在回退批准里选脚本；回锁两件（.sh/.bat）无论审计结果都禁用。
+ 全包 6,778,536,421 B 重算哈希时间未实测：回退单独排期，批准后解包前重算与在案 SHA-256 逐字对，不符停。

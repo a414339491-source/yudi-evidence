@@ -4,25 +4,25 @@ DO NOT BOOT。正式双件 0/2、四前置 0/4、板级集成 0/4、可刷 0/1�
 统一格式：实物路径｜原始日志或哈希｜第一缺项｜下一步谁做。详情见四份分报告（字节与哈希见 INDEX.txt）。
 
 
-02-03 报告按同日较早盘点写「解封 OS 实体 141-22233-021.dmg 当前缺」。01 于 2026-12-11 15:43-15:44 +08:00 只读现查专机：该实体在位，D:\yudi-work\ipsw-26C5035r\141-22233-021.dmg，14,493,417,472 B，mtime 2026-12-11T08:41:56.5392433+08:00，现算 SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70，与登记值同字节同哈希。故更正为：实体在位、哈希等登记；但来源/到位记录缺（盘点之后如何到位，所读记录内无来源、生成命令、操作者、只读处置证据），不认证其为独立只读检查副本、不推断来历，未补记录前不作独立副本用。第 3 项阻塞不变（auth-blob 等原生材料仍缺，与该实体在位无关）。分报告原文不改，本页为更正口径。
+02-03 报告按同日较早盘点写「解封 OS 实体 141-22233-021.dmg 当前缺」。01 于 2026-12-11 15:43-15:44 +08:00 只读现查专机：该实体在位，[REDACTED_PATH],493,417,472 B，mtime 2026-12-11T08:41:56.5392433+08:00，现算 SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70，与登记值同字节同哈希。故更正为：实体在位、哈希等登记；但来源/到位记录缺（盘点之后如何到位，所读记录内无来源、生成命令、操作者、只读处置证据），不认证其为独立只读检查副本、不推断来历，未补记录前不作独立副本用。第 3 项阻塞不变（auth-blob 等原生材料仍缺，与该实体在位无关）。分报告原文不改，本页为更正口径。
 
 第1项 专机原件只读确认（01-office-originals/report.txt）
-实物路径：D:\yudi-work\ipsw-26C5035r\ 四件——141-22145-021.dmg.aea 2,483,027,968 B；141-22233-021.dmg.aea 11,408,506,880 B；141-22233-021.dmg 14,493,417,472 B（今日 08:41，见冲突更正）；fetch-os-status.json 385 B。整包 IPSW 缺；两在案根内 kernelcache/*.im4p/BuildManifest 实体 0。
+实物路径：[REDACTED_PATH] 四件——141-22145-021.dmg.aea 2,483,027,968 B；141-22233-021.dmg.aea 11,408,506,880 B；141-22233-021.dmg 14,493,417,472 B（今日 08:41，见冲突更正）；fetch-os-status.json 385 B。整包 IPSW 缺；两在案根内 kernelcache/*.im4p/BuildManifest 实体 0。
 ｜原始日志或哈希：本轮 Get-FileHash SHA256 只读现算（raw-hashes.txt，哈希前后字节与 mtime 不变）：00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d；b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434；40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70；36308449439800cae09a39d9f3c5619ff0f692748344a703a30389b989893901。前三与登记一致。D Free 198,409,711,616 B。
 ｜第一缺项：专机无整包 IPSW 实体（整包 SHA-256 与 IPSW 中央目录全成员清单缺）；次缺为 141-22233-021.dmg 独立副本到位记录。
 ｜下一步谁做：Tom/Dot 裁定是否需要整包在位；Muse 主线/Dot 补 08:41 到位记录或裁定不采信。未裁定不下载、不解封。
 
 第2项 实际 APFS OS 卷身份（02-03-os-root/report.txt，按上更正）
-实物路径：封存原件 D:\yudi-work\ipsw-26C5035r\141-22233-021.dmg.aea 在位；解封实体 141-22233-021.dmg 现查在位（01），但来源/到位记录缺、不认证为独立只读检查副本；当前实际 APFS OS 卷本批未复读。SystemOS 解封实体缺。
-｜原始日志或哈希：OS 卷 UUID 84581E99-85BE-4957-AC53-2947E887B3E4，角色 SYSTEM（历史实读），卷名 Macintosh HD，与 SystemOS/Data 两两不同（区分表见分报告）；AEA 11,408,506,880 B SHA-256 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434；DMG 14,493,417,472 B SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70、SHA-384 登记 1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef。
+实物路径：封存原件 [REDACTED_PATH] 在位；解封实体 141-22233-021.dmg 现查在位（01），但来源/到位记录缺、不认证为独立只读检查副本；当前实际 APFS OS 卷本批未复读。SystemOS 解封实体缺。
+｜原始日志或哈希：OS 卷 UUID [REDACTED]，角色 SYSTEM（历史实读），卷名 Macintosh HD，与 SystemOS/Data 两两不同（区分表见分报告）；AEA 11,408,506,880 B SHA-256 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434；DMG 14,493,417,472 B SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70、SHA-384 登记 1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef。
 ｜第一缺项：141-22233-021.dmg 的来源/到位记录缺，不认证为独立只读检查副本（实体在位已现查，不再记实体缺）；当前卷名/角色/UUID 未以合格副本复读。
 ｜下一步谁做：Muse 主线/Dot 补到位记录或裁定；待 Tom/Dot 另行批准后受控只读复读。本批不解封。
 
 第3项 yudi 绑定原生验根（02-03-os-root/report.txt）——阻塞不变
 实物路径：缺。BuildManifest.plist/*.im4m/*.im4p/票据/auth-blob 当前实体 0；无 yudi 原生 SSV/验根通过日志。
 ｜原始日志或哈希：仅实验 QEMU 缺件日志（U 轮 msgbuf SHA-256 ffcde1df34f527b3e62a5ff5191c38f66c4ad9c99cf4ef88c42db114bf210066，等待 OS UUID、auth-blob 缺 error 2；V 轮 1207da0251ae95549b9d4df3cf576b3d45537c9d72be058a97c8b6e962b0649d，Data 诊断、authentication is required）。同轮三条件 0/3。同版 Mac 对照不算 yudi 通过；Digest 对上、宿主记录不升格原生验根。
-｜第一缺项：与 OS UUID 84581E99-85BE-4957-AC53-2947E887B3E4 绑定的 Apple 原生 system-volume-auth-blob（及密封卷/manifest/票据链）缺。
-｜下一步谁做：Tom/Dot 先裁定合法原生来源与验根姿态；无合法来源保持阻塞。无人施工绕过，签名放宽 STOP。
+｜第一缺项：与 OS UUID [REDACTED] 绑定的 Apple 原生 system-volume-auth-blob（及密封卷/manifest/票据链）缺。
+[REDACTED: conclusion-only archive]
 
 第4项 正式内核配方审查（04-kernel-recipe/report.txt）——预检阻塞
 实物路径：正式配方缺。草案评审件在案（board-config-draft-20261211/，报告 5,947 B SHA-256 93ded1b5aca5d798573bd3671659e7c49419a9ffa23a7ea3ed01bd13a3125db0；diff 明标 DO NOT APPLY）；隔离存储脚本 5,420 B 8586d76f0a8b443f33f8766fc48ac4e053711f7ef64f243bd652a296e46e533d，未装正式树。
@@ -43,7 +43,7 @@ DO NOT BOOT。正式双件 0/2、四前置 0/4、板级集成 0/4、可刷 0/1�
 ｜下一步谁做：输入齐并裁定后 Muse 另行施工验收、Dot 独立复核；解锁/只读/临时启动/写入回退由 Tom 本人分档批准。不沿用实验件升级。
 
 P1 工具/空间/对照口径（01 专机部分 + 05-06 本机部分）
-实物路径：专机 D:\yudi-flash-prep\tools\platform-tools\（adb/fastboot 37.0.3-16887417）、Python 3.12.10、git 2.50.1.windows.1、PowerShell 5.1.26100.9818，7z 不在 PATH；本机 Python 3.12.3、gcc 13.3.0、sha256sum 9.4、QEMU 8.2.2。实验件本机实体 esp-run1.bin 71,303,168 B、boot-yudi.img 6,731,776 B、SM8475_UEFI.fd 33,554,432 B（DO NOT BOOT，不改名）。
+实物路径：专机 [REDACTED_PATH] 37.0.3-16887417）、Python 3.12.10、git 2.50.1.windows.1、PowerShell 5.1.26100.9818，7z 不在 PATH；本机 Python 3.12.3、gcc 13.3.0、sha256sum 9.4、QEMU 8.2.2。实验件本机实体 esp-run1.bin 71,303,168 B、boot-yudi.img 6,731,776 B、SM8475_UEFI.fd 33,554,432 B（DO NOT BOOT，不改名）。
 ｜原始日志或哈希：专机 D Free 198,409,711,616 B、C Free 101,814,906,880 B；本机可用 191,291,641,856 B（2026-12-11T07:47:00+00:00 df）。esp-run1.bin 294279b3af12cd90890cfa6ab8f22b57bf4b495f605dffe11d0393d006fc6e9c；boot-yudi.img 066d98ac53e7336b01debc379f308f9556d9ef1b71bc0ccc2b43f9ba7cef8924；FD dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31。对照口径：QEMU/租机/合成只证明对照机与模拟环境，不填真机格；日志须带 F9 采集环境/镜像哈希/时间与运行绑定。
 ｜第一缺项：带 F9 与运行绑定的真机日志原件（及执行日工具哈希钉）。
 ｜下一步谁做：Tom 批准采集方案后 Muse 现场留档，Dot 复核。

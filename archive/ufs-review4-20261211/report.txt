@@ -1,0 +1,94 @@
+yudi UFS 四点评审脱敏表+实际消费审计+整笔拒绝测试（2026-12-11，离线只读）
+正式账不变：存储六接口0/6、正式双件0/2、可刷0/1、DO NOT BOOT，handover=false。
+未碰Pad；不刷机、不做验根/签名绕过、不改冻结脚本、不猜真机参数、不跑CI、不回帖PR；
+不扩窗，未编程/回读任何设备。无种子/设备标识/原厂二进制入件。没实测者明标未验证。
+承接 Dot 帖7609530672/7609484333 要点（父任务转述，本轮未直拉PR）。
+
+结论
+- 四点在案有明文，不必重构：ufs-smmu-20261211/report.txt:65-68「给 Dot 的评审点」①-④。
+- 已写实际消费源码代码层窗外寄存器引用0、MMIO动词0；但硬件件本体不存在，
+  故「未来硬件件是否依赖窗外」未证，不能由0命中推出。所有权/任一证据旗缺失
+  整笔拒绝宿主测试14/14（合成，0 MMIO计数/0发布计数）。
+
+(1) 四点评审脱敏表（F原厂/P公开同族或同表/P-公开异族/C施工设计/U未证）
+①接受「v1不加窗、TCU/TBU仅在真机只读快照显示SMMU不可用时再议」否
+  原文 ufs-smmu-20261211/report.txt:66。Dot已接受五窗+handover=false、不扩窗（父任务转述）。
+  F：smmu 0x15000000/0x100000、SID 0xe0、banks78/groups120 override、12个TBU、
+    qcom,skip-init/qcom,qsmmu-v500（同报告:23-26）；tcu-base 0x151ce000/0x20、
+    UFS SID落anoc_1_tbu 0x151d1000/0x1000、status 0x151ce200/0x8，一窗罩全须吞无
+    节点背书间隙（:16-20）。五窗逐项F/P/C见 ufs-provider-20261211/report.txt:30-46。
+  P：主线SM8450唯一reg同址同尺寸、无tcu-base/TBU节点、ufshc iommus同SID/掩码，
+    架构SMR/S2CR在GR0页内（ufs-smmu report:8-15,27-28；SM8475无窗变化仅缺席证据）。
+  P-：主线TBU驱动异族、调试用途，非翻译必需（:29-31，只作方向）。
+  U：下游qsmmu-v500对tcu-base/TBU/micro-idle消费未检索到；无SM8450/8475主线UFS
+    实机跑通记录；本启动链时钟电源/IDR/SMR现状全未读（:35-41）。
+②IDR与78/120不符时拒死还是按IDR重导（本件拒死）
+  原文 :67。F：78/120是vendor DT override、IDR0未读（ufs-provider report:43-46）。
+  C：yudi_smmu_handover.c:15-19 未读/不符即reasons拒，人重导形状；:23-27几何
+    未读/pgshift不假设/CB尾超1MiB拒。U：IDR0/1、pgshift/numpage真值（report:38-39）。
+③单一SMMU所有者放哪层
+  原文 :67-68。F：skip-init+12 TBU共享、显示等他人流在案（:23-26,53-54）。
+  P-：公开skip-init讨论称某些bank属Linux外执行环境、全局reset会踩配置；主线
+    回读保留已配SMR、部分固件中介S2CR写（:31-34）。
+  C：single_smmu_owner为8证据旗之一、UFS provider不得自任全局主人
+    （yudi_smmu_handover.h:38-47；report:52-55）；放置/载体与归属裁定明缺（:61-63）。
+  U：本启动链实际所有者、他人CB/保留表、S2CR中介行为。
+④reprogram精确命中组是否允许，还是只许缺席新建
+  原文 :68。C：精确命中出PLAN_REPROGRAM但永不继承CB/页表、换新CB；多命中/掩码
+    吞SID拒；计划永不proven（yudi_smmu_handover.c:41-57；report:56-60）。
+  F：handoff-smrs首cell 0x2800非UFS 0xe0，不支持已交接也不反证（:39-41）。
+  U：SMR现状、旧bank主人、TLB sync、DMA探针。编程/回读设备未获批准，本轮未做。
+
+(2) 实际消费方源码审计（consumer_audit.py实跑rc=0，consumer-audit.txt）
+范围14件已写源码（测试/报告/diff除外）：readonly adapter+Prepare、ufs-description、
+board_values、smmu_handover、window_source、ufs readonly interface draft。
+方法：剥注释后代码层查窗外地址/名（151ce000/151ce200/151d1000/151c*/151d*/
+1d88000 ICE/1d90000 HWKM/tcu/tbu/hwkm/micro-idle/anoc）、MMIO动词、>=0x10000字面量。
+- 代码窗外命中0；MMIO/registerService动词0（volatile/readl/writel/iomap等）。
+- 注释提及7处：yudi_ufs_board_values.h:23,24,40,41,42（明说故意不入/窗外）、
+  yudi_smmu_handover.h:10,40。注意:40代码是clocks_power_on旗，注释含「SMMU/TCU
+  path powered」——地址不依赖，但该证据旗将来如何证TCU路径带电未设计，属真缺口。
+- 代码大字面量8：五窗基址（yudi_ufs_board_values.c:14-18）+0x100000尺寸x2+NONE哨兵。
+- 结构面：yudi_ufs_board_description只有五窗+四cell+handover旗
+  （storage-readonly-adapter-20261211/yudi_ufs_readonly_adapter.h:51-56），适配层
+  描述先验、handover false即MISSING零硬件调用（同目录报告:14）。
+- ICE时钟偏移YUDI_GCC_UFS_ICE_CBCR 0x06c/RCG 0x074在GCC页窗内
+  （yudi_ufs_board_values.h:89-90），不是ICE MMIO窗；是否须使能未证。
+边界（不许过度推出）：硬件件yudi_sm8475_ufs_hw_open_readonly仅声明
+（adapter.h:75）+一处调用（adapter.c:57），本体0；PHY布局/初始化、regulator电压、
+interconnect投票、ACTLR、原始寄存器编解码/页表/CB序列均明缺
+（ufs-provider report:51-57；ufs-smmu report:61-63）。这些未写件可能需要窗外
+资源（如电源/投票路径），本轮不猜地址、不扩窗；施工前须逐项出处再评审。
+
+(3) 所有权缺失整笔拒绝宿主测试（自写 host_test_refuse.c，test-output.txt）
+链接在案纯逻辑 yudi_smmu_handover.c（全文读过，零MMIO）。硬件/发布件不存在且
+未批准，故0 MMIO/0发布是测试架计数（下一阶段仅非REFUSE可计数），只证宿主门形、
+不证目标。快照合成（pgshift/numpage非真机宣称）。
+gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined rc=0；
+14/14 passed，第一条报错：无。含8旗逐一缺失（single_smmu_owner/clocks_power_on/
+s2cr_write_behaviour/other_streams_preserved/ufs_dma_quiesced/own_page_tables/
+fault_irq_routed/tlb_sync_known）各REFUSE+group/cb=NONE+handover false+0/0，
+全缺、NULL、精确SID无所有者、全CB被保留、拒绝永不proven、基线只出计划不proven。
+
+(4) 目标编译上下文首缺+正式双件（只用在案事实）
+- 上下文0/3=生成头/合格SDK/旗标（storage-backend-entry-20261211.txt:45）；
+  三件同源一次XNU_BOOTSTRAP=1、本机+专机.o.json/mach_vm.h/kernel.log全0、租机
+  同次未回存，首卡唯一board/defconfig未定版+环境路线未裁定
+  （rental-day/STATUS.md:432）。缺件顺序在案：arm64 Mac→官方签名Xcode 26.6/
+  iPhoneOS 26.5→bootstrap同次记录/生成头（STATUS.md:553）；实验CI环境不折正式
+  同次上下文（STATUS.md:681-682仍记0/3）。
+- 正式双件首个实缺（按构建顺序）：唯一正式board/defconfig未定版——无它无正式
+  同次上下文可生成（STATUS.md:432）。STATUS末段清单首项为UFS provider 0/6，
+  另上下文0/3、AES实现、正式ADT/CTRR、OS解封与验根消费链缺（:682）；其后
+  12:02五窗已填、12:09 SMMU评审（:684-691），但硬件件/几何/handover仍缺，
+  provider仍0/6。实验双件哈希在案不折正式（:682）。
+- 负责人：STATUS末段未登记逐项负责人，不编造；在案分工仅Claude施工/Dot验收/
+  Tom拍板方向性事项，board定版与CTRR/验根姿态属待裁。证据位置：上述STATUS行号+
+  pr-follow-20261211-1116/report.txt（正式开编未齐）+本报告(2)。
+- 实际开跑条件（正式，非实验）：board/defconfig定版+环境路线裁定→同次上下文3/3
+  留证，且UFS provider/几何、AES、正式ADT/CTRR、OS与验根消费链齐；缺一不开正式编。
+  本轮未跑CI、未试编。
+
+未验证：真机一切、IDR/时钟电源/TCU-TBU语义、硬件件窗外依赖、目标编译/链接、DMA。
+文件：report.txt、consumer_audit.py、consumer-audit.txt、host_test_refuse.c、test-output.txt
+是否需要启帆批准：本轮离线不需要；board/CTRR/验根姿态与解锁后只读采集另按门槛。

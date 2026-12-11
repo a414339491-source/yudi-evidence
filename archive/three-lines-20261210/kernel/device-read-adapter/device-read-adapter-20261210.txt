@@ -1,0 +1,43 @@
+yudi 只读设备适配隔离差异（2026-12-10）
+口径：Dot PR #2 帖 7589942463。Dot 原型只证宿主读取子层，计数回调与宿主夹具不用于生产；帖内所有者批准表述不外推为正式策略、私钥或真机授权，本件按既有 PR 跟进口径只做本机隔离差异。不借 Pong 几何、不削弱认证、不应用冻结配置、不生成密钥、不连 Pad、不改冻结件、不上传二进制/身份/系统卷、不 zip。正式六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。
+
+结论
+- 新隔离层对接在案独立接口：SourceStorage 已认证全部 header-only 策略后，目标准备件按名字取头、探针只读 UFS、整集校验放置、逐窗读完整 .vroot、常驻只读、真实 vr_open() 并与已认证头逐字段对齐，全部成功才暴露窗口数。适配层不建服务、不发布 media、不调用 registerService()；SourceStorage 仍是唯一发布方。
+- 放置不填值：生成声明只有名字、镜像偏移、信封偏移/长度，镜像长度只取已认证头。整集门查唯一非空名、探针容量/LBA、偏移对齐、信封恰 544+块数*32、全部镜像/信封范围不越界且两两不重叠。载体、userdata 几何、窗口集仍未裁定/未实测，故无生成实例。
+- 读取按 IOMedia 512 逻辑块进、策略 4096 块验：跨界请求逐个读重叠的完整策略块（末块按签名短长），真实 vr_verify_block() 成功后才复制该块切片；短读、坏块、越界均清零整个输出。4096 bounce 由调用方持有，不占内核栈、无全局 scratch。接口无写操作；缺失的 IOKit 子类仍须明确拒绝写与非零 adjustedOffset，不能静默忽略。
+- 实跑：静态 12/12；宿主已跑 17、通过 17、第一条报错无；ASan/UBSan 同 17/17。目标首错 YudiUfsReadonlyPrepare.cpp:4 缺 IOKit/IOService.h，g++ rc=1，本机 xcrun 缺；不假头。草案不计六接口。
+
+与 Dot 原型边界对照
+- Dot 16/16：宿主窗口边界、真实块校验、短读/越界/坏块无输出、未签策略真实拒绝，以及单线程计数回调的发布门；正常块读为公开合成摘要，只证读取子层。
+- 本件新增且不复用其夹具/计数回调：已认证头驱动的整集放置门、完整信封精确读取与只读后 vr_open() 对头、512 到 4096 的跨块/短末块翻译、调用方 bounce、目标准备顺序与失败关传输。发布决定不进本层，仍归 SourceStorage；RamBlock 自注册冲突、media 感知与部分发布上限不因本件改变。
+- 本件宿主正向边界如实：未生钥，故 vr_open() 只实测未签信封拒绝；读取正例用测试文件内手工组装的合成 view 加真实 vr_verify_block()，只证读取子层，不冒充完整验签或准备成功。
+
+可检查文件（10 件，另本报告；宿主二进制不入 Git）
+- yudi_readonly_device_adapter_draft.h 5514 B SHA-256 d2bef5c015ac67e3eaa099c4c8bcec0fdc811316136011e61da4657aa6246e90
+- yudi_readonly_device_adapter_draft.c 8475 B SHA-256 83e7a40c01ece3267ce7c8278c931d55d2d38500e394061cd5b865f8926aa440
+- YudiUfsReadonlyPrepare.h 1970 B SHA-256 4492780d4b976d0f7c56898de85c06ff5be316b24795d155517eb6e6abfea6ae
+- YudiUfsReadonlyPrepare.cpp 3215 B SHA-256 7824bfc0f589a03725911b54d9098f2c124de7b14b7d020a0dd4c7bcead8dd7f
+- test_yudi_readonly_device_adapter.c 7414 B SHA-256 956a64656f612d81781123d44aa4c0c2e52256657bc90ffff6f45900f10653d3
+- check_static.py 1918 B SHA-256 f1c5a414e662369d3e4e98e44f0784c40899f5c11bdca45ff24ce3d98f54bb44
+- static-check.log 357 B SHA-256 b1ef5863023c780a4a01ff02b89ff365e093a80998046833d3a106fdaf863010
+- test.log 515 B SHA-256 3f347e15af5abd2355a440f74a37bd4b39426952e1de77855d3eefed404e5c8d
+- test-sanitized.log 515 B SHA-256 3f347e15af5abd2355a440f74a37bd4b39426952e1de77855d3eefed404e5c8d
+- target-first-error.log 189 B SHA-256 0a3c461f46e04264fdbeb06a8959a4e6ec263f52c7f04ae12c20d165fc384233
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7589942463 [exit0] Dot 原型 16/16 与下一件边界
+$ 纯文本读存储入口/消费者、SourceStorage 入口、注册失败边界、唯一注册契约、接口对照、策略逻辑字节、STATUS [exit0]
+$ python3 check_static.py [exit0] TOTAL=12 FAILS=0
+$ gcc 13.3.0 -std=c11 -O2 -Wall -Wextra -Werror 适配草案+测试+锁定 verified_root.c -lcrypto [exit0]
+$ ./test_yudi_readonly_device_adapter [exit0] TOTAL=17 PASS=17 FAIL=0
+$ gcc -fsanitize=address,undefined 同源重编并运行 [exit0] TOTAL=17 PASS=17 FAIL=0
+$ g++ -std=c++17 -Wall -Wextra -fsyntax-only YudiUfsReadonlyPrepare.cpp [exit1]
+YudiUfsReadonlyPrepare.cpp:4:10: fatal error: IOKit/IOService.h: No such file or directory
+$ command -v xcrun [absent]
+
+尚未验证/仍缺
+- 同版目标输入与编译/链接/map/运行均为 0：同次 XNU 记录、生成头、SDK、官方签名 Xcode。
+- 真实 SM8475 UFS 只读探针/精确读/关闭、生成放置与实测几何、共享常驻内存单元、真实策略头/锚/完整表、IOBlockStorageDevice 子类与 family 路线、RamBlock store/补丁、根绑定/media 感知均缺。信封失败后常驻分配保留不复用，靠 SourceStorage 一次尝试锁存限成本，目标内存语义待同版证明。
+- 正式六接口 0/6、双件 0/2、可刷 0/1 不因草案改数。
+是否需要启帆批准：本隔离草案不需要；正式策略/私钥、生产落位、租机构建与真机另按门槛。
+DO NOT BOOT 保留。

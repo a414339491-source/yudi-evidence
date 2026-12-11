@@ -1,0 +1,19 @@
+correct old: 0 PASS identity only: [REDACTED_PATH] bytes=6731776 sha256=ad67e0b6bbf8bceae71b022cf8d905d1d6786e82e5ee6f1a0fbd4c29a92b2ddb
+same name/size wrong image: 5 STOP: SHA-256 mismatch: on disk 066d98ac53e7336b01debc379f308f9556d9ef1b71bc0ccc2b43f9ba7cef8924, approval ad67e0b6bbf8bceae71b022cf8d905d1d6786e82e5ee6f1a0fbd4c29a92b2ddb
+wrong bytes: 4
+short hash: 2
+missing: 3
+1B synthetic lines: 19
+REM tier 1B read-only pull; use only if tier 1B is ticked in the approval
+REM permission denied on any line: record the original text, skip that item, no privilege escalation
+if not exist "[REDACTED_PATH]" mkdir "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/model > "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/#address-cells > "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/#size-cells > "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/reserved-memory/#address-cells > "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/reserved-memory/#size-cells > "[REDACTED_PATH]"
+[REDACTED_PATH] shell ls /proc/device-tree/memory@80000000 > "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/memory@80000000/reg > "[REDACTED_PATH]"
+[REDACTED_PATH] shell ls /proc/device-tree/reserved-memory/cont_splash_region@b8000000 > "[REDACTED_PATH]"
+[REDACTED_PATH] exec-out cat /proc/device-tree/reserved-memory/cont_splash_region@b8000000/reg > "[REDACTED_PATH]"
+ALL TESTS PASS

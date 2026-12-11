@@ -1,0 +1,487 @@
+vendor_boot 100663296 df95fb2b3e392e8dd03926720017d6f1337294abe9f1b33af6937dab799902b7
+base 21962752 480788 Qualcomm Technologies, Inc. Cape LTE Only SoC 06e16991cf5029fd7cf05e34b47bbc7c88b4f61af24fa54f77a7550722afb767
+base 22443540 480776 Qualcomm Technologies, Inc. Cape SoC b6b6091d917bdd70ef626e071b477f3831721d236d4947aa57172084fa3d7c64
+base 22924316 480824 Qualcomm Technologies, Inc. CapeP SoC 606df4bfebc6e354d4b01dd772d5fd5dfb7ffef1dc52d8d28fb04da481f162c8
+base 23405140 392795 Qualcomm Technologies, Inc. Diwali HSP SoC 1ea6cb4c919ea4a46cc19908c3cf9d83d27417a16e128630b0aace28a4e7eda9
+base 23797935 392758 Qualcomm Technologies, Inc. Diwali LTE d8effc599cf6d799cf18634fd304941eb74318bf57525d23d6b7b203ac92d566
+base 24190693 392891 Qualcomm Technologies, Inc. Diwali SoC 957bd319c62bb7f7ae55d014ed75bb815e57d97dd02496d5c247c84767d572ed
+base 24583584 392782 Qualcomm Technologies, Inc. DiwaliP SoC 9516d61204d396179ebe8d607ae400b4cdda7291c8eb5f790ef4143531d51196
+base 24976366 426704 Qualcomm Technologies, Inc. Ukee SoC f5a5fe39690a34d8f9263e0d4b881e99604656f10ac0a767c7efff7755202ef8
+base 25403070 502085 Qualcomm Technologies, Inc. Waipio LE b4221b871fbdb970b68bb3b43f21a07bf2e00ea013cf8b0a185685a7091abf44
+base 25905155 498914 Qualcomm Technologies, Inc. Waipio LTE SoC e2dcb7809384e513aad10d4b7e18e558c0ac2d6e56f7bec8cb47b65d0cbdedda
+base 26404069 500747 Qualcomm Technologies, Inc. Waipio v2 SoC e732b88024a311986ec9931155b19d36f775672251429212d9bb8ad8c53a68c9
+base 26904816 500331 Qualcomm Technologies, Inc. Waipio SoC 1f77dc7d5a62d1c03625d903f1c91782546c11a56b5bba063ad7406c265c7270
+base 27405147 500775 Qualcomm Technologies, Inc. WaipioP v2 SoC f040d0e9ed0a893f641eddb6d36769f6eed26cdf0258fc526ace4caf3b061a1a
+base 27905922 500359 Qualcomm Technologies, Inc. WaipioP SoC abe15f7039e04419cb754e41b19829c9aec0c1eab72cc0887ca0d2517bb103bd
+
+PRIMARY Qualcomm Technologies, Inc. Cape SoC 22443540 480776
+base usb-ish paths: 15
+  /soc/qcom,gdsc@149004
+  /soc/qcom,pmic_glink/qcom,battery_charger
+  /soc/qcom,pmic_glink/qcom,ucsi
+  /soc/qcom,pmic_glink_log/qcom,charger_ulog_glink
+  /soc/i2c@994000
+  /soc/i2c@994000/fsa4480@42
+  /soc/apps-smmu@15000000
+  /soc/ssusb@a600000
+  /soc/ssusb@a600000/dwc3@a600000
+  /soc/hsphy@88e3000
+  /soc/usb_nop_phy
+  /soc/ssphy@88e8000
+  /soc/usb_audio_qmi_dev
+  /soc/qcom,msm-dai-q6/qcom,msm-dai-q6-usb-audio-rx
+  /soc/qcom,msm-dai-q6/qcom,msm-dai-q6-usb-audio-tx
+
+== /soc/qcom,gdsc@149004
+  compatible = ['qcom,gdsc']
+  reg = ['0x149004', '0x4']
+  regulator-name = ['gcc_usb30_prim_gdsc']
+  qcom,gds-timeout = ['0x1f4']
+  proxy-supply = ['0x2f']  -> ['/soc/qcom,gdsc@149004']
+  qcom,proxy-consumer-enable (flag)
+  qcom,retain-regs (flag)
+  phandle = ['0x2f']
+
+== /soc/qcom,pmic_glink/qcom,battery_charger
+  compatible = ['qcom,battery-charger']
+  phandle = ['0x335']
+
+== /soc/qcom,pmic_glink/qcom,ucsi
+  compatible = ['qcom,ucsi-glink']
+  phandle = ['0x336']
+
+== /soc/qcom,pmic_glink_log/qcom,charger_ulog_glink
+  compatible = ['qcom,charger-ulog-glink']
+
+== /soc/i2c@994000
+  compatible = ['qcom,i2c-geni']
+  reg = ['0x994000', '0x4000']
+  #address-cells = ['0x1']
+  #size-cells = ['0x0']
+  interrupts = ['0x0', '0x25e', '0x4']
+  clock-names = ['se-clk', 'm-ahb', 's-ahb']
+  clocks = ['0x24', '0x60', '0x24', '0x86', '0x24', '0x87']  -> ['/soc/clock-controller@100000', '/soc/thermal-zones/cpu-1-3/trips/cpu5-emerg1-cfg', '/soc/clock-controller@100000', '/soc/thermal-zones/mx-pe/trips/mx-pe-config1', '/soc/clock-controller@100000', '/soc/thermal-zones/mx-pe/trips/mx-pe-config2']
+  pinctrl-names = ['default', 'sleep']
+  pinctrl-0 = ['0xda']  -> ['/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_active']
+  pinctrl-1 = ['0xdb']
+  dmas = ['0xc7', '0x0', '0x5', '0x3', '0x40', '0x0', '0xc7', '0x1', '0x5', '0x3', '0x40', '0x0']
+  dma-names = ['tx', 'rx']
+  qcom,wrapper-core = ['0xc4']  -> ['/soc/qcom,qupv3_0_geni_se@9c0000']
+  qcom,shared (flag)
+  status = ['ok']
+  phandle = ['0x35c']
+
+== /soc/ssusb@a600000
+  compatible = ['qcom,dwc-usb3-msm']
+  reg = ['0xa600000', '0x100000']
+  reg-names = ['core_base']
+  #address-cells = ['0x1']
+  #size-cells = ['0x1']
+  ranges (flag)
+  USB3_GDSC-supply = ['0x2f']  -> ['/soc/qcom,gdsc@149004']
+  clocks = ['0x24', '0xa9', '0x24', '0x14', '0x24', '0xc', '0x24', '0xab', '0x24', '0xae']  -> ['/soc/clock-controller@100000', '/soc/rsc@af20000/bcm_voter', '/soc/clock-controller@100000', '/soc/psci/cpu-pd7', '/soc/clock-controller@100000', '/cpus/cpu@400/l2-cache', '/soc/clock-controller@100000', '/soc/syscon@1f40000', '/soc/clock-controller@100000', '/soc/qcom,smp2p-dsps/sleepstate-out']
+  clock-names = ['core_clk', 'iface_clk', 'bus_aggr_clk', 'utmi_clk', 'sleep_clk']
+  resets = ['0x24', '0x1a']  -> ['/soc/clock-controller@100000', '/cpus/cpu@500']
+  reset-names = ['core_reset']
+  interrupts-extended = ['0x42', '0xe', '0x1', '0x1', '0x0', '0x82', '0x4', '0x42', '0x11', '0x4', '0x42', '0xf', '0x1']
+  interrupt-names = ['dp_hs_phy_irq', 'pwr_event_irq', 'ss_phy_irq', 'dm_hs_phy_irq']
+  qcom,use-pdc-interrupts (flag)
+  qcom,use-eusb2-phy (flag)
+  qcom,dis-sending-cm-l1-quirk (flag)
+  qcom,core-clk-rate = ['0xbebc200']
+  qcom,core-clk-rate-disconnected = ['0x7f28155']
+  qcom,core-clk-rate-hs = ['0x3f940ab']
+  qcom,pm-qos-latency = ['0x2']
+  qcom,num-gsi-evt-buffs = ['0x3']
+  qcom,gsi-reg-offset = ['0xfc', '0x110', '0x120', '0x130', '0x144', '0x1a4']
+  interconnect-names = ['usb-ddr', 'usb-ipa', 'ddr-usb']
+  interconnects = ['0xa7', '0x3a', '0x46', '0x200', '0xa7', '0x3a', '0xa3', '0x210', '0x49', '0x2', '0xa3', '0x22a']  -> ['/soc/interconnect@16e0000', '/soc/bamdma@3304000', '/soc/interconnect@1', '/soc/funnel@10b04000/out-ports/port/endpoint', '/soc/interconnect@16e0000', '/soc/bamdma@3304000', '/soc/interconnect@1500000', '/soc/funnel_ete/in-ports/port@2/endpoint', '/soc/interconnect@19100000', '/soc/syscon@1fc0000', '/soc/interconnect@1500000', '/reserved-memory/gpu_microcode_region@8b91a000']
+  extcon = ['0x22f']  -> ['/soc/qcom,msm-eud@88e0000']
+  phandle = ['0x43d']
+
+== /soc/ssusb@a600000/dwc3@a600000
+  compatible = ['snps,dwc3']
+  reg = ['0xa600000', '0xd93c']
+  iommus = ['0x5b', '0x0', '0x0']  -> ['/soc/apps-smmu@15000000']
+  qcom,iommu-dma = ['atomic']
+  qcom,iommu-dma-addr-pool = ['0x90000000', '0x60000000']
+  dma-coherent (flag)
+  interrupts = ['0x0', '0x85', '0x4']
+  usb-phy = ['0x230', '0x231']  -> ['/soc/hsphy@88e3000', '/soc/usb_nop_phy']
+  snps,disable-clk-gating (flag)
+  snps,has-lpm-erratum (flag)
+  snps,hird-threshold = []
+  snps,is-utmi-l1-suspend (flag)
+  snps,usb2-gadget-lpm-disable (flag)
+  snps,dis-u1-entry-quirk (flag)
+  snps,dis-u2-entry-quirk (flag)
+  snps,dis_u2_susphy_quirk (flag)
+  snps,dis_u3_susphy_quirk (flag)
+  snps,ssp-u3-u0-quirk (flag)
+  tx-fifo-resize (flag)
+  dr_mode = ['otg']
+  maximum-speed = ['high-speed']
+
+== /soc/hsphy@88e3000
+  compatible = ['qcom,usb-snps-eusb2-phy']
+  reg = ['0x88e3000', '0x154', '0x88e2000', '0x4', '0xc276000', '0x4']
+  reg-names = ['eusb2_phy_base', 'eud_enable_reg', 'eud_detect_reg']
+  vdd-supply = ['0x232']  -> ['/soc/rsc@17a00000/rpmh-regulator-ldob5/regulator-pm8350-l5']
+  vdda12-supply = ['0x233']  -> ['/soc/rsc@17a00000/rpmh-regulator-ldoc10/regulator-pm8350c-l10']
+  qcom,vdd-voltage-level = ['0x0', '0xd6d80', '0xd6d80']
+  clocks = ['0x20', '0x0', '0x24', '0x1f']  -> ['/soc/rsc@17a00000/qcom,rpmhclk', '/soc/clock-controller@100000', '/soc/rsc@17a00000/rpmh-regulator-mxlvl/regulator-pm8450-s6-level']
+  clock-names = ['ref_clk_src', 'ref_clk']
+  resets = ['0x24', '0x15']  -> ['/soc/clock-controller@100000', '/cpus/cpu@0']
+  reset-names = ['phy_reset']
+  phandle = ['0x230']
+
+== /soc/ssphy@88e8000
+  compatible = ['qcom,usb-ssphy-qmp-dp-combo']
+  reg = ['0x88e8000', '0x3000']
+  reg-names = ['qmp_phy_base']
+  status = ['disabled']
+  vdd-supply = ['0x234']  -> ['/soc/rsc@17a00000/rpmh-regulator-ldob1/regulator-pm8350-l1']
+  qcom,vdd-voltage-level = ['0x0', '0xdea80', '0xdea80']
+  qcom,vdd-max-load-uA = ['0xb798']
+  core-supply = ['0x233']  -> ['/soc/rsc@17a00000/rpmh-regulator-ldoc10/regulator-pm8350c-l10']
+  clocks = ['0x24', '0xb0', '0x24', '0xb3', '0x24', '0xb4', '0x24', '0x7', '0x20', '0x0', '0x24', '0xb2', '0x24', '0xaf']  -> ['/soc/clock-controller@100000', '/soc/qcom,qmp-tme', '/soc/clock-controller@100000', '/soc/qcom,smp2p-dsps/master-kernel', '/soc/clock-controller@100000', '/soc/remoteproc-slpi@02400000', '/soc/clock-controller@100000', '/cpus/cpu@0/l2-cache/l3-cache', '/soc/rsc@17a00000/qcom,rpmhclk', '/soc/clock-controller@100000', '/soc/qcom,smp2p-dsps/slave-kernel', '/soc/clock-controller@100000', '/soc/qcom,smp2p-dsps/qcom,sleepstate-in']
+  clock-names = ['aux_clk', 'pipe_clk', 'pipe_clk_mux', 'pipe_clk_ext_src', 'ref_clk_src', 'com_aux_clk', 'ref_clk']
+  resets = ['0x24', '0x1b', '0x24', '0x1d']  -> ['/soc/clock-controller@100000', '/cpus/cpu@600', '/soc/clock-controller@100000', '/soc/psci/cluster-pd']
+  reset-names = ['global_phy_reset', 'phy_reset']
+  pinctrl-names = ['default']
+  pinctrl-0 = ['0x235']  -> ['/soc/pinctrl@f000000/usb_phy_ps/usb3phy_portselect_default']
+  qcom,qmp-phy-reg-offset = ['0x1c14', '0x1f08', '0x1f14', '0x1c40', '0x1c00', '0x1c44', '0xffff', '0x8', '0x4', '0x1c', '0x0', '0x10', '0x1e00']
+  qcom,qmp-phy-init-seq = ['0x1000', '0x55', '0x1004', '0xe', '0x1010', '0x2', '0x1014', '0x16', '0x1018', '0x36', '0x101c', '0x4', '0x1020', '0x2e', '0x1024', '0x82', '0x1028', '0x4', '0x102c', '0x1', '0x1030', '0x55', '0x1034', '0xd5', '0x1038', '0x5', '0x103c', '0x1', '0x1048', '0x25', '0x104c', '0x2', '0x1050', '0xb7', '0x1054', '0x1e', '0x1058', '0xb7', '0x105c', '0x1e', '0x1060', '0x55', '0x1064', '0xe', '0x1070', '0x2', '0x1074', '0x16', '0x1078', '0x36', '0x1080', '0x12', '0x1084', '0x34', '0x1088', '0x4', '0x108c', '0x1', '0x1090', '0x55', '0x1094', '0xd5', '0x1098', '0x5', '0x10a8', '0x25', '0x10ac', '0x2', '0x10bc', '0xe', '0x10c0', '0x1', '0x10cc', '0x31', '0x10d0', '0x1', '0x10e8', '0xc', '0x1110', '0x1a', '0x1124', '0x14', '0x1140', '0x4', '0x1170', '0x20', '0x1174', '0x4', '0x11a4', '0xb6', '0x11a8', '0x4b', '0x11ac', '0x37', '0x11b4', '0xc', '0x1234', '0x0', '0x1238', '0x0', '0x123c', '0x1f', '0x1240', '0x9', '0x1284', '0xf5', '0x128c', '0x3f', '0x1290', '0x3f', '0x1294', '0x5f', '0x12a4', '0x12', '0x12e4', '0x21', '0x1408', '0xa', '0x1414', '0x6', '0x1430', '0x2f', '0x1434', '0x7f', '0x143c', '0xff', '0x1440', '0xf', '0x1444', '0x99', '0x144c', '0x8', '0x1450', '0x8', '0x1454', '0x0', '0x1458', '0x8', '0x1460', '0xa0', '0x14d4', '0x54', '0x14d8', '0xf', '0x14dc', '0x13', '0x14ec', '0xf', '0x14f0', '0x4a', '0x14f4', '0xa', '0x14f8', '0x7', '0x14fc', '0x0', '0x1510', '0x47', '0x151c', '0x4', '0x1524', '0xe', '0x155c', '0x3f', '0x1560', '0xff', '0x1564', '0xff', '0x1568', '0xdf', '0x156c', '0xfe', '0x1570', '0xdc', '0x1574', '0x5c', '0x1578', '0x9c', '0x157c', '0x1d', '0x1580', '0x9', '0x15a0', '0x4', '0x15a4', '0x38', '0x15a8', '0xc', '0x15b0', '0x10', '0x15e4', '0x14', '0x15f8', '0x8', '0x1634', '0x0', '0x1638', '0x0', '0x163c', '0x1f', '0x1640', '0x9', '0x1684', '0xf5', '0x168c', '0x3f', '0x1690', '0x3f', '0x1694', '0x5f', '0x16a4', '0x12', '0x16e4', '0x5', '0x1808', '0xa', '0x1814', '0x6', '0x1830', '0x2f', '0x1834', '0x7f', '0x183c', '0xff', '0x1840', '0xf', '0x1844', '0x99', '0x184c', '0x8', '0x1850', '0x8', '0x1854', '0x0', '0x1858', '0x8', '0x1860', '0xa0', '0x18d4', '0x54', '0x18d8', '0xf', '0x18dc', '0x13', '0x18ec', '0xf', '0x18f0', '0x4a', '0x18f4', '0xa', '0x18f8', '0x7', '0x18fc', '0x0', '0x1910', '0x47', '0x191c', '0x4', '0x1924', '0xe', '0x195c', '0x3f', '0x1960', '0xff', '0x1964', '0xff', '0x1968', '0xdf', '0x196c', '0xfe', '0x1970', '0xdc', '0x1974', '0x5c', '0x1978', '0x9c', '0x197c', '0x1d', '0x1980', '0x9', '0x19a0', '0x4', '0x19a4', '0x38', '0x19a8', '0xc', '0x19b0', '0x10', '0x19e4', '0x14', '0x19f8', '0x8', '0x1cc4', '0xc4', '0x1cc8', '0x89', '0x1ccc', '0x20', '0x1cd8', '0x13', '0x1cdc', '0x21', '0x1d88', '0x99', '0x1d90', '0xe7', '0x1d94', '0x3', '0x1db0', '0xa', '0x1dc0', '0x88', '0x1dc4', '0x13', '0x1dd0', '0xc', '0x1ddc', '0x4b', '0x1dec', '0x10', '0x1f18', '0xf8', '0x1f3c', '0x7', '0x1f40', '0x40', '0x1f44', '0x0']
+  phandle = ['0x43e']
+
+--- supply target nodes (+parents) ---
+
+== /soc/qcom,gdsc@149004
+  compatible = ['qcom,gdsc']
+  reg = ['0x149004', '0x4']
+  regulator-name = ['gcc_usb30_prim_gdsc']
+  qcom,gds-timeout = ['0x1f4']
+  proxy-supply = ['0x2f']  -> ['/soc/qcom,gdsc@149004']
+  qcom,proxy-consumer-enable (flag)
+  qcom,retain-regs (flag)
+  phandle = ['0x2f']
+
+== /soc
+  interrupt-parent = ['0x1']
+  #address-cells = ['0x1']
+  #size-cells = ['0x1']
+  ranges = ['0x0', '0x0', '0x0', '0xffffffff']
+  compatible = ['simple-bus']
+  phandle = ['0x267']
+
+== /soc/rsc@17a00000/rpmh-regulator-ldob1/regulator-pm8350-l1
+  regulator-name = ['pm8350_l1']
+  qcom,set = ['0x3']
+  regulator-min-microvolt = ['0xcaa30']
+  regulator-max-microvolt = ['0xe09c0']
+  qcom,init-voltage = ['0xdea80']
+  qcom,init-mode = ['0x4']
+  phandle = ['0x234']
+
+== /soc/rsc@17a00000/rpmh-regulator-ldob1
+  compatible = ['qcom,rpmh-vrm-regulator']
+  qcom,resource-name = ['ldob1']
+  qcom,regulator-type = ['pmic5-ldo']
+  qcom,supported-modes = ['0x2', '0x4']
+  qcom,mode-threshold-currents = ['0x0', '0x7530']
+
+== /soc/rsc@17a00000/rpmh-regulator-ldob5/regulator-pm8350-l5
+  regulator-name = ['pm8350_l5']
+  qcom,set = ['0x3']
+  regulator-min-microvolt = ['0xafc80']
+  regulator-max-microvolt = ['0xe9e30']
+  qcom,init-voltage = ['0xd6d80']
+  qcom,init-mode = ['0x4']
+  phandle = ['0x232']
+
+== /soc/rsc@17a00000/rpmh-regulator-ldob5
+  compatible = ['qcom,rpmh-vrm-regulator']
+  qcom,resource-name = ['ldob5']
+  qcom,regulator-type = ['pmic5-ldo']
+  qcom,supported-modes = ['0x2', '0x4']
+  qcom,mode-threshold-currents = ['0x0', '0x7530']
+
+== /soc/rsc@17a00000/rpmh-regulator-ldoc10/regulator-pm8350c-l10
+  regulator-name = ['pm8350c_l10']
+  qcom,set = ['0x3']
+  regulator-min-microvolt = ['0x124f80']
+  regulator-max-microvolt = ['0x13e5c0']
+  qcom,init-voltage = ['0x124f80']
+  qcom,init-mode = ['0x4']
+  phandle = ['0x233']
+
+== /soc/rsc@17a00000/rpmh-regulator-ldoc10
+  compatible = ['qcom,rpmh-vrm-regulator']
+  qcom,resource-name = ['ldoc10']
+  qcom,regulator-type = ['pmic5-ldo']
+  qcom,supported-modes = ['0x2', '0x4']
+  qcom,mode-threshold-currents = ['0x0', '0x7530']
+
+--- base props matching vbus|otg|boost|role-switch|typec (path key) ---
+/soc/qcom,pmic_glink | compatible | qcom,pmic-glink
+/soc/qcom,pmic_glink/qcom,battery_charger | compatible | qcom,battery-charger
+/soc/qcom,pmic_glink/qcom,ucsi | compatible | qcom,ucsi-glink
+/soc/qcom,pmic_glink_log | compatible | qcom,pmic-glink
+/soc/qcom,pmic_glink_log/qcom,charger_ulog_glink | compatible | qcom,charger-ulog-glink
+
+== /soc/apps-smmu@15000000
+  compatible = ['qcom,qsmmu-v500']
+  reg = ['0x15000000', '0x100000', '0x151ce000', '0x20']
+  reg-names = ['base', 'tcu-base']
+  #iommu-cells = ['0x2']
+  qcom,skip-init (flag)
+  qcom,use-3-lvl-tables (flag)
+  qcom,context-fault-retry (flag)
+  qcom,num-context-banks-override = ['0x4e']
+  qcom,num-smr-override = ['0x78']
+  qcom,handoff-smrs = ['0x2800', '0x402']
+  #global-interrupts = ['0x1']
+  #size-cells = ['0x1']
+  #address-cells = ['0x1']
+  ranges (flag)
+  dma-coherent (flag)
+  interrupts = ['0x0', '0x41', '0x4', '0x0', '0x61', '0x4', '0x0', '0x62', '0x4', '0x0', '0x63', '0x4', '0x0', '0x64', '0x4', '0x0', '0x65', '0x4', '0x0', '0x66', '0x4', '0x0', '0x67', '0x4', '0x0', '0x68', '0x4', '0x0', '0x69', '0x4', '0x0', '0x6a', '0x4', '0x0', '0x6b', '0x4', '0x0', '0x6c', '0x4', '0x0', '0x6d', '0x4', '0x0', '0x6e', '0x4', '0x0', '0x6f', '0x4', '0x0', '0x70', '0x4', '0x0', '0x71', '0x4', '0x0', '0x72', '0x4', '0x0', '0x73', '0x4', '0x0', '0x74', '0x4', '0x0', '0x75', '0x4', '0x0', '0x76', '0x4', '0x0', '0xb5', '0x4', '0x0', '0xb6', '0x4', '0x0', '0xb7', '0x4', '0x0', '0xb8', '0x4', '0x0', '0xb9', '0x4', '0x0', '0xba', '0x4', '0x0', '0xbb', '0x4', '0x0', '0xbc', '0x4', '0x0', '0xbd', '0x4', '0x0', '0xbe', '0x4', '0x0', '0xbf', '0x4', '0x0', '0xc0', '0x4', '0x0', '0x13b', '0x4', '0x0', '0x13c', '0x4', '0x0', '0x13d', '0x4', '0x0', '0x13e', '0x4', '0x0', '0x13f', '0x4', '0x0', '0x140', '0x4', '0x0', '0x141', '0x4', '0x0', '0x142', '0x4', '0x0', '0x143', '0x4', '0x0', '0x144', '0x4', '0x0', '0x145', '0x4', '0x0', '0x146', '0x4', '0x0', '0x147', '0x4', '0x0', '0x148', '0x4', '0x0', '0x149', '0x4', '0x0', '0x14a', '0x4', '0x0', '0x14b', '0x4', '0x0', '0x14c', '0x4', '0x0', '0x14d', '0x4', '0x0', '0x14e', '0x4', '0x0', '0x14f', '0x4', '0x0', '0x150', '0x4', '0x0', '0x151', '0x4', '0x0', '0x152', '0x4', '0x0', '0x153', '0x4', '0x0', '0x154', '0x4', '0x0', '0x155', '0x4', '0x0', '0x156', '0x4', '0x0', '0x157', '0x4', '0x0', '0x158', '0x4', '0x0', '0x159', '0x4', '0x0', '0x18b', '0x4', '0x0', '0x18c', '0x4', '0x0', '0x18d', '0x4', '0x0', '0x18e', '0x4', '0x0', '0x18f', '0x4', '0x0', '0x190', '0x4', '0x0', '0x191', '0x4', '0x0', '0x192', '0x4', '0x0', '0x193', '0x4', '0x0', '0x194', '0x4', '0x0', '0x195', '0x4', '0x0', '0x196', '0x4', '0x0', '0x197', '0x4', '0x0', '0x198', '0x4', '0x0', '0x199', '0x4', '0x0', '0x1a2', '0x4', '0x0', '0x1a3', '0x4', '0x0', '0x19c', '0x4', '0x0', '0x1a5', '0x4', '0x0', '0x2c3', '0x4', '0x0', '0x1a7', '0x4', '0x0', '0x1a8', '0x4', '0x0', '0x1a9', '0x4', '0x0', '0x2b2', '0x4', '0x0', '0x2b3', '0x4', '0x0', '0x2b4', '0x4', '0x0', '0x2b5', '0x4', '0x0', '0x2b6', '0x4', '0x0', '0x2b7', '0x4', '0x0', '0x2b8', '0x4', '0x0', '0x2b9', '0x4']
+  qcom,actlr = ['0x1', '0x24e0', '0x1', '0x1', '0xce0', '0x1', '0x1', '0x1420', '0x303', '0x2', '0x3420', '0x303', '0x4', '0x3560', '0x303', '0x5', '0x3420', '0x303', '0x6', '0x3560', '0x303', '0x7', '0x3560', '0x303', '0x8', '0x3560', '0x303', '0x9', '0x3560', '0x303', '0xc', '0x3560', '0x303', '0xd', '0x3560', '0x303', '0xe', '0x3560', '0x303', '0xf', '0x3560', '0x303', '0x121', '0x2c80', '0x1', '0x165', '0x2400', '0x303', '0x800', '0x460', '0x1', '0x880', '0x400', '0x1', '0x1000', '0x400', '0x303', '0x1003', '0x2520', '0x303', '0x100a', '0x400', '0x303', '0x100b', '0x420', '0x303', '0x2000', '0x420', '0x1', '0x2002', '0x500', '0x1', '0x2003', '0x560', '0x303', '0x2040', '0x420', '0x1', '0x2042', '0x1520', '0x303', '0x206b', '0x1500', '0x303', '0x2080', '0x400', '0x1', '0x20a0', '0x400', '0x1', '0x20c0', '0x400', '0x1', '0x20e0', '0x400', '0x1', '0x2100', '0x420', '0x1', '0x2101', '0x400', '0x1', '0x2161', '0x400', '0x303', '0x2180', '0x400', '0x103', '0x2181', '0x404', '0x103', '0x2182', '0x400', '0x103', '0x2183', '0x400', '0x103', '0x2184', '0x400', '0x103', '0x2187', '0x400', '0x103', '0x2800', '0x402', '0x1', '0x2801', '0x0', '0x1', '0x2803', '0x0', '0x1', '0x2806', '0x400', '0x1', '0x2c01', '0x0', '0x1', '0x2c03', '0x0', '0x1']
+  phandle = ['0x5b']
+
+== /soc/apps-smmu@15000000/anoc_1_tbu@151d1000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151d1000', '0x1000', '0x151ce200', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x0', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x40f']
+
+== /soc/apps-smmu@15000000/anoc_2_tbu@151d5000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151d5000', '0x1000', '0x151ce208', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x400', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x410']
+
+== /soc/apps-smmu@15000000/cam_0_tbu@151d9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151d9000', '0x1000', '0x151ce210', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x800', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x411']
+
+== /soc/apps-smmu@15000000/cam_1_tbu@151dd000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151dd000', '0x1000', '0x151ce218', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0xc00', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x412']
+
+== /soc/apps-smmu@15000000/compute_0_tbu@151e5000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151e5000', '0x1000', '0x151ce228', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x1400', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x414']
+
+== /soc/apps-smmu@15000000/compute_1_tbu@151e1000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151e1000', '0x1000', '0x151ce220', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x1000', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x413']
+
+== /soc/apps-smmu@15000000/lpass_tbu@151e9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151e9000', '0x1000', '0x151ce230', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x1800', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x415']
+
+== /soc/apps-smmu@15000000/mdp_0_tbu@151f9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151f9000', '0x1000', '0x151ce250', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x2800', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x419']
+
+== /soc/apps-smmu@15000000/mdp_1_tbu@151fd000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151fd000', '0x1000', '0x151ce258', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x2c00', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x41a']
+
+== /soc/apps-smmu@15000000/pcie_tbu@151ed000
+  status = ['disabled']
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151ed000', '0x1000', '0x151ce238', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x1c00', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x416']
+
+== /soc/apps-smmu@15000000/sf_0_tbu@151f1000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151f1000', '0x1000', '0x151ce240', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x2000', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x417']
+
+== /soc/apps-smmu@15000000/sf_1_tbu@151f5000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x151f5000', '0x1000', '0x151ce248', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x2400', '0x400']
+  qcom,micro-idle (flag)
+  phandle = ['0x418']
+
+== /soc/kgsl-smmu@3da0000/gfx_0_tbu@3de9000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x3de9000', '0x1000', '0x3de6200', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x0', '0x400']
+  phandle = ['0x40d']
+
+== /soc/kgsl-smmu@3da0000/gfx_1_tbu@3ded000
+  compatible = ['qcom,qsmmuv500-tbu']
+  reg = ['0x3ded000', '0x1000', '0x3de6208', '0x8']
+  reg-names = ['base', 'status-reg']
+  qcom,stream-id-range = ['0x400', '0x400']
+  phandle = ['0x40e']
+
+--- base symbols usb/repeater/ldo/charger ---
+battery_charger = /soc/qcom,pmic_glink/qcom,battery_charger
+eusb2_phy0 = /soc/hsphy@88e3000
+gcc_usb30_prim_gdsc = /soc/qcom,gdsc@149004
+ucsi = /soc/qcom,pmic_glink/qcom,ucsi
+usb0 = /soc/ssusb@a600000
+usb3phy_portselect_default = /soc/pinctrl@f000000/usb_phy_ps/usb3phy_portselect_default
+usb3phy_portselect_gpio = /soc/pinctrl@f000000/usb_phy_ps/usb3phy_portselect_gpio
+usb_audio_rx = /soc/qcom,msm-dai-q6/qcom,msm-dai-q6-usb-audio-rx
+usb_audio_tx = /soc/qcom,msm-dai-q6/qcom,msm-dai-q6-usb-audio-tx
+usb_nop_phy = /soc/usb_nop_phy
+usb_phy_ps = /soc/pinctrl@f000000/usb_phy_ps
+usb_qmp_dp_phy = /soc/ssphy@88e8000
+
+--- Cape 3-tree equality (raw incl phandle cells may differ) ---
+/soc/qcom,gdsc@149004 ['246a114caf96', '246a114caf96', '246a114caf96']
+/soc/qcom,pmic_glink/qcom,battery_charger ['0d7e0677b4f7', '0d7e0677b4f7', '0d7e0677b4f7']
+/soc/qcom,pmic_glink/qcom,ucsi ['d92dea84935b', 'd92dea84935b', 'd92dea84935b']
+/soc/qcom,pmic_glink_log/qcom,charger_ulog_glink ['e7c136d58288', 'e7c136d58288', 'e7c136d58288']
+/soc/i2c@994000 ['ada136538959', 'ada136538959', 'ada136538959']
+/soc/ssusb@a600000 ['d1eedc4abd54', 'd1eedc4abd54', 'd1eedc4abd54']
+/soc/ssusb@a600000/dwc3@a600000 ['76b51b1d49ca', '76b51b1d49ca', '76b51b1d49ca']
+/soc/hsphy@88e3000 ['0cbc5cb94029', '0cbc5cb94029', '0cbc5cb94029']
+/soc/ssphy@88e8000 ['ba56501cf00a', 'ba56501cf00a', 'ba56501cf00a']
+
+
+######## DTBO yudi-board.dtb ########
+657506 999e7163c4c5900e6b15a3eeb434b47f897062edda2bb9e0e60fae5acd0e38ca
+
+== /__local_fixups__/fragment@23/__overlay__/eusb2_repeater@4f
+  reset-gpio = ['0x0']
+  pinctrl-0 = ['0x0']
+
+== /__local_fixups__/fragment@46/__overlay__/charger_therm0
+  thermal-sensors = ['0x0']
+
+== /fragment@1/__overlay__/qcom,pmk8350@0/vadc@3100/pm8350b_usb_in_v_div_16
+  reg = ['0x311']
+  label = ['pm8350b_usb_in_v_div_16']
+  qcom,pre-scaling = ['0x1', '0x10']
+
+== /fragment@23/__overlay__/eusb2_repeater@4f
+  compatible = ['nxp,eusb2-repeater']
+  reg = ['0x4f']
+  vdd18-supply = ['0xffffffff']
+  vdd3-supply = ['0xffffffff']
+  reset-gpio = ['0x21', '0x7', '0x0']  -> ['/fragment@4/__overlay__/qcom,pm8350c@2/pinctrl@8800', '/fragment@4/__overlay__/qcom,pm8350c@2/qcom,temp-alarm@a00']
+  pinctrl-names = ['default']
+  pinctrl-0 = ['0x22']  -> ['/fragment@4/__overlay__/qcom,pm8350c@2/pinctrl@8800/eusb2_reset_ctrl/eusb2_reset_ctrl_default']
+  qcom,param-override-seq = ['0x40', '0x6', '0x1', '0x7', '0x65', '0x8', '0x3', '0xa']
+  qcom,param-override-seq-host = ['0x30', '0x6', '0x0', '0x7', '0x64', '0x8', '0x3', '0xa']
+  phandle = ['0x23']
+
+== /fragment@25/__overlay__/dwc3@a600000
+  usb-role-switch (flag)
+
+== /fragment@36/__overlay__/ntag5@54
+  compatible = ['nxp,ntag5']
+  reg = ['0x54']
+  qcom,ntag-pu = ['0xffffffff', '0x7d', '0x0']
+  qcom,ntag-hpd = ['0xffffffff', '0x78', '0x0']
+  interrupt-parent = ['0xffffffff']
+  interrupts = ['0x7d', '0x0']
+  interrupt-names = ['ntag5_irq']
+  pinctrl-names = ['default', 'suspend']
+  pinctrl-0 = ['0x2d', '0x2e']  -> ['/fragment@0/__overlay__/ntag5/ntag5_pu_default', '/fragment@0/__overlay__/ntag5/ntag5_hpd_default']
+  pinctrl-1 = ['0x2f', '0x30']
+
+== /fragment@36/__overlay__/ps5169@28
+  compatible = ['mi,ps5169']
+  reg = ['0x28']
+  mi,ps5169-enable = ['0xffffffff', '0x3a', '0x0']
+  qcom,cc_orientatoin = ['0xffffffff', '0x5b', '0x0']
+  pinctrl-names = ['ps5169_active', 'ps5169_suspend']
+  pinctrl-0 = ['0x2b']  -> ['/fragment@0/__overlay__/ps5169/ps5169_en_active']
+  pinctrl-1 = ['0x2c']
+
+== /fragment@4/__overlay__/qcom,pm8350c@2/pinctrl@8800/eusb2_reset_ctrl
+
+== /fragment@4/__overlay__/qcom,pm8350c@2/pinctrl@8800/eusb2_reset_ctrl/eusb2_reset_ctrl_default
+  pins = ['gpio7']
+  function = ['normal']
+  input-enable (flag)
+  output-enable (flag)
+  bias-disable (flag)
+  power-source = ['0x1']
+  qcom,drive-strength = ['0x2']
+  phandle = ['0x22']
+
+== /fragment@46/__overlay__/charger_therm0
+  polling-delay-passive = ['0x0']
+  polling-delay = ['0x0']
+  thermal-governor = ['user_space']
+  thermal-sensors = ['0x34', '0x34d']
+  wake-capable-sensor (flag)
+
+== /fragment@46/__overlay__/charger_therm0/trips
+
+== /fragment@46/__overlay__/charger_therm0/trips/active-config0
+  temperature = ['0x1e848']
+  hysteresis = ['0x3e8']
+  type = ['passive']
+
+== /fragment@48/__overlay__/dwc3@a600000
+  usb-phy = ['0xffffffff', '0xffffffff']
+  snps,dis_u3_susphy_quirk (flag)
+  snps,usb2-gadget-lpm-disable (flag)
+  maximum-speed = ['super-speed']
+
+--- dtbo fixups usb/repeater/i2c/charger/ldo ---
+/__fixups__ tlmm = ['/fragment@0:target:0', '/fragment@18/__overlay__:cd-gpios:0', '/fragment@22/__overlay__/nq@28:qcom,sn-irq:0', '/fragment@22/__overlay__/nq@28:qcom,sn-ven:0', '/fragment@22/__overlay__/nq@28:qcom,sn-firm:0', '/fragment@22/__overlay__/nq@28:qcom,sn-clkreq:0', '/fragment@22/__overlay__/nq@28:interrupt-parent:0', '/fragment@29/__overlay__/xiaomi_hall/lid_hall:hall_pin:0', '/fragment@29/__overlay__/xiaomi_hall/table_hall:hall_pin:0', '/fragment@32:target:0', '/fragment@33/__overlay__/novatek@0:novatek,irq-gpio:0', '/fragment@34:target:0', '/fragment@35:target:0', '/fragment@36/__overlay__/ps5169@28:mi,ps5169-enable:0', '/fragment@36/__overlay__/ps5169@28:qcom,cc_orientatoin:0', '/fragment@36/__overlay__/ntag5@54:qcom,ntag-pu:0', '/fragment@36/__overlay__/ntag5@54:qcom,ntag-hpd:0', '/fragment@36/__overlay__/ntag5@54:interrupt-parent:0', '/fragment@39/__overlay__/nanosic@4c:irq_pin:0', '/fragment@39/__overlay__/nanosic@4c:reset_pin:0', '/fragment@39/__overlay__/nanosic@4c:status_pin:0', '/fragment@39/__overlay__/nanosic@4c:sleep_pin:0', '/fragment@42/__overlay__/fingerprint_goodix:goodix,gpio-reset:0', '/fragment@42/__overlay__/fingerprint_goodix:goodix,gpio-irq:0', '/fragment@54:target:0', '/fragment@56/__overlay__/gpio-regulator@0:gpio:0', '/fragment@56/__overlay__/gpio-regulator@1:gpio:0', '/fragment@56/__overlay__/gpio-regulator@2:gpio:0', '/fragment@56/__overlay__/gpio-regulator@3:gpio:0', '/fragment@56/__overlay__/gpio-regulator@4:gpio:0', '/fragment@57/__overlay__/qcom,eeprom0:gpios:0', '/fragment@57/__overlay__/qcom,eeprom0:gpios:12', '/fragment@57/__overlay__/qcom,cam-sensor0:gpios:0', '/fragment@57/__overlay__/qcom,cam-sensor0:gpios:12', '/fragment@57/__overlay__/qcom,eeprom1:gpios:0', '/fragment@57/__overlay__/qcom,eeprom1:gpios:12', '/fragment@57/__overlay__/qcom,cam-sensor1:gpios:0', '/fragment@57/__overlay__/qcom,cam-sensor1:gpios:12', '/fragment@58/__overlay__/qcom,eeprom2:gpios:0', '/fragment@58/__overlay__/qcom,eeprom2:gpios:12', '/fragment@58/__overlay__/qcom,cam-sensor2:gpios:0', '/fragment@58/__overlay__/qcom,cam-sensor2:gpios:12', '/fragment@64/__overlay__/qcom,mdss_dsi_visionox_r66451_fhd_plus_video:qcom,platform-reset-gpio:0', '/fragment@79/__overlay__/qcom,mdss_dsi_l1_38_0c_0a_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@80/__overlay__/qcom,mdss_dsi_l2s_38_0c_0a_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@81/__overlay__/qcom,mdss_dsi_l2s_42_02_0b_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@82/__overlay__/qcom,mdss_dsi_l18_38_0c_0a_prim_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@83/__overlay__/qcom,mdss_dsi_l18_38_0c_0a_sec_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@84/__overlay__/qcom,mdss_dsi_l3s_42_02_0a_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@86/__overlay__/qcom,mdss_dsi_m16t_36_02_0a_dsc_vid:mi,esd-err-irq-gpio:0', '/fragment@87/__overlay__/qcom,mdss_dsi_m16t_36_0d_0b_dsc_vid:mi,esd-err-irq-gpio:0', '/fragment@88:target:0', '/fragment@89/__overlay__/qcom,dsi-display-primary:qcom,platform-te-gpio:0', '/fragment@89/__overlay__/qcom,dsi-display-secondary:qcom,platform-te-gpio:0', '/fragment@90/__overlay__/display_gpio_regulator@1:gpio:0', '/fragment@93/__overlay__/qcom,mdss_dsi_m11a_42_02_0a_dsc_cmd:mi,esd-err-irq-gpio:0', '/fragment@93/__overlay__/qcom,mdss_dsi_m11a_42_02_0a_dsc_cmd:qcom,platform-reset-gpio:0', '/fragment@94/__overlay__/qcom,mdss_dsi_m80_42_02_0a_dsc_video:mi,esd-err-irq-gpio:0', '/fragment@94/__overlay__/qcom,mdss_dsi_m80_42_02_0a_dsc_video:mi,esd-err-irq-gpio-second:0', '/fragment@94/__overlay__/qcom,mdss_dsi_m80_42_02_0a_dsc_video:qcom,platform-reset-gpio:0', '/fragment@97/__overlay__/display_panel_vddd:gpio:0', '/fragment@97/__overlay__/display_gpio_regulator_dvdd_buck:gpio:0', '/fragment@97/__overlay__/display_gpio_regulator_dvdd_ldo:gpio:0', '/fragment@97/__overlay__/display_gpio_regulator_vsp:gpio:0', '/fragment@97/__overlay__/display_gpio_regulator_vsn:gpio:0', '/fragment@101/__overlay__/ktz8866@11:ktz8866,hwen-gpio:0', '/fragment@101/__overlay__/ktz8866@11:ktz8866,enp-gpio:0', '/fragment@101/__overlay__/ktz8866@11:ktz8866,enn-gpio:0', '/fragment@101/__overlay__/ktz8866@11:ktz8866,panelid-gpio:0', '/fragment@114:target:0', '/fragment@117/__overlay__/cs35l43@40:reset-gpios:0', '/fragment@117/__overlay__/cs35l43@40:interrupt-parent:0', '/fragment@117/__overlay__/cs35l43@41:reset-gpios:0', '/fragment@117/__overlay__/cs35l43@41:interrupt-parent:0', '/fragment@117/__overlay__/cs35l43@42:reset-gpios:0', '/fragment@117/__overlay__/cs35l43@42:interrupt-parent:0', '/fragment@117/__overlay__/cs35l43@43:reset-gpios:0', '/fragment@117/__overlay__/cs35l43@43:interrupt-parent:0', '/fragment@118/__overlay__/cs35l43@40:reset-gpios:0', '/fragment@118/__overlay__/cs35l43@40:interrupt-parent:0', '/fragment@118/__overlay__/cs35l43@41:reset-gpios:0', '/fragment@118/__overlay__/cs35l43@41:interrupt-parent:0', '/fragment@118/__overlay__/cs35l43@42:reset-gpios:0', '/fragment@118/__overlay__/cs35l43@42:interrupt-parent:0', '/fragment@118/__overlay__/cs35l43@43:reset-gpios:0', '/fragment@118/__overlay__/cs35l43@43:interrupt-parent:0']
+/__fixups__ battery_charger = ['/fragment@21:target:0', '/fragment@41:target:0']
+/__fixups__ qupv3_se9_i2c = ['/fragment@22:target:0', '/fragment@36:target:0']
+/__fixups__ S10B = ['/fragment@22/__overlay__/nq@28:qcom,sn-vdd-1p8-supply:0', '/fragment@23/__overlay__/eusb2_repeater@4f:vdd18-supply:0', '/fragment@109/__overlay__/wsa-macro@3240000/wsa_swr_master/wsa883x@02170221:cdc-vdd-1p8-supply:0', '/fragment@109/__overlay__/wsa-macro@3240000/wsa_swr_master/wsa883x@02170222:cdc-vdd-1p8-supply:0', '/fragment@109/__overlay__/wsa2-macro@31E0000/wsa2_swr_master/wsa883x@02170221:cdc-vdd-1p8-supply:0', '/fragment@109/__overlay__/wsa2-macro@31E0000/wsa2_swr_master/wsa883x@02170222:cdc-vdd-1p8-supply:0', '/fragment@109/__overlay__/wcd938x-codec:cdc-vdd-rxtx-supply:0', '/fragment@109/__overlay__/wcd938x-codec:cdc-vddio-supply:0', '/fragment@109/__overlay__/wcd938x-codec:cdc-vdd-buck-supply:0']
+/__fixups__ qupv3_se5_i2c = ['/fragment@23:target:0', '/fragment@102:target:0']
+/__fixups__ L2B = ['/fragment@23/__overlay__/eusb2_repeater@4f:vdd3-supply:0']
+/__fixups__ eusb2_phy0 = ['/fragment@24:target:0', '/fragment@48/__overlay__/dwc3@a600000:usb-phy:0']
+/__fixups__ usb0 = ['/fragment@25:target:0', '/fragment@48:target:0']
+/__fixups__ ucsi = ['/fragment@26:target:0']
+/__fixups__ clock_gcc = ['/fragment@48/__overlay__:clocks:0', '/fragment@48/__overlay__:clocks:8', '/fragment@48/__overlay__:clocks:16', '/fragment@48/__overlay__:clocks:24', '/fragment@48/__overlay__:clocks:32', '/fragment@49/__overlay__:clocks:0', '/fragment@49/__overlay__:clocks:8', '/fragment@49/__overlay__:clocks:16', '/fragment@49/__overlay__:clocks:24', '/fragment@49/__overlay__:clocks:40', '/fragment@49/__overlay__:clocks:48']
+/__fixups__ usb_qmp_dp_phy = ['/fragment@48/__overlay__/dwc3@a600000:usb-phy:4', '/fragment@49:target:0']
+/__fixups__ clock_rpmh = ['/fragment@49/__overlay__:clocks:32']
+/__local_fixups__/fragment@24/__overlay__ usb-repeater = ['']
+
+--- dtbo props vbus/otg/boost ---

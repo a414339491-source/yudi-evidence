@@ -1,0 +1,32 @@
+可落地的 yudi 源码存储归档及其真实策略前置（2026-12-10）
+口径：Dot PR #2 帖 7587794721（承 7587776994）。board 草案和拒绝日志保留，不删 archive/策略声明、不用另一块板替代，不继续扩表，不以空组件闭包通过；Mac 环境就绪单留待归档与真实策略前置两件到位。隔离草案加只读核查：不生成密钥/正式策略，不接真实身份，不改冻结脚本/配置，不上传二进制/系统卷/DTB 本体，不 zip，不续租、不碰 Pad，宿主证据不重跑。正式双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论
+- 隔离文件集 8 件（清单、构建入口、链接/符号契约、策略前置表、静态检查器、三日志），另本报告。自有静态检查 15/15 rc=0，--plan rc=0（只印计划、不产任何件），默认预检 fail-closed rc=2。
+- 归档闭包 12 单元：在位源码 6（verified_root、xnu_crypto、core 草案、adapter 草案、YudiRootPolicies 草案、IOBlockStorageDevice，逐件 SHA-256 实核）+ 缺 6（SourceStorage、SourceRootBinding、yudi UFS 验根读、RamBlock store/接线、runtime 调用补丁、生成窗口声明+锚对象）。components.include 未裁定单列：soc include=[] 替换 arch 清单，入口第一道门就拒空闭包，不许靠后补输入洗白。
+- 真实策略前置 17 项：已备 4（卷钉、逻辑字节+disk_blocks 硬门规格、格式/API、消费形状）、缺 7（锚、逐窗签名头、verification、完整哈希表、解封卷实体、generation、生成声明+锚对象）、待裁定 6（窗口集/App、束形、min_generation、私钥保管/传递、正式生成批准、.vroot 顺序/载体）。
+- 首个卡点：预检顺序上是 components 闭包未裁定（rc=2 实测）；实质并列 provider 6 件缺与真实头/锚/verification 0、解封实体缺。归档 libYudiSourceStorage.a 不存在，草案不计六接口。
+
+落地形状
+- archive-manifest.json：归档名、board 声明形状（脚本未装 {tree}/scripts）、6+6 单元与哈希、同次上下文缺件、完整时才许的产出。
+- build-yudi-source-storage.py：先逐件验在位源码哈希，再按闭包->provider->窗口集->真实策略->同次上下文顺序 fail-closed；永不生成钥/策略/归档，生产编译须缺件齐+另行批准，不供桩。
+- link-symbol-contract.txt：归档内应定义面、缺件必须定义面（yudi_root_windows/count/minimum_generation、verified_root_key、provider 入口）、同次内核必须解析面（IOKit/kmem/mach_vm_protect/crypto）、四道链接硬门（同次 arguments 原样+自有 -I 无遮蔽+-MD、map 全路径+符号逐个闭合、预检先拒、宿主不折抵）。
+- real-policy-prerequisites.txt：17 项逐件；disk_blocks 回算 SHA-256==钉为生成硬门，私钥保管/传递与正式生成批准须 Tom 定，几何记组包账。
+
+目标编译首错（在案，不重跑宿主证据、不假头）
+YudiRootPolicies.cpp:17:10: fatal error: IOKit/IOService.h: No such file or directory（g++ rc=1，storage-entry-consumer/target-first-error.log）；本机无 xcrun/同次记录/生成头，该首错不外推真实 Xcode 同版仍缺。
+
+文件
+- archive-manifest.json 2643 B 759da99d…；build-yudi-source-storage.py 2766 B 0fd6fbd7…；link-symbol-contract.txt 2530 B 2a3d8e9d…；real-policy-prerequisites.txt 2593 B 847bed59…；check_storage_archive.py 1411 B dd4454c8…；static-check.log 368 B e523e8a7…；plan.log 831 B 081c3979…；fail-closed.log 158 B 0ba85834…
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7587776994 7587794721 [exit0] 草案保留、不扩表、下一件归档+策略前置
+$ cat board候选/存储入口消费方/接线/逻辑字节/头归属/目标ABI/逐键表/STATUS [exit0]
+$ sha256sum 在位六源 [exit0] 与清单逐字一致
+$ python3 check_storage_archive.py [exit0] TOTAL=15 FAILS=0
+$ python3 build-yudi-source-storage.py --plan [exit0] PRESENT=6 MISSING=6 PLAN_ONLY
+$ python3 build-yudi-source-storage.py [exit2] FIRST_ERROR: components.include closure unadjudicated (soc include=[] replaces arch list; empty closure refused)
+
+尚未验证：闭包裁定、provider 六件、真实策略、同次上下文、目标编译/链接/map/符号闭合、运行，均为 0。
+是否需要启帆批准：本隔离草案不需要；私钥保管/传递、正式策略生成、闭包/窗口集裁定、租机构建另按门槛。
+正式双件 0/2、六接口 0/6、可刷镜像 0/1，DO NOT BOOT 保留。

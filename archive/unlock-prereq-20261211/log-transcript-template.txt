@@ -1,0 +1,16 @@
+yudi 临时启动日志转录模板（第一关专用，未执行）
+日期/时刻：  操作人：  批准帖号：  镜像名/字节/SHA-256（执行前重算）：
+录像文件/字节/SHA-256：  照片张数：  fastboot 主机侧终端存档（脱敏）：
+前置判据：版本=  型号=  product=  anti=（明确数字） unlocked=  current-slot=  电量=
+探针屏显转录：
+[yudi-probe/v1] 起始标记 有/无
+内存图 M 行数=  [map/end] 有/无  MEM entries= desc_size= rev= conventional_MiB=
+MEM largest_base= largest_MiB=
+GOP 行1（宽高/stride_px/format）：
+GOP 行2（framebuffer/bytes/BltOnly?）：
+TABLE FDT= ACPI2=
+[yudi-probe/end] 有/无
+目检：背光= 字可读= 滚屏漏行疑似=
+收尾：回安卓成功/异常= 触控/网络= 耗时=
+异常与停手记录：
+未覆盖明标：MPIDR/CNTFRQ/CNTVCT/MIDR/CurrentEL/BlockIO 分区表/FDT 转储（探针 v1 无）

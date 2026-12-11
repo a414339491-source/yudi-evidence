@@ -1,0 +1,1391 @@
+UniXNU 四件 / HOB / 内存保护只读复核（2026-12-10）
+口径：Dot PR #2 帖 7584049122；基础 FD 证据帖 7584006602；总入口 7572663510。
+边界：未重编、未改源码/配置、未组包、未碰 Pad、未上传二进制/身份/系统卷、未 zip；未干扰租机实验组包线（本轮未连租机）。旧 FirstBoot、sheng/mondrian/liuqin 未作 yudi 证据。
+分级：实证=本轮直读的 yudi 同次构建树/Build 生成件/锁定源码/在案实测；参考=SoC 继承值或上游集成契约；未知=无真实板级集成或运行证据。源码写了不等于运行时已测。
+
+结论
+- 基础 FD 仍为 33,554,432 B，SHA-256 dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31；BuildOptions 生效 yudi.dsc + Platform/Qualcomm/sm8475/sm8475.fdf。UniXNU 四件在 FD 0/4（7584006602/7584049122，本轮未重做枚举），且本轮对生效 DSC/FDF 及直接 include 链检索 UniXNUPkg/DarwinBootPkg/四 GUID/DarwinBoot24 GUID 仍零命中（grep exit 1）。
+- 真实板级集成 0/4。缺的不是单个 INF 行：缺 yudi 集成树/补丁的 DSC Components+FDF FV 双侧声明、PACKAGES_PATH、库映射裁定、入口参数 HOB 发布方、FDT/initrd 保留证据及同次集成构建/FV 实读。本轮不提出重编基础版方案。
+
+1. UniXNU 四件
+共同契约（参考，锁定上游 docs/porting/uefi-firmware.md:26-46,149-170）：initrd 路线四件都应进 DSC [Components] 与 FDF 固件卷；unixnu.toml/内核等在 payload FAT。HobLib 应 DxeHobLib（yudi QcomCommonDsc.inc:183 已同），FdtLib 上游要求 BaseFdtLib，而 yudi QcomCommonDsc.inc:181 是 EmbeddedPkg FdtLib，ABI/模块级等价未知。DiskIo/Partition/English/Fat 在 QcomCommonDsc.inc:467-475 与 sm8475.fdf:150-153 双侧声明且 FD 4/4（在案）。
+
+A. UniXNU（应用）
+- 实证源码：package/UniXNUPkg/Application/UniXNU/UniXNU.inf:11-15，GUID [REDACTED]，UEFI_APPLICATION，UniXNUApplicationEntry；INF 708 B，SHA-256 8afae643b8f99a923e9c89ed371538f15895ab974a639e894da9a36f7fc5efad。
+- 已编出（在案 STATUS:188）：UniXNU.efi 110,080 B，SHA-256 c1d1361ed0f1ec3719bbefe7a5e49a45c24372ec04f6d458fad7b6b8720360c9。
+- 合成模拟已测：ESP EFI/BOOT/BOOTAA64.EFI（同哈希），读 \\EFI\\UniXNU\\unixnu.toml、列条目并交接 DarwinBoot24；pos 日志 SHA-256 f0a38a7e12990ccd77f1422c92977fbabb9b521edb7b94d57b1a38fe900f5e20。
+- 板级集成未知/缺：未进基础 FD；真实 FV 文件、Boot#### 启动、GOP/TextIn/SFS 服务组合未测。
+
+B. UniXNUDxe（注册器）
+- 实证源码：package/UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf:18-22,47-54，GUID [REDACTED]，DXE_DRIVER，消费 FirmwareVolume2，PcdUniXNUApplicationFile 默认 UniXNU GUID（UniXNUPkg.dec:47-49）；INF 1,506 B，SHA-256 077045b9876cf528cf9f9b9e21fd5c5ed857798fd009ff265966c81d86e1249c。
+- 依赖/注册实证源码：UniXNUDxe.c:35,59-105 先本 FV 后任意 FV 找应用；139-232 写 Boot####（unixnu:firmware）并置 BootOrder 首位。
+- 已编出：14,848 B，SHA-256 41570b65cca0fe6722e0e25aa393c2637466dac859b551caab4c957b2107e417。合成 ESP 试载明确 start failed: Not Found（aux 日志 48ee7f4a0003f8554e70afac2183e9aa6341627d67851eb31a04acda15032206），只证依赖 FV，不证注册成功。
+- 缺：基础 FD 无本件也无应用；真实 FV2、变量写入、Boot####/BootOrder 未测。
+
+C. UniXNURamDiskDxe
+- 实证源码：package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf:3-7,15-30，GUID [REDACTED]，DXE_DRIVER，需 FdtLib/HobLib，生产 BlockIo；INF 740 B，SHA-256 844b6538f609a43a4f3ec5c8f927feb13f588854054eb6a4f13a855653dbb76f。
+- 已编出（STATUS:188）：16,896 B，SHA-256 前缀 27c278cb…（本机在案未找到完整哈希，不补造）。合成新布局 manifest 无本件，未做其 HOB/initrd/BlockIo 模拟。
+- 位置：上游契约要求嵌固件卷，须在读配置前发现 payload（uefi-firmware.md:80）；ESP 放置不能替代该发现链证据。
+- 缺：DSC/FDF 声明、BaseFdtLib 对 EmbeddedPkg FdtLib 裁定、匹配 HOB、真实 initrd、DiskIo/FAT 挂载顺序与成功状态。
+
+D. DarwinBoot / DarwinBoot24（必须分账）
+- 总入口目标实证源码：core drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.inf:4-8,34-44，BASE_NAME DarwinBoot，GUID [REDACTED]，UEFI_DRIVER，生产 UniXNU Loader、消费 SFS；INF 947 B，SHA-256 3ae1feded485d67fc1c03b0da2ffb732cfbddbe0ad67944e5b352d5c922e411d。
+- 实际已编/合成已测的是设备树 DarwinBoot24：src/device/drivers/DarwinBoot24/DarwinBootPkg/Driver/DarwinBoot.inf:4-8，GUID [REDACTED]；DarwinBoot24.efi 32,256 B，SHA-256 6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10。合成 ESP EFI/UniXNU/DarwinBoot24.efi 由 [[driver]] 启动，注册 loader、接受交接并在设计止点拒绝。
+- 未知/缺：两个 INF/GUID 哪个是 yudi 真实固件集成目标尚无板级配置裁定；两者均不在生效 DSC/FDF，基础 FD 目标 GUID 0 命中。不能把 DarwinBoot24 ESP 合成测试写成 DarwinBoot FV 集成通过。
+
+2. HOB
+实证（同次 yudi 构建树源码/生成 PCD；均非运行时实测）：
+1) 入口：PrePi ModuleEntryPoint.S:30-31 把 x0 存入 PcdDeviceTreeStore 指向的固定槽；SM8475 DSC:51 槽=0x83300000（SoC 继承值，参考）。FdtParserLib.h:46 再从槽读 FDT 地址。
+2) Pi.c:72-90 HobConstructor、PrePeiSetHobList、MemoryPeim、BuildStackHob、BuildCpuHob；97-113 PlatformPeim 后解压 FV、LoadDxeCoreFromFv。
+3) MemoryInitPeiLib.c:56-66 按表 BuildResourceDescriptorHob，系统内存/RuntimeData 再 BuildMemoryAllocationHob；102-123 从 FDT memory 节点求总量选 4/6/8/10/12 GiB；126-182 遍历 SM8475 静态表、InitMmu。PcdPrePiProduceMemoryTypeInformationHob 同次 AutoGen=1，故源码路径会 BuildMemoryTypeInformationHob。
+4) PlatformPeiLib.c:135-152 为 FV2 建 BootServicesData allocation HOB；154-170 三个 GUID HOB：Shim [REDACTED]、InfoBlk [REDACTED]、FvDecompress [REDACTED]；183-185 BuildFvHob 后 InstallPlatformHob。
+5) 消费端契约：RamDiskDxe.c:19-22 唯一入口参数 GUID [REDACTED]；327-346 GetFirstGuidHob，缺失记 no entry argument HOB，数据至少 8 B、首 UINT64 为 FDT；227-315 校验 FDT 与 /chosen linux,initrd-start/end 后发布只读 BlockIo。
+6) 缺失实证：本轮在 WSL Platform+Silicon+ArmPkg+ArmPlatformPkg+EmbeddedPkg 检索 DAEE82E6/78C13CD4E359 零命中（grep exit 1）。现有 x0 固定槽不是该 GUID HOB；直接 PrePi/PlatformPei 路径无匹配发布方。
+参考（SoC/静态表，不是 yudi 运行实证）：SM8475 DSC 系统内存 0x80000000+0xFDFA0000、UEFI pool 0xA0000000+0x0EB00000、帧缓冲地址 0xB8000000；PlatformMemoryMapLib.c:10-61 静态 DDR/保留/UEFI FD 0xCE000000+0x02000000/Display Reserved 0xE1000000 等。yudi.dsc:20-21 仅板级覆盖 2880x1800，地址仍 SoC 继承。帧缓冲 0xB8000000 落在静态表 HYP RESERVED 0xAEB00000+0x11500000 区间内；这只是静态区间关系，不证明 GOP/保留正确。
+未知：真实 DTB 来源与运行时 FDT 地址、initrd 起止/保留/不被 DXE 覆写、实际 HOB list、FV/FV2 运行时地址、12 GiB 选择结果、GOP 帧缓冲模式。原厂 DTB 正式来源仍未证（在案参考级）。
+计数（按上列审查项）：HOB 实证 6、参考 2（SoC PCD 组、静态内存表）、未知 5（真实 FDT、initrd 保留、实际 HOB list、内存档位实跑、GOP 模式）；匹配入口 HOB 发布 0/1。
+
+3. 内存保护
+实证配置/同次生成值：
+- 板级+SoC+公共生效配置链对 MemoryProtection/NX/HeapGuard/NullPointer/StackGuard/MemoryAttribute 等检索零覆盖（grep exit 1），实际值来自 EDK2 默认并已在同次 DxeMain AutoGen.h 核到：PcdImageProtectionPolicy=0x00000002；PcdDxeNxMemoryProtectionPolicy=0；PcdNullPointerDetectionPropertyMask=0；PcdHeapGuardPropertyMask=0；PcdCpuStackGuard=0。
+- ImageProtection 0x2 的 DEC 语义（MdeModulePkg.dec:1354-1367）：仅 BIT1 固件卷镜像，若对齐则代码 RO、数据 NX；未知设备镜像 BIT0 未开。DXE 按内存类型 NX 策略为 0（1369-1400）。PcdSetNxForStack 未在 DxeMain AutoGen 命中，本轮不把 DEC 默认 FALSE 写成同次生效模块证据。
+- 静态 MMU 表多数 RAM/保留区 WRITE_BACK_XN 或 UNCACHED_UNBUFFERED_XN，UEFI FD/FD2/CPU Vectors 为 WRITE_BACK（可执行）；MemoryInitPeiLib.c:155-177 把表交 ArmConfigureMmu。配置写了，运行时页表未测。
+- FD 实物在案含 Sec、DxeCore（262,192 B）、ArmCpuDxe（45,168 B）；枚举检索无独立 MemoryAttributeManagerDxe。DxeMain.inf:123 标 gEfiMemoryAttributesTableGuid SOMETIMES_PRODUCES，源码有 MAT 安装路径；Arm CpuDxe AArch64/Mmu.c 有 RO/XP 属性转换。模块在 FD/源码存在不等于 MAT 已安装或属性已生效。
+未知：MMU 是否成功开启、页表实际属性、FV 镜像对齐及 RO/NX 是否实际施加、MAT 内容、栈/堆/空指针保护（配置均为关）、FDT/initrd/帧缓冲映射与保留、ExitBootServices 前后内存图。
+计数：内存保护实证 4（同次 PCD 组、静态 MMU 表、FD DxeCore/CpuDxe、MAT 源码入口）、参考 1（DEC 策略语义）、未知 5（MMU 实跑、RO/NX 实效、MAT 实物、载荷保留、最终内存图）；运行时验证 0。
+
+4. 缺口清单（缺什么 / 最强证据 / 下一份闭合资料）
+- yudi 集成配置：缺真实集成树或补丁、PACKAGES_PATH、四件 DSC/FDF 双侧声明；最强证据为生效配置零命中+上游契约；闭合资料为可复核的真实 yudi 集成树/补丁及同次 invocation/有效宏。
+- DarwinBoot 目标：缺 1B64… 与 DarwinBoot24 D611… 的板级裁定；最强证据为两 INF+24 的 ESP 合成测试；闭合资料为集成配置明示 INF/GUID 与库映射。
+- FdtLib：缺 EmbeddedPkg 与 BaseFdtLib 的模块级等价/选择；最强证据为 QcomCommonDsc.inc:181 与上游要求冲突；闭合资料为集成 DSC 库映射及 RamDiskDxe 同次链接记录。
+- 入口 HOB：缺 DAEE82E6… 发布方；最强证据为消费端源码+构建树零命中；闭合资料为真实 SEC/PrePi 集成源码，证明 HOB 初始化后、DXE 前发布 UINT64 FDT 地址。
+- FDT/initrd：缺正式 DTB、运行时地址、initrd 区间与保留；最强证据为固定槽/静态表；闭合资料为原厂来源链+最终打包区间表+同次运行日志（本轮不跑设备）。
+- 注册/服务：缺 FV2 应用、Boot####、GOP/TextIn/SFS/BlockIo 组合；最强证据为 Dxe 源码、ESP 失败样例、FD 存储四件；闭合资料为集成 FV 实读及获批运行验收日志。
+- 内存保护：缺运行时页表/MAT/内存图；最强证据为同次 AutoGen PCD+静态表+FD 模块；闭合资料为同次运行的内存图、MAT 与关键区间属性转储。
+
+是否需要启帆批准：本只读复核不需要；真实集成改动、构建或设备运行不在本轮，须另行按项目门槛。
+未重编，不计 UniXNU 集成通过，可刷镜像 0/1，DO NOT BOOT 保留。
+
+================================================================
+原始证据（实际只读命令、退出码、关键原始输出）
+================================================================
+=== WSL /root/fwbuild/edk2-msm read-only ===
+
+$ stat -c '%s %n' workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd; sha256sum workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd; cat workspace/Build/yudi/RELEASE_CLANG38/BuildOptions
+33554432 workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+dfae6259215ccd7243278a748d177ea9273c975363bdd2028fafa9219d04ba31  workspace/Build/yudi/RELEASE_CLANG38/FV/SM8475_UEFI.fd
+gCommandLineDefines: {'FIRMWARE_VER': 'unknown', 'USE_UART': '0', 'FIX_CLANG': '0', 'NO_EXCEPTION_DISPLAY': '0', 'FD_BASE': '0xCE000000', 'FD_SIZE': '0x02000000', 'ENABLE_LINUX_UTILS': '', 'ARCH': 'AARCH64'}
+BuildOptionPcd: []
+Active Platform: /root/fwbuild/edk2-msm/Platform/Xiaomi/sm8475/yudi.dsc
+Flash Image Definition: /root/fwbuild/edk2-msm/Platform/Qualcomm/sm8475/sm8475.fdf
+[exit code] 0
+
+$ nl -ba Platform/Xiaomi/sm8475/yudi.dsc; echo ---yudi.fdf.inc; nl -ba Platform/Xiaomi/sm8475/yudi.fdf.inc
+     1	[Defines]
+     2	  VENDOR_NAME                    = Xiaomi
+     3	  PLATFORM_NAME                  = yudi
+     4	  PLATFORM_GUID                  = [REDACTED]
+     5	  PLATFORM_VERSION               = 0.1
+     6	  DSC_SPECIFICATION              = 0x00010019
+     7	  OUTPUT_DIRECTORY               = Build/$(PLATFORM_NAME)
+     8	  SUPPORTED_ARCHITECTURES        = AARCH64
+     9	  BUILD_TARGETS                  = DEBUG|RELEASE
+    10	  SKUID_IDENTIFIER               = DEFAULT
+    11	  FLASH_DEFINITION               = Platform/Qualcomm/sm8475/sm8475.fdf
+    12	  DEVICE_DXE_FV_COMPONENTS       = Platform/Xiaomi/sm8475/yudi.fdf.inc
+    13	
+    14	!include Platform/Qualcomm/sm8475/sm8475.dsc
+    15	
+    16	[BuildOptions.common]
+    17	  GCC:*_*_AARCH64_CC_FLAGS = -DENABLE_SIMPLE_INIT
+    18	
+    19	[PcdsFixedAtBuild.common]
+    20	  gQcomTokenSpaceGuid.PcdMipiFrameBufferWidth|2880
+    21	  gQcomTokenSpaceGuid.PcdMipiFrameBufferHeight|1800
+    22	
+    23	  # Simple Init
+    24	  gSimpleInitTokenSpaceGuid.PcdGuiDefaultDPI|426
+    25	
+    26	  gRenegadePkgTokenSpaceGuid.PcdDeviceVendor|"Xiaomi"
+    27	  gRenegadePkgTokenSpaceGuid.PcdDeviceProduct|"Pad 6 Max 14"
+    28	  gRenegadePkgTokenSpaceGuid.PcdDeviceCodeName|"yudi"
+---yudi.fdf.inc
+     1	// per-device BSP DXEs
+     2	# FILE DRIVER = [REDACTED] {
+     3	#   SECTION DXE_DEPEX = Platform/EFI_Binaries/Drivers/Devices/nx729j/ButtonsDxe/ButtonsDxe.depex
+     4	#   SECTION PE32 = Platform/EFI_Binaries/Drivers/Devices/nx729j/ButtonsDxe/ButtonsDxe.efi
+     5	#   SECTION UI = "ButtonsDxe"
+     6	# }
+     7	
+     8	// ACPI Tables
+     9	# FILE FREEFORM = [REDACTED] {   
+    10	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/DBG2.aml
+    11	#   SECTION RAW = Platform/Nubia/sm8475/AcpiTables/nx729j/DSDT.AML
+    12	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/MADT.aml
+    13	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/FADT.aml
+    14	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/GTDT.aml
+    15	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/IORT.aml
+    16	#   SECTION RAW = Silicon/Qualcomm/sm8475/AcpiTables/PPTT.aml
+    17	#   SECTION UI = "AcpiTables"
+    18	# }
+    19	
+    20	// Mainline device tree blob
+    21	# FILE FREEFORM = [REDACTED] {
+    22	#   SECTION RAW = Platform/Qualcomm/sm8475/FdtBlob/sm8475-generic-msd.dtb
+    23	# }
+[exit code] 0
+
+$ grep -n -E '!include|PcdSystemMemory|PcdPrePiStack|PcdUefiMemPool|PcdMipiFrameBuffer|PcdDeviceTreeStore|PlatformMemoryMapLib|PlatformPeiLib|PlatformPrePiLib' Platform/Qualcomm/sm8475/sm8475.dsc; grep -n -E '!include|CpuDxe|PrePi|SimpleFbDxe|DiskIoDxe|PartitionDxe|Fat.inf|EnglishDxe' Platform/Qualcomm/sm8475/sm8475.fdf
+23:!include Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+26:  gArmTokenSpaceGuid.PcdSystemMemoryBase|0x80000000         # Starting address
+27:  gArmTokenSpaceGuid.PcdSystemMemorySize|0xFDFA0000         # Limit to 4GB Size here
+37:  gEmbeddedTokenSpaceGuid.PcdPrePiStackBase|0x9F590000      # UEFI Stack
+38:  gEmbeddedTokenSpaceGuid.PcdPrePiStackSize|0x00040000      # 256K stack
+41:  gQcomTokenSpaceGuid.PcdUefiMemPoolBase|0xA0000000         # DXE Heap base address
+42:  gQcomTokenSpaceGuid.PcdUefiMemPoolSize|0x0EB00000         # UefiMemorySize, DXE heap size
+43:  gQcomTokenSpaceGuid.PcdMipiFrameBufferAddress|0xB8000000
+51:  gSimpleInitTokenSpaceGuid.PcdDeviceTreeStore|0x83300000
+59:  PlatformMemoryMapLib|Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.inf
+60:  PlatformPeiLib|Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.inf
+61:  PlatformPrePiLib|Silicon/Qualcomm/sm8475/Library/PlatformPrePiLib/PlatformPrePiLib.inf
+88:!include Platform/Qualcomm/sm8475/Apriori.fdf.inc
+96:  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+101:!include ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+130:!include Platform/Qualcomm/sm8475/dxe.fdf.inc
+133:  INF Silicon/Qualcomm/QcomPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+150:  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+151:  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+152:  INF FatPkg/EnhancedFatDxe/Fat.inf
+153:  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+218:!include $(DEVICE_DXE_FV_COMPONENTS)
+238:  INF Silicon/Qualcomm/QcomPkg/PrePi/PrePi.inf
+246:!include Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc
+[exit code] 0
+
+$ grep -n -i -E 'UniXNUPkg|DarwinBootPkg|UniXNUDxe|UniXNURamDiskDxe|9B665204|29B950CF|75CA63AD|1B64AF87|D6112048' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+[exit code] 1
+
+$ sha256sum Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc; stat -c '%s %n' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+949898d7801be75abfe54bea3ff6f4b496b99b337691baf2b0f859de5e5ba858  Platform/Xiaomi/sm8475/yudi.dsc
+fd1dafa0bba46f28fd114ac6d98ebedb812228f44e005b9b2acf2b52642b928d  Platform/Xiaomi/sm8475/yudi.fdf.inc
+d2b889c9325b4f937675b6f65bd37e1ce4b4a020fa7d50a995e39a76b6b0f0e3  Platform/Qualcomm/sm8475/sm8475.dsc
+831920587de22bfbddeb15df46c56ce37b6e6fe6c537dd1367fd859c02afa838  Platform/Qualcomm/sm8475/sm8475.fdf
+518b5b95e3fb67131a4b16e4c79b5a22df3a78ae54d89f860b7e846a260651dc  Platform/Qualcomm/sm8475/dxe.fdf.inc
+c80428c0c41668943d83763d33a8753b50ffd36c0bf23fad86243998aeba483d  Platform/Qualcomm/sm8475/Apriori.fdf.inc
+1e07d4b4694ef41a76e00bc7abdd6a892dea48c1e8453b83ba27b54ba9cac329  Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+cf04f539968dc21f5176db523d87054b1bd8724e72d4fc78f186ff0b797c0cf6  Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc
+d1486bfd25614650d47e0bb3b0f18cee8f1d4c1e95a88a2d144ed42098f0c4e8  GPLDrivers/Library/SimpleInit/SimpleInit.inc
+2d62f19258f216722e804241abd4085e9f57bb4a73269e73b86bf119239e09bb  Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+1069 Platform/Xiaomi/sm8475/yudi.dsc
+1013 Platform/Xiaomi/sm8475/yudi.fdf.inc
+2637 Platform/Qualcomm/sm8475/sm8475.dsc
+8833 Platform/Qualcomm/sm8475/sm8475.fdf
+9038 Platform/Qualcomm/sm8475/dxe.fdf.inc
+8755 Platform/Qualcomm/sm8475/Apriori.fdf.inc
+27365 Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+5350 Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc
+2074 GPLDrivers/Library/SimpleInit/SimpleInit.inc
+1805 Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+[exit code] 0
+
+$ grep -n -E 'HobLib\||FdtLib\||ArmMmuLib\||PcdPrePiProduceMemoryTypeInformationHob|CpuDxe.inf|DiskIoDxe.inf|PartitionDxe.inf|EnglishDxe.inf|Fat.inf|SimpleFbDxe.inf' Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc
+54:  gEmbeddedTokenSpaceGuid.PcdPrePiProduceMemoryTypeInformationHob|TRUE
+148:  ArmMmuLib|ArmPkg/Library/ArmMmuLib/ArmMmuBaseLib.inf
+181:  FdtLib|EmbeddedPkg/Library/FdtLib/FdtLib.inf
+183:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+270:  HobLib|EmbeddedPkg/Library/PrePiHobLib/PrePiHobLib.inf
+278:  HobLib|MdePkg/Library/DxeCoreHobLib/DxeCoreHobLib.inf
+331:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+375:  ArmPkg/Drivers/CpuDxe/CpuDxe.inf {
+467:  MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+468:  MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf {
+473:  MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+475:  FatPkg/EnhancedFatDxe/Fat.inf
+495:  Silicon/Qualcomm/QcomPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+[exit code] 0
+
+$ awk 'NR>=28&&NR<=34{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S; awk 'NR>=60&&NR<=115{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/PrePi/Pi.c
+28:
+29:_ModuleEntryPoint:
+30:  mov x10, FixedPcdGet64 (PcdDeviceTreeStore)
+31:  str x0, [x10] // oh my fdt
+32:
+33:  mov x0, #0
+34:  mov x1, #0
+60:  MemorySize     = FixedPcdGet32(PcdSystemMemorySize);
+61:  UefiMemoryBase = FixedPcdGet32(PcdUefiMemPoolBase);
+62:  UefiMemorySize = FixedPcdGet32(PcdUefiMemPoolSize);
+63:  StackBase      = (VOID *)(UefiMemoryBase + UefiMemorySize - StackSize);
+64:
+65:  DEBUG(
+66:      (EFI_D_INFO | EFI_D_LOAD,
+67:       "UEFI Memory Base = 0x%llx, Size = 0x%llx \n"
+68:       "Stack Base = 0x%llx, Stack Size = 0x%llx \n",
+69:       UefiMemoryBase, UefiMemorySize, StackBase, StackSize));
+70:
+71:  // Set up HOB
+72:  HobList = HobConstructor(
+73:      (VOID *)UefiMemoryBase, UefiMemorySize, (VOID *)UefiMemoryBase,
+74:      StackBase);
+75:
+76:  PrePeiSetHobList (HobList);
+77:
+78:  // Invalidate cache
+79:  InvalidateDataCacheRange(
+80:      (VOID *)(UINTN)PcdGet64(PcdFdBaseAddress), PcdGet32(PcdFdSize));
+81:
+82:  // Initialize MMU
+83:  Status = MemoryPeim(UefiMemoryBase, UefiMemorySize);
+84:  ASSERT_EFI_ERROR (Status);
+85:
+86:  // Add HOBs
+87:  BuildStackHob ((UINTN)StackBase, StackSize);
+88:
+89:  // TODO: Call CpuPei as a library
+90:  BuildCpuHob (ArmGetPhysicalAddressBits (), PcdGet8 (PcdPrePiCpuIoSize));
+91:
+92:  // Set the Boot Mode
+93:  SetBootMode (BOOT_WITH_DEFAULT_SETTINGS);
+94:
+95:  // Initialize Platform HOBs (CpuHob and FvHob)
+96:  DEBUG((EFI_D_INFO, "PlatformPeim In \n"));
+97:  Status = PlatformPeim();
+98:  ASSERT_EFI_ERROR (Status);
+99:
+100:  // Now, the HOB List has been initialized, we can register performance information
+101:  // PERF_START (NULL, "PEI", NULL, StartTimeStamp);
+102:
+103:  // SEC phase needs to run library constructors by hand.
+104:  ProcessLibraryConstructorList();
+105:
+106:  // Assume the FV that contains the SEC (our code) also contains a compressed FV.
+107:  DEBUG((EFI_D_INFO, "DecompressFirstFv In \n"));
+108:  Status = DecompressFirstFv();
+109:  ASSERT_EFI_ERROR (Status);
+110:
+111:  // Load the DXE Core and transfer control to it
+112:  DEBUG((EFI_D_INFO, "LoadDxeCoreFromFv In \n"));
+113:  Status = LoadDxeCoreFromFv(NULL, 0);
+114:  ASSERT_EFI_ERROR (Status);
+115:}
+[exit code] 0
+
+$ awk 'NR>=20&&NR<=52{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/Include/Library/FdtParserLib.h
+20:STATIC
+21:inline
+22:fdt*
+23:EFIAPI
+24:GetFdt(VOID)
+25:{
+26:  EFI_PHYSICAL_ADDRESS FdtAddress;
+27:  #ifndef FDT_DIRECT
+28:  EFI_STATUS          Status;
+29:  KERNEL_FDT_PROTOCOL *Fdt;
+30:
+31:  Status = gBS->LocateProtocol (
+32:    &gKernelFdtProtocolGuid,
+33:    NULL,
+34:    (VOID**)&Fdt
+35:    );
+36:  if (EFI_ERROR (Status)) {
+37:    DEBUG((EFI_D_ERROR, "Locate Kernel Fdt Protocol failed: %r\n", Status));
+38:    return NULL;
+39:  }
+40:  if (Fdt == NULL || Fdt->Fdt == NULL) {
+41:    DEBUG((EFI_D_ERROR, "Invalid Device Tree\n"));
+42:    return NULL;
+43:  }
+44:  FdtAddress = (EFI_PHYSICAL_ADDRESS)Fdt->Fdt;
+45:  #else
+46:  FdtAddress = *(EFI_PHYSICAL_ADDRESS*)FixedPcdGet64 (PcdDeviceTreeStore);
+47:
+48:  if (FdtAddress < PcdGet64(PcdSystemMemoryBase)){
+49:    DEBUG((EFI_D_INFO, "Invalid Device Tree Address\n"));
+50:    return NULL;
+51:  }
+52:  #endif
+[exit code] 0
+
+$ awk 'NR>=55&&NR<=66{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c; awk 'NR>=86&&NR<=185{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c
+55:STATIC
+56:VOID AddHob(PARM_MEMORY_REGION_DESCRIPTOR_EX Desc)
+57:{
+58:  BuildResourceDescriptorHob(
+59:      Desc->ResourceType, Desc->ResourceAttribute, Desc->Address, Desc->Length);
+60:
+61:  if (Desc->ResourceType == EFI_RESOURCE_SYSTEM_MEMORY ||
+62:      Desc->MemoryType == EfiRuntimeServicesData)
+63:  {
+64:    BuildMemoryAllocationHob(Desc->Address, Desc->Length, Desc->MemoryType);
+65:  }
+66:}
+86:MemoryPeim(IN EFI_PHYSICAL_ADDRESS UefiMemoryBase, IN UINT64 UefiMemorySize)
+87:{
+88:
+89:  PARM_MEMORY_REGION_DESCRIPTOR_EX MemoryDescriptorEx =
+90:      GetPlatformMemoryMap();
+91:  ARM_MEMORY_REGION_DESCRIPTOR
+92:        MemoryDescriptor[MAX_ARM_MEMORY_REGION_DESCRIPTOR_COUNT];
+93:  UINTN Index = 0;
+94:  UINTN Node = 0;
+95:  UINTN MemoryBase = 0;
+96:  UINTN MemorySize = 0;
+97:  UINTN MemoryTotal = 0;
+98:  DeviceMemoryAddHob Mem = Mem4G;
+99:  UINT8 MemGB = 4;
+100:  fdt *Fdt;
+101:
+102:  Fdt = GetFdt();
+103:  ASSERT(Fdt != NULL);
+104:
+105:  while (fdt_get_memory(Fdt, (int)Node, (uint64_t*)&MemoryBase, (uint64_t*)&MemorySize)) {
+106:    MemoryTotal += MemorySize;
+107:    DEBUG((
+108:      EFI_D_INFO,
+109:      "FDT Memory %-2d: 0x%016llx - 0x%016llx (0x%016llx)\n",
+110:      Node, MemoryBase, (MemoryBase + MemorySize), MemorySize
+111:    ));
+112:    Node++;
+113:  }
+114:
+115:  // Memory   Min    Max   Config
+116:  SIZE_MB_IN (3072,  4608, 4);
+117:  SIZE_MB_IN (5120,  6656, 6);
+118:  SIZE_MB_IN (7168,  8704, 8);
+119:  SIZE_MB_IN (9216, 10752, 10);
+120:  SIZE_MB_IN (11520, 12488, 12);
+121:
+122:  DEBUG((EFI_D_INFO, "FDT Memory Total: 0x%016lx (%d GiB)\n", MemoryTotal, MemoryTotal / SIZE_GB));
+123:  DEBUG((EFI_D_INFO, "Select Config: %d GiB\n", MemGB));
+124:
+125:  // Run through each memory descriptor
+126:  while (MemoryDescriptorEx->Length != 0) {
+127:    if (MemoryDescriptorEx->MemoryType == EfiConventionalMemory)
+128:      MemoryTotal += MemoryDescriptorEx->Length;
+129:    switch (MemoryDescriptorEx->HobOption) {
+130:    case Mem4G:
+131:    case Mem6G:
+132:    case Mem8G:
+133:    case Mem10G:
+134:    case Mem12G:
+135:      if (MemoryDescriptorEx->HobOption != Mem) {
+136:        MemoryDescriptorEx++;
+137:        continue;
+138:      }
+139:      // fallthrough
+140:    case AddMem:
+141:    case AddDev:
+142:    case HobOnlyNoCacheSetting:
+143:      AddHob(MemoryDescriptorEx);
+144:      break;
+145:    case NoHob:
+146:    default:
+147:      goto update;
+148:    }
+149:
+150:    if (MemoryDescriptorEx->HobOption == HobOnlyNoCacheSetting) {
+151:      MemoryDescriptorEx++;
+152:      continue;
+153:    }
+154:
+155:  update:
+156:    ASSERT(Index < MAX_ARM_MEMORY_REGION_DESCRIPTOR_COUNT);
+157:
+158:    MemoryDescriptor[Index].PhysicalBase = MemoryDescriptorEx->Address;
+159:    MemoryDescriptor[Index].VirtualBase  = MemoryDescriptorEx->Address;
+160:    MemoryDescriptor[Index].Length       = MemoryDescriptorEx->Length;
+161:    MemoryDescriptor[Index].Attributes   = MemoryDescriptorEx->ArmAttributes;
+162:
+163:    Index++;
+164:    MemoryDescriptorEx++;
+165:  }
+166:
+167:  // Last one (terminator)
+168:  ASSERT(Index < MAX_ARM_MEMORY_REGION_DESCRIPTOR_COUNT);
+169:  MemoryDescriptor[Index].PhysicalBase = 0;
+170:  MemoryDescriptor[Index].VirtualBase  = 0;
+171:  MemoryDescriptor[Index].Length       = 0;
+172:  MemoryDescriptor[Index].Attributes   = 0;
+173:
+174:  // Build Memory Allocation Hob
+175:  DEBUG((EFI_D_INFO, "\nConfigure MMU In \n"));
+176:  InitMmu(MemoryDescriptor);
+177:  DEBUG((EFI_D_INFO, "Configure MMU Out \n"));
+178:
+179:  if (FeaturePcdGet(PcdPrePiProduceMemoryTypeInformationHob)) {
+180:    // Optional feature that helps prevent EFI memory map fragmentation.
+181:    BuildMemoryTypeInformationHob();
+182:  }
+183:
+184:  return EFI_SUCCESS;
+185:}
+[exit code] 0
+
+$ awk 'NR>=135&&NR<=188{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c; awk 'NR>=71&&NR<=93{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLibInternal.h
+135:STATIC
+136:VOID BuildMemHobForFv(IN UINT16 Type)
+137:{
+138:  EFI_PEI_HOB_POINTERS      HobPtr;
+139:  EFI_HOB_FIRMWARE_VOLUME2 *Hob = NULL;
+140:
+141:  HobPtr.Raw = GetHobList();
+142:  while ((HobPtr.Raw = GetNextHob(Type, HobPtr.Raw)) != NULL) {
+143:    if (Type == EFI_HOB_TYPE_FV2) {
+144:      Hob = HobPtr.FirmwareVolume2;
+145:      /* Build memory allocation HOB to mark it as BootServicesData */
+146:      BuildMemoryAllocationHob(
+147:          Hob->BaseAddress, EFI_SIZE_TO_PAGES(Hob->Length) * EFI_PAGE_SIZE,
+148:          EfiBootServicesData);
+149:    }
+150:    HobPtr.Raw = GET_NEXT_HOB(HobPtr);
+151:  }
+152:}
+153:
+154:STATIC GUID gEfiShLibHobGuid     = EFI_SHIM_LIBRARY_GUID;
+155:STATIC GUID gEfiInfoBlkHobGuid   = EFI_INFORMATION_BLOCK_GUID;
+156:STATIC GUID gFvDecompressHobGuid = EFI_FV_DECOMPRESS_GUID;
+157:
+158:VOID InstallPlatformHob()
+159:{
+160:  static int initialized = 0;
+161:
+162:  if (!initialized) {
+163:    UINTN Data  = (UINTN)&ShLib;
+164:    UINTN Data2 = 0x9FFFF000;
+165:    UINTN Data3 = 0x9FC403D0;
+166:
+167:    BuildMemHobForFv(EFI_HOB_TYPE_FV2);
+168:    BuildGuidDataHob(&gEfiShLibHobGuid, &Data, sizeof(Data));
+169:    BuildGuidDataHob(&gEfiInfoBlkHobGuid, &Data2, sizeof(Data2));
+170:    BuildGuidDataHob(&gFvDecompressHobGuid, &Data3, sizeof(Data3));
+171:
+172:    initialized = 1;
+173:  }
+174:}
+175:
+176:EFI_STATUS
+177:EFIAPI
+178:PlatformPeim(
+179:  VOID
+180:  )
+181:{
+182:
+183:  BuildFvHob(PcdGet64(PcdFvBaseAddress), PcdGet32(PcdFvSize));
+184:
+185:  InstallPlatformHob();
+186:
+187:  return EFI_SUCCESS;
+188:}
+71:#define EFI_SHIM_LIBRARY_GUID                                                  \
+72:  {                                                                            \
+73:    0xbedaeabc, 0x5e70, 0x4d66,                                                \
+74:    {                                                                          \
+75:      0x97, 0x33, 0x21, 0x3d, 0x07, 0x2b, 0x9d, 0x04                           \
+76:    }                                                                          \
+77:  }
+78:
+79:#define EFI_INFORMATION_BLOCK_GUID                                                  \
+80:  {                                                                            \
+81:    0x90a49afd, 0x422f, 0x08ae,                                                \
+82:    {                                                                          \
+83:      0x96, 0x11, 0xe7, 0x88, 0xd3, 0x80, 0x48, 0x45                           \
+84:    }                                                                          \
+85:  }
+86:
+87:#define EFI_FV_DECOMPRESS_GUID                                                  \
+88:  {                                                                            \
+89:    0x12dbd93d, 0x402a, 0x416e,                                                \
+90:    {                                                                          \
+91:      0xec, 0x20, 0x5f, 0x80, 0xcf, 0x5f, 0x7f, 0xe7                           \
+92:    }                                                                          \
+93:  }
+[exit code] 0
+
+$ grep -RIn -i -E 'DAEE82E6|78C13CD4E359' Platform Silicon Common/edk2/ArmPkg Common/edk2/ArmPlatformPkg Common/edk2/EmbeddedPkg
+[exit code] 1
+
+$ awk 'NR>=4&&NR<=62{printf "%d:%s\n",NR,$0}' Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c
+4:static ARM_MEMORY_REGION_DESCRIPTOR_EX gDeviceMemoryDescriptorEx[] = {
+5:    /* Name               Address     Length      HobOption        ResourceAttribute    ArmAttributes
+6:                                                          ResourceType          MemoryType */
+7:
+8:    /* DDR Regions */
+9:    /* DDR Bank 0 Start */
+10:    {"Hypervisor",        0x80000000, 0x00600000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, NS_DEVICE},
+11:    {"Axon DMA",          0x80600000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+12:    {"RAM Partition",     0x80700000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+13:    {"AOP",               0x80800000, 0x00060000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+14:    {"AOP CMD DB",        0x80860000, 0x00020000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+15:    {"GPU PRR",           0x80880000, 0x00010000, AddMem, MEM_RES, WRITE_COMBINEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+16:    {"TPMControl",        0x80890000, 0x00010000, AddMem, MEM_RES, WRITE_COMBINEABLE, RtData, UNCACHED_UNBUFFERED_XN},
+17:    {"USB HLOS Shared",   0x808A0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, UNCACHED_UNBUFFERED_XN},
+18:    {"XBL LOGS",          0x808B0000, 0x00010000, AddMem, SYS_MEM, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+19:    {"HLOS 1",            0x808C0000, 0x00030000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+20:    {"RAM Partition",     0x808F0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+21:    {"SMEM",              0x80900000, 0x00200000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+22:    {"CPUCP FW",          0x80B00000, 0x00100000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, UNCACHED_UNBUFFERED_XN},
+23:    {"HLOS 2",            0x80C00000, 0x02F00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+24:    {"LPASS_NPU",         0x83B00000, 0x00F00000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+25:    {"ADSP RPC",          0x84A00000, 0x00800000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+26:    {"PIL Reserved",      0x85200000, 0x09200000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+27:    {"HLOS 3",            0x8E400000, 0x10C00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+28:    {"UEFI FD2",          0x9F000000, 0x00500000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+29:    {"SEC Heap",          0x9F500000, 0x0008C000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+30:    {"CPU Vectors",       0x9F58C000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+31:    {"MMU PageTables",    0x9F58D000, 0x00003000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+32:    {"UEFI Stack",        0x9F590000, 0x00040000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+33:    {"RAM Partition",     0x9F5D0000, 0x00027000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+34:    {"Log Buffer",        0x9F5F7000, 0x00008000, AddMem, SYS_MEM, SYS_MEM_CAP, RtData, WRITE_BACK_XN},
+35:    {"Info Blk",          0x9F5FF000, 0x00001000, AddMem, SYS_MEM, SYS_MEM_CAP, RtData, WRITE_BACK_XN},
+36:    {"Sched Resv Bckup",  0x9F600000, 0x00500000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+37:    {"Sched Heap",        0x9FB00000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+38:    {"FV Region",         0x9FF00000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
+39:    {"DXE Heap",          0xA0000000, 0x0EB00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+40:    {"HYP RESERVED",      0xAEB00000, 0x11500000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+41:    /* DDR Bank 0 End (0xB9700000) */
+42:    /* Carveout Region (0xB9700000 -> 0xB9D00000, size 0x00600000) */
+43:    /* DDR Bank 1 0xB9D00000 -> 0xBBB00000 */
+44:    /* Carveout Region (0xBBB00000 -> 0xC0000000, size 0x04500000) */
+45:    /* DDR Bank 2 Start */
+46:    {"RAM Partition",     0xC0000000, 0x01800000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+47:    {"TZApps",            0xC1800000, 0x03900000, NoHob,  SYS_MEM, SYS_MEM_CAP, Reserv, NS_DEVICE},
+48:    {"DBI Dump",          0xC5100000, 0x01100000, NoHob,  MMAP_IO, INITIALIZED, Conv,   UNCACHED_UNBUFFERED_XN},
+49:    {"RAM Partition",     0xC6200000, 0x07E00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+50:    {"UEFI FD",           0xCE000000, 0x02000000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+51:    {"RAM Partition",     0xD0000000, 0x08800000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+52:    {"Removed Mem",       0xD8800000, 0x01800000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, UNCACHED_UNBUFFERED_XN},
+53:    {"TZApps Reserved",   0xDA000000, 0x03900000, HobOnlyNoCacheSetting, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+54:    {"RAM Partition",     0xDD900000, 0x03700000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+55:    {"Display Reserved",  0xE1000000, 0x02400000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},
+56:    {"Apps Hob",          0xE3400000, 0x00001000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
+57:    {"RAM Partition",     0xE3401000, 0x5CBFF000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+58:
+59:    /* RAM partition regions */
+60:    {"RAM Partition",     0x140000000,0x40000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+61:    {"RAM Partition",    0x180000000,0x100000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+62:    /* DDR Bank 2 End */
+[exit code] 0
+
+$ grep -n -i -E 'MemoryProtection|NxMemory|PcdDxeNx|Pcd.*Nx|HeapGuard|NullPointer|StackGuard|MemoryAttribute|PcdImageProtection|PcdSetNx|PcdCpuStackGuard|PcdHeap' Platform/Xiaomi/sm8475/yudi.dsc Platform/Xiaomi/sm8475/yudi.fdf.inc Platform/Qualcomm/sm8475/sm8475.dsc Platform/Qualcomm/sm8475/sm8475.fdf Platform/Qualcomm/sm8475/dxe.fdf.inc Platform/Qualcomm/sm8475/Apriori.fdf.inc Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc Silicon/Qualcomm/QcomPkg/QcomCommonFdf.inc GPLDrivers/Library/SimpleInit/SimpleInit.inc Common/edk2/ArmPlatformPkg/SecureBootDefaultKeys.fdf.inc
+[exit code] 1
+
+$ grep -n -E '_PCD_VALUE_Pcd(ImageProtectionPolicy|DxeNxMemoryProtectionPolicy|NullPointerDetectionPropertyMask|HeapGuardPropertyMask|CpuStackGuard)' workspace/Build/yudi/RELEASE_CLANG38/AARCH64/MdeModulePkg/Core/Dxe/DxeMain/DEBUG/AutoGen.h; grep -n -E '_PCD_VALUE_PcdPrePiProduceMemoryTypeInformationHob' workspace/Build/yudi/RELEASE_CLANG38/AARCH64/Silicon/Qualcomm/QcomPkg/PrePi/PrePi/DEBUG/AutoGen.h
+198:#define _PCD_VALUE_PcdImageProtectionPolicy  0x00000002U
+206:#define _PCD_VALUE_PcdDxeNxMemoryProtectionPolicy  0x0000000ULL
+214:#define _PCD_VALUE_PcdNullPointerDetectionPropertyMask  0x0U
+238:#define _PCD_VALUE_PcdHeapGuardPropertyMask  0x0U
+246:#define _PCD_VALUE_PcdCpuStackGuard  0U
+153:#define _PCD_VALUE_PcdPrePiProduceMemoryTypeInformationHob  ((BOOLEAN)1U)
+[exit code] 0
+
+$ awk 'NR>=1354&&NR<=1400{printf "%d:%s\n",NR,$0}' Common/edk2/MdeModulePkg/MdeModulePkg.dec
+1354:  ## Set image protection policy. The policy is bitwise.
+1355:  #  If a bit is set, the image will be protected by DxeCore if it is aligned.
+1356:  #   The code section becomes read-only, and the data section becomes non-executable.
+1357:  #  If a bit is clear, nothing will be done to image code/data sections.<BR><BR>
+1358:  #    BIT0       - Image from unknown device. <BR>
+1359:  #    BIT1       - Image from firmware volume.<BR>
+1360:  #  <BR>
+1361:  #  Note: If a bit is cleared, the data section could be still non-executable if
+1362:  #  PcdDxeNxMemoryProtectionPolicy is enabled for EfiLoaderData, EfiBootServicesData
+1363:  #  and/or EfiRuntimeServicesData.<BR>
+1364:  #  <BR>
+1365:  # @Prompt Set image protection policy.
+1366:  # @ValidRange 0x80000002 | 0x00000000 - 0x0000001F
+1367:  gEfiMdeModulePkgTokenSpaceGuid.PcdImageProtectionPolicy|0x00000002|UINT32|0x00001047
+1368:
+1369:  ## Set DXE memory protection policy. The policy is bitwise.
+1370:  #  If a bit is set, memory regions of the associated type will be mapped
+1371:  #  non-executable.<BR>
+1372:  #  If a bit is cleared, nothing will be done to associated type of memory.<BR>
+1373:  #  <BR>
+1374:  # Below is bit mask for this PCD: (Order is same as UEFI spec)<BR>
+1375:  #  EfiReservedMemoryType          0x0001<BR>
+1376:  #  EfiLoaderCode                  0x0002<BR>
+1377:  #  EfiLoaderData                  0x0004<BR>
+1378:  #  EfiBootServicesCode            0x0008<BR>
+1379:  #  EfiBootServicesData            0x0010<BR>
+1380:  #  EfiRuntimeServicesCode         0x0020<BR>
+1381:  #  EfiRuntimeServicesData         0x0040<BR>
+1382:  #  EfiConventionalMemory          0x0080<BR>
+1383:  #  EfiUnusableMemory              0x0100<BR>
+1384:  #  EfiACPIReclaimMemory           0x0200<BR>
+1385:  #  EfiACPIMemoryNVS               0x0400<BR>
+1386:  #  EfiMemoryMappedIO              0x0800<BR>
+1387:  #  EfiMemoryMappedIOPortSpace     0x1000<BR>
+1388:  #  EfiPalCode                     0x2000<BR>
+1389:  #  EfiPersistentMemory            0x4000<BR>
+1390:  #  OEM Reserved       0x4000000000000000<BR>
+1391:  #  OS Reserved        0x8000000000000000<BR>
+1392:  #
+1393:  # NOTE: User must NOT set NX protection for EfiLoaderCode / EfiBootServicesCode / EfiRuntimeServicesCode. <BR>
+1394:  #       User MUST set the same NX protection for EfiBootServicesData and EfiConventionalMemory. <BR>
+1395:  #
+1396:  # e.g. 0x7FD5 can be used for all memory except Code. <BR>
+1397:  # e.g. 0x7BD4 can be used for all memory except Code and ACPINVS/Reserved. <BR>
+1398:  #
+1399:  # @Prompt Set DXE memory protection policy.
+1400:  gEfiMdeModulePkgTokenSpaceGuid.PcdDxeNxMemoryProtectionPolicy|0x0000000|UINT64|0x00001048
+[exit code] 0
+
+$ grep -i -E 'DxeCore|CpuDxe|MemoryAttribute|SECURITY_CORE|SimpleFb|DiskIo|PartitionDxe|Fat|EnglishDxe' /root/fwbuild/fv-enumeration.txt
+  [REDACTED] type=SECURITY_CORE size=43768 name=Sec
+  TOTAL files=3 by_type={'PAD': 1, 'SECURITY_CORE': 1, 'VOLUME_IMAGE': 1}
+  [REDACTED] type=DXE_CORE size=262192 name=DxeCore
+  [REDACTED] type=DRIVER size=45168 name=ArmCpuDxe
+  [REDACTED] type=DRIVER size=24672 name=SimpleFbDxe
+  [REDACTED] type=DRIVER size=28724 name=DiskIoDxe
+  [REDACTED] type=DRIVER size=28730 name=PartitionDxe
+  [REDACTED] type=DRIVER size=45096 name=Fat
+  [REDACTED] type=DRIVER size=20534 name=EnglishDxe
+[exit code] 0
+
+$ grep -n -E 'gEfiMemoryAttributesTableGuid|PcdImageProtectionPolicy|PcdDxeNxMemoryProtectionPolicy' Common/edk2/MdeModulePkg/Core/Dxe/DxeMain.inf; grep -n -E 'EFI_MEMORY_RO|EFI_MEMORY_XP|ArmMmuEnabled' Common/edk2/ArmPkg/Drivers/CpuDxe/AArch64/Mmu.c
+123:  gEfiMemoryAttributesTableGuid                 ## SOMETIMES_PRODUCES   ## SystemTable
+182:  gEfiMdeModulePkgTokenSpaceGuid.PcdImageProtectionPolicy                   ## CONSUMES
+183:  gEfiMdeModulePkgTokenSpaceGuid.PcdDxeNxMemoryProtectionPolicy             ## CONSUMES
+71:    GcdAttributes |= EFI_MEMORY_RO;
+76:    GcdAttributes |= EFI_MEMORY_XP;
+218:  ASSERT (ArmMmuEnabled ());
+307:  if ((EfiAttributes & EFI_MEMORY_RO) != 0) {
+312:  if ((EfiAttributes & EFI_MEMORY_XP) != 0) {
+[exit code] 0
+
+$ sha256sum Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S Silicon/Qualcomm/QcomPkg/PrePi/Pi.c Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c workspace/Build/yudi/RELEASE_CLANG38/AARCH64/MdeModulePkg/Core/Dxe/DxeMain/DEBUG/AutoGen.h
+b8aa5b0e1a3995ce50b32705e5bbbd4104499900cd8ee41b9fb931aa21612c63  Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S
+cddcea96ef652728861de94c92c52c9af8cf24c956fddd6442b043d46674890c  Silicon/Qualcomm/QcomPkg/PrePi/Pi.c
+6e11bffaefb25a38e7a83463c85b096e1c051fb5228f5d278cb04e8e5af5f5a2  Silicon/Qualcomm/QcomPkg/Library/MemoryInitPeiLib/MemoryInitPeiLib.c
+531806ec58cd5ffe359d35d9fd0f113de7abc6a7a7eb65ba68818ad8472a1387  Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c
+9c4f247ccf769c2bbecce418c382ee431226d538cc46fedefb5cf1880045f34d  Silicon/Qualcomm/sm8475/Library/PlatformMemoryMapLib/PlatformMemoryMapLib.c
+8cd5327c7f787634dfc0f8a7902eb822b89e929335ee49b118bdcb706315743b  workspace/Build/yudi/RELEASE_CLANG38/AARCH64/MdeModulePkg/Core/Dxe/DxeMain/DEBUG/AutoGen.h
+[exit code] 0
+=== local locked-source / evidence read-only ===
+
+$ sed -n '188,207p' archive/rental-day/STATUS.md
+- 管理器构建：租机 core HEAD 实测＝钉住提交 f383c9fad229bee0e9b2161fd05c6eaf78bc858e；`./unixnu build package`（DEBUG/CLANGPDB）建成六件，与锁定版 building.md 清单一致：UniXNU.efi 110,080 B（SHA-256 c1d1361e…，PE32+ EFI application Aarch64）、UniXNUDxe.efi 14,848 B（41570b65…，boot service driver）、UniXNURamDiskDxe.efi 16,896 B（27c278cb…），另 HelloPayload/SampleDriver/XnuTest 三件。产物在 $W/out/yudi/macos-27.3-26C5035r/yudi_macos_probe/package/Build/Out/AARCH64-DEBUG/，日志 ~/rebuild-rental/step-package-efi.log 与 out 内 logs/package.log。
+- 开编三道坎（均进程级/环境侧处理，未改任何脚本）：①mu_basecore 子模块本地克隆被 git file 传输策略拦——GIT_CONFIG_* 进程环境注入 protocol.file.allow=always 后过；②feeds 副本内三个子模块未 checkout——按 build.sh 报错原文在其指定目录补跑 submodule update，brotli e230f474…/libfdt cfff8054…/mipisyst 370b5944… 与镜像逐个一致；③llvm-lib 不在 PATH——加入 ~/yudi-day/llvm-tools（llvm@18，与 DarwinBoot 本地构建同源）。
+- QEMU 文件发现（QEMU 11.1.4＋AAVMF，合成 ESP，日志与镜像在租机 ~/yudi-day/efi-probe/）：正样例（配置+载荷齐）——`config: loaded \EFI\UniXNU\unixnu.toml`、1 entry、菜单列出 yudi-efi-probe [xnu]、超时自动引导止于 `no loader protocol installed`（boot-chain 第 3 关边界，管理器侧发现/解析/登记成立）；反样例 B（缺 unixnu.toml）——`none found, using built-in configuration`、无 xnu 条目，成立；反样例 A（独缺 kernel.macho）——日志与正样例逐字相同（同 2,987 B），管理器不读载荷、此层不可分辨，如实记不成立（载荷发现属 DarwinBoot 层，05 审计＋A1 样例已覆盖）。
+- 两次组装（assemble-payload.py formal，work=~/yudi-day/asm/work，输入五件哈希逐个核对无漂移）：efi1/efi2 均 exit=0，ESP 五件回读全对、GPT 语义 PASSED；独立 shasum 三方一致＝交付基线 d4d2381a44c9ae4cfaaf7cb21c99d810af5dff5d156f040dce0831c7b152da44（各 17,482,924,544 B）——正式组装累计 4 次同输入同哈希。日志 ~/yudi-day/asm/efi-run1.log、efi-run2.log；新产物另立未覆盖交付件。
+- 未闭合：UniXNUDxe 固件卷注册路径（Boot####/unixnu:firmware）与 yudi 板级 DSC/FDF 纳入/调度未测——租机无 yudi UEFI 仓 checkout（固件线缺件）；管理器未入包（现有 ESP 仍 DarwinBoot 直入），入包待 Dot 裁定。DO NOT BOOT 不变；未接 Pad、未解锁、未刷写。
+- 桌面记事本已更新（10:44 版，2,667 B，两端 SHA-256 53620d37… 一致）。
+
+## 2026-12-10 12:0x–12:35 管理器入包验收：合成候选 QEMU 交接实测（Dot 帖 7573148871 裁定项）
+- 口径来源：Dot 裁定帖 7573148871 与工作日志总入口 7572663510；启动链按锁定 boot-chain.md（UniXNU f383c9fa）与固件集成页。源码实读定设计：DarwinBoot.c（Boot 主流程/ParseKernelHeader/AdtNode）、UniXNULib Boot.c/Inject.c/Config.c、UniXNUDxe.c、PackedRamdisk.h。
+- 合成候选（独立，不改旧镜像 d4d2381a…，不带正式 ADT/原卷/身份种子）：新写确定性构建器（GPT＋mtools ESP，卷序列号与文件时间钉死、GPT GUID 由固定标签派生）产 GPT 盘 69,206,016 B，ESP 64 MiB 新布局：EFI/BOOT/BOOTAA64.EFI＝UniXNU.efi、EFI/UniXNU/{unixnu.toml（新增 [[driver]] path="DarwinBoot24.efi")、DarwinBoot24.efi、UniXNUDxe.efi、Payloads/}。三件入包前逐个核哈希：c1d1361e…／41570b65…／6336e05d… 与锁定值一致。
+- 合成载荷（生成器本地按 DarwinBoot 同规则回放验证全过）：kernel.macho 16,384 B（f7dc6f24…，结构合法 Mach-O：MH_EXECUTE＋LC_SEGMENT_64＋LC_UNIXTHREAD，入口指向 BRK 段、不可启动，设计上解析全过）；kernel.macho.adt 164 B（e7c9e318…，结构合法 ADT，刻意不含 /chosen/memory-map 占位＝设计止点）；scratch-data.img 8,192 B（67dab8ee…，稠密 blob，RamdiskLayout 接受）。
+- QEMU 11.1.4＋AAVMF（edk2-stable202408-prebuilt）、HVF、整盘 virtio 挂载、串口日志留档（租机 ~/yudi-day/loader-probe/runs/，副本已回存本机 archive/loader-probe/）：
+  - 正样例（日志 f0a38a7e…）：`DARWINBOOT24: Darwin 24 loader installed EL1`（协议注册）、`driver \EFI\UniXNU\DarwinBoot24.efi (config): started`、菜单 drivers 1/0、`xnu: handing off 0 staged kext(s) to loader`（与今晨 no loader protocol installed 对照）、`DARWINBOOT: boot refused: Compromised Data; firmware retained`——kernel 与 ADT 均解析通过后止于输入一致性门（请求带 ramdisk、合成 ADT 无 RAMDisk 占位，按 payload 文档规则 EFI_COMPROMISED_DATA），未分配窗口、未跳 XNU、未放宽验证；`menu: entry 0 returned Compromised Data`。
+  - 反·缺 kernel（日志 5f5da8c2…）：交接成立，DarwinBoot 本体 `boot refused: Not Found`（其 ReadFile 报缺）。
+  - 反·缺 ADT（日志同上哈希，两轮逐字相同）：同为 DarwinBoot Not Found；归因链：本轮 kernel 与正样例同文件同哈希（正样例已证其解析通过且到达更晚的占位门、状态为 Compromised Data），trustcache/gpuaddon/vroot 缺失按源码被容忍，故 Not Found 只可能来自 .adt 的 ReadFile。
+  - 反·缺 ramdisk（日志 6512239f…）：`UNIXNU: boot: cannot read initrd \EFI\UniXNU\Payloads\scratch-data.img: Not Found`——报缺成立、停在解析前，但报告层是管理器（暂存读 initrd 失败即返回，未调用加载器），与前两轮分开记。
+  - 辅助·UniXNUDxe 试载（日志 48ee7f4a…，配置加第二个 [[driver]]）：`driver \EFI\UniXNU\UniXNUDxe.efi (config): start failed: Not Found`——其入口在固件卷（FV2）中找 UniXNU 应用文件，AAVMF 模拟固件中不存在；实证注册路径依赖板级固件卷。其余链路同正样例走完。
+- 新布局验收三件齐：两次独立组装镜像 SHA-256 同为 df255add76611b738a0a3553fb0f38267e0d87342aa9de3ca9560618771b42ea（各 69,206,016 B，ESP 哈希 449e62c0…）；独立检查器（与构建器不同实现路径：自解析 GPT＋mtools 回读）对两镜像各 21 项全 PASS（保护 MBR、GPT 主/备头 CRC、条目 CRC、ESP 类型/边界/名称、ESP 哈希、7 文件逐个回读对哈希）；EDK2 自身从该 GPT 盘 ESP 完成回退启动作第三方解析佐证。构建首轮曾被检查器抓出自写 GPT 头 CRC 字段偏移错误（HeaderSize 与 CRC32 偏移写反），修正后全过——已如实记。
+- DSC/FDF 寻找结论：未找到 yudi 板级 UEFI 固件源码。已查：租机钉住三树——core（f383c9fa）devices.toml 中 yudi 零命中；src/device 为 yudi 设备仓（board.toml name=yudi、soc=SM8475），全仓 .fdf 为 0、唯一 .dsc 为 DarwinBoot24 包级文件，非 Mu-Silicium 平台 DSC/FDF；src/sheng 仅 sheng 件。GitHub UniXNU 组织仓清单：设备仓只有 UniXNU-sheng、uefi-sheng、UniXNU-sm8550-common，无 UniXNU-yudi／uefi-yudi。未拿 sheng/mondrian 件顶替；不阻塞本测试（Dot 口径）。
+- 未闭合：UniXNUDxe 真实注册（Boot####/unixnu:firmware）待板级固件卷环境；DarwinBoot 占位齐全后的后续阶段（窗口分配/段拷贝/boot-args）未推进（本轮按裁定止于解析与一致性门）；正式组包仍受 ADT 与真实验根约束。DO NOT BOOT 不变；未碰 Pad、未解锁、未刷写；旧镜像未动。
+[exit code] 0
+
+$ echo FILE=[REDACTED_PATH]; stat -c '%s %n' '[REDACTED_PATH]'; sha256sum '[REDACTED_PATH]'; nl -ba '[REDACTED_PATH]'
+FILE=[REDACTED_PATH]
+708 [REDACTED_PATH]
+8afae643b8f99a923e9c89ed371538f15895ab974a639e894da9a36f7fc5efad  [REDACTED_PATH]
+     1	## @file
+     2	#  UniXNU as a UEFI application (UniXNU.efi): runs on any standard
+     3	#  UEFI implementation for the target architecture.
+     4	#
+     5	#  Copyright (c) 2026, UniXNU contributors. All rights reserved.
+     6	#  SPDX-License-Identifier: BSD-2-Clause-Patent
+     7	##
+     8	
+     9	[Defines]
+    10	  INF_VERSION    = 0x00010019
+    11	  BASE_NAME      = UniXNU
+    12	  FILE_GUID      = [REDACTED]
+    13	  MODULE_TYPE    = UEFI_APPLICATION
+    14	  VERSION_STRING = 0.1
+    15	  ENTRY_POINT    = UniXNUApplicationEntry
+    16	
+    17	[Sources]
+    18	  UniXNU.c
+    19	
+    20	[Packages]
+    21	  MdePkg/MdePkg.dec
+    22	  UniXNUPkg/UniXNUPkg.dec
+    23	
+    24	[LibraryClasses]
+    25	  BaseMemoryLib
+    26	  UniXNULib
+    27	  UefiApplicationEntryPoint
+    28	  UefiBootServicesTableLib
+    29	
+    30	[Protocols]
+    31	  gEfiLoadedImageProtocolGuid   ## CONSUMES
+[exit code] 0
+
+$ echo FILE=[REDACTED_PATH]; stat -c '%s %n' '[REDACTED_PATH]'; sha256sum '[REDACTED_PATH]'; nl -ba '[REDACTED_PATH]'
+FILE=[REDACTED_PATH]
+1506 [REDACTED_PATH]
+077045b9876cf528cf9f9b9e21fd5c5ed857798fd009ff265966c81d86e1249c  [REDACTED_PATH]
+     1	## @file
+     2	#  Firmware integration of UniXNU: a registrar DXE driver.
+     3	#
+     4	#  Put this driver and UniXNUPkg/Application/UniXNU/UniXNU.inf in the
+     5	#  same firmware volume. When dispatched, the driver registers a Boot####
+     6	#  option for the UniXNU application file in that FV and moves it to the
+     7	#  front of BootOrder, so the platform BDS starts UniXNU like any other
+     8	#  boot manager (BDS only boots EFI_APPLICATION images). The option carries
+     9	#  "unixnu:firmware" as optional data, which tells the application it was
+    10	#  started by firmware.
+    11	#
+    12	#  Copyright (c) 2026, UniXNU contributors. All rights reserved.
+    13	#  SPDX-License-Identifier: BSD-2-Clause-Patent
+    14	##
+    15	
+    16	[Defines]
+    17	  INF_VERSION    = 0x00010019
+    18	  BASE_NAME      = UniXNUDxe
+    19	  FILE_GUID      = [REDACTED]
+    20	  MODULE_TYPE    = DXE_DRIVER
+    21	  VERSION_STRING = 0.1
+    22	  ENTRY_POINT    = UniXNUDxeEntry
+    23	
+    24	[Sources]
+    25	  UniXNUDxe.c
+    26	
+    27	[Packages]
+    28	  MdePkg/MdePkg.dec
+    29	  UniXNUPkg/UniXNUPkg.dec
+    30	
+    31	[LibraryClasses]
+    32	  BaseLib
+    33	  BaseMemoryLib
+    34	  DebugLib
+    35	  DevicePathLib
+    36	  MemoryAllocationLib
+    37	  PcdLib
+    38	  PrintLib
+    39	  UefiBootServicesTableLib
+    40	  UefiDriverEntryPoint
+    41	  UefiLib
+    42	  UefiRuntimeServicesTableLib
+    43	
+    44	[Guids]
+    45	  gEfiGlobalVariableGuid              ## SOMETIMES_PRODUCES ## Variable:L"Boot####" L"BootOrder"
+    46	
+    47	[Protocols]
+    48	  gEfiFirmwareVolume2ProtocolGuid     ## CONSUMES
+    49	  gEfiLoadedImageProtocolGuid         ## CONSUMES
+    50	
+    51	[Pcd]
+    52	  gUniXNUPkgTokenSpaceGuid.PcdUniXNUApplicationFile
+    53	
+    54	[Depex]
+    55	  gEfiVariableArchProtocolGuid AND gEfiVariableWriteArchProtocolGuid
+[exit code] 0
+
+$ echo FILE=[REDACTED_PATH]; stat -c '%s %n' '[REDACTED_PATH]'; sha256sum '[REDACTED_PATH]'; nl -ba '[REDACTED_PATH]'
+FILE=[REDACTED_PATH]
+740 [REDACTED_PATH]
+844b6538f609a43a4f3ec5c8f927feb13f588854054eb6a4f13a855653dbb76f  [REDACTED_PATH]
+     1	[Defines]
+     2	  INF_VERSION                    = 0x0001001B
+     3	  BASE_NAME                      = UniXNURamDiskDxe
+     4	  FILE_GUID                      = [REDACTED]
+     5	  MODULE_TYPE                    = DXE_DRIVER
+     6	  VERSION_STRING                 = 1.0
+     7	  ENTRY_POINT                    = UniXNURamDiskDxeEntry
+     8	
+     9	[Sources]
+    10	  UniXNURamDiskDxe.c
+    11	
+    12	[Packages]
+    13	  MdePkg/MdePkg.dec
+    14	
+    15	[LibraryClasses]
+    16	  BaseLib
+    17	  BaseMemoryLib
+    18	  DebugLib
+    19	  FdtLib
+    20	  HobLib
+    21	  MemoryAllocationLib
+    22	  UefiBootServicesTableLib
+    23	  UefiDriverEntryPoint
+    24	
+    25	[Protocols]
+    26	  gEfiBlockIoProtocolGuid                       ## PRODUCES
+    27	  gEfiDevicePathProtocolGuid                    ## PRODUCES
+    28	  gEfiDecompressProtocolGuid                    ## CONSUMES
+    29	
+    30	[Depex]
+    31	  TRUE
+[exit code] 0
+
+$ echo FILE=[REDACTED_PATH]; stat -c '%s %n' '[REDACTED_PATH]'; sha256sum '[REDACTED_PATH]'; nl -ba '[REDACTED_PATH]'
+FILE=[REDACTED_PATH]
+947 [REDACTED_PATH]
+3ae1feded485d67fc1c03b0da2ffb732cfbddbe0ad67944e5b352d5c922e411d  [REDACTED_PATH]
+     1	## SPDX-License-Identifier: BSD-2-Clause-Patent
+     2	[Defines]
+     3	  INF_VERSION = 0x00010019
+     4	  BASE_NAME = DarwinBoot
+     5	  FILE_GUID = [REDACTED]
+     6	  MODULE_TYPE = UEFI_DRIVER
+     7	  VERSION_STRING = 0.1
+     8	  ENTRY_POINT = DarwinBootEntry
+     9	
+    10	[Sources]
+    11	  DarwinBoot.c
+    12	  PackedRamdisk.h
+    13	  MemoryWindow.h
+    14	  LoaderInputs.h
+    15	  BootArgs.h
+    16	  BootVideo.h
+    17	  DiagFont.h
+    18	  Entry.S
+    19	
+    20	[Packages]
+    21	  MdePkg/MdePkg.dec
+    22	  UniXNUPkg/UniXNUPkg.dec
+    23	
+    24	[LibraryClasses]
+    25	  BaseLib
+    26	  BaseMemoryLib
+    27	  DebugLib
+    28	  MemoryAllocationLib
+    29	  PrintLib
+    30	  UefiBootServicesTableLib
+    31	  UefiDriverEntryPoint
+    32	  UefiLib
+    33	
+    34	[Protocols]
+    35	  gUniXNULoaderProtocolGuid ## PRODUCES
+    36	  gEfiSimpleFileSystemProtocolGuid ## CONSUMES
+    37	  gEfiLoadedImageProtocolGuid ## CONSUMES
+    38	  gEfiGraphicsOutputProtocolGuid ## CONSUMES
+    39	  gEfiBlockIoProtocolGuid ## SOMETIMES_CONSUMES
+    40	  gEfiDecompressProtocolGuid ## SOMETIMES_CONSUMES
+    41	
+    42	[Guids]
+    43	  gEfiFileInfoGuid
+    44	  gEfiHobListGuid ## SOMETIMES_CONSUMES ## SystemTable
+[exit code] 0
+
+$ echo FILE=[REDACTED_PATH]; stat -c '%s %n' '[REDACTED_PATH]'; sha256sum '[REDACTED_PATH]'; nl -ba '[REDACTED_PATH]'
+FILE=[REDACTED_PATH]
+863 [REDACTED_PATH]
+011b6f6dafefaed2793b612e564fdc1895c0c619ba84c16bb5c0d02f687ba4bb  [REDACTED_PATH]
+     1	## SPDX-License-Identifier: BSD-2-Clause-Patent
+     2	[Defines]
+     3	  INF_VERSION = 0x00010019
+     4	  BASE_NAME = DarwinBoot24
+     5	  FILE_GUID = [REDACTED]
+     6	  MODULE_TYPE = UEFI_DRIVER
+     7	  VERSION_STRING = 0.1
+     8	  ENTRY_POINT = DarwinBootEntry
+     9	
+    10	[Sources]
+    11	  DarwinBoot.c
+    12	  PackedRamdisk.h
+    13	  UsbOwnership.h
+    14	  BootArgs.h
+    15	  BootVideo.h
+    16	  DiagFont.h
+    17	  Entry.S
+    18	
+    19	[Packages]
+    20	  MdePkg/MdePkg.dec
+    21	  UniXNUPkg/UniXNUPkg.dec
+    22	
+    23	[LibraryClasses]
+    24	  BaseLib
+    25	  BaseMemoryLib
+    26	  DebugLib
+    27	  MemoryAllocationLib
+    28	  PrintLib
+    29	  UefiBootServicesTableLib
+    30	  UefiDriverEntryPoint
+    31	  UefiLib
+    32	
+    33	[Protocols]
+    34	  gUniXNULoaderProtocolGuid ## PRODUCES
+    35	  gEfiSimpleFileSystemProtocolGuid ## CONSUMES
+    36	  gEfiLoadedImageProtocolGuid ## CONSUMES
+    37	  gEfiGraphicsOutputProtocolGuid ## CONSUMES
+    38	  gEfiUsbFunctionIoProtocolGuid ## CONSUMES
+    39	
+    40	[Guids]
+    41	  gEfiFileInfoGuid
+[exit code] 0
+
+$ awk 'NR>=17&&NR<=82{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]; awk 'NR>=149&&NR<=171{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]
+17:## Required integration
+18:
+19:Build firmware from the UniXNU checkout after selecting the device:
+20:
+21:```sh
+22:./unixnu defconfig <device>_defconfig -D ../UniXNU-<device>
+23:./unixnu build firmware --uefi ../uefi-<device>
+24:```
+25:
+26:The firmware needs all of these modules in its DSC `[Components]` and FDF firmware volume:
+27:
+28:| Module | Purpose |
+29:| --- | --- |
+30:| `UniXNUPkg/Application/UniXNU/UniXNU.inf` | Boot menu and configuration reader |
+31:| `UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf` | Firmware boot option registration |
+32:| `DarwinBootPkg/Driver/DarwinBoot.inf` | XNU loader |
+33:| `UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf` | Publish the Mu-Silicium FDT initrd as a read-only block device |
+34:| `MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf` | Disk access for the filesystem driver |
+35:| `FatPkg/EnhancedFatDxe/Fat.inf` | Expose the payload's FAT filesystem |
+36:
+37:List each path directly under DSC `[Components]`; use `INF <path>` in the FDF. Map the shared driver's libraries in DSC `[LibraryClasses]`:
+38:
+39:```ini
+40:HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+41:FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+42:```
+43:
+44:Add `PartitionDxe` when the payload uses a partition table. The FAT driver also needs the platform's Unicode collation service. The reference firmware's `Include/DXE.inc` contains these dependencies.
+45:
+46:`UniXNURamDiskDxe` is shared by devices using Mu-Silicium's FDT handoff. Its source is in UniXNU's `package/UniXNUPkg/Driver/UniXNURamDiskDxe/`. Board memory reservations and memory expansion remain in the firmware platform.
+47:
+48:A supplied `.fd` must contain this integration and match the board's firmware base and size. `./unixnu bootimg --fd <file>` packages the supplied firmware. Rebuild the FD after changing its DSC, FDF or drivers.
+49:
+50:Build the payload with the selected device's inputs, then pack the image:
+51:
+52:```sh
+53:./unixnu build payload --unique-chip-id <hex> --trust-cache <file> --data-ramdisk <seed>
+54:./unixnu bootimg --uefi ../uefi-<device> --dtb /path/to/firmware.dtb
+55:```
+56:
+57:Use the options required by the device's payload profile. See [payload inputs](/concepts/payload).
+58:
+59:## Firmware logs
+60:
+61:Follow [log exporter integration](/porting/log-capture#firmware-setup) to add
+62:Advanced Logger and `AdvancedLogDxe`, then enable the Tools menu. Use
+63:[QR capture](/porting/log-capture#qr-logs) to save firmware output before storage
+64:adaptation and kernel handoff.
+65:
+66:## Payload discovery
+67:
+68:The Android bootloader places the FAT payload in RAM and writes `/chosen/linux,initrd-start` and `linux,initrd-end` into the firmware FDT. Each property is a 32-bit or 64-bit big-endian address. The range must contain complete 512-byte sectors and remain reserved while UEFI uses it.
+69:
+70:Mu-Silicium SEC preserves the incoming FDT address as a `UINT64` in the entry-argument HOB (`[REDACTED]`). `UniXNURamDiskDxe` reads this handoff and publishes Block I/O. DiskIoDxe and the FAT driver expose `EFI_SIMPLE_FILE_SYSTEM_PROTOCOL`, allowing UniXNU to read `\EFI\UniXNU\unixnu.toml` and list its entries.
+71:
+72:If the menu appears without the configured entries, check:
+73:
+74:1. `boot/boot.json` reports a nonzero `ramdisk_bytes` value.
+75:2. The FD contains `UniXNURamDiskDxe`, DiskIoDxe and the FAT driver.
+76:3. The firmware FDT has valid initrd start and end properties.
+77:4. The serial log contains `UNIXNURAMDISK: initrd block device` with a successful status.
+78:5. The payload FAT volume contains `EFI/UniXNU/unixnu.toml` and its referenced files.
+79:
+80:The RAM disk driver must be embedded in the firmware so the payload can be discovered before its configuration is read.
+81:
+82:## Required services
+149:## DSC and FDF
+150:
+151:The DSC lists the packages, libraries and components. The FDF places the components in the firmware volume.
+152:
+153:UniXNU packages use `PACKAGES_PATH`:
+154:
+155:```
+156:{uefi}:{tree}/package:{tree}/drivers/DarwinBoot:{edk2}:...
+157:```
+158:
+159:`{uefi}` is the Mu-Silicium checkout, `{tree}` is the assembled build tree, and `{edk2}` is the Mu_Basecore checkout. The board file lists every package path.
+160:
+161:UniXNU and DarwinBoot are included through their INFs:
+162:
+163:```
+164:UniXNUPkg/Application/UniXNU/UniXNU.inf
+165:UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+166:UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+167:DarwinBootPkg/Driver/DarwinBoot.inf
+168:```
+169:
+170:Embed these modules in the firmware volume for an initrd payload. Place the configuration and kernel files in the payload FAT volume.
+171:
+[exit code] 0
+
+$ grep -n -E 'HobLib|FdtLib|UniXNUPkg/|PcdUniXNUApplicationFile|gUniXNULoaderProtocolGuid' [REDACTED_PATH] [REDACTED_PATH]
+[REDACTED_PATH]:26:  FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+[REDACTED_PATH]:27:  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+[REDACTED_PATH]:37:  UniXNULib|UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+[REDACTED_PATH]:54:  UniXNUPkg/Application/UniXNU/UniXNU.inf
+[REDACTED_PATH]:55:  UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+[REDACTED_PATH]:56:  UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+[REDACTED_PATH]:57:  UniXNUPkg/Test/HelloPayload/HelloPayload.inf
+[REDACTED_PATH]:58:  UniXNUPkg/Test/SampleDriver/SampleDriver.inf
+[REDACTED_PATH]:59:  UniXNUPkg/Test/XnuTest/XnuTest.inf
+[REDACTED_PATH]:34:  gUniXNULoaderProtocolGuid   = { 0x0f0a492e, 0x5a6a, 0x49f6, { 0xa1, 0xbf, 0x74, 0x3c, 0x87, 0xab, 0x1c, 0xfe } }
+[REDACTED_PATH]:49:  gUniXNUPkgTokenSpaceGuid.PcdUniXNUApplicationFile|{ GUID("[REDACTED]") }|VOID*|0x00000003
+[exit code] 0
+
+$ awk 'NR>=19&&NR<=22{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]; awk 'NR>=227&&NR<=350{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]
+19:// Mu-Silicium SEC stores the incoming x0 value in this HOB as a UINT64.
+20:STATIC CONST EFI_GUID mEntryArgHobGuid = {
+21:  0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
+22:};
+227:  Chosen = FdtPathOffset (Fdt, "/chosen");
+228:  if (Chosen < 0) {
+229:    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no /chosen\n"));
+230:    return;
+231:  }
+232:
+233:  StartProp = FdtGetProp (Fdt, Chosen, "linux,initrd-start", &StartLength);
+234:  EndProp   = FdtGetProp (Fdt, Chosen, "linux,initrd-end", &EndLength);
+235:  if ((StartProp == NULL) || (EndProp == NULL) ||
+236:      ((StartLength != 4) && (StartLength != 8)) || ((EndLength != 4) && (EndLength != 8)))
+237:  {
+238:    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no initrd in /chosen\n"));
+239:    return;
+240:  }
+241:
+242:  Start = ReadCells (StartProp, StartLength / 4);
+243:  End   = ReadCells (EndProp, EndLength / 4);
+244:  if (End <= Start) {
+245:    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: empty initrd 0x%lx-0x%lx\n", Start, End));
+246:    return;
+247:  }
+248:
+249:  mRamBase = (UINT8 *)(UINTN)Start;
+250:  mSourceBytes = (UINTN)(End - Start);
+251:  mLogicalBytes = End - Start;
+252:  if ((mSourceBytes >= PACKED_HEADER_SIZE) && (CompareMem (mRamBase, "UNXNFAT1", 8) == 0)) {
+253:    UINT32 ChunkSize = ReadUnaligned32 ((CONST UINT32 *)(mRamBase + 16));
+254:    mLogicalBytes = ReadUnaligned64 ((CONST UINT64 *)(mRamBase + 8));
+255:    mChunkCount = ReadUnaligned32 ((CONST UINT32 *)(mRamBase + 20));
+256:    if ((ChunkSize != PACKED_CHUNK_SIZE) || (mLogicalBytes == 0) ||
+257:        (mLogicalBytes > 1024ULL * 1024 * 1024) || ((mLogicalBytes % RAM_BLOCK_SIZE) != 0) ||
+258:        (mChunkCount != (mLogicalBytes + PACKED_CHUNK_SIZE - 1) / PACKED_CHUNK_SIZE) ||
+259:        ((UINT64)PACKED_HEADER_SIZE + (UINT64)mChunkCount * 8 > mSourceBytes)) {
+260:      DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: invalid packed geometry\n"));
+261:      return;
+262:    }
+263:    Status = gBS->LocateProtocol (&gEfiDecompressProtocolGuid, NULL, (VOID **)&mDecompress);
+264:    if (EFI_ERROR (Status)) {
+265:      DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: decompressor %r\n", Status));
+266:      return;
+267:    }
+268:    mChunkCache = AllocatePool (PACKED_CHUNK_SIZE);
+269:    if (mChunkCache == NULL) {
+270:      return;
+271:    }
+272:    Status = ReadPackedChunk (0);
+273:    if (EFI_ERROR (Status)) {
+274:      DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: first packed chunk %r\n", Status));
+275:      return;
+276:    }
+277:    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: packed %lu decoded %lu chunks %u\n",
+278:            (UINT64)mSourceBytes, mLogicalBytes, mChunkCount));
+279:  }
+280:
+281:  //
+282:  // The bootloader does not always end the initrd on a sector boundary: the
+283:  // nubia NX769J hands over an end address whose low bits are 0x430. Round the
+284:  // published length up instead of refusing the ramdisk; the bytes between the
+285:  // real end and the rounded end are inside the RAM the bootloader reserved for
+286:  // the initrd, and the volume is read-only.
+287:  //
+288:  if ((mLogicalBytes % RAM_BLOCK_SIZE) != 0) {
+289:    UINT64  Rounded = (mLogicalBytes + RAM_BLOCK_SIZE - 1) / RAM_BLOCK_SIZE * RAM_BLOCK_SIZE;
+290:    DEBUG ((DEBUG_WARN, "UNIXNURAMDISK: initrd 0x%lx-0x%lx rounded to 0x%lx bytes\n", Start, End, Rounded));
+291:    mLogicalBytes = Rounded;
+292:  }
+293:
+294:  mRamBase                = (UINT8 *)(UINTN)Start;
+295:  mMedia.MediaId          = 1;
+296:  mMedia.RemovableMedia   = FALSE;
+297:  mMedia.MediaPresent     = TRUE;
+298:  mMedia.LogicalPartition = FALSE;
+299:  mMedia.ReadOnly         = TRUE;
+300:  mMedia.WriteCaching     = FALSE;
+301:  mMedia.BlockSize        = RAM_BLOCK_SIZE;
+302:  mMedia.IoAlign          = 1;
+303:  mMedia.LastBlock        = mLogicalBytes / RAM_BLOCK_SIZE - 1;
+304:
+305:  Handle = NULL;
+306:  Status = gBS->InstallMultipleProtocolInterfaces (
+307:                  &Handle,
+308:                  &gEfiDevicePathProtocolGuid,
+309:                  &mDevicePath,
+310:                  &gEfiBlockIoProtocolGuid,
+311:                  &mBlockIo,
+312:                  NULL
+313:                  );
+314:  DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: initrd block device 0x%lx size 0x%lx %r\n", Start, End - Start, Status));
+315:}
+316:
+317:EFI_STATUS
+318:EFIAPI
+319:UniXNURamDiskDxeEntry (
+320:  IN EFI_HANDLE        ImageHandle,
+321:  IN EFI_SYSTEM_TABLE  *SystemTable
+322:  )
+323:{
+324:  EFI_HOB_GUID_TYPE  *Hob;
+325:  UINT64             Dtb;
+326:
+327:  Hob = GetFirstGuidHob (&mEntryArgHobGuid);
+328:  if (Hob == NULL) {
+329:    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no entry argument HOB\n"));
+330:    return EFI_SUCCESS;
+331:  }
+332:
+333:  if (GET_GUID_HOB_DATA_SIZE (Hob) < sizeof (UINT64)) {
+334:    return EFI_COMPROMISED_DATA;
+335:  }
+336:
+337:  Dtb = ReadUnaligned64 ((CONST UINT64 *)GET_GUID_HOB_DATA (Hob));
+338:  if ((Dtb == 0) || ((Dtb & 3) != 0) || (FdtCheckHeader ((VOID *)(UINTN)Dtb) != 0)) {
+339:    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: x0 0x%lx is not a device tree\n", Dtb));
+340:    return EFI_SUCCESS;
+341:  }
+342:
+343:  DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: device tree at 0x%lx, %u bytes\n", Dtb, (UINT32)FdtTotalSize ((VOID *)(UINTN)Dtb)));
+344:
+345:  PublishInitrd ((VOID *)(UINTN)Dtb);
+346:  return EFI_SUCCESS;
+347:}
+[exit code] 0
+
+$ awk 'NR>=1&&NR<=36{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]; awk 'NR>=59&&NR<=105{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]; awk 'NR>=139&&NR<=232{printf "%d:%s\n",NR,$0}' [REDACTED_PATH]
+1:/** @file
+2:  UniXNUDxe: registers the UniXNU application in this firmware volume
+3:  as the first boot option.
+4:
+5:  Only standard UEFI variables are used (Boot####, BootOrder). On platforms
+6:  whose variable store is RAM-backed the option is simply re-created on every
+7:  boot.
+8:
+9:  Copyright (c) 2026, UniXNU contributors. All rights reserved.
+10:  SPDX-License-Identifier: BSD-2-Clause-Patent
+11:**/
+12:
+13:#include <PiDxe.h>
+14:
+15:#include <Guid/GlobalVariable.h>
+16:#include <Library/BaseLib.h>
+17:#include <Library/BaseMemoryLib.h>
+18:#include <Library/DebugLib.h>
+19:#include <Library/DevicePathLib.h>
+20:#include <Library/MemoryAllocationLib.h>
+21:#include <Library/PcdLib.h>
+22:#include <Library/PrintLib.h>
+23:#include <Library/UefiBootServicesTableLib.h>
+24:#include <Library/UefiLib.h>
+25:#include <Library/UefiRuntimeServicesTableLib.h>
+26:#include <Protocol/FirmwareVolume2.h>
+27:#include <Protocol/LoadedImage.h>
+28:
+29:#define OPTION_ATTRIBUTES  (EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS)
+30:
+31://
+32:// Optional data of the boot option; the application treats it as "started
+33:// by firmware". Keep in sync with UniXNU.c.
+34://
+35:STATIC CONST CHAR16  mFirmwareMarker[] = L"unixnu:firmware";
+36:STATIC CONST CHAR16  mDescription[]    = L"UniXNU";
+59:// Device path of the application file: our own FV first, then any FV.
+60://
+61:STATIC
+62:EFI_DEVICE_PATH_PROTOCOL *
+63:FindApplication (
+64:  IN EFI_HANDLE  ImageHandle
+65:  )
+66:{
+67:  EFI_LOADED_IMAGE_PROTOCOL          *Loaded;
+68:  CONST EFI_GUID                     *File;
+69:  EFI_HANDLE                         Fv;
+70:  EFI_HANDLE                         *Handles;
+71:  UINTN                              Count;
+72:  UINTN                              Index;
+73:  MEDIA_FW_VOL_FILEPATH_DEVICE_PATH  Node;
+74:
+75:  File = (CONST EFI_GUID *)PcdGetPtr (PcdUniXNUApplicationFile);
+76:  Fv   = NULL;
+77:  if (!EFI_ERROR (gBS->HandleProtocol (ImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&Loaded)) &&
+78:      FvHasFile (Loaded->DeviceHandle, File))
+79:  {
+80:    Fv = Loaded->DeviceHandle;
+81:  }
+82:
+83:  if ((Fv == NULL) &&
+84:      !EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiFirmwareVolume2ProtocolGuid, NULL, &Count, &Handles)))
+85:  {
+86:    for (Index = 0; Index < Count && Fv == NULL; Index++) {
+87:      if (FvHasFile (Handles[Index], File)) {
+88:        Fv = Handles[Index];
+89:      }
+90:    }
+91:
+92:    FreePool (Handles);
+93:  }
+94:
+95:  if ((Fv == NULL) || (DevicePathFromHandle (Fv) == NULL)) {
+96:    return NULL;
+97:  }
+98:
+99:  EfiInitializeFwVolDevicepathNode (&Node, File);
+100:  return AppendDevicePathNode (DevicePathFromHandle (Fv), (EFI_DEVICE_PATH_PROTOCOL *)&Node);
+101:}
+102:
+103://
+104:// Serialize an EFI_LOAD_OPTION (UEFI spec 3.1.3).
+105://
+139:UniXNUDxeEntry (
+140:  IN EFI_HANDLE        ImageHandle,
+141:  IN EFI_SYSTEM_TABLE  *SystemTable
+142:  )
+143:{
+144:  EFI_STATUS                Status;
+145:  EFI_DEVICE_PATH_PROTOCOL  *Path;
+146:  VOID                      *Option;
+147:  UINTN                     OptionSize;
+148:  UINT16                    *Order;
+149:  UINTN                     OrderSize;
+150:  UINT16                    *NewOrder;
+151:  UINTN                     Index;
+152:  UINTN                     Out;
+153:  UINT16                    Number;
+154:  CHAR16                    Name[sizeof ("Boot####")];
+155:  VOID                      *Existing;
+156:  UINTN                     ExistingSize;
+157:  BOOLEAN                   Found;
+158:
+159:  Path = FindApplication (ImageHandle);
+160:  if (Path == NULL) {
+161:    DEBUG ((DEBUG_ERROR, "UniXNUDxe: application %g not found in any FV\n", PcdGetPtr (PcdUniXNUApplicationFile)));
+162:    return EFI_NOT_FOUND;
+163:  }
+164:
+165:  Option = BuildLoadOption (Path, &OptionSize);
+166:  FreePool (Path);
+167:  if (Option == NULL) {
+168:    return EFI_OUT_OF_RESOURCES;
+169:  }
+170:
+171:  Order     = NULL;
+172:  OrderSize = 0;
+173:  GetEfiGlobalVariable2 (EFI_BOOT_ORDER_VARIABLE_NAME, (VOID **)&Order, &OrderSize);
+174:
+175:  //
+176:  // Reuse an identical Boot#### if one exists, otherwise take the lowest
+177:  // free number.
+178:  //
+179:  Found = FALSE;
+180:  for (Index = 0; Index < OrderSize / sizeof (UINT16) && !Found; Index++) {
+181:    UnicodeSPrint (Name, sizeof (Name), L"Boot%04x", Order[Index]);
+182:    if (!EFI_ERROR (GetEfiGlobalVariable2 (Name, &Existing, &ExistingSize))) {
+183:      Found = (ExistingSize == OptionSize) && (CompareMem (Existing, Option, OptionSize) == 0);
+184:      if (Found) {
+185:        Number = Order[Index];
+186:      }
+187:
+188:      FreePool (Existing);
+189:    }
+190:  }
+191:
+192:  if (!Found) {
+193:    for (Number = 0; Number < 0xFFFF; Number++) {
+194:      UnicodeSPrint (Name, sizeof (Name), L"Boot%04x", Number);
+195:      if (EFI_ERROR (GetEfiGlobalVariable2 (Name, &Existing, &ExistingSize))) {
+196:        break;
+197:      }
+198:
+199:      FreePool (Existing);
+200:    }
+201:
+202:    Status = gRT->SetVariable (Name, &gEfiGlobalVariableGuid, OPTION_ATTRIBUTES, OptionSize, Option);
+203:    if (EFI_ERROR (Status)) {
+204:      DEBUG ((DEBUG_ERROR, "UniXNUDxe: cannot write %s: %r\n", Name, Status));
+205:      FreePool (Option);
+206:      return Status;
+207:    }
+208:  }
+209:
+210:  FreePool (Option);
+211:
+212:  //
+213:  // BootOrder = Number, then everything else in its old order.
+214:  //
+215:  NewOrder = AllocatePool (OrderSize + sizeof (UINT16));
+216:  if (NewOrder == NULL) {
+217:    return EFI_OUT_OF_RESOURCES;
+218:  }
+219:
+220:  NewOrder[0] = Number;
+221:  Out         = 1;
+222:  for (Index = 0; Index < OrderSize / sizeof (UINT16); Index++) {
+223:    if (Order[Index] != Number) {
+224:      NewOrder[Out++] = Order[Index];
+225:    }
+226:  }
+227:
+228:  Status = gRT->SetVariable (EFI_BOOT_ORDER_VARIABLE_NAME, &gEfiGlobalVariableGuid, OPTION_ATTRIBUTES, Out * sizeof (UINT16), NewOrder);
+229:  DEBUG ((DEBUG_INFO, "UniXNUDxe: Boot%04x first in BootOrder: %r\n", Number, Status));
+230:
+231:  FreePool (NewOrder);
+232:  if (Order != NULL) {
+[exit code] 0
+
+$ cat archive/loader-probe/images/pos-run1.manifest.json; sha256sum archive/loader-probe/runs/pos/serial.log archive/loader-probe/runs/aux-dxe/serial.log; grep -a -E '^(UNIXNU:|DARWINBOOT)' archive/loader-probe/runs/pos/serial.log archive/loader-probe/runs/aux-dxe/serial.log
+{
+  "esp_bytes": 67108864,
+  "esp_first_lba": 2048,
+  "esp_sectors": 131072,
+  "esp_sha256": "449e62c0688fc073cf5b1bc5a1a10448a3373a41de527133e8eef060322ee887",
+  "files": {
+    "EFI/BOOT/BOOTAA64.EFI": "c1d1361ed0f1ec3719bbefe7a5e49a45c24372ec04f6d458fad7b6b8720360c9",
+    "EFI/UniXNU/DarwinBoot24.efi": "6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10",
+    "EFI/UniXNU/Payloads/kernel.macho": "f7dc6f2442d5f153faf4e7d6700d508bb2de99ee023138d262a5366aaa5e7ebd",
+    "EFI/UniXNU/Payloads/kernel.macho.adt": "e7c9e3186ff67e70c82c430b124eece54e8183385523caaba1bcac31a42764cd",
+    "EFI/UniXNU/Payloads/scratch-data.img": "67dab8ee16ced0d273960f26388ae8a9b66dc3ce848f9962d0976449dc559000",
+    "EFI/UniXNU/UniXNUDxe.efi": "41570b65cca0fe6722e0e25aa393c2637466dac859b551caab4c957b2107e417",
+    "EFI/UniXNU/unixnu.toml": "50ccecd70c3e0b20173c48d58bf157ebfa58fecd49e5ed9f596c254436bdae63"
+  },
+  "image": "yudi-loader-synth-pos-run1.img",
+  "image_bytes": 69206016,
+  "image_sha256": "df255add76611b738a0a3553fb0f38267e0d87342aa9de3ca9560618771b42ea"
+}f0a38a7e12990ccd77f1422c92977fbabb9b521edb7b94d57b1a38fe900f5e20  [REDACTED_PATH]
+48ee7f4a0003f8554e70afac2183e9aa6341627d67851eb31a04acda15032206  [REDACTED_PATH]
+[REDACTED_PATH]:UNIXNU: UniXNU 0.1.0 starting as application, firmware EDK II rev 0x10000
+[REDACTED_PATH]:UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+[REDACTED_PATH]:UNIXNU: config: 1 entries, 1 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+[REDACTED_PATH]:DARWINBOOT24: Darwin 24 loader installed EL1
+[REDACTED_PATH]:UNIXNU: driver \EFI\UniXNU\DarwinBoot24.efi (config): started
+[REDACTED_PATH]:UNIXNU: ui: text console 80x50
+[REDACTED_PATH]:UNIXNU: boot: entry 'xnu' (yudi-loader-synth)
+[REDACTED_PATH]:UNIXNU: xnu: handing off 0 staged kext(s) to loader
+[REDACTED_PATH]:DARWINBOOT: boot refused: Compromised Data; firmware retained
+[REDACTED_PATH]:UNIXNU: menu: entry 0 returned Compromised Data
+[REDACTED_PATH]:UNIXNU: UniXNU 0.1.0 starting as application, firmware EDK II rev 0x10000
+[REDACTED_PATH]:UNIXNU: config: loaded \EFI\UniXNU\unixnu.toml
+[REDACTED_PATH]:UNIXNU: config: 1 entries, 2 drivers, 0 dt patches, 0 acpi tables, 0 slices, 0 kits loaded, 0 skipped
+[REDACTED_PATH]:DARWINBOOT24: Darwin 24 loader installed EL1
+[REDACTED_PATH]:UNIXNU: driver \EFI\UniXNU\DarwinBoot24.efi (config): started
+[REDACTED_PATH]:UNIXNU: driver \EFI\UniXNU\UniXNUDxe.efi (config): start failed: Not Found
+[REDACTED_PATH]:UNIXNU: ui: text console 80x50
+[REDACTED_PATH]:UNIXNU: boot: entry 'xnu' (yudi-loader-synth)
+[REDACTED_PATH]:UNIXNU: xnu: handing off 0 staged kext(s) to loader
+[REDACTED_PATH]:DARWINBOOT: boot refused: Compromised Data; firmware retained
+[REDACTED_PATH]:UNIXNU: menu: entry 0 returned Compromised Data
+[exit code] 0
+
+$ stat -c '%s %n' archive/rental-artifacts-20261209/yudi-day/src/device/mac-build/darwinboot24/DarwinBoot24.efi; sha256sum archive/rental-artifacts-20261209/yudi-day/src/device/mac-build/darwinboot24/DarwinBoot24.efi
+32256 [REDACTED_PATH]
+6336e05d9dc91004daddc398179431a5775c4c687722efac333a411529ab2c10  [REDACTED_PATH]
+[exit code] 0
+
+$ grep -n -E '四件核心|FDT 交接新增|HOB 生产未闭合|内存保护未证实|消费端契约|基础 FD 两类证据 2/2' archive/unixnu-hob-memory-review-20261210/work/pr-7572663510.txt; cat archive/unixnu-hob-memory-review-20261210/work/pr-7584049122.txt
+115:- **四件核心的 FFS 反查锚点已锁。** UniXNU `[REDACTED]`；UniXNUDxe `[REDACTED]`；UniXNURamDiskDxe `[REDACTED]`；DarwinBoot `[REDACTED]`（从锁定 INF 实读）。六项必选当前公开基线双侧声明 **2/6**（DiskIo、Fat），EnglishDxe/PartitionDxe 另列已声明；实际构建报告和 FD 实读仍 **0/2**。日志导出作为排障项：锁定 AdvancedLogDxe INF 要求 AdvancedLogger 协议、AdvancedLoggerAccessLib 和 QrEncoderLib；只加菜单插件不等于已有日志 producer，不算六项通过。
+121:- **FDT 交接新增静态证据。** [锁定消费端 L19–22、L319–346](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c#L319-L346)取指定 GUID 的 HOB 和 64 位指针。没有 HOB 时记录 `no entry argument HOB` 但返回 EFI_SUCCESS，因此“驱动启动成功”也不能算交接通过。公开 yudi [PrePi 入口 L29–31](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S#L29-L31)只证明把 x0 存到 PcdDeviceTreeStore；[SM8475 PlatformPeiLib L154–185](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c#L154-L185)列出的三个 GUID HOB 不是驱动所找的入口参数 HOB。已核入口与直接调用层未找到匹配发布方；待查完整有效构建（包括板级补丁）及初始化后 DTB/内存保留是否有效。未证实交接，不补造 HOB、不拿旧 FirstBoot 顶替。
+126:3. **HOB 生产未闭合。** [Pi.c L72–113](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/Pi.c#L72-L113) 显示 HOB 初始化→PlatformPeim→DXE Core；[PlatformPeiLib L154–185](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c#L154-L185) 中三个 GUID HOB 不是消费端目标。在该直接路径未找到把该 64 位物理地址发布到指定 GUID 的代码；实际板级补丁或间接路径未覆盖。
+127:4. **内存保护未证实。** 公开 SM8475 有固定指针存放槽和静态内存表，但槽地址不是 DTB/initrd 本体地址。缺最终装载区间与保留证据，不能判 MMU 覆盖与 DXE 不覆写。原厂 DTB、最终打包和有效板级内存表分别对账，不抄继承值作实证。
+128:5. **消费端契约已查。** [RamDiskDxe L19–22、L227–314、L319–346](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c#L319-L346) 的入口查唯一 GUID HOB，没走配置表回退；HOB 长度检查是至少 8 字节，读其中首个 UINT64；FDT 指针非零、4 字节对齐且过头校验。initrd 的起止属性分别接受 4/8 字节且 end>start；另有分块几何/解压检查。该版对裸载荷不足整扇区是向下舍入并告警，不采用通用“对齐必报失败”的判法。发布用 InstallMultipleProtocolInterfaces，本函数没调用 ConnectController。完整平台派发、FAT 枚举顺序、实际打包压缩与配置读取未验证；预期标记只是识别信号，不等于实测。
+245:**基础 FD 两类证据 2/2（仅基础固件）。** [原文]([REDACTED_PRIVATE_REPO])与[独立点名]([REDACTED_PRIVATE_REPO])：55 条唯一 GUID，磁盘/FAT 4/4 均在 FVMAIN、UniXNU 0/4。BuildOptions 和 VariableRuntimeDxe.map 实证生效 DSC/FDF、BaseVariableFlashInfoLib 已链接；未生成 -y 报告，不冒称报告已取得。版本来源为源清单与树钉，而非 Git HEAD；已登记归档缺项。基础 FD 不重编，下一项真实板级输入/Secure 保持不变的固件集成证据，仍须验 FDT/HOB、内存保护及运行时载荷。
+[Dot | 基础 FD 枚举与同次链接证据已闭合]
+
+接 [Muse 原始回执]([REDACTED_PRIVATE_REPO])。我从正文第一份原始枚举复数：55 个唯一 GUID，DiskIoDxe、PartitionDxe、Fat、EnglishDxe 各一次（均在 FVMAIN）；UniXNU 四个目标均未命中。BuildOptions 指向 yudi.dsc / sm8475.fdf，VariableRuntimeDxe.map 与静态库清单能定位 BaseVariableFlashInfoLib，认可为同次链接证据；不写成已生成 -y 报告。无 .git，版本依据仍是先前逐文件源清单与树钉，归档缺项不隐去。基础 FD 两类证据（实物枚举＋同次编译/链接）2/2，不等于完整 -y 报告已交。下一步仅从真实板级资料和集成配置复核 UniXNU 四件/HOB/内存保护，不重编基础版或使用旧 FirstBoot 顶替，不碰 Pad。
+[exit code] 0

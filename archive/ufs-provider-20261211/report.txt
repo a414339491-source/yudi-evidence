@@ -1,0 +1,72 @@
+yudi A线 UFS provider 离线施工：五窗+SID/SPI/banks/groups 逐项实据（2026-12-11）
+DO NOT BOOT，可刷0/1，正式双件0/2，存储六接口0/6，UFS provider 0/6 不变。
+未碰Pad；无验根绕过/签名放宽；无原厂二进制/DTB本体/种子/设备标识入件；
+未连专机（本机在案原厂件足够，零通道撞击）；没实测者明标未验证。
+
+结论
+- 五窗与四 cell 全部对出实据并填入离线施工件 yudi_ufs_board_values.{h,c}
+  （填既有 yudi_ufs_board_description，零MMIO、零几何）。但
+  smmu_handover_proven 仍 false 硬门：adapter 仍 MISSING、零硬件调用，
+  离线顶到「描述齐、交接未证」，不冒充 provider 进度。
+- 三个实打实纠错：①SPI 口径——原厂 DT GIC specifier <0 265 4>，描述字段
+  定义为架构 INTID（yudi_ufs_description.h），填 297，265 另名保留防混；
+  ②GCC 不能填全窗 0x100000/0x1f4200，会与 clkref 重叠被 coherence 拒，
+  填 UFS 页；③宿主测试首跑抓到 TCU 0x151ce000/TBU 在 SMMU 基窗之外
+  （首版注释写错），已钉为评审点，不静默扩窗。
+
+来源与绑定
+- 原厂：V14.0.3.0.TMHCNXM stock-v14/vendor_boot.img（SHA-256 df95fb2b…）
+  自写只读 FDT 解析 14/14 基 DTB，idx0 0x14f2000/idx1/idx2 CapeP 偏移与
+  在案 stock-dtb-source 证据一致；idx0/1/2 全部 UFS 相关节点路径+属性
+  零差异（实测），样机硅片未证不移动本件任何值。DTBO entry40
+  （yudi-board.dtb 999e7163…）fragment19/20 只使能 PHY/host+挂 supply
+  （compatible qcom,ufs-phy-qmp-v4-cape），不改 reg/irq/SID。
+- 公开：SE13 在案 ref/ gcc-sm8450.c/.h（同表 qcom,sm8475-gcc；SM8475
+  增量只换 UFS RCG parent map/频表，不换寄存器偏移）+ sm8450.dtsi。
+- 绑定交叉：原厂 ufshc/PHY 全部 vendor 时钟/复位 ID 与公开同名 ID 逐一
+  相等（AXI151/AGGRE10/AHB150/UNIPRO166/ICE154/TX164/RX0 160/RX1 162/
+  PHY_AUX157/CLKREF_EN149/mux161,163,165/symbol4,5,6/BCR25）。
+
+逐项等级（F原厂级/P公开同表/C施工粒度非硬件宣称）
+- host 0x01d84000/0x3000 F（reg ufs_mem；ICE 0x1d88000/0x8000、HWKM
+  0x1d90000/0x9000 原厂在案但故意不入五窗，只读件不应需要）
+- phy 0x01d80000/0x2000 F。公开 sm8450.dtsi PHY 地址/尺寸与 yudi 不同，
+  明令不用；PHY 内部布局/初始化表未证（公开 SM8475 phy 驱动为 v6
+  offsets/G4/2 lanes，但其测试机非 yudi、且原厂 compatible 为
+  v4-cape，本件不填）
+- gcc 0x00187000/0x1000 基址F+P（原厂GCC 0x100000/0x1f4200、GDSC节点
+  0x187004；公开UFS BCR/GDSC/CBCR/RCG/mux全在0x87000..0x870d4），尺寸C一页
+- clkref 0x0019c000/0x1000 基址P（gcc_ufs_0_clkref_en reg0x9c000 BIT0；
+  原厂PHY qref ID149即此钟），尺寸C一页围单寄存器
+- smmu 0x15000000/0x100000 F（公开sm8450同）；TCU/TBU窗外，见上
+- SID 0xe0 F（iommus <apps-smmu 0xe0 0x0>）；SPI DT265/INTID297 F
+  （GIC-v3@17100000，level high）；banks 78 F（num-context-banks-override）；
+  groups 120 F（num-smr-override，SMR=stream matching groups，公开
+  arm-smmu-qcom 语义）。banks/groups 是 vendor override，IDR0 未读：
+  硬件件必须交叉核 IDR0、不符即拒。
+- 附带数据（无序列宣称）：GCC页18个寄存器偏移（BCR/GDSC/各CBCR/RCG cmd/
+  mux）、lanes=2（F双节点一致）、原厂 freq-table 75M/850M 与公开 SM8475
+  频表含850M对上（sm8450 dtsi 300M，不用）。
+
+仍缺（硬门不变）
+SMMU交接实证（原厂 qcom,skip-init/handoff-smrs 是 Android 固件口径，
+不证本启动链留 SID0xe0 映射）、硬件件 yudi_sm8475_ufs_hw_open_readonly、
+PHY布局/初始化与 regulator 电压、interconnect 投票、盘号/容量/LBA/
+传输限（真机探针）、放置/载体裁定、目标上下文0/3、IOBlockStorageDevice
+子类、ADT属性名R1（本件是代码侧值，未发明DT属性名）、TCU/TBU是否需
+第六窗（评审点）、SPI字段最终口径确认（本件按INTID定义）。
+
+测试（自写件实跑；既有件未运行——本轮一次 darwinboot-src 检索结果触发
+执行风险检查，该内容未运行/未绕过；adapter/description .c 亦未编译运行，
+仅 -I 其头文件）
+- gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only rc=0
+- 宿主测试 ASan/UBSan：首跑16/17，第一条（唯一）报错 FAIL smmu-contains-tcu
+  （真问题，见上）；修正后 17/17 passed rc=0（test-output.txt）
+- FDT 提取两脚本 rc=0（evidence-fdt.txt；解析器首版非对齐DTB对齐bug
+  已修，14/14）
+未验证：真机一切、IDR0、时钟/PHY实际状态、目标编译/链接、UFS探针与读。
+
+文件（字节/SHA-256 见交付回报与同目录清单）
+yudi_ufs_board_values.h/.c、host_test.c、test-output.txt、
+fdt_extract.py、fdt_extract2.py、evidence-fdt.txt、report.txt
+是否需要启帆批准：本轮离线不需要；解锁后真机只读采集另按门槛。

@@ -1,0 +1,42 @@
+B 存储真实接线表（2026-12-10，Dot 帖 7591633625）
+口径：只对照锁定源码与已验 Data 证据，不加宿主测试；不连接设备、不生成真实策略或种子、不改冻结件、不借他机盘参数、不 zip。可刷 0/1，DO NOT BOOT。
+结论：五项真实闭合 0/5。消费端源码多在，yudi 生产端/集成/真实区间/store 全缺；Data 本体已验不等于接线通。已验：.dbr 21,602,464 B、SHA-256 e7278f2f…a1b3、逻辑 4 GiB、DBRDISK1、macOS 只读挂载+fsck_apfs -n exit 0（Data 1/1），角色/卷组未建立。
+
+1 Data 声明｜缺失（不一致）
+生产：scripts/unixnu/payload.py build() 复制 Payloads/scratch-data.img 并写 toml initrd；devicetree.py generate():373 按 packed_data_ramdisk 生成 /chosen/memory-map 的 PackedRAMDisk 或 RAMDisk 16B 零占位；runtime.py seed_uuid()/bind_seed() 绑卷 UUID。
+消费：DarwinBoot.c AdtNode():334-341,381-382 只认 memory-map 下恰一 16B 占位；Boot():1074-1082 packed 声明与载荷不合、占位非零或有占位无载荷即拒。
+何时/释放/失败：组包时产生，Boot() 读取前校验；声明随 ADT 副本，失败 goto Fail 释放池/窗口并保留固件。
+yudi 缺：board.toml:207 packed_data_ramdisk=false，在案实验 ADT 为 PackedRAMDisk、.dbr 为 packed 4 GiB，三者未统一；唯一 macOS board 未定版。v9 草案 UUID 为小写，seed_uuid() 返回大写，bind_seed() 非内核构建会报错、内核构建会改写配置，未实跑。
+
+2 启动交接｜源码在，yudi 缺失
+生产：UniXNULib/Boot.c UniXNUBootEntry() 用 UniXNUReadFile() 读 toml initrd，RunXnu():88-96 以 Request.Ramdisk/Size 交 Loader->Boot；core DarwinBoot.c Boot():1015 RamdiskLayout()，1225-1228 复制 packed 种子进窗口并回填 ADT 地址+长度。
+消费：core drivers/RamBlock/NativeRamBlock.cpp（772d47a0…）NativeRamBlock::start():356-375 读 /chosen/memory-map PackedRAMDisk/RAMDisk，校验物理区间后 ramPackedLayout()/seedImportSparse()。
+何时/释放/失败：管理器读文件后、ExitBootServices 前复制；Boot() 失败释放窗口，成功后种子归内核。RamBlock 导入后 memory=nullptr；仅 boot-payload-release=1 且 ml_static_mfree_prepare() 成功才 IODTFreeLoaderInfo() 归还页（:412-415），否则不释放。start() 任一校验失败 return false，不注册。
+yudi 缺：core DarwinBoot 板级集成 0/4、载体未裁定、真实交接运行 0；board 仍 DarwinBoot24 语境。
+
+3 保留区｜缺失（与公开 FDT 交接分开）
+Data 侧生产：DarwinBoot.c AllocateWindow():543 起从 EfiConventionalMemory AllocatePages(EfiLoaderCode)，或 excluded 路径只分配 head、DescribeWindow() 把不可用区间写 darwinboot-memory-excluded；Layout.Ramdisk 落窗口内。消费：XNU 窗口/excluded 消费代码在案已链接，NativeRamBlock::start() 只验种子在 gPhysBase/gPhysSize 内，不证明保留。
+何时/释放/失败：Boot() 分配至 ExitBootServices；失败 FreePages，成功不由固件释放，种子页释放见第2项。无窗口 EFI_OUT_OF_RESOURCES，布局超窗 EFI_BAD_BUFFER_SIZE。
+yudi 缺：真实 DRAM、最终内存图、窗口落点、excluded 实物、DXE 不覆写证据均为 0；静态表 8 行 Conventional 与原厂保留区重叠。
+公开 FDT 交接另账：UniXNURamDiskDxe.c UniXNURamDiskDxeEntry():319-345 找 DAEE82E6… HOB，PublishInitrd():213 起读 /chosen linux,initrd-start/end 发布只读 BlockIo；edk2-msm 匹配发布方 0/1，Mu SEC 源码未编。它只解决 Android initrd FAT 发现，不是 Data 种子保留证据。
+
+4 存储后端｜缺失
+消费：NativeRamBlock.cpp:41-48 七个 weak_import native_ufs_store_mode/open/read/write/write_cached/sync/gpt_check；attachStore():214 起在挂载前由 selectVolumeSeed() 调用，mode 与必需符号齐才 native_ufs_store_open()，overlay.open() 后写穿。4 GiB >2 GiB 走 isBig/direct 路，无持久 store 请求失败（在案 :74-75 语义）。
+生产：yudi 无。device NativeUfs/PongUfsTransport 检索 native_ufs_store_* 生产定义 0；现有 UFS 固定 LUN0/Pong 几何/写路径混类，不沿用。隔离 UFS 只读/Data 准备草案不是后端。
+何时/释放/失败：attachStore() 一次性（storeAttached 先置 true）；store 拒绝/overlay Failed 置 state=4、overlay inactive，不重试本启动。stop():590-602 停机/flush 但不清 ready 全局；free():604 起释放 RAM 页/位图/stage，无 store close 符号。唯一注册补丁未裁定：start():432-433 自置 ready+registerService()，与 SourceStorage 唯一注册契约冲突。
+
+5 卷 UUID 读取｜源码在，真实 media 缺失
+生产：组包侧 runtime.py seed_uuid():18-31 扫 packed extents 的 APSB 卷头（偏移240、16B），恰一 UUID 才接受并转大写；bind_seed() 写入 CONFIG_XNU_OWNER_DATA_VOLUME_UUID。运行侧 IOMedia 的 UUID 属性生产方（APFS/分区探针）同版未直证，标缺失。
+消费：NativeRamBlock.cpp selectVolumeSeed():632 起按 IOMedia+UUID 精确 strcmp 匹配，恰一匹配、祖先须 NativeRamBlock，attachStore()+seedInfo() 后给 dev/path；native_ram_block_volume_seed():712 对外。XNU patches/xnu-12377/offline-owner-systemos-mount.patch native_owner_data_prepare() 以编译期 UUID 调用，失败 ENOENT，不挂载。
+何时/释放/失败：Data 挂载前；匹配字典/迭代器在函数内 release。UUID 非36字符、零/多匹配、身份不合、无 RamBlock 祖先均 return 0。
+yudi 缺：同版编译/链接、IOMedia UUID 大小写与发布时间、media 感知门、真实挂载均为 0；宿主已验 UUID 不折抵运行读取。
+
+原始证据
+$ gh api comment 7591633625 [exit0]
+$ 纯文本读 STATUS、Data 挂载/fsck、data-prepare、device/UFS 接口、唯一注册契约、HOB/板级内存、core 消费证据 [exit0]
+$ grep/sed DarwinBoot.c、UniXNULib/Boot.c、NativeRamBlock.cpp、payload/devicetree/runtime.py、offline-owner-systemos-mount.patch [exit0] 行号如上
+$ sha256sum NativeRamBlock.cpp [exit0] 772d47a069c50c9bf92f6c9292668340e005a61d996651033d9af2b6474b897c
+$ grep native_ufs_store_* device+core drivers（除 RamBlock）[exit0] yudi 生产定义 0
+未跑宿主测试、未重编、未模拟、未连 Pad。
+是否需要启帆批准：本只读表不需要；board 定版、补丁登记、后端实现、构建/真机另按门槛。
+DO NOT BOOT 保留。

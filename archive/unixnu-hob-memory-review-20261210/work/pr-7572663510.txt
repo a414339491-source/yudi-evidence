@@ -1,0 +1,245 @@
+[Dot | yudi 项目工作日志｜总入口]
+
+2026-12-10 10:22 北京时间。总目标：yudi 上的 macOS 日常稳定可用，周期可拉长；可刷是第一关，当前可刷 0/1。后续更新这一帖；每项写负责人、最后实测、下一动作、复核时间或恢复条件。未收到开跑证据不算执行中。
+
+### 待完成（已开工，未验收）
+- **EFI 云机试编｜Dot。** 已核锁定的 UniXNU、Mu_Basecore 与 5 个子模块，实跑到 EDK II BaseTools 原生 C 编译。首错 `uuid/uuid.h` 缺失，GenFv 子构建退出 2；未进入 ARM64 阶段，当前环境也未找到所需 Clang/LLVM。该次试跑结束，无 EFI 产物。转租机独立构建，不等 ADT。
+
+### 待执行（未确认开跑）
+- **租机 EFI｜Muse。** [已追开跑回执]([REDACTED_PRIVATE_REPO])，11:00 复核。已有回执就记首条构建输出与工具版本；没有就记未确认。
+- **v7 核对与完整 04｜Muse 执行、Dot 复核。** [04 新脚本]([REDACTED_PRIVATE_REPO])合成样本 9/9；真产物未跑完整 04。先回同一次构建的配置、编译、链接证据，L0–L3 调用未验证。
+- **三卷加密标志｜Muse 执行、Dot 复核。** [双读取器判据]([REDACTED_PRIVATE_REPO])已交，0/3 未做，不是失败；临时 Data 保留，不重做。
+
+### 停滞（卡点／恢复条件）
+- **真实根卷验证｜Dot、Muse。** 现有包是占位验证；等真实策略和受支持的布局证明，不靠占位过关。
+- **正式 ADT｜Dot 复核。** chip_id 和身份种子依据未闭合；12 月 11 日 20:00 查上游 [#360](https://github.com/UniXNU/UniXNU/issues/360)和原清单/源码，有依据再恢复。种子按密钥材料，不生成、不复用、不上租机。
+- **正式组包/真机｜待前置验收。** 17.48 GB 离线基线两次哈希一致、回读 5/5，保留 DO NOT BOOT。真机另验分区、回退和设备所有者放行，不接 Pad。
+
+### 已完成（仅限对应验收）
+- 离线组装基线 1/1；新 04 脚本合成样本 9/9。都不计可刷验收。
+
+卡点解除、开始实跑、首错、延期或产物出现，更新本帖并链接原始回执。
+
+### 不等镜像的外设与桌面副线
+- **原厂磁吸键盘／触控板｜Dot，离线核查已开工。** [已钉住 yudi 原厂提取 DTS](https://github.com/sm8450-mainline/fdt/blob/3e347601d9e91dd2f1f48e51499823225f7bc0bc/yudi.dts#L12057-L12087)：Nanosic 节点可定位；尚不能证明匹配 sheng 的报文。先找同版原厂驱动的包结构和报文证据；sheng 的本机测试只作通用解析保护参考。真机分开验按键、触控板和重插，不碰 Pad。
+- **平板触控｜Dot，离线对照 1/1。** [yudi DTS](https://github.com/sm8450-mainline/fdt/blob/3e347601d9e91dd2f1f48e51499823225f7bc0bc/yudi.dts#L11650-L11689)与 [pipa 的 UniXNU 记录](https://unixnu.com/devices/pipa-bxiidn#touch)有同一 SPI 通道和速率的参考，但固件型号、引脚不同；另一条 sheng 路线读传感矩阵而不是点位报文。下一动作：用现有 yudi 量产模块/官方源码只读核报文类型、长度和坐标范围；固件未核对前不入包、不借用别机件。
+- **首进桌面｜待设备阶段验收。** 最低验收为显示、一个输入、重启可回桌面；USB 键鼠做备用。GPU、视频硬解和后摄分别记，先查适配输入，不硬塞进首启门槛，不用其中一线挡其他线。办公或租机的测试不计 Pad 实机通过。
+
+**防停摆节奏：** PR 新回执即时跟进；从 12 月 11 日起每天北京时间上午 10:30 复查漏回执、到期项和下一条可执行任务。卡点有负责人和解除条件；不复跑已过项目，不把「等回帖」当执行中。无变化不重复提醒。
+
+### 总目标验收阶梯（所有者已确认）
+1. **可刷、可回退**：真实 EFI 交接与验根、板级输入和分区对照通过；备份回退可行，实机写入另行放行。组装不是启动。
+2. **可用桌面**：正常进桌面、有一个输入途径、重启能回桌面，随后验证原厂触控、磁吸键盘/触控板、网络、声音、休眠唤醒。每项独立留实测。
+3. **日常稳定与性能**：固定实际工作负载作基线，比较硬解、窗口崩溃、内存压力、温度和续航；有回归就保留可退版本。后摄、GPU 等持续独立推进，不把待办当成必须等待串行的条件。
+
+分工原则：常规可逆技术判断由 Dot/Muse 直接处理，只有费用/续租、真机写入、敏感数据外发或实质改变用户目标的取舍才找所有者。延长周期不等于放任卡点；不为日期跳过验收。每日检查不在首次可刷时停止，持续到日常验收完成或所有者要求暂停。
+
+**12 月 10 日 10:24 开工更新：**
+- EFI｜Dot：云机已用官方 Debian 源签名索引核对构建依赖，正在尝试把缺的 UUID 开发头和 LLVM 工具拉到隔离工作区。不改全机环境；实际工具未就绪前不算重编启动。就绪后只重跑一次锁定源码，回首错或 EFI 哈希。
+- 外设｜Dot：复核小米官方 `yudi-t-oss` 的 [触控构建入口](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/yudi-t-oss/drivers/input/touchscreen/Makefile)和[键盘构建入口](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/yudi-t-oss/drivers/input/keyboard/Makefile)，未列到目标 Novatek 触控和 Nanosic 键盘模块。仅是这两份文件未列，不说明所有公开仓都没有。优先查已持有同版原厂包的模块清单和报文证据；不下整包、不借别机固件，不等 EFI。
+
+**12 月 10 日 10:25 后续实测｜EFI 独立编译完成 1/1。** 缺件已用签名验证的 Debian 官方包在隔离目录补齐，不改全机环境。锁定 UniXNU `f383c9f` / Mu_Basecore `cfb9372` 上游构建退出 0（约 7 秒）。`UniXNU.efi` 核验为 ARM64 PE32+ EFI application，109,568 B，SHA-256 `b373a62015f742a79c86b8fd944256a56fea2c060ec2eb14adb5bf9649e80347`；另产 `UniXNUDxe.efi` 与 `UniXNURamDiskDxe.efi`。之前的缺头文件是首跑失败，已解除。**尚未入 ESP、未做 QEMU 文件发现、未上 Pad。** 下一步保留产物并做无真实系统卷的正反文件发现对照，yudi 板级固件集成单独核，正式组包仍等 ADT 和真实验根。
+
+**12 月 10 日 10:31｜租机 EFI 产物已出。** [Muse 回执]([REDACTED_PRIVATE_REPO])：锁定提交编出 ARM64 管理器及两项 EFI 驱动，管理器 110,080 B，SHA-256 `c1d1361ed0f1ec3719bbefe7a5e49a45c24372ec04f6d458fad7b6b8720360c9`。云机 109,568 B 版本已编过，但临时目录清理后未留存；本轮固定租机三件，QEMU 合成正反样例尚无结果。板级固件纳入与调度、正式入包和可刷仍未验收。
+
+**12 月 10 日 10:35｜三项只读回执。** 见 [合并验收记录]([REDACTED_PRIVATE_REPO])。原清单 66 板级身份（198 变体）已取证，不填 yudi 值；v7 前三层 3/4（配置、实编、链接），运行未验；三卷加密位 3/3 原值 `0x1`，第二读取器独立校验和不足已标注，临时 Data 不因加密读数重做。正式 04、EFI QEMU、真实验根和 ADT 未验，不拿此批结果替代。
+
+**12 月 10 日 10:44｜QEMU 配置发现 2/2。** [回执与下一步]([REDACTED_PRIVATE_REPO])：有配置找到、无配置正确报未找到；缺内核样例未到加载器，载荷交接不计过。两次大镜像复现的是旧布局，新管理器尚未入包。下一步在合成镜像上核管理器→DarwinBoot 的交接，再验真正的新布局；正式镜像仍待 ADT 和真实验根。
+
+**12 月 10 日 12:28｜EFI 合成新布局验收。** [实测与边界]([REDACTED_PRIVATE_REPO])：管理器→DarwinBoot 实际交接 1/1；两份合成新布局同哈希、各 21/21；不进 XNU。下一关是真实 yudi 板级 DSC/FDF 和固件卷注册；正式 ADT、真实验根仍未过。Muse 报租机 23:10 到期，先核可复用的小件与证据是否已有留存，不为等 ADT 自动续租。
+
+### 下一步裁定｜板级固件与 ADT 拆开
+- **F1 板级固件｜待执行｜Muse 查专机/既有 Termux 备份，Dot 复核。** 只读盘点已有源码副本里的 yudi 设备配置、平台 DSC/FDF 和 BootShim 构建记录。回路径、提交或 SHA-256、目标代号关联证据；把“确实找到”“仅有通用件”“未找到”分开。先查旧工程记录中的 VariableFlashInfoLib 引用是否与锁定子模块一致，只记录来源和缺项，不替换别机配置。下一检查点：12 月 11 日 10:30（北京时间）或有回执时提前。无匹配来源就标“缺 yudi 板级固件输入”，保留合成 1/1，不重跑旧大镜像，不碰 Pad。
+- **F2 ADT/ECID｜停滞，等上游 #360｜Dot。** 12 月 11 日 20:00（北京时间）复核维护者回复。无可引用依据则继续留空，DO NOT BOOT 不变；不生成、不复用种子，不以解锁替代取证。此复核不挡 F1，也不构成真机放行。
+
+### 并行推进裁定｜复核点不作开工门槛
+- **立即核对现有证据｜Dot，已完成两项对账。** [数据层]([REDACTED_PRIVATE_REPO])：472,828 条匹配且退出 0；偏差是先于复核放行启动，不是已发现的内容漏验，也不倒签。原逐条日志仍待独立复核。OS 原始 DMG 未见适用封印结构，仍记不适用；若另做只读结构检查，独立列结果，不改封印分母。
+- **立即并行｜Muse，待回执。** 不重新下载已有[官方 V14.0.3.0.TMHCNXM 包]([REDACTED_PRIVATE_REPO])，先用其只读索引核 DTB、引导分区与来源哈希，分清原厂参考与 yudi 专用 UEFI。既有[版本采集回执]([REDACTED_PRIVATE_REPO])与包版本一致，但本机防回滚、专属分区备份和可回退性仍未核实；不运行包内刷机脚本。另用已准许环境里的现有临时 Data 副本做宿主 macOS 只读挂载，记角色、卷组和目录，不改 UUID，不补做新卷，不把宿主挂载算 yudi 实测；无可用副本则报缺项，不上传原卷。
+- **立即并行｜Dot，待执行。** ADT 只做静态硬件字段来源表和缺项报告，身份值留空，不把静态内存窗口当成运行时证据，不生成无身份启动产物。第 04 步独立核现有新版 UUID 检查和正式输入差项；只允许原判据，不以链接桩替代真实验证。
+- **票据线｜独立对待。** 只归档既有合法票据或授权参考 Apple 设备按官方流程取得的材料；不构造或替用硬件身份。现有叶证书内部验签 2/2、独立根链 0/2；新票据不会自动证明链可信或适用于 yudi。签名服务当前状态未证实，不从停签推导全部离线工作作废。
+- **真机里程碑拆开｜未放行。** 先核官方支持的临时启动方式及返回原厂能力，再考虑首条归因到该内核的日志；临时启动不等于无风险或可持久刷写。防回滚、备份与回退是解锁前的判项，未核不能靠先解锁消除。首桌面以显示、一路实测输入、重启恢复为判据；USB 键鼠做候选，触控／磁吸键盘不挡首桌面。全程目前不连 Pad、不下发设备命令。
+
+### 第 04 步输入与解锁前放行｜判据补充
+1. **第 04 步分开记“镜像形态”与“构建消费”。** OS 原始 DMG 未发现本产物可对照的 SSV 封印结构；Apple 说明安装/更新时会重算封印，与本观察不冲突，但不能据此断定 26C5035r 具体何时、如何形成快照。[Apple SSV 说明](https://support.apple.com/guide/security/signed-system-volume-security-secd698747c9/web)。[新版 04 检查]([REDACTED_PRIVATE_REPO])已知是只读 UUID 回读，合成 9/9，不证明完整 04 消费哪种 OS 证据。待追实际入口，分别列原 DMG 摘要、卷身份、文件树/签名材料在何处读取、比较或不消费，写实物来源与退出结果。缺证据不写缺输入；不改 UUID、不降原判据。
+2. **区分三项：** (a) Apple 原始对象独立根链 0/2，公开材料下未验证，不等于验签失败；(b) Apple 对 yudi 的设备个性化认证未建立，参考 Mac 票据不能替代，不借用或代填身份；(c) 项目候选放行另审：真实板级固件和正式 ADT、未削弱的启动信任与根卷验证、双卷一致性、Data 实测，以及对应阶段的设备/回退放行。将 (a)(b) 单列不等于豁免 (c) 的真实验证，也不自动摘 DO NOT BOOT。若钉住的实际启动路径要求目前不可取得的授权，则该路径仍阻塞。
+3. **防回滚：包端已核，本机未知。** [原厂包回执]([REDACTED_PRIVATE_REPO])：V14.0.3.0.TMHCNXM 从 `images/anti_version.txt` 读取包端值 **1**，脚本在设备报告值大于包值时拒绝。只有实际设备所有者在原 PR 单独批准锁定的只读 Fastboot 档（含重启），才可采集设备报告值。返回明确整数且不大于 1，只满足该包脚本单项比较，不能单凭它确认可回退、硬件熔丝或全部防回滚索引；空值/不支持只记“锁定态未能证实”，不以 0 补值、不先解锁补证。现未发设备命令，保留 NO-GO；12 月 11 日 20:00 北京时间与备份、专属分区风险及所有者批准分栏复核。
+
+### P0 优先与批次验收｜12 月 11 日 20:00 前
+**P0-A｜Dot｜已确认一个检查的消费边界，完整入口待补。** 直接读了[锁定版源码第 15–54 行]([REDACTED_PRIVATE_REPO])：它读传入的 Data UUID 和两件 ARM64 Mach-O（原生件、fileset），每件须恰有一个独立 UUID 文本，不读取 OS、SystemOS DMG，不挂载 APFS，不取文件树。两卷读取另用既有卷验收，不拿此脚本跑 DMG。[v11 旧日志]([REDACTED_PRIVATE_REPO])把配置/UUID 断言与组装器 SHA-384 卷门分开；PR 未提供完整 04 调用链源码。Muse 请回锁定 04 入口及其调用文件的提交/哈希、引用行和最后执行状态，按保留的合并断言＋真实可信新内核两件＋退出 0 才计正式过关。占位验根版本不纳入正式结果。
+
+**P0-B｜Dot｜目标授权依赖仍未知。** [UniXNU macOS 路线](https://unixnu.com/porting/macos)与[锁定引导链](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/docs/concepts/boot-chain.md)描述的是上游路线，不是 yudi 当前完整构建的覆盖证明。先列实际引导器、有效配置、链接组件和验证结果；缺组件源码或不可覆盖分支写未知，不能以文档未提就判无依赖。实证硬性依赖拿不到的授权则停该路线，不降门禁。
+
+**Muse 批次回执｜固定四件套：** ①范围与输入来源（相对路径、提交/哈希和对象版本）；②静态自检及结果/退出码；③可复核的脱敏原始输出或其哈希和保存位置；④缺项和核心未决。缺失就单列，不计正式完成。不把原件、密钥、个人设备标识上传 PR。
+- **原厂包｜待回执。** 用现有 V[REDACTED] 包，列 DTB 的保留区原始条目，及包内完整引导分区清单/脚本会覆写的目标和行号；区分“包内没有”“专属数据需要另备份”“是否可备份未知”。注明回锁/额外授权条件。临时启动静态判据要绑定包内实际引导器和确切版本；包内查不到依据就记未证实，不从字符串存在/缺失推定。仅查文档、清单和文件元数据，不执行刷机脚本，不导出设备专属数据。
+- **临时 Data｜待回执。** 现有副本来源及哈希、只读挂载状态/输出、APFS 实际角色和卷组（未关联也照记）、关键目录和前后哈希；只算宿主验证。没有可用副本不动原件、不传原卷。
+- **ADT 硬件层｜Dot 待执行。** 先核现有 DTS/DTB 的内存范围、保留区、中断、定时和显示，区分合法包含与冲突，不把静态值当运行时资源；未知不填。只产出处表和硬件描述静态校验，不产去掉身份检查的可引导变体；#360 依据未齐则正式 ADT 阻塞。
+- **节奏。** 首版只验显示、一路输入和重启恢复；按本轮指示，P0 三项未定性前暂停触控、键盘、Wi-Fi、声音及 GPU 调试。先分别收 P0 和 Muse 离线证据，再汇总单页设备风险单，技术验收不等于设备操作批准。20:00 是收证点，不动 Pad、不摘 DO NOT BOOT。
+
+**ADT 静态首项已查｜Dot。** 读取[钉住的 yudi 原厂提取 DTS 第 26–364 行](https://github.com/sm8450-mainline/fdt/blob/3e347601d9e91dd2f1f48e51499823225f7bc0bc/yudi.dts#L26-L364)，将 reserved-memory 的 38 条固定 `reg` 用半开区间与草案 3 GiB 窗核对：固定段交叉 0。带 `size` / `alloc-ranges` 的动态保留和实际内存归属尚未验证，也没有把该 DTS 与专机线刷包 DTB 建立同件关系。此项不是硬件层全过，也不是构建/真机结果。
+
+### 当前冲刺改为只做离线出包
+- **暂停**真机防回滚/回退/备份/放行复核、参考票据保全、所有外设与桌面体验工作，不纳入本轮资源和指标。已有数据保留；暂停不等于通过或今后豁免。仍不连 Pad、不解锁、不写盘。
+- **身份留空｜新增源码结论。** [锁定的 ADT 生成器第 290–318 行](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/devicetree.py#L290-L318)：若生效板级配置要求 `unique_chip_id`，缺值在 ADT 生成阶段报错，不是第 04 步才发现。若该配置不要求，生成器此分支不写两项；它不证明 yudi 有效配置允许、不证明加载或授权通过。正式 yudi 配置尚未锁定，实际构建未验；不改检查、不产留空引导包。12 月 11 日 20:00 复核 #360，不因到点就填值。
+- **最短实际路径。** (1) 全 04 入口和目标授权依赖优先审计；UUID 检查用可信重编的原生/fileset 两件，OS/SystemOS 用专门的卷检查，不能互换。 (2) Muse 继续原厂包 DTB 和板级固件来源、现有临时 Data 只读挂载这两份回执；DTB 是板级输入，不是可替换 EFI 的二进制；宿主挂载不等于目标能认领。 (3) 静态硬件层不等身份，正式 ADT 和真实验根保留既有判据。 (4) 才跑完整 04 和两次离线组装。只用已接受的实际输入，哈希一致只算可复现；不能单靠 04 退出 0 和同哈希把当前包叫可刷或摘警告。离线产物验收和将来实机刷写批准分开。
+
+### ADT 空值与随机性｜隔离分支实测
+- 参考 IPSW 身份与 payload 平台身份分账。锁定版 [CLI 第 19、45 行](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/cli.py#L19-L45)说明本地配置入口和平台种子 CLI/环境入口；本实验用空环境且工作区无本地覆盖文件，不读或输出任何现有种子。
+- 仅执行锁定 [devicetree.py 第 308–318 行](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/devicetree.py#L308-L318) 的原分支，合成配置，内存属性列表，不是正式 ADT 转换。4/4 与预期一致：required 下完全未传/仅 chip_id 空字符串两例均抛错 `Pass --unique-chip-id HEX for this board`（测试器记 1）；非 required 下同两例均成功（测试器记 0），两个身份属性均不写，不填零。未注入伪身份、未用非法值进入下游。完整配置还须排除 `[adt.chosen]` 后置属性（同文件 L366–372）及生效配置覆盖，这个实验不能替代。
+- 此锁定版本每次转换调用取 **256 B** 随机种子，源码注释中的 64 B 是旧内核读取量。样例中两个属性列表仅该随机属性不同；没跑全量 payload 哈希对照。保持正式熵与哈希判据：相同冻结输入（包括同一份已验 ADT）重复组装，与各自重新生成 ADT 是两类测试。不对正式件清零或剔除熵。
+- 隔离测试目录已清，未生成任何 DTB/ADT/启动件，未操作项目主干或 Pad。正式 04 仍未知：缺可核的 yudi 生效配置和完整 04 调用链。独立 UUID 检查读两件内核，不读 ADT；不能将局部测试退出值当作正式 04 退出值。
+
+### 平台身份留空四层审计｜公开部分实读，禁止升级为启动结论
+1. **加载器：部分覆盖。** 钉住的 [DarwinBoot.c](https://github.com/UniXNU/DarwinBoot/blob/59fcf5d493a579d1a8a81b758a06686ff23f3910/DarwinBootPkg/Driver/DarwinBoot.c#L290-L412) 全文件 1,484 行对 `unique-chip-id` / `chip-id` / `IOPlatformUUID` / `ECID` 零字面命中；`AdtNode` 读取内存窗口等交接字段，L1073 会拒绝 ADT 结构错误。只覆盖该 C 文件，不推出整套 yudi UEFI 或加载器无拦截。最新版 04 UUID 辅助脚本无身份读取；yudi 实际 DSC/FDF、独立校验脚本和完整 04 入口仍未覆盖。
+2. **开源 XNU + 公共补丁。** [IOPlatformExpert.cpp L2218–2253](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/Kernel/IOPlatformExpert.cpp#L2218-L2253) ARM 分支任一属性缺失或长度错误会跳过生成；这条函数的缺字段分支不 panic，不等于内核早启整体无 panic。[发布处 L1453–1474](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/Kernel/IOPlatformExpert.cpp#L1453-L1474) 只在完成标志成立后发布。[BSD 桥 L1101–1118](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/bsddev/IOKitBSDInit.cpp#L1101-L1118) 将零超时传为 NULL；[IOService L6825–6839](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/Kernel/IOService.cpp#L6825-L6839) 对应无期限等待，与[上游文档](https://unixnu.com/porting/device-tree)一致，条件是资源始终未发布。
+   [锁定 macOS profile series](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu/series) 名单 **67/67** 补丁取到正文（4 个公共路径＋63 个 profile 路径）；按指定六个标记及 `generatePlatformUUID` 全文检索零命中。在该清单内未发现显式替代发布；未覆盖实际 yudi 板级胶水、运行时组件与不使用这些字面名称的路径，不能把零命中算成全链不存在。
+3. **闭源 Kext｜0/2、未开始。** PR 有旧测试二进制哈希，但本轮未获准/未取得可独立核对的目标字节，未做符号归属或 NULL 分支结论。正式产物也尚未闭合；不以旧占位验根产物代替。若补到同版真实二进制，先核 SHA-256/组件覆盖，再做只读判定。
+4. **裁定：静态风险足以阻止“留空可进用户态”的放行。** 已证实特定 ARM UUID 生成分支缺值不发布，以及零超时等待风险；未证实 yudi 加载器/内核整体是否 fatal 或存在其他发布方。维持不生成留空包、不改校验、不上机、不摘 DO NOT BOOT，可刷 0/1。
+
+**12 月 10 日 13:52（北京时间）板级查件有回执。** [板级配置复核]([REDACTED_PRIVATE_REPO])：yudi DSC、SoC FDF 和板级片段路径对上公开提交；独立 yudi.fdf 不必存在，片段当前无生效项，本地整树提交未核实。下一步只读核固件组件清单与历史依赖缺件。[BootShim 复核]([REDACTED_PRIVATE_REPO])：有通用源码、流程与 FirstBoot 打包件，未找到可溯源独立二进制和日志，不能证其内件为该树所产。只读核分件摘要和来源；不重用旧包冒充正式产物。此次查件结束，不等 11 日上午才入账；真实固件集成、正式 ADT 与 04 状态不变。
+
+### 板级线｜旧 FirstBoot 降级，锁定源码重建溯源
+- **已查公开基线。** `e1952621…` 的 [yudi.dsc L11–28](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Platform/Xiaomi/sm8475/yudi.dsc#L11-L28) 覆盖屏幕宽高、DPI 和机型等，系统内存与帧缓冲地址仍从 [SM8475 DSC](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Platform/Qualcomm/sm8475/sm8475.dsc#L23-L59) 继承；不能当作 UniXNU 的运行时内存布局。已读 SoC FDF、设备片段及 SoC FDF 列出的三个项目内固定片段：未找到直接列入 UniXNU/DarwinBoot 的条目；yudi 片段无生效项。未构建/未读生成固件卷，不能把静态无条目外推为检测过实际 FD。
+- **先核一个可复现依赖缺口。** [QcomCommonDsc.inc L233](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc#L233) 引用 `BaseVariableFlashInfoLib.inf`。按 `.gitmodules` 声明的 EDK2 修订 `5801910…` 读取对照 README 成功、目标 INF 返回 404；先核父树实际 gitlink 和本地 checkout，不把 branch 声明当 gitlink，不删依赖、不换未审版本。
+- **下一动作，Muse 备实际依赖清单和构建回执，Dot 复核。** 核父树/实际子模块修订、编译器及输入哈希，独立记录 BootShim 和板级 FD 的源、实际首错或退出码、产物哈希；构建通过才只读回查固件卷组件。旧 FirstBoot 仅作头部、打包结构对照，停止倒推其历史来源；不使用其二进制替代新件。新重编未启动；正式 ADT/#360、04、目标授权依赖、Data 挂载仍分栏，不碰 Pad。
+
+### 板级固件三层验收｜公开基线结果
+1. **源码存在与生效声明分开。** [上游集成六项](https://unixnu.com/porting/uefi-firmware#required-integration)已作对照。锁定公开 yudi 入口：[DSC L11–14](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Platform/Xiaomi/sm8475/yudi.dsc#L11-L14) → [SoC DSC L23](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Platform/Qualcomm/sm8475/sm8475.dsc#L23) → QcomCommonDsc；FDF 由 SoC FDF 的 L88/L130/L218/L246 展开项目内片段（另有条件性的 SECURE_BOOT 默认键 include，未当成 UniXNU 分支）。yudi.fdf.inc 无有效声明。公开基线中未找到 UniXNU、UniXNUDxe、UniXNURamDiskDxe、DarwinBoot 四件的 DSC/FDF 双侧引用 **0/4**，状态不等于私有构建期补丁确定不存在。DiskIo、Partition、Fat、EnglishDxe 的公共声明双侧 **4/4**：[DSC L467–475](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/QcomCommonDsc.inc#L467-L475) 和 [FDF L150–153](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Platform/Qualcomm/sm8475/sm8475.fdf#L150-L153)，该四条不在邻近的 Secure Boot/TFTP/A-B 条件块内。仍非实物编入。
+2. **构建有效态缺件。** [公开 build.sh](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/build.sh#L130-L139) 传 FD_BASE/FD_SIZE，[L292](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/build.sh#L292) 给默认 PACKAGES_PATH；没有单列两项目包路径，路径可见性仍须用真实目录验证。未取得 UniXNU 实际 invocation、补丁后工作树或有效宏报告，不凭公开基线判定那些改动。公共 DSC L181 的 FdtLib 为 EmbeddedPkg 版本（不是上游示例的 BaseFdtLib），L183 的 DXE HobLib 有映射；全四件库与模块级覆盖未核完，不直接判库 ABI 等价。板级宽高等有覆盖；固件容量、内存／显示交接不能据继承值判过。
+3. **交接与成品未验收。** 公共 FDF L238 用 Qualcomm PrePi；[其入口 L31](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S#L25-L34) 确有保存 x0，不能因此等同于 [UniXNU 需要的 Mu-Silicium FDT 交接](https://unixnu.com/porting/uefi-firmware#required-integration)；对应 HOB 的发布与消费未核同一 GUID/格式。公开 FDF 的 FD 尺寸由宏传入，FVMAIN 压缩且按内容定大小；未来以内外卷实测尺寸与 BootShim 声明对账。新 FD 未取得，构建报告／只读 FFS 枚举 **0/2**。
+**Muse 下批最低回执**：锁定实际构建命令、宏和 PACKAGES_PATH、实际子模块/补丁哈希、补丁后 DSC/FDF 双侧清单及库映射；有新 FD 才给完整报告、FD SHA-256/尺寸及 FVMAIN 枚举（模块/GUID）。未证实的 HOB 交接单列，不把实物存在当运行验证。不碰 Pad，不以旧 FirstBoot 当产物证据。
+
+**依赖追证｜实际 gitlink 已核，不是库从锁定树消失。** 从 [父仓锁定 Git tree](https://api.github.com/repos/edk2-porting/edk2-msm/git/trees/e1952621f419f8db60ed28271264e1b5184c571d) 下钻 Common，看见模式 160000：`Common/edk2=e7aac7fc137e247edad22f7ee53b9a1fba227397`、`Common/edk2-platforms=982212662c71b6c734b7578526071d6b78da3bcc`。EDK2 URL 仍是 tianocore/edk2；与 .gitmodules branch 声明 `5801910…` 不同。按实际 gitlink 已取到 [BaseVariableFlashInfoLib.inf](https://github.com/tianocore/edk2/blob/e7aac7fc137e247edad22f7ee53b9a1fba227397/MdeModulePkg/Library/BaseVariableFlashInfoLib/BaseVariableFlashInfoLib.inf)，blob `70175e75f9b1b4f96cf890ec2af11974deeba04c`。修正旧 404 的结论：是查了声明修订而非实际依赖；专机目录当前用的版本尚未实测。Muse 离线准备时使用真实 gitlink 核对两个依赖，不按 branch 字段下载，不删库；原始 Termux 树和旧包保留不改。基础 BootShim/FD 实编与 UniXNU 集成另记；本次未重编，无新 .fd。
+
+### 固件验收补充｜核实际构建器、产物与运行信号
+- **锁定构建器已读。** [firmware.py L11–19、L29–58](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/firmware.py#L11-L58)：DSC、FD 输出路径与包列表由 board.toml 的 [firmware] 指定，`[uefi_fd]` 基址与尺寸取自其选中的固件树 `Resources/Configs`；`fw['packages']` 展开成实际 PACKAGES_PATH，必须在构建回执对四类真实包根逐一解析。L44–45 的默认 FD 宏可能被板级 defines 覆盖，须同时对实际命令、配置和 BootShim 核对。L67–79 的临时补丁明确施加到 EDK2 checkout，不是自动改 yudi DSC/FDF；如有另行预检/板级补丁，回它的有效源码。L80–82 检查实际 FD 字节数。FD 本身不能证明构建时的 PACKAGES_PATH、命令或补丁，须有独立来源凭证。
+- **四件核心的 FFS 反查锚点已锁。** UniXNU `[REDACTED]`；UniXNUDxe `[REDACTED]`；UniXNURamDiskDxe `[REDACTED]`；DarwinBoot `[REDACTED]`（从锁定 INF 实读）。六项必选当前公开基线双侧声明 **2/6**（DiskIo、Fat），EnglishDxe/PartitionDxe 另列已声明；实际构建报告和 FD 实读仍 **0/2**。日志导出作为排障项：锁定 AdvancedLogDxe INF 要求 AdvancedLogger 协议、AdvancedLoggerAccessLib 和 QrEncoderLib；只加菜单插件不等于已有日志 producer，不算六项通过。
+- **交接不靠猜。** [RamDiskDxe L229–246、L310–340](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c#L310-L340)先消费匹配的入口参数 GUID HOB，再读 FDT initrd。运行验收另列 GOP/TextIn/SFS/BlockIo/SerialIo 服务、非零 ramdisk_bytes、有效 FDT 范围、`UNIXNURAMDISK: initrd block device` 的状态确为成功（同一日志也可打印错误），以及菜单读出 TOML 启动项。仅 FD 枚举不能证明协议可用；本轮不启动 Pad。
+- **下一批只收能闭合的实物。** Muse 按真实 gitlink 编基础件；提交实际命令/宏/包根与所有补丁哈希、首错或退出码、新 FD 的 SHA-256/字节数、构建报告及 FV/FFS 枚举。没有匹配的板级集成输入就报缺，不混用旧 FirstBoot，不改认证。
+
+### 专机重编检查点与 FDT 交接倒查
+- **第一轮只建基础固件。** Muse 先核专机实际 EDK2 HEAD 是否为 `e7aac7fc137e247edad22f7ee53b9a1fba227397`，工作树和递归子模块状态无漂移。有脏改或未知配置先留证，不覆盖；如需同步，只对隔离干净副本按父树 gitlink 初始化，不用 `--remote`。明确 edk2-msm/TianoCore 基线与 UniXNU/Mu_Basecore 集成树是两条基线，不互换。基础 BootShim、基础 FD 分别回命令、实际包根、首错或哈希及 FV 枚举；基础 FD 不计 UniXNU 集成。暂无专机实跑回执。
+- **FDT 交接新增静态证据。** [锁定消费端 L19–22、L319–346](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c#L319-L346)取指定 GUID 的 HOB 和 64 位指针。没有 HOB 时记录 `no entry argument HOB` 但返回 EFI_SUCCESS，因此“驱动启动成功”也不能算交接通过。公开 yudi [PrePi 入口 L29–31](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S#L29-L31)只证明把 x0 存到 PcdDeviceTreeStore；[SM8475 PlatformPeiLib L154–185](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c#L154-L185)列出的三个 GUID HOB 不是驱动所找的入口参数 HOB。已核入口与直接调用层未找到匹配发布方；待查完整有效构建（包括板级补丁）及初始化后 DTB/内存保留是否有效。未证实交接，不补造 HOB、不拿旧 FirstBoot 顶替。
+
+### FDT 交接五点源码回读｜仅锁定公开基线
+1. **普通 BootShim：x0 透传静态成立，镜像尺寸不通过该严格判据。** [BootShim.S L1–61](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/tools/BootShim/BootShim.S#L1-L61) 直跳或复制时均不用 x0，最后 `br x5`；标准 ARM64 头位置的 Image Size 是 0（L14–16），L42–44 另存 UEFI_SIZE 给复制循环，不是标准头的 shim+FD 尺寸。Linux [ARM64 启动规范](https://docs.kernel.org/arch/arm64/booting.html)对零值有旧版兼容语义，不能只凭 0 推定 yudi 前级拒绝或必然覆写。最终实际打包头、选用的 shim 变体及放置范围未验。
+2. **入口到 C：公开基线明确不是参考版第三实参路线。** [ModuleEntryPoint.S L29–33、L105–109](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/ModuleEntryPoint.S#L29-L33) 先把 x0 写到固定 PcdDeviceTreeStore 再重用寄存器；主核调用只装栈基址/大小到 x0/x1；[Pi.c L118–127](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/Pi.c#L118-L127) 的 CEntryPoint 确实只收两项。不能把保存槽当成第三参数或 HOB。
+3. **HOB 生产未闭合。** [Pi.c L72–113](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/QcomPkg/PrePi/Pi.c#L72-L113) 显示 HOB 初始化→PlatformPeim→DXE Core；[PlatformPeiLib L154–185](https://github.com/edk2-porting/edk2-msm/blob/e1952621f419f8db60ed28271264e1b5184c571d/Silicon/Qualcomm/sm8475/Library/PlatformPeiLib/PlatformPeiLib.c#L154-L185) 中三个 GUID HOB 不是消费端目标。在该直接路径未找到把该 64 位物理地址发布到指定 GUID 的代码；实际板级补丁或间接路径未覆盖。
+4. **内存保护未证实。** 公开 SM8475 有固定指针存放槽和静态内存表，但槽地址不是 DTB/initrd 本体地址。缺最终装载区间与保留证据，不能判 MMU 覆盖与 DXE 不覆写。原厂 DTB、最终打包和有效板级内存表分别对账，不抄继承值作实证。
+5. **消费端契约已查。** [RamDiskDxe L19–22、L227–314、L319–346](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c#L319-L346) 的入口查唯一 GUID HOB，没走配置表回退；HOB 长度检查是至少 8 字节，读其中首个 UINT64；FDT 指针非零、4 字节对齐且过头校验。initrd 的起止属性分别接受 4/8 字节且 end>start；另有分块几何/解压检查。该版对裸载荷不足整扇区是向下舍入并告警，不采用通用“对齐必报失败”的判法。发布用 InstallMultipleProtocolInterfaces，本函数没调用 ConnectController。完整平台派发、FAT 枚举顺序、实际打包压缩与配置读取未验证；预期标记只是识别信号，不等于实测。
+**结论：** 普通 BootShim 寄存器路径和锁定消费端可定性；镜像尺寸、HOB 发布、内存保护和 DXE/FAT 链未闭合。无新 FD，不上机，不改变 DO NOT BOOT。
+
+**板级两段验收｜HOB 硬门与运行证据。** 第一段只验基础 BootShim／FD：按真实 gitlink 核干净树，留独立命令、首错或哈希；构建报告和 FV 枚举只记基础实证，不折抵 UniXNU 集成。第二段独立审真实集成树或补丁：UniXNU 四件双侧声明与新 FV 实读、匹配 GUID 的 HOB 发布（UINT64 FDT 物理地址、内存/HOB 初始化后且交给 DXE 前、FDT 与 initrd 映射和保留证据）是并列必过项。任一缺证据仍记“交接未闭合”。后续运行验收须同一次实测看到有效 FDT、initrd、块设备成功发布（含真实成功状态）、FAT 实际挂出且读取 unixnu.toml；驱动入口 EFI_SUCCESS、FFS 存在或日志字符串出现都不单独计通过。本轮不跑设备；无专机重编回执，旧 FirstBoot 仅结构参考，可刷 0/1，DO NOT BOOT 保留。
+
+### 第 04 步与授权分层｜新增锁定源码实证
+- **第 04 步仍未闭合。** 私仓已见辅助 UUID 检查和旧 v11 输出，未取得完整正式入口/调用链或同次可信重编的两件实物。原生和 fileset 的 UUID 检查目标是 Data，不是 OS/SystemOS；脚本的全文件文本命中也不是符号或策略区语义验证。保持合成 9/9、正式未验；调用链、缓存命中/退出码、实际工具链和正式组装记录不能由上游文件反推。两次组装同哈希必须锁同一份 ADT，重生熵为独立试验；没有正式重跑，不声称排除了归档时间戳/目录等差异。
+- **已区分三类卷消费。** [userdata.py L46–82、L92–117、L144–179](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/userdata.py#L144-L179)：按 profile 组件取盘、用逻辑盘字节（Darwin 只读附加的 raw 设备或非 Darwin 展开），计算每窗 SHA-256，写偏移/大小/摘要；不是对容器 DMG 文件直接算 SHA-384，也不在该循环实读 APFS UUID 或 SSV。OS 和 SystemOS 同逻辑。另有 dry-run 只报候选组件、不写产物；optional 仅视生效配置，不视为本项目可跳检。
+- **VerifiedRoot 是另一条验证。** [root_policies.py L20–49、L52–83](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/root_policies.py#L20-L49)：校验 policy record／签名头、profile 锁定的镜像 SHA-256、卷 UUID、owner key；本地完整策略还经 native verifier 对签名和表做核验，计数按 4096 字节，和 APFS SSV 文件树不是同一结构。这是准备/重用路径，未覆盖设备侧策略生成器及实际真实策略输入，不据此认定原 DMG 没有 SSV 封印一定会通过或失败。[kernel.py L58–73、L220–221](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/kernel.py#L58-L73)传 profile 锁定卷身份并调用 policy preflight；[baseline L437–470、L771–774](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/build-xnu-4k-baseline.sh#L437-L470)另有内核侧 UUID 配置检查及归档链接，存在链接输入不等于运行验根。
+- **授权层保持逐层。** [payload.py L148–181](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/payload.py#L148-L181)所查路径对 trust cache 和本地根策略输入检查来源/摘要、结构及边界；未在该段看到 TSS 票据检查。[DarwinBoot.c L1073–1094](https://github.com/UniXNU/DarwinBoot/blob/59fcf5d493a579d1a8a81b758a06686ff23f3910/DarwinBootPkg/Driver/DarwinBoot.c#L1073-L1094)所查交接做结构与 TrustCache 占位匹配；该文件全文查票据/签名关键词无命中，不证明整条 UEFI、内核无硬依赖。此前 67/67 是身份字段覆盖，不冒充完成本轮授权调用链。实际 open-source 生效配置、根卷验证与 Apple 安全组件是否要求不可得授权仍未定性。闭源 Kext 0/2，无同版可信件和分支实证；不得豁免。三分认证、DO NOT BOOT 保持。
+
+
+### [Step 1] 执行回执（仅限本步范围，不跨项折抵）
+1. **锁定基线与工作区状态**：UniXNU `f383c9fad229bee0e9b2161fd05c6eaf78bc858e`；私仓辅助脚本 `0897b1d7514a1ced2da8389285f59ec5260ff63f`。GitHub 只读，无本地检出；git status 原始输出不适用。
+2. **本步执行范围与命令**：GitHub 读辅助脚本、上游构建与卷校验源码、[Muse v11 回执]([REDACTED_PRIVATE_REPO])；未连 Pad、未删依赖、未改 256 B 熵源、未用旧 FirstBoot。
+3. **实证结果与原始输出**：[辅助脚本 L15–54]([REDACTED_PRIVATE_REPO])核两件 Mach-O 的 Data UUID，不能拿 OS/SystemOS UUID 当预期值。上游 userdata L144–179 用展开后逻辑盘每窗 SHA-256；root_policies L20–49 另外核镜像摘要、卷身份和所有者策略。旧 v11 的 `04.sh` 据回执在原 UUID 文本比较退出 1；不是新版验证实跑。辅助脚本合成 9/9，可信实物 0/2，完整 04 0/1。
+4. **待确认**：实际 `04.sh` 源码/调用及日志、当前同次可信重编的两件产物及哈希未取得（旧 v11 含占位验根；回执又说明旧 B1 内核已被覆盖）。不能核 `--os` 透传、缓存选路、吞错、真实策略生成对 OS 封印的要求及正式两次组装。请 Muse 在本帖回实际 04 入口、版本哈希与可核实的两件产物位置；未有合格件就直接报缺，不把历史件传来冒充。
+5. **总门禁**：可刷镜像 0/1｜DO NOT BOOT 保留。
+
+### [Step 2] 执行回执（仅限本步范围，不跨项折抵）
+1. **锁定基线与工作区状态**：UniXNU `f383c9fad229bee0e9b2161fd05c6eaf78bc858e`、DarwinBoot `59fcf5d493a579d1a8a81b758a06686ff23f3910`、XNU `ac9718fb1af618d5ce8678d0dc6e8a58f252216f`；公开 GitHub 只读，无 git 状态输出。
+2. **本步执行范围与命令**：读取锁定文件；按 profile series 全文检索 TSS/APTicket/ApECID/IM4M 及相关授权标记；未连 Pad、未删依赖、未改 256 B 熵源、未用旧 FirstBoot。
+3. **实证结果与原始输出**：① [payload.py L148–181](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/payload.py#L148-L181)和 [bootimg.py L68–105](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/bootimg.py#L68-L105) 所查入口未声明个性化票据；② [DarwinBoot.c L1073–1094](https://github.com/UniXNU/DarwinBoot/blob/59fcf5d493a579d1a8a81b758a06686ff23f3910/DarwinBootPkg/Driver/DarwinBoot.c#L1073-L1094) 是结构与占位匹配，文件检索无直接票据字样；③ [series](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu/series) 67/67 读取，四个票据关键词 0 个文件、相关授权标记 6 个文件；④ 闭源 0/2，未反汇编。
+4. **待确认**：前两层只覆盖所列路径；67/67 是关键词覆盖而非依赖全链定性，六份相关补丁、目标有效配置、实际验根输入与其他组件仍需对照。无证据支持“无硬阻塞”。不以修改校验或填假身份处理。
+5. **总门禁**：可刷镜像 0/1｜DO NOT BOOT 保留。
+
+### [Step 3] 执行回执（仅限本步范围，不跨项折抵）
+1. **锁定基线与工作区状态**：edk2-msm `e1952621f419f8db60ed28271264e1b5184c571d`，EDK2 实际 gitlink `e7aac7fc137e247edad22f7ee53b9a1fba227397`；连接列表仅见云机，无法独立读专机 git status。
+2. **本步执行范围与命令**：核连接与已有 PR 回执，无专机命令。Muse 请在专机按父树锁定版本分别编基础 BootShim 和 FD（先核干净树、不用 --remote，若只有无 .git 快照不要凭目录名算锁定）；只回实际命令、首错或哈希、构建报告和 FV 枚举。未连 Pad、未删依赖、未改 256 B 熵源、未用旧 FirstBoot。
+3. **实证结果与原始输出**：已核公开 [真实 EDK2 gitlink 下的 INF 实物](https://github.com/tianocore/edk2/blob/e7aac7fc137e247edad22f7ee53b9a1fba227397/MdeModulePkg/Library/BaseVariableFlashInfoLib/BaseVariableFlashInfoLib.inf)；无专机编译日志或新产物。基础构建报告/FV 实读 0/2；公开基线 UniXNU 声明 0/4，不计集成。
+4. **待确认**：专机基线、实际子模块、BootShim/FD、编译报告和 FV。Step 4 等基础构建与 Muse 同版 DTB 回执；禁止旧件顶替。Step 5 已定北京时间 12 月 11 日 20:00，只汇证据和 #360；Data 只读挂载回执未收到。
+5. **总门禁**：可刷镜像 0/1｜DO NOT BOOT 保留。
+
+### 执行与独立复核分工｜本轮仅离线出包
+- **Muse／租用 M1 Pro 原生 macOS，优先 Data。** 据现有回执租机北京时间 12/10 23:10 到期，续租未授权。先核可用空间和到期；只用已有授权环境的临时 Data 副本，回只读挂载、APFS 实读角色/卷组（未绑定也照实）、目录骨架、前后哈希与退出码。本机只读参考和 yudi 实际挂载分别记。若合格同次原生件与 fileset 已在位，再回新版完整第 04 步及 Data UUID 输出；否则报“缺可信同次产物”，不拿旧占位验根产物、CI 旧件或 DMG 顶替。无合格副本不跨环境搬原卷。
+- **Muse／既有 Linux 构建环境，或已批准的干净等效 Linux 环境。** 核版本和实际挂载目录，再按真实父仓 gitlink 分编基础 BootShim／FD 并回首错或产物哈希、报告和 FV 清单。原厂包 DTB/引导分区清点使用现存 V[REDACTED] 包、只读操作，独立于租机与重编。几份回执互不等待。若只有 Windows 快照，先核 WSL/源码是否真的可用，不把宿主名称当环境证明。
+- **Dot／静态和复核。** 第 04 步入口、授权分层、DTB 对照、基础和集成 FV 三套证据各自核。公开审计查到[根卷挂载相关补丁](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu-12377/macos-owner-root-authenticated-open.patch#L9-L33)作用于 VFS，不能替代目标配置、真实验根或 Apple 授权判定。基础过后、有实际集成配置和对账证据，才另验集成版复编；不先发可引导变体。主审保留最终签核。
+- **留存和隔离。** 大步先报告可用空间（建议留 >80 GB）；只留现有授权的只读母本，不新搬原件、不登录个人 Apple ID、不上传密钥。环境和本地覆盖只报是否存在，不打印值。验后仅清本轮新建且确认可删的工作副本，旧 FirstBoot/基线/证据/母本保留。四件套按五段格式，纯文本或单文件，每份证据带 SHA-256，不发 .zip。租机到期前优先留可复核的小件，不因缺输入自行续租。
+- **状态**：上述为交接与优先级更新，没收到执行日志就仍待执行；12/11 20:00（北京时间）只收四项证据与 #360。无 Pad 操作，可刷 0/1，DO NOT BOOT 保留。
+
+### Step 1 / Step 2 补证与 Muse 三批次交接（非正式通过）
+**CI 无产物归因（GitHub Jobs/Artifacts 元数据，三轮归档列表均空）**
+- [48280937802]([REDACTED_PRIVATE_REPO])：工具、固定输入、配置断言均成功；`Compile and strictly prelink yudi kernel` 为 failure，后续合并配置/链接验收及真正的 upload skipped；虽有名为汇总的步骤成功，不能算上传。仅定位到失败阶段，底层首条错误未取得。
+- [48282403481]([REDACTED_PRIVATE_REPO]) 和 [48285125937]([REDACTED_PRIVATE_REPO])：各自 probe cancelled，Jobs 无步骤记录，不能定性为编译失败或过期，也不凭结果猜取消原因。现有证据排除将无产物归咎于上传步骤已跑或保留期。
+- **下轮选路**：可信、已对齐并能保存两件实物的构建宿主优先，待 Muse 确认可用的专机工具链；专机不能复现原生要求时才考虑已恢复、能分开报告构建/上传状态的 CI。租机到期前不临时起内核构建。本轮不触发 CI，不动冻结件。
+
+**六个关键词命中文件：条件索引（公开源码 6/6；非实际配置验收）**
+| 文件与行号 | 控制条件与边界 | 授权审计结论 |
+|---|---|---|
+| [zzz-boot-progress](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/patches/xnu-12377/zzz-boot-progress.patch#L291-L329) | `XNU_BOOT_PROGRESS` 控制诊断日志 | 不证明票据或根验证通过 |
+| [darwin26-kpi](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/patches/xnu-12377/darwin26-kpi.patch#L385-L416) | 此入口关注运行时 AMFI TrustCache 接口版本，不能用单一 y/n 判 | ABI 兼容面，闭源调用与认证待证 |
+| [macos-darwin26-kpi](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu-12377/macos-darwin26-kpi.patch#L313-L361) | 该 Image4 接口代码随 profile 补丁加入，是否调用须看实际链接和接口注册 | 导出/接口声明不等于消除票据依赖 |
+| [macos-owner-root-authenticated-open](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu-12377/macos-owner-root-authenticated-open.patch#L9-L78) | `XNU_TARGET_OS_OSX` 包住所有者根相关分支；`XNU_OWNER_ROOT_TRUST` 的编译范围与 VFS 文件不同，需实物证据 | 实际已认证根状态才是证据，不能从宏开启推断 |
+| [xnuconfig-macos-memorystatus-policy](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu-12377/xnuconfig-macos-memorystatus-policy.patch#L40-L80) | `XNU_TARGET_OS_OSX` 区分内存压力策略 | 初筛关键词旁及，不是票据验证点 |
+| [macos-vmm-present-proc-filter](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/patches/xnu-12377/macos-vmm-present-proc-filter.patch#L1-L16) | sysctl 侧运行路径与 AMFI 直接读 DT 分开，不是单一根验证开关 | 不能作闭源认证结论 |
+只有部分文件用编译开关；不为凑真值表虚构 CONFIG 开关。有效配置、预链接组件和授权强依赖未闭合，闭源仍 0/2；不改校验。
+
+**Muse 回执顺序**：
+1. **分开先回只读**。M1 Pro 上仅对现有已批准的临时 Data 副本：副本来源/受控路径、字节数、前后 SHA-256；只读附加及退出码、映射设备与挂载点；同对象 diskutil 的 APFS 身份/角色/卷组和只读状态；脱敏目录骨架、只读 `fsck_apfs -n` 原始计数/退出码（仅支持的只读状态，若需卸载先卸载，不强跑、不修复）和完成卸载回执。只有目录或单独只读附加不足以算已挂载。原厂 DTB/引导分区盘点用专机现存包，独立回，不必等 Data。
+2. **专机基础编译**。先真实 gitlink，再 BootShim、FD、报告与枚举；只回首错或产物，不提前 Step 4。
+3. **双内核**。租机只盘点；若合格双件已在位，则回只读 UUID；没有立刻报缺，不临时起编。后续用批准且可信的宿主重编，记录实际 04 入口。
+
+**只留文本/单文件证据**。租机 23:10（北京）到期；不续租、不搬大镜像、不删原件。不接 Pad。可刷 0/1，DO NOT BOOT 保留；12/11 20:00 仅复核。
+
+### Step 1 补证｜失败 CI 首错与宿主边界（只读，不重跑）
+- **首错已取到。** GitHub Job [148223013976]([REDACTED_PRIVATE_REPO]) 已解码日志 119,361 字符。10:27:34.1205550Z 第一条明确停止：`NativeRamBlock requires the qualified original storage/AES prelink closure`；下一行 `unixnu: bash failed (1)`，路径末尾 kernel-bootstrap.log；外层退出 1，之后产物目录/文件不存在、上传跳过。之前两条 Xcode 警告不算首错，libdispatch 安装已成功。同文出现在[锁定 baseline L224](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/build-xnu-4k-baseline.sh#L224)。定性为本次构建的 storage/AES 前置没满足，非上传/保留期问题；究竟是配置或真实预链接输入的哪项不匹配，仍须同次有效配置、真实输入与 kernel-bootstrap.log 对证。不改前置、不拿其他构建代替。
+- **不能默认 Linux 专机可完整重编。** 失败任务实际用了 Xcode 26.6 / iPhoneOS 26.5 SDK（libdispatch ARM64e 已成）。[kernel.py L89–98](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/kernel.py#L89-L98) 亦有 Apple 工具入口；实际 yudi 编译、严格预链接、VerifiedRoot 的完整输入未在专机验过。已查到本地根策略重用时加载 verified-root.dylib；不能只凭 Linux 有 clang 就宣布具备兼容验证器。
+- **macOS 必抢证据 / Linux 可查项分开。** [userdata.py L46–82](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/userdata.py#L46-L82) 有 Linux 的 UDIF 字节读取路径，可核已持有数据，不替代 APFS 角色、卷组和只读挂载实测。Data 生成器/宿主挂载明确用 hdiutil；UUID 辅助脚本只读 Mach-O，不依赖 macOS。完整 04 入口还没取得，暂不能承诺其他步骤无需 macOS。租机到期前优先固化 Data 及已有可用静态输入的只读日志/哈希，不启动新构建、不搬母本。不连 Pad；可刷 0/1，DO NOT BOOT 保留。
+
+### Step 1 续证｜NativeRamBlock 首错二分
+- **配置触发已证。** [失败 CI 日志]([REDACTED_PRIVATE_REPO])解码文本 L329–345：工作流从 yudi 设备的 `yudi_macos_probe_defconfig` 明确断言并打印 `CONFIG_XNU_NATIVE_RAM_BLOCK=y`、`CONFIG_XNU_OWNER_DATA_MOUNT=y`；不是仅看到基线默认值。L358–365 记录 macos-27.3-26C5035r 配置生成和位置，不等于拿到了完整合并文件。L326 还明示存在一项本地来源未由 lock 钉住，进一步否定这轮可作可复现基线。
+- **实际拦截是构建模式条件，不是缺失 Kext 的枚举结果。** [锁定断言 L207–229](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/build-xnu-4k-baseline.sh#L207-L229)该错误支路只读取 RAM Block、源存储和 NativeAES 的有效设置，不扫描供体 kernelcache、Kext 白名单或 qualification 标志。由精准错误可反推该进程当时请求独立 RAM Block，且没有选中匹配的存储/AES 方式；不能区分未设置与显式禁用，也不能宣称缺了某个 Kext。日志显示在 bootstrap，未到严格预链接验收。本结论限定失败运行，不借用后来 v7 的配置替代。
+- **恢复条件。** 取当次完整有效配置、实际命令环境（只报非敏感相关字段）、输入锁及预链接报告；新重编前用相同判据核同次存储/加密输入是否齐全。关掉所需 RAM Block 会改变临时 Data 的路径，不能当修复或保留原 04 计数；不改开关躲断言。不重跑 CI、不连 Pad。M1 Pro 仅抢 Data 已有副本的只读挂载/卷组/目录/检查/卸载和双哈希，23:10 到期不续、不搬大镜像。第 04 步和专机完整能力未证实，DO NOT BOOT 保留。
+
+### Step 1｜失败 CI 配置来源二分已还原（只读）
+- **用的是当次输入，不是后来的 v7。** 从 [失败 Job 148223013976]([REDACTED_PRIVATE_REPO]) 解码内嵌的、工作流自身用 SHA-256 断言的 board.toml、defconfig、包装脚本，未执行其中任何代码。board.toml L20 明列 arch → SM8475 SoC → OS 三片段；[cli.py L125–137](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/cli.py#L125-L137) 最后附设备 defconfig；[config.py L86–111](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/config.py#L86-L111) 同键后者覆盖。
+- **有效文件值静态重建**：`SOURCE_CORECRYPTO14=y` 来自 [arch common L2](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/arch/arm64e/configs/common.config#L2)；`CRYPTO_BOOTSTRAP="prelinked"` 来自 [OS fragment L1](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/configs/macos.config#L1)，被 CI 内嵌的 yudi defconfig L5 明确覆盖为 `source`；`NATIVE_RAM_BLOCK=y` 来自同 defconfig L8；`NATIVE_AES`、`SOURCE_STORAGE` 在这四份配置中均未声明，不能把未声明误写为读取到 n。精确首错又表明运行时这两个选项均未满足相关条件，不区分缺省值与外部显式设置。无证据说输入缺具体 Kext。
+- **不是发现 workflow 忘记 export。** 当次包装脚本对配置生成与 build 均传同一完整 OS profile。`CONFIG_XNU_*` 经 [kernel.py L17–26](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/kernel.py#L17-L26)转成子进程键值，再按 [L244–275](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/kernel.py#L244-L275)以显式 env 交给 bootstrap；无需 Bash export。已定性为该 CI 设备配置覆盖了 OS 预链接模式，并请求了没有相应配套声明的独立 RAM Block。此为代码与日志还原，不冒称已拿到丢失的合并文件/进程环境。不能单改一项就宣称修复，更不以切开关绕过。
+- **下次批准构建前的记录要求（未改代码）**：只输出这五个非敏感生效项及来源（缺省也标清）、合并配置和预链接输入清单哈希、实际 OS profile；不打印全量 env、身份字段或密钥。保持租机只抢 Data 只读证据，不重编/不续租；DTB 独立等回执。本轮无 CI 重跑、无 Pad，正式 04 0/1，可刷 0/1，DO NOT BOOT 保留。
+
+### Muse 回执盲审｜Data 与原厂 DTB 独立计数
+- **Data：待 Muse 原始回执。** 同一已登记副本的受控路径、大小、前 SHA-256 → 明确 `-readonly` 且无 shadow 的命令、退出码和设备/挂载对应 → 同对象 diskutil 原文（只读、容器、角色、UUID、卷组、加密状态）及脱敏目录骨架 → `fsck_apfs -n` 原文/退出码（工具要求不挂载时先卸载卷，不强跑、不修复）→ detach 成功 → 后 SHA-256。双哈希证明前后字节一致，不扩大为没有发生过任何瞬时写入；角色/卷组实读不符单列，不靠卷名补结论。只闭合宿主挂载，不证 yudi。
+- **DTB：待 Muse 原始回执。** 同版 V[REDACTED] 源包和实际拆解成员的哈希、命令/退出码；多条目用 model/compatible 与可得的 board-id/msm-id、打包/选择证据定位 yudi，不靠文件名。全量 /memory、/reserved-memory（含 no-map/reusable）、splash/面板、/chosen 与可用的 boot/vendor_boot/DTBO 头部/偏移、包内分区清单。缺成员或属性如实标无/未知，不猜。内存与原厂映射逐项比；不能把包内偏移当真机物理落点，也不能把 SKU 容量与可用 DRAM 差异直接算失败。只作硬件对账依据，不替代基础 FD 构建和 FV 实读。
+- **同时盘点可信同次双内核是否在位。** 缺即维持 0/2；排除 v11 占位。原始命令、退出码、输出和哈希缺关键项就待确认或退补，不跨项折抵。当前只查到上一轮板级/BootShim 查件回执，三项新任务无开跑/完成回执。12/11 20:00 北京时间并表，DO NOT BOOT 保留。
+
+**12/10 17:51 后收到两帖开跑回执。** [Data/DTB 报开跑]([REDACTED_PRIVATE_REPO])与[基础重编报开跑]([REDACTED_PRIVATE_REPO])，均尚无可验收输出。Data 当前报的是干跑组装，不是 macOS 只读挂载，已要求回到本轮范围；DTB 目前是树内对照，V[REDACTED] 来源仍待证；重编仍需先锁真实 gitlink 与实际命令，无新 FD。见 [Dot Data/DTB 复核]([REDACTED_PRIVATE_REPO])和[固件复核]([REDACTED_PRIVATE_REPO])。按范围仍为 0 项验收，可刷 0/1，DO NOT BOOT。
+
+**分派同步已确认。** [顶层分派]([REDACTED_PRIVATE_REPO])已被 [Muse 回执]([REDACTED_PRIVATE_REPO])明确读到，[复核]([REDACTED_PRIVATE_REPO])。三项报开跑，0 项验收；不再追可见性，只等各项实测或首错。
+
+**专机基线新增源清单。** [Muse]([REDACTED_PRIVATE_REPO])报父树普通文件 1,423/1,424 匹配，0 改动、0 多余，缺 ASL 工具一件（当前计划不用，待实际命令印证）；两个 EDK2 树钉与 Dot 先前独立读数一致。5 个目录未检出内容；基础 BootShim/FD 仍无首错或产物。[审计回复]([REDACTED_PRIVATE_REPO])。
+
+**租机小件与两份新回执。** [Data]([REDACTED_PRIVATE_REPO])据 Muse 已只读挂载/卸载，前后哈希一致，日志已回存；角色无特定、无卷组；未交 fsck_apfs -n 证据，缺口 4 部分进展，[复核]([REDACTED_PRIVATE_REPO])。[DTB]([REDACTED_PRIVATE_REPO])参考级 14/14、字节同文本，非独立两源，未证 V[REDACTED] 原厂来源；沿现存官方包线索只读核，[复核]([REDACTED_PRIVATE_REPO])。租机到期前仅核小件已经安全留存：21.6 MB .dbr、通用 EFI 三件、脚本、清单、日志，不能把未证留存当已传。4 GiB 展开盘、17.48 GB 旧 DO NOT BOOT 镜像不作为必须回传件；正式版以验过输入重新组装，不要求重做有效的卷和验证。不续租、不连 Pad。
+
+**基础 BootShim 实编 1/1。** [Muse WSL 回执]([REDACTED_PRIVATE_REPO]) make 退出 0，普通/双启动各 bin/elf 四件大小与哈希齐；Dot 对公开基址和尺寸一致，[复核]([REDACTED_PRIVATE_REPO])。子仓回执已更新，但包含归档缺项，不写全依赖通过；下一步只收基础 FD 实编、报告和 FV 枚举。无新 FD，不计集成或启动。
+
+**基础 FD 送审条件（与 BootShim 分账）。** WSL 若是 Git 检出，回父仓及参与子模块 HEAD/干净树；若为已核快照，不伪造 git 输出，回实际构建目录的逐文件核对与差项。确认生效 EDK2 为父仓钉住的 e7aac7fc…、该目录的 BaseVariableFlashInfoLib.inf 实际可读、不被包路径遮蔽。开构建报告，失败留首错；成功回 SHA-256/精确字节数，核对固定 FD 规格和 BootShim 实际复制长度 0x02000000（32 MiB），不能只验“没超上限”，短件也须证明有合规填充/装载范围。新 FD 的报告和 FV 枚举双对照，基础预期 UniXNU 0/4、存储依赖 4/4；不折抵集成。当前基础报告/FV 0/2，无新回执。**Data 原生挂载已回**，仅缺 fsck_apfs -n 的脱敏原文与退出码；优先补已存证据，无则在现有副本安全条件下只读查，不能直写或修复。租机 23:10 北京时间到期，不续租、不传大镜像。
+
+**基础 FD 已出；#360 不是决策门槛。** [Muse 实测]([REDACTED_PRIVATE_REPO])基础 FD 33,554,432 B、退出 0、已枚举顶层和内层 FV；长度与 BootShim 32 MiB 一致，复制区 [0xCE000000, 0xD0000000) 仅作后续占用核对，物理冲突仍未验。[复核]([REDACTED_PRIVATE_REPO])：专门报告与 8 项逐 GUID 对照未见，不计完整集成。所有者确认路线不依赖作者；#360 只作旁证，有回复也必须用锁定源码、真实板级输入及可复核证据验证。缺依据就保留正式 ADT 阻塞，不编造身份；基础固件、04 与 Data 继续各自验收。租机只补 Data 未交的只读自检与留存证据，不重跑挂目录、不续租。可刷 0/1，DO NOT BOOT 保留。
+
+### 独立一手证据路线｜不等 #360
+- **供体选包已分清。** [锁定 ipsw.py L218–235](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/ipsw.py#L218-L235) 的 chip_id/board_id 只用于同版本 Apple IPSW BuildIdentities 匹配与组件路径。它不能证明 yudi 的 [payload.adt] 身份；[锁定 macOS profile L217–218](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/profiles/os/macos-27.3-26C5035r/profile.toml#L217-L218) 在 payload.adt 只给根卷匹配值，未给平台 chip_id/种子来源。两层绝不抄值互代。
+- **硬件从一手来源推进。** [小米官方内核索引](https://github.com/MiCode/Xiaomi_Kernel_OpenSource) 直接列 yudi-t-oss 对应 Pad 6 Max 14。它能交叉核 Android 板级节点，不提供 Apple 平台身份。已有[官方包归档线索]([REDACTED_PRIVATE_REPO])，按现有授权只读确认该包在位、提取实际 DTB 成员、记录源包/成员哈希和选条依据，与参考 DTS、基础 FD 实物作内存/帧缓冲对账；此线不等 #360，不把参考件升格为原厂。若官方包无法取得唯一来源，按缺件列。
+- **身份仍要分别证来源与用途。** 可用依据必须来自可追溯的目标配置或一手输入，并与锁定生成器及实际消费者一致。已有公开材料只够分清字段，尚无 yudi 合法值来源或完整授权依赖证明。#360 是额外旁证，不是开工/放行条件；不伪造、不代填、不做留空包。不碰 Pad，可刷 0/1。
+
+**平台身份输入契约｜锁定源码已核。** [payload.py L182–185、L220–231](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/payload.py#L182-L185)与 [devicetree.py L311–318](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/devicetree.py#L311-L318)：chip_id 来自生效板级 [payload.adt]，不是通用 OS 常量；unique-chip-id 是单独的外部输入。[config.py L35–81](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/config.py#L35-L81) 的本地输入只在无明确参数/环境值时生效。生成器的存在性、格式和大小检查不是来源认证；“由本地传入”也不证明随机值、从某实机读取或抄别板就合法。真实 yudi 身份来源与运行授权仍待证，不填值。官方 DTS 对照若命中板号等仅是线索，原厂身份须结合原包完整哈希、提取成员和选条依据；字段相同不能单独证明来源。#360 仍无新书面依据，只作旁证；基础 FD、原厂 DTB 和固件集成独立推进。租机只追 Data 自检补件，不续租、不搬大镜像、不碰 Pad。
+
+### 正式 ADT 静态裁决｜本轮收口
+- [构建分派](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/payload.py#L220-L248)：正式 yudi 配置定版先核生效 Format。Format 2 才按本表；Format 1 另查实际板级脚本，不外推。复核类型化 adt 表的同名属性及真实消费者。
+- **A**：原厂 hardware 的 model/compatible 是可独立核验的描述字段，须同版原包、提取成员、选择证据；不能当政策字段或种子。**B**：外部 unique-chip-id 私有输入，来源未证实；板内 required 只是要求开关，不是种子。**C**：chip_id 来自板级配置，yudi 取值规则未证，供体及参考板不替代。[锁定生成器](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/devicetree.py#L300-L318)与[本地配置优先级](https://github.com/UniXNU/UniXNU/blob/f383c9fad229bee0e9b2161fd05c6eaf78bc858e/scripts/unixnu/config.py#L41-L81)。B/C 均缺依据，正式 ADT 阻塞；无需等 #360 作此判断。闭源运行边界 0/2，静态不替代启动。
+- **冲突回执与处置**：[Muse 报拟做替代版]([REDACTED_PRIVATE_REPO])，自生成身份/待证板值/验根链接桩与启帆本轮边界冲突，尚未见产物。已发 [暂停这条真实载荷组包与试验]([REDACTED_PRIVATE_REPO])，如已有临时文件只隔离留存、不传不删；仅收进展，不将转述等同授权。Data APFS 自检、真实原厂 DTB 与基础 FD 模块对账照常。可刷 0/1，DO NOT BOOT 保留，不续租、不碰 Pad。
+
+**基础 FD 模块对照更新。** [Muse 新旧对账]([REDACTED_PRIVATE_REPO])报告 55/55 GUID 配对、0 增减、仅 3 件字节一致；Sec 部分归因、SimpleInit 未归因。两份固件不判等同，旧件工作到此止。[复核]([REDACTED_PRIVATE_REPO])只收新 FD 八项 GUID/所在 FV 和既有报告，未有报告就单列，不重新构建。基础 FD 构建实物早已入账，正式固件集成未验。
+
+**授权口径更正。** 启帆已在私聊直接确认 Muse 获其授权；[Muse 报继续]([REDACTED_PRIVATE_REPO])，[Dot 更正]([REDACTED_PRIVATE_REPO])。不再记“授权未确认”或“等停手回执”。技术未验收不变：含占位验根和未经证实身份的实验产物，不计真实验根、正式候选或可刷，不能因模拟进到 XNU 就摘 DO NOT BOOT。Dot 不协助绕过验根或使用未经证实身份；三条无冲突证据线按原范围继续。
+
+**新基础 FD 双侧对账索引（未重编）。** 从真实 EDK2 gitlink 独立读出 [DiskIoDxe L18–20](https://github.com/tianocore/edk2/blob/e7aac7fc137e247edad22f7ee53b9a1fba227397/MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf#L18-L20) `[REDACTED]`、[Fat L16–18](https://github.com/tianocore/edk2/blob/e7aac7fc137e247edad22f7ee53b9a1fba227397/FatPkg/EnhancedFatDxe/Fat.inf#L16-L18) `[REDACTED]`、[EnglishDxe L17–19](https://github.com/tianocore/edk2/blob/e7aac7fc137e247edad22f7ee53b9a1fba227397/MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf#L17-L19) `[REDACTED]`、[PartitionDxe L21–23](https://github.com/tianocore/edk2/blob/e7aac7fc137e247edad22f7ee53b9a1fba227397/MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf#L21-L23) `[REDACTED]`。4/4 是源码 GUID 锚点，不是新 FD 已逐项命中；UniXNU 四个锚点见前文。已知 55 件总数，不替代原始逐项枚举。实际 DSC/FDF、EDK2 输入溯源及 BaseVariableFlashInfoLib 的库映射/链接记录须在同一次构建证据里对应；库不是独立 FFS，不从 FV 名单找它。新 FD 33,554,432 B 对 BootShim 固定长度，无短件填充差额；复制区间 [0xCE000000, 0xD0000000)，实际 DTB/initrd 物理落点仍待核。完整报告或必要的原始对账未回，不重编、未连 Pad、可刷 0/1。
+
+**基础 FD 两类证据 2/2（仅基础固件）。** [原文]([REDACTED_PRIVATE_REPO])与[独立点名]([REDACTED_PRIVATE_REPO])：55 条唯一 GUID，磁盘/FAT 4/4 均在 FVMAIN、UniXNU 0/4。BuildOptions 和 VariableRuntimeDxe.map 实证生效 DSC/FDF、BaseVariableFlashInfoLib 已链接；未生成 -y 报告，不冒称报告已取得。版本来源为源清单与树钉，而非 Git HEAD；已登记归档缺项。基础 FD 不重编，下一项真实板级输入/Secure 保持不变的固件集成证据，仍须验 FDT/HOB、内存保护及运行时载荷。

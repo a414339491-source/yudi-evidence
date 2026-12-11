@@ -1,0 +1,51 @@
+唯一注册责任方与失败清理契约（草案，2026-12-10）
+口径：Dot PR #2 帖 7588099899（承失败边界 7588070580）。当前草案不能保证鉴权与准备完成前没有对外注册；同钉 RamBlock start() 自注册，失败清理、一次性调用、最后发布顺序未证。「零发布」收窄为已读到的边界（零 registerService、零 media），attach 不当已证不可见。维持失败默认不发布，不缩小 Data、改容量门、取消验证或复用旧实验件。本件只读加契约草案：不应用草案、不重复静态/宿主测试、不生成密钥/正式策略、不改冻结/同钉源码、不上传二进制/身份/系统卷、不 zip、不租、不碰 Pad。双件 0/2、六接口 0/6、可刷 0/1，DO NOT BOOT。
+
+结论与推荐
+- 推荐路线 A：真正部署时唯一注册责任方 = SourceStorage 入口（native_source_storage_start 的生产件）。provider（UFS、RamBlock）一律不得 registerService()、不得发布 media/子服务、不得置就绪全局；注册决定、顺序、失败锁存与清理全归入口。同钉 RamBlock 的自注册用登记在案的最小补丁处置（下），不静默改同钉件；补丁未裁定、未写、未应用前，草案不得接入。
+- 代价明示：A 多一份对同钉 core 件的长期分叉补丁（每次升钉须重贴+重核 start/stop 语义），且 RamBlock 组件在案 os_abi 只有 ipados-17.7.11-21H461（components.toml:287-293），macOS 目标同版编译/链接本就未证，补丁不解决这一项。换来的是鉴权+两 provider 全部可失败工作完成前零 registerService 的可陈述边界。
+- 诚实上限：即使 A 全兑现，也只能保证「发布门前零 registerService/零 media」+「发布后失败被感知且 fail-closed 不进根绑定」，不能保证两件全有或全无——registerService() 返回 void，media 由存储 family 异步出（IOStorageFamily 337.100.1 IOBlockStorageDriver.cpp:990 registerService(kIOServiceAsynchronous)），已注册服务的撤销语义同版未证。谁要求全有或全无，现证据下无路线，见不可行分支。
+
+三条路线
+A（推荐）入口唯一注册+登记补丁：补丁只动 NativeRamBlock::start() 尾两行与 stop() 清理（下），start 其余可失败工作（种子读取/导入/哈希/锁，:353-431）原样留在 prepare 内。入口在发布门后依次 registerService() 两件。代价：分叉补丁维护、升钉重核、补丁须 Dot/Tom 裁定后才许写。
+B 接受自注册、顺序重排：鉴权→UFS 全 prepare（不注册）→RamBlock start() 放最后当其发布点（自注册在 :433、其后仅 return true，start 内可失败步全在注册前，这点源码可读）→入口再注册 UFS。代价/缺陷：RamBlock 已对外匹配后 UFS 注册 void、media 异步，UFS media 不出时 Data 已发布且撤销未证；ready=1 在入口裁定前置位；唯一责任方名存实亡（两处注册代码）。只在补丁被拒且明确接受降级保证时才可选，须书面降级，不默认。
+C 不可行分支：补丁被拒、又要求发布门前零注册或两件全有或全无 → 不部署，等上游提供不自注册的形状或同版撤销语义实证；不以缩小 Data、改容量门、取消验证、旧实验件或假成功绕过。
+
+契约逐条（路线 A，生产件须逐条兑现，草案现 0 条已兑现于目标）
+1. 唯一责任方：入口是唯一 registerService() 调用方；provider 头契约保留现草案 .h:25-32（prepare 做完全部可失败工作、不注册、不发布 media/子服务、失败自清+*out=nullptr），并加：不得置任何就绪/诊断就绪全局、不得起会对外匹配的通知。UFS prepare 含硬件探针+逐窗完整 .vroot 信封 vr_open；RamBlock prepare 含种子/store 校验（4 GiB direct 路无 store 请求失败在案，store 缺则 prepare 应失败还是降级，待裁定，不默认放行）。
+2. RamBlock 补丁登记（未写未应用）：(a) start() 删 :432-433 两行（ready=1、registerService()），start 成功只表示已准备；(b) ready 的置位改由补丁暴露的单一发布前钩子或入口可见符号，入口在发布门后、registerService() 前一刻调用；(c) stop()（:590-602）先清 native_ram_block_ready=0 再走现有停机（online=false、等 inflight、flush、super stop）；bytes/seed_sha256 等诊断全局保留与否在补丁里明写，不默认。补丁须带同钉哈希锚（772d47a0…）、适用版本、升钉失效条件，进 yudi patch series 登记，不散落在构建脚本里。
+3. ready 全局：native_ram_block_ready 只是诊断，不是权威。core 树内内核消费方 0（grep 仅定义 :30、置位 :432 与两支宿主检查脚本）；根绑定/任何放行门不得只看 ready。权威状态是入口状态机（下条）。ready 在发布门前恒 0，任何清理路径先清 0。
+4. 并发一次性：入口状态机单字原子 UNTRIED→RUNNING→PUBLISHED/FAILED/FAILED_PUBLISHED，用 CAS 抢执行权（如 __atomic_compare_exchange_n 形状；同钉 RamBlock 已用 __atomic_fetch_add，编译器原子在源码面存在，目标编译仍须验）。只有抢到者执行；其余调用立即 false 且不得继续根绑定，不自旋等待、不重试。指定 runtime 调用方唯一（调用点/时机仍缺件待裁定）；失败锁存口径（永久 vs 可重试）未裁定前按永久锁存写契约，可用性代价明示（暂态平台失败也被锁）。
+5. 发布门前失败清理：任一步失败，入口 discard 两边所有非空件——包括 provider 违反契约在 false 时留下的非空 *out（现草案 :56-60 不 discard 残留，生产件必须补：失败也查 *out 非空即 discard）。discard=stop/detach/release 只许用于从未注册件；顺序先清就绪全局、后 stop。鉴权失败零策略视图（在案）；鉴权成功后失败，策略视图已在内核内发布（yudi_root_policy_by_name 可读），分账明示，不算对外存储发布，但状态机锁 FAILED 后任何消费方不得据策略视图放行。
+6. 发布与部分发布感知：发布门后固定顺序 UFS→RamBlock 两处 registerService()（顺序本身不提供原子性，钉死只为可复现诊断）。入口返回 true 只表示「注册已发出」，不表示 media 已出。根绑定前必须有独立感知门：按预期身份（窗口/卷 UUID，机制待裁定）观察到两边 media 才许绑定；有界等待内任一缺失 → 状态机 FAILED_PUBLISHED、fail-closed 不绑定、不宣称未发布。感知机制（通知/轮询注册表/等待原语）与超时值同版均未证，待裁定+目标实证，本契约不发明。
+7. 已注册后清理：terminate/撤销注册的同版语义未证（IOStorageFamily 内有 terminate() 用例 :1135，但对已注册 block device 的完整拆除顺序、media 子服务连带、inflight 处置均未直证）。契约默认：FAILED_PUBLISHED 时不盲目 stop/detach/release 已注册件，只锁存+停根绑定+留诊断；真拆除路线等同版语义实证后另行登记。这一条是未闭合项，不包装成已解决。
+8. attach 可见性未证：prepare 含 attach 到 platform，IOKit 语义 attach 即入服务平面（同版源码未直证），「未注册」不等于注册表不可见。现保证只到零 registerService/零 media。若裁定要求发布门前注册表不可见，须先同版直证 attach 可见性，或重设计为 prepare 不 attach、发布时才 attach+start——但 RamBlock start() 依赖 provider（super start(provider) :355），UFS 件不存在，该重设计可行性未证，列待裁定，不预设。
+9. getPlatform 所有权（是否须 release）、类/metaclass 注册、存储 family 路线（预链接 family vs 源码自编 base）、boot-arg 门：维持在案未裁定，本契约不顺手定版。
+
+同版链接输入清单（逐件；同次上下文 0，任一件目标编译/链接均 0）
+在位源码（哈希在案/实核）：
+- verified_root.c（VerifiedRoot 974f043d）9f61a302…；xnu_crypto.c af24f73b…（同次 crypto 符号未证）
+- root_policies_core_draft.c fa442fd3…；root_policies_adapter_draft.c 1afa17f7…（隔离草案，宿主证据在案不折抵）
+- YudiRootPolicies.cpp f318e356…（目标编译 0）；IOBlockStorageDevice.cpp 91391448…（337.100.1，虚表/类大小未证）
+- NativeRamBlock.cpp 39,516 B 772d47a0… + SparseDisk.h 5ab65164…/SeedDisk.h d8a65452…/PersistOverlay.h 090b8e97…/DirectDisk.h c6c8b18a…（补丁未应用；os_abi 仅 ipados 在案；store 七符号 weak）
+- 入口草案 YudiSourceStorage.h 34250042…/.cpp 43a11a69…（静态 16/16 在案不重跑，目标首错缺 IOKit 头）
+缺件（0，不许桩）：
+- RamBlock 自注册登记补丁本体+series 位置；yudi UFS 验根读；RamBlock store/接线；SourceRootBinding+media 感知门；runtime 调用补丁；生成窗口声明（yudi_root_windows/count/minimum_generation）+真实锚对象 verified_root_key；components.include 闭包裁定
+同次上下文（0/3 在案）：同次 IOPlatformExpert.cpo.json/startup.o.json arguments、生成 mach/mach_vm.h、EXPORT_HDRS+SDK TargetConditionals.h、Apple 签名 Xcode 26.6/xcrun。链接硬门沿用 link-symbol-contract 四条（arguments 原样+-I 无遮蔽+-MD、map 全路径+符号逐个闭合、预检先拒、宿主不折抵），另加本契约一条：map/符号核查须证 registerService() 调用方只有入口一处（补丁后 RamBlock 对象不得再引用），证不了整归档拒。
+
+待裁定项（明示，本件不选）
+1. 路线 A 补丁是否批准登记（或 B 书面降级、或 C 等上游）。2. media 感知机制与超时。3. 已注册拆除路线（等同版语义）。4. attach 不可见是否要求。5. 失败锁存永久 vs 可重试。6. RamBlock store 缺时 prepare 失败 vs 降级。7. family/类注册/runtime 调用点/boot-arg 门（在案）。8. ready 诊断全局保留范围。
+
+原始证据（命令/退出码/关键输出）
+$ gh api comments 7588099899 7588070580 [exit0] 暂不接入；7点追踪与自注册冲突
+$ cat 失败边界/入口.h/.cpp/入口报告/归档清单/符号契约/目标ABI/STATUS [exit0]
+$ wc -c; sha256sum NativeRamBlock.cpp+四头 [exit0] 39516 772d47a0… 与在案一致
+$ grep -n registerService/ready/start/stop NativeRamBlock.cpp [exit0] :432 ready=1 :433 registerService()，其后仅 return true；stop :590-602 不清全局
+$ grep -rn native_ram_block_ready ship/core [exit0] 内核消费方0，仅定义/置位/两宿主脚本
+$ sed components.toml:280-293 [exit0] RamBlock os_abi=ipados-17.7.11-21H461
+$ sed IOBlockStorageDriver.cpp:210-245,960-1000 [exit0] :990 media registerService(kIOServiceAsynchronous)
+未重跑：静态检查、宿主证据、缺头编译。
+
+尚未验证：补丁本体与裁定、attach 可见性、getPlatform 所有权、media 感知、已注册拆除、并发调用方、provider 实物、同版编译/链接/map/运行，均为 0。
+是否需要启帆批准：本契约草案不需要；路线 A 补丁登记、正式策略、租机构建另按门槛。
+双件 0/2、六接口 0/6、可刷镜像 0/1，DO NOT BOOT 保留。

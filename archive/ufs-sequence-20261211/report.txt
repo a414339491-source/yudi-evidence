@@ -1,0 +1,78 @@
+yudi 两种 UFS 带电/交接方案生产者→消费者时序（2026-12-11，离线）
+正式账不变：存储六接口0/6、正式双件0/2、可刷0/1、DO NOT BOOT，handover=false。
+未碰Pad、不发PR、不猜值、不扩窗、不编程/回读任何设备、无寄存器内容与编程序列；
+Dot 帖7609787606 本轮未直拉，按父任务转述+在案 ufs-power-proof/provider/smmu/review4
+与 STATUS 末段施工。两案=ufs-power-proof-20261211/report.txt 死锁解法①②；带电旗的
+STRICT/V1_RESCOPED 两模式作为两案共同前置分支一并画，不由施工方选。
+图 diagrams.txt 由 sequences.py 同一份数据生成（图与校验不漂移），check.py 自写校验。
+
+结论（画图画出的三件实事）
+1) ①按在案字面（只回一个 bool）不成立。adapter 现接口消费 description 里的
+smmu_handover_proven 布尔（storage-readonly-adapter-20261211/yudi_ufs_readonly_
+adapter.c description_status），然后自己调 hw_open_readonly——那是第二次拉起，
+探针证的是上一个编程+拉起纪元；若 host 还活着，又没有任何句柄交给 adapter。
+布尔不携带 plan/CB/页表/缓冲/活 host。①的诚实形必须新增 epoch_token+adopt_
+handle 两步接口（拆掉重开则须重探，等于再跑一遍①），故①「改动面小」在案
+判断要修正：它同样要改接口，且多一个持硬件的件+一次跨手交接。
+2) ②同件同纪元，19 步对①21 步，无交接令牌；代价是改已评审 adapter 口径，但改的
+只是把活布尔从静态描述里挪到 publish 门——静态描述先验（五窗+四 cell、零硬件
+调用）原样保留在一切硬件动作之前。附带定性：smmu_handover_proven 本就不是板级
+描述事实（是本启动活证据），放在 description 里是层级错位，②顺带修掉。
+3) 两案共同的未证切分点：公开顺序的 device-init 本身可能已发 DMA，故 bringup 与
+dma_probe 的界不能按阶段名切，只能按「第一次 DMA」切——第一次 DMA 必须就是
+有界探针本身（自有缓冲、无 fault），其后才许消费描述符/容量。若硬件件证明
+不了首 DMA 可控，两案都停。此点在案未记，本轮钉入时序，未验证。
+
+共同前缀（两案 1-13 步，生产者→消费者；详图见 diagrams.txt）
+STRICT_AS_WORDED：REVIEW→GATES 后 tcu_direct_status 生产者=NOBODY_V1（窗外、
+语义未证），v1 终局拒绝，无后续。以下全在 V1_RESCOPED 提案下，待 Dot 裁：
+REVIEW→GATES review_rescope（记录在案决定，施工方/所有者不能自批）
+静态描述先验（①GATES→PROBE；②ADAPTER→HW）→ OWNER owner_claim（单一 SMMU
+所有者，放置仍未裁）→ PLATFORM→OWNER access_safety（首读前）→ OWNER idr_stable
+→ snapshot_stable → owner_holds_state → GATES clocks_power_on（只义配置路带电且
+被持有，翻译未证）→ PLATFORM proofs_rest（S2CR 写行为/他人保留/UFS DMA 静默/
+自有页表缓冲/fault IRQ/TLB sync，逐项自有证据，DT/Android/推断不算）→ GATES
+plan（8 旗全真才出，永不 proven）→ OWNER program_smmu（新 CB、不继承、不全局
+reset；件不存在）→ readback_static（本组精确/CB 我们的/他人未变/TLB sync）
++ PLATFORM→HW hw_prereqs（PHY/电压/投票/钟序/reset/缓冲/超时，今日多为 U）。
+注：ufs_dma_quiesced 的生产者今日无实据——本启动链交到手里时 host 是否被前级
+拉起过未读（ufs-smmu U 项），时序只钉位置不假定答案。
+
+方案①（所有者在 adapter 前跑有界探针）14-21 步
+PROBE bringup（停在首 DMA 前）→ PROBE dma_probe（首 DMA=有界探针，翻译路径
+唯一证据）→ GATES handover_proven（六项回读，绑本纪元）→ OWNER→ADAPTER
+epoch_token→ ADAPTER adopt_handle
+→ HW descriptors_capacity（实探，非 DT/固定值）→ ADAPTER publish（全链首次
+发布）→ window_read（逐认证窗）。风险：两个持硬件件（PROBE 与 HW）须共享同一
+套拉起/清理代码与状态，状态机分叉即纪元漂移；探针件若与 HW 件不同实现，证的
+不是将要用的那条路。
+
+方案②（拆 bring-up/publish，交接门移到 publish 前）14-19 步
+HW bringup → HW dma_probe → GATES handover_proven → HW descriptors_capacity
+（同件同纪元）→ ADAPTER publish（门=交接+容量+只读+阶段无隙）→ window_read。
+风险：adapter 在交接未证期间已持活硬件，故 bring-up 段的禁单（不读窗数据/不
+发布/无写路径/窗外映射/猜值，ufs-power-proof 八项）必须由类型/接口强制而非
+约定——bring-up 句柄不得暴露 read_blocks，publish 才构造 provider。此为②的
+施工硬要求，本轮只钉时序、未写接口。
+
+失败/清理（两案同，sequences.py FAILURE 数据）
+任一步拒绝=整链拒绝，无部分旗/计划/provider；编程后失败只动自有组、他人未变
++TLB sync（确切序列未评审）；拉起后失败先静默 DMA 再全释放+输出清零；探针超时
+=拒绝+回评审（TCU halt 只是假设，不许当场扩窗试读）；本启动内不换寄存器/纪元
+重试「看看」，新纪元从快照到探针全量重挣。
+
+校验（自写 check.py 实跑，纯数据零硬件）
+40/40 passed，第一条报错：无（test-output.txt）。查：生产者先于消费者、无重复、
+12 条顺序不变式、传递依赖（publish 必经 proven 必经 dma_probe、编程必经带电旗
+必经评审决定）、v1 无 TCU 步、带电旗不循环依赖探针；突变体必须失败：两案各删
+10 个关键步、publish/probe 对调、window/publish 对调、断 plan/probe 依赖，①删
+epoch_token/adopt_handle。①布尔形实测 FAIL（两条 epoch 错误原样在 test-output）。
+只证图逻辑，不证目标。
+
+待 Dot 裁（本件不选）：①重定界接受否；②①诚实形（新令牌+接管接口）还是②
+（改 adapter 口径+bring-up 句柄无读成员）；③首 DMA 可控性由硬件件如何证；
+④单一所有者放置（在案旧题）。施工方意见仅供参考：②步少、无跨手纪元、顺带修
+层级错位，但须 Dot 认 adapter 口径变更。
+未验证：真机一切、IDR/快照/TCU、host 前级状态、PHY/电压/投票/钟序、首 DMA
+位置、目标编译链接、DMA。文件：report.txt、diagrams.txt、sequences.py、check.py、
+test-output.txt。是否需要启帆批准：本轮离线不需要；两案与重定界待 Dot 评审。

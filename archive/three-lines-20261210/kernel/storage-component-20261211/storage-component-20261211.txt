@@ -1,0 +1,27 @@
+今日内核组件线首结果：yudi 存储双范围读源补件（2026-12-11）
+口径：Dot PR #2 帖 7592303475 组件线，与构建/QEMU 线并行。隔离目录，不做假成功桩、不借机型参数、不改正式配置、不开 CI、不下单续租、不触 Pad、不 zip。双件 0/2、可刷 0/1、DO NOT BOOT。
+
+结论
+- 找到并补上已审草案之间的真实接缝：device-read adapter 按 device_offset 读、必须取镜像外 .vroot 信封；ufs-readonly session 只许已认证镜像内 policy-relative 读。若把信封标成 authenticated 复用旧会话是假认证，故新件分开两范围。
+- 新 yudi_window_source：镜像范围要求上层头已认证，信封范围明确未认证、只能取回交上层 vr_open()；每次读必须整段落在恰一范围，间隙/跨界零 provider 读。打开前验只读、盘号/几何/目标上下文在位、LBA/容量/传输限、两范围对齐不重叠不越界；缺任一明确 MISSING/POLICY/CAPABILITY，不代填。精确分块、非对齐 bounce、短读清零全输出；无写、几何值、服务/media/registerService，输出直接适配 adapter 的 yudi_read_source。
+- 宿主合成已跑 9、通过 9，ASan/UBSan 同 9/9，第一条报错无。覆盖镜像非对齐读、信封读、间隙/跨界零读、短读清零、未认证头拒、重叠拒、缺几何拒。合成 provider 只在测试文件，不是生产桩；宿主件不认目标件。
+
+最小目标验收依据/首缺
+- 首缺仍是同版目标上下文 0/3：本机 xcrun absent，无官方签名 Xcode/SDK、同次 XNU cpo.json arguments、生成头；因此目标编译 0，不假头、不以 gcc 宿主结果折抵。
+- 其次真实 SM8475 只读 probe/provider、实测几何/放置、真实策略头/锚/信封、常驻只读内存、IOBlockStorageDevice 子类、RamBlock/根绑定/runtime 补丁、组件仓/revision/登记均缺。将来目标验收须同次 arguments 编本件+adapter+interface rc=0、-MD、nm/map 闭合，并以真实 provider 重跑范围负例；运行另账。
+
+文件
+- yudi_window_source.h 1,922 B SHA-256 3422253c82f8edb9fcf0bc8785a5ff1f76102f428886bbde2b5d33c6513db527
+- yudi_window_source.c 3,512 B SHA-256 067bb4c63024b5840377a36dd8d9c008f8448c362974fe0790f3e12c877e9e15
+- test_yudi_window_source.c 2,075 B SHA-256 f16db268e2167ecf75e9b8b43290b39c61998d4ed904d95c6debf8d222f58148
+
+原始证据
+$ gh api comments/7592303475 [exit0] 组件线最小真实补件、隔离差异、宿主不认目标
+$ cat missing-components-entry/storage-archive/device-read-adapter/STATUS [exit0]
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror yudi_window_source.c test_yudi_window_source.c [exit0]; TOTAL=9 PASS=9 FAIL=0
+$ gcc -fsanitize=address,undefined 同源 [exit0]; TOTAL=9 PASS=9 FAIL=0
+$ command -v xcrun [absent]
+
+尚未验证：目标编译/链接/map、真实 UFS、策略、挂载、运行均为 0。
+是否需要启帆批准：隔离补件不需要；正式落位/策略/构建环境/真机另按门槛。
+六接口 0/6、双件 0/2、可刷 0/1，DO NOT BOOT。
