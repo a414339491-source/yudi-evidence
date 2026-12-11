@@ -1,0 +1,25 @@
+yudi 证据包总索引（2026-12-11 15:41 批）
+DO NOT BOOT。正式 0/2、四前置 0/4、板级集成 0/4、可刷 0/1。
+本包只有纯文本：报告、路径、字节、哈希。系统卷/二进制本体不入包；不载密钥、令牌、种子值、序列号、IMEI、MAC、unique-chip-id 值、公网 IP、密码、私钥。OS 卷 UUID 为清单必需证据保留。未碰 Pad、未解封 AEA、未跑 CI；不包含绕过根卷认证或代码签名强制的方案。
+
+冲突更正（以 01 现查为准）：02-03 按同日较早盘点写解封 OS 实体缺；01 于 2026-12-11 15:43-15:44 +08:00 现查 141-22233-021.dmg 实体在位（14,493,417,472 B，mtime 今日 08:41，现算哈希等登记），但来源/到位记录缺、不认证为独立只读检查副本。第 3 项阻塞不变。详见合并版更正页；分报告原文不改。
+
+文件清单（本轮独立复算）
+- yudi-evidence-pack-20261211.txt（合并交付版，六项+P1）｜9,018 B｜SHA-256 4311f4fb1fece5a3339c81c4904880fd9242d7594d96936e93239fd20770cfb4
+- 01-office-originals/report.txt（第1项+P1专机）｜7,153 B｜SHA-256 0d27f4252f042d47c062e033a1f1b9946c271dcf3199c72d3c6ac6e862eb9d4e
+- 01-office-originals/raw-hashes.txt（01 原始只读哈希日志，ASCII）｜1,588 B｜SHA-256 42133a41adb6bc6908a7e94119bcb22f2a7379a2f1d9c110673c3afed834d6f3
+- 02-03-os-root/report.txt（第2+3项，读时按上更正）｜13,010 B｜SHA-256 1911d41653351ecea61443ce9e38e6c5dbef5c23e9a0ddf105ad2f7089a8d21c
+- 04-kernel-recipe/report.txt（第4项，预检阻塞）｜14,681 B｜SHA-256 94231cb73e28d11f6b3a436f6e4b655414d1d64931570d6c23c9719f313b5b0a
+- 05-06-board-pack/report.txt（第5+6项+P1本机）｜17,659 B｜SHA-256 0a76f48c3ba2abf4315a0b477661fb3f08d6a4458e252a5503f72322cbe8faec
+- INDEX.txt（本文件；自身哈希不自载）
+
+未入公开包：01 raw-probe.txt（1,793 B，SHA-256 c6b527e339a85d61325ba56c29c88c850398e9690e2ca100295d786eec8a6777）与 raw-probe2.txt（1,330 B，2864282719b013916f56d7bb3f7c057617a9d331513d5c761d0ecea06f4b2b34）含非 UTF-8 控制台乱码（file 判 data），及 *-stderr.txt 连接/进度记录——只登记哈希，不冒充纯文本入仓；其关键读数已逐项转录进 01 报告。
+
+六项第一缺项
+1 专机无整包 IPSW 实体（整包 SHA-256 与全成员清单缺）。
+2 141-22233-021.dmg 来源/到位记录缺，不认证独立只读副本（实体在位、哈希等登记）。
+3 与 OS UUID 绑定的 Apple 原生 system-volume-auth-blob（及密封卷/manifest/票据链）缺，阻塞。
+4 唯一正式 board/defconfig 未定版（空闭包）；11 项预检 0/11，第一报错 01 DT_PANIC_REGION。
+5 E1 真机运行时 DRAM 段（F1）。
+6 正式包实体缺（不可交）。
+P1 带 F9 与运行绑定的真机日志原件缺。

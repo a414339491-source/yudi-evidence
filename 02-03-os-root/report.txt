@@ -1,0 +1,112 @@
+yudi 证据包第2+3项：实际 APFS OS 卷身份 / yudi 绑定原生验根（2026-12-11 15:41 批）
+口径：只确认已有在案证据；精确数回原报告核，不凭 STATUS 摘要扩写（STATUS 仅作索引，截断哈希不补全）。
+红线：不包含/不研究/不施工绕过 Apple 根卷认证或代码签名强制，签名放宽 STOP（未打开、未应用）；不解封/不解密 AEA；不碰 Pad、不跑 CI、不启动根卷实跑。无实物写缺。
+统一格式：实物路径｜原始日志或哈希｜第一缺项｜下一步谁做。
+
+原报告锚点（本批实算）
+- ~/workspace/yudi-prep/kernel-today-20261211/l-official-inputs/official-inputs-inventory-20261211.txt｜3,766 B，SHA-256 44d98ec951e834429a2b2c364ae23a3fbe517387f96d2c0bb5ad30907d5cf82b
+- ~/workspace/yudi-prep/kernel-today-20261211/x-auth-blob/x-report.txt｜7,579 B，SHA-256 bb8c56414babc8cd6d9ddb15a2b9adfbb71bb3c7afbfeee94a3681a15b264903
+- ~/workspace/yudi-prep/volume-handoff-map-20261209.md｜14,832 B，SHA-256 b855602a84f9d3bd627ec73913a99c7322af46df4588e104578de928c98cbc07
+- ~/workspace/yudi-prep/offline-queue-20261210/kernel-short-receipt.txt｜7,412 B，SHA-256 a883b08d56362e099b73c063a9a297041ff17538af68e21edb6e7ca46a6d6756
+- ~/workspace/yudi-prep/kernel-today-20261211/u-ramblock-qemu/u-report.txt｜5,395 B，SHA-256 f2188f9096d2d55a6883e5ebbb5f21a491cd5d203f89d89d5e32e7264384a3be
+- ~/workspace/yudi-prep/verification-trace-20261211/report.txt｜5,962 B，SHA-256 2f7b030483ed01947cd096b8569587296a2ffb1348a2f9b4aef1d2b07e866b9f
+- ~/workspace/yudi-prep/darwinboot-src/src/core/profiles/os/macos-27.3-26C5035r/profile.toml｜12,006 B，SHA-256 c2b2b644f6b022190ceba6708e8810d4e11088632ececf8f17a21cd705d0cb21（[userdata]/[root] 行200-214 实读）
+
+================================================================
+第2项 实际 APFS OS 卷身份
+结论：身份钉在案且可区分（OS ≠ SystemOS ≠ Data）；当前可复读的解封 OS 实体缺，故「实际卷」本批只能记历史实读+钉，不能记当前实物在位。
+第一缺项：解封 OS 实体 141-22233-021.dmg（14,493,417,472 B）当前缺。
+
+2.1 OS UUID / 角色 / 类型
+实物路径：缺（解封实体当前缺，见 2.3；身份源为 profile.toml [root] 与 volume-handoff-map §2）
+｜原始日志或哈希：OS 卷 UUID 84581E99-85BE-4957-AC53-2947E887B3E4（profile os_volume_uuid，root_match_volume_uuid 同值）；profile [userdata] 原文口径 OS 窗口为整个 System volume（Sealed: No, no snapshot），组件名 OS；volume-handoff-map §2 证据2 历史实读：OS 卷名 Macintosh HD、角色 SYSTEM，OS DMG SHA-384 与 BuildManifest OS Digest 逐字相等（历史实读入账，本批无实体未复读）。STATUS 索引另记三卷 APFS 标志双读 OS 块107194/xid 690、apfs_fs_flags 0x1（原帖 7572968296，本机无对应原报告文件，只作索引不升格）。
+｜第一缺项：解封 OS 实体缺，当前不能复读卷名/角色/UUID
+｜下一步谁做：待 Tom/Dot 另行批准后，由受控环境合规在位并只读复算/复读；本批不解封。
+
+2.2 非 SystemOS、非 Data（区分表）
+实物路径：SystemOS 解封实体缺；Data 种子不在本项冒充 OS（仅列 UUID 区分）
+｜原始日志或哈希：
+  OS        UUID 84581E99-85BE-4957-AC53-2947E887B3E4，组件 OS，角色 SYSTEM（历史实读），卷名 Macintosh HD
+  SystemOS  UUID 6678E466-2F88-4C56-9408-DC7361BAA0BA，组件 Cryptex1,SystemOS（profile optional），角色 NONE、为 Cryptex 卷（volume-handoff-map §2 证据2），镜像 SHA-256 14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3
+  App       UUID F2AEA010-C8EB-4AF8-92A9-4B90781CD668，组件 Cryptex1,AppOS（optional），镜像 SHA-256 797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1；无实体（kernel-short-receipt：App 未纳入/无实体）
+  Data      UUID 73617248-416F-4774-A6E9-C80B5AC2D0A4（项目专用冻结值；v-report 引 mount-verify.log:198 实读），卷名 Data，非 OS；诊断轮 Data 挂载不计 OS 根（见 3.3）
+  三者 UUID 两两不同，OS 身份不与 SystemOS/Data 混账。
+｜第一缺项：同 2.1，解封 OS 实体缺
+｜下一步谁做：同 2.1。
+
+2.3 封存原件 / 解封镜像 / 实际 OS 卷 对应表
+来源钉（L 报告）：Apple 官方 UniversalMac_27.3_26C5035r_Restore.ipsw（macOS 27.3 / build 26C5035r，Mac17,11）；OS AEA 为该钉住 IPSW 的 OS 成员区间取得件（在案）。
+
+行A 封存原件（OS）
+实物路径：专机 D:\yudi-work\ipsw-26C5035r\141-22233-021.dmg.aea（L 报告 2026-12-11 实查在位；本批未连专机复查）
+｜原始日志或哈希：11,408,506,880 B，SHA-256 b7dbb5c6c3ee18ba43fcccb2e865aee008e4388f634bcfbd611b93bf9907d434（L 报告本轮 certutil 实算，与入账值及 fetch-os-status.json 逐字一致；stage=done、CRC32 52d83cc7、magic AEA1、2026-12-09 00:15:41）
+｜第一缺项：无（封存原件在案在位；但 AEA 不冒充可挂根副本）
+｜下一步谁做：无人动作；保持封存，本批不解封。
+
+行B 解封镜像（OS）——明标缺
+实物路径：缺。历史位置租机 ~/yudi-vols/out-os/141-22233-021.dmg，租机已到期、未保留（L 报告）；本机/专机/ECS 三处缺，GitHub 唯一产物无 OS 卷。
+｜原始日志或哈希：应为 141-22233-021.dmg，14,493,417,472 B，SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70，SHA-384 1a322f67ef7f1e0ef62a99230b9f7e8836b07962bd90bb73c4600b8e7c490569cdc09817c056249586dec151296c78ef（L 报告判据；profile os_image_sha256 同值）。L 报告明记：AEA 本轮未解封，解封后是否逐字等 40d8282e 钉须将来实办时验（历史同件解封曾等钉，在案）。
+｜第一缺项：解封 OS 实体本身
+｜下一步谁做：待 Tom/Dot 另行批准的合规在位+只读复算；未批不办。
+
+行C 实际 OS 卷
+实物路径：缺（无解封实体即无当前可读 APFS OS 卷）
+｜原始日志或哈希：仅历史实读（2.1）+ UUID/摘要钉（上）；对应关系为 封存 AEA b7dbb5c6… →（历史解封）DMG 40d8282e…/1a322f67… → 卷 UUID 84581E99-85BE-4957-AC53-2947E887B3E4 / SYSTEM / Macintosh HD。本批未复演该链。
+｜第一缺项：解封 OS 实体缺，链在当前实物层断于行B
+｜下一步谁做：同行B。
+
+行D 对照 SystemOS（附记，不计 OS）
+实物路径：专机 D:\yudi-work\ipsw-26C5035r\141-22145-021.dmg.aea 在案；解封实体缺
+｜原始日志或哈希：AEA 2,483,027,968 B，入账 SHA-256 00f80636bede8b709d0f6342ebefef3ec25ac43b3db03e544f4ccf692ada736d（L 报告本轮只核大小、未重算）；解封应为 2,917,138,432 B，SHA-256 14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3（profile 全值；kernel-short-receipt 记截断 14330ed9…1f3、解封实体缺）；SHA-384 基线 3c2f23be814fcac03898b401970a02410473a5e1e16cdefe0bc99fe62a709fb04a9eeda20d2f9719d712afbea3edc2f0（desktop-first-20261210/pr-result-7584247062.md 在案全值）
+｜第一缺项：解封 SystemOS 实体缺（次于 OS）
+｜下一步谁做：同行B 口径，另行批准。
+
+第2项判定：身份钉齐、区分成立、封存原件在位；解封实体与当前实际卷缺。不记「OS 卷在位通过」。
+
+================================================================
+第3项 yudi 绑定原生验根
+结论：阻塞。已知缺 auth-blob 与 yudi 原生日志，直接记阻塞；同版 Mac 对照不算 yudi 通过（本包亦无同版 Mac 原生通过日志在案可引）。
+第一缺项：与 OS UUID 84581E99-85BE-4957-AC53-2947E887B3E4 绑定的 Apple 原生 system-volume-auth-blob（及对应密封卷/manifest/票据链）缺。
+
+3.1 合法来源 Apple 签名 / manifest / 票据清单
+实物路径：缺（当前实体）。本批本机 ~/workspace/yudi-prep 文件名实查：BuildManifest.plist / *.im4m / *.im4p / *apticket* / *auth-blob* 实体 0（仅源码脚本名 audit-target-root-hashes.py，非票据）。
+｜原始日志或哈希：
+  - BuildManifest：仅历史记录。STATUS 索引（帖 7572967261）：BuildManifest.plist 36,512,180 B，SHA-256 58f18ab4…dff4a（截断，不补全），本机/ECS/租机均无在位副本、当时区间抽原字节 CRC 对上；volume-handoff-map 记两卷 SHA-384 与 BuildManifest OS / Cryptex1,SystemOS Digest 历史逐字相等。Digest 对上 ≠ Apple 签名认证、≠ 票据在位。
+  - X 报告定案：本钉 macOS 26C5035r profile fetch 无 SystemVolume，OS Sealed: No、无 snapshot、系统卷不带 Apple seal manifest；不存在可补的 Apple system-volume-auth-blob（该路线内）。auth-blob 实物先例只在不同 OS/build 的 iPadOS 线，不可移植到 yudi macOS，本包不引其内容作施工材料。
+  - 票据/个性化链：X 报告记 Apple 原生路另缺密封系统卷+snapshot、对应 isys/msys、personalized IM4M/Apple 个性化链，我方均无；同钉 profile 形态本身不供。
+  - verification.json 类记录：verification-trace 定性为项目宿主验证记录、不是 Apple 原生校验产物，不证明 Apple 认证/SSV/真机验根；yudi 正式链材料亦缺。本包不以其顶替原生票据，不述生成方法。
+｜第一缺项：Apple 原生 auth-blob / seal manifest / 票据实体全缺（首件 auth-blob）
+｜下一步谁做：Tom/Dot 先裁定合法原生来源与验根姿态；无合法来源则保持阻塞。无人施工绕过、签名放宽 STOP。
+
+3.2 与 OS UUID 绑定原生 SSV / 验根日志
+实物路径：缺（无 yudi 原生 SSV/验根通过日志）
+｜原始日志或哈希：在案只有实验 QEMU 缺件日志，且为失败/等待，不是原生通过：
+  - U 轮（u-report）：msgbuf 396 行 32,513 B，SHA-256 ffcde1df34f527b3e62a5ff5191c38f66c4ad9c99cf4ef88c42db114bf210066；Waiting on IOMedia UUID 84581E99-85BE-4957-AC53-2947E887B3E4；apfs_extract_root_hash_arm: could not retrieve system-volume-auth-blob from device tree；root hash import error 2。本跑输入为 4 GiB scratch Data 种子、非 OS 根卷，vfs_mountroot/根挂载未到。
+  - V 诊断轮（kernel-today-20261211/v-data-root-diag/v-report.txt）：msgbuf 417 行 34,664 B，SHA-256 1207da0251ae95549b9d4df3cf576b3d45537c9d72be058a97c8b6e962b0649d；Data UUID 诊断、auth-blob 缺 error 2、root-snapshot-name 缺 Need authenticator (81)、终局 root hash authentication is required → MACH Reboot。明标实验、不计正式、不是 OS 根。
+  两轮均为 QEMU EXPERIMENT ADT，不是 yudi 真机原生日志；OS UUID 只出现在等待匹配行，未出现原生校验成功行。
+｜第一缺项：auth-blob 缺（日志第一报错即此），其后才谈日志
+｜下一步谁做：同 3.1；材料与批准齐前不重跑根卷实跑。
+
+3.3 同轮三条件（正确 OS 卷 + 原生校验成功 + 根挂载成功）
+实物路径：缺（无同轮记录）
+｜原始日志或哈希：三条件逐项 0/3 同轮成立——
+  ①正确 OS 卷在场：否。U 轮无 OS 卷本体（解封实体缺，见第2项）；V 轮为 Data。
+  ②原生校验成功：否。两轮均 auth-blob 缺 / authentication is required。
+  ③根挂载成功：否。U 轮 vfs_mountroot 未到；V 轮 mount-complete 只为 Data 卷级日志点，vfs_mountroot 整体成功返回未证且随即 Reboot，不计 OS 根挂载。
+｜第一缺项：解封 OS 实体与 auth-blob 双缺中，验根项第一缺 auth-blob
+｜下一步谁做：Tom/Dot 裁定+合法材料齐备后，另批同轮受控验证；本批不启动。
+
+3.4 设备标识对应 yudi
+实物路径：缺（无 yudi 真机原生日志，故无设备标识与验根的对应证据；本包不载任何设备标识值/种子）
+｜原始日志或哈希：U/V 均为 QEMU virt 实验（EXPERIMENT ADT），日志脱敏、无 yudi 真机标识对应；X 报告记当前 ADT system-volume-auth-blob/root-snapshot-name 均 0。BuildManifest 历史记录含多 DeviceClass/板/芯片条目（STATUS 索引 198 条），不构成 yudi 绑定。
+｜第一缺项：yudi 绑定原生票据与真机日志缺（标识对应无从核）
+｜下一步谁做：同 3.1；不碰 Pad 采集。
+
+第3项判定：阻塞，0 通过。同版 Mac 对照（即便将来有）只作对照、不算 yudi 通过；项目宿主记录、Digest 对上、QEMU 等待行均不升格为 Apple 原生验根。
+
+================================================================
+汇总
+- 第2项第一缺项：解封 OS 实体 141-22233-021.dmg（14,493,417,472 B，SHA-256 40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70）当前缺。
+- 第3项第一缺项：与 OS UUID 84581E99-85BE-4957-AC53-2947E887B3E4 绑定的 Apple 原生 system-volume-auth-blob（及密封卷/manifest/票据链）缺；yudi 原生日志随之缺。
+- 未做：未解封/未解密 AEA、未碰 Pad、未跑 CI、未启动根卷实跑、未打开或应用签名放宽、未研究/施工任何绕过。
+正式双件 0/2、可刷 0/1、DO NOT BOOT 不变。
